@@ -21,7 +21,7 @@ function __tinty_scheme_widget
             set -l current_fields (string split \t -- "$current_row")
             set -l family_match (printf '%s\n' $families | awk -F '\t' -v family="$current_fields[3]" '$3 == family { print; exit }')
             set -l family_fields (string split \t -- "$family_match")
-            set current_label "Current: $family_fields[8] · $current_fields[4] · $current_id"
+            set current_label "Current: $family_fields[8] · $current_id"
         end
     end
     set -l current_args
