@@ -42,10 +42,10 @@ function __tinty_ranked_schemes
     set -l family_cache "$cache_home/tinted-theming/tinty/theme-families.json"
     __tinty_refresh_rank_cache "$family_cache" https://clang-engineer.github.io/data/theme-families.json \
         'select(.version == 1 and (.families | type == "object") and (.schemes | type == "object"))'
-    set -l families '{"schemes":{},"stars":{}}'
+    set -l families '{"schemes":{},"groups":{},"labels":{},"stars":{}}'
     if test -f "$family_cache"
-        set families (jq -c '{schemes: .schemes, stars: (.families | with_entries(.value = .value.stars))}' "$family_cache" 2>/dev/null)
-        or set families '{"schemes":{},"stars":{}}'
+        set families (jq -c '{schemes: .schemes, groups: (.groups // {}), labels: (.labels // {}), stars: (.families | with_entries(.value = .value.stars))}' "$family_cache" 2>/dev/null)
+        or set families '{"schemes":{},"groups":{},"labels":{},"stars":{}}'
     end
 
     set -l config_home "$HOME/.config"
@@ -70,6 +70,7 @@ function __tinty_ranked_schemes
                     and ((($digits | length) - $i - 1) % 3) == 0
                     then "," else "" end)]
             | join("");
+        def stars_label: if . > 0 then " " + (. | commas | leftpad(7)) else "  " + ("-" | leftpad(7)) end;
         def rank($id):
             ($id | sub("^base(16|24)-"; "")) as $slug
             | ($slug | split("-")) as $words
@@ -80,21 +81,41 @@ function __tinty_ranked_schemes
             | if . == null or ($stars[.next] != null)
                 then {family: $slug, stars: 0}
                 else {family: .key, stars: $stars[.key]} end;
-        [.[] | select(.system == "base16") | . as $scheme
+        def variant_name:
+            (.id | sub("^base(16|24)-"; "")) as $slug
+            | .family as $family
+            | if $slug == $family then "default"
+              elif ($slug | startswith($family + "-")) then $slug[($family | length) + 1:]
+              else (.name // $slug) end;
+        [.[] | select(.system == "base16" or .system == "base24") | . as $scheme
             | ($scheme.id as $id
-                | if ($ids | index($id)) != null then $id
-                  elif ($ids | index($id + "-" + $scheme.variant)) != null
-                    then $id + "-" + $scheme.variant
-                  else empty end) as $valid_id
-            | (rank($valid_id)) as $legacy
-            | ($families.schemes[$valid_id] // $legacy.family) as $family
-            | . + {id: $valid_id, family: $family, stars: ($families.stars[$family] // $legacy.stars)}]
-        | unique_by(.id) | sort_by(-.stars, .family, .id)[]
-        | (.id | sub("^base16-"; "")) as $slug
-        | .family as $family
-        | (if $slug == $family then ""
-           elif ($slug | startswith($family + "-")) then $slug[($family | length) + 1:]
-           else $slug end) as $variant
-        | "\(.id)\t\(if .stars > 0 then " " else "  " end)\((if .stars > 0 then (.stars | commas) else "-" end) | leftpad(7))  \($family)\(if $variant == "" then "" else " / " + $variant end)\(if .variant == "light" then "  [light]" else "" end)\(if ($native | index($slug)) != null then "  [TMUX]" else "" end)"
+                | ($id, $id + "-dark", $id + "-light",
+                   (if ($id | endswith("-dark")) then ($id | sub("-dark$"; "")) else empty end)) as $candidate
+                | select(($ids | index($candidate)) != null)
+                | $candidate) as $valid_id
+            | . + {id: $valid_id, variant: (if $valid_id == $scheme.id or
+                    $valid_id == ($scheme.id | sub("-dark$"; "")) then .variant
+                    else ($valid_id | split("-")[-1]) end)}
+            | ($families.groups[$valid_id] // null) as $group
+            | (if $group != null then {family: $group, stars: 0}
+               else rank($valid_id) end) as $legacy
+            | $families.schemes[$valid_id] as $matched
+            | ($group // $matched // $legacy.family) as $family
+            | . + {id: $valid_id, family: $family,
+                stars: (if $matched != null then ($families.stars[$matched] // $legacy.stars)
+                        elif $group != null then 0
+                        else $legacy.stars end)}]
+        | unique_by(.id) | group_by(.family)
+        | map({family: .[0].family, rows: (sort_by(.system, .id)),
+               stars: ([.[].stars] | max)})
+        | sort_by(-.stars, .family)[]
+        | . as $group
+        | ($group.rows | length) as $count
+        | ([$group.rows[].id | sub("^base(16|24)-"; "")] | unique | length) as $variants
+        | ($families.labels[$group.family] // $group.family) as $label
+        | "F\t\($group.rows[0].id)\t\($group.family)\t\($group.stars | stars_label)  \($label)  (\($variants) variant\(if $variants == 1 then "" else "s" end) · \($count) scheme\(if $count == 1 then "" else "s" end))\t\($count)",
+          ($group.rows[] | . as $row
+            | (.id | sub("^base(16|24)-"; "")) as $slug
+            | "V\t\(.id)\t\(.family)\t[\(.system | sub("^base"; ""))]  [\(.variant)]  \(variant_name)\(if ($native | index($slug)) != null then "  [TMUX]" else "" end)")
     '
 end

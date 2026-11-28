@@ -322,17 +322,20 @@ tinty current
 `sync` downloads/updates the scheme catalog and official template repositories;
 `apply` selects their prebuilt app themes and runs the configured hooks.
 In Fish, `tinty apply ` and `tinty info ` complete available scheme IDs with
-Tab. Shift+Tab opens a Base16 fzf list ordered by GitHub project Stars (Radar),
-then grouped by theme family within each rank. Candidates show
-`family / variant` without repeating the full scheme ID, so searching a family
-finds all of its variants. A live `tinty info` color preview appears on the right.
-Enter inserts the selected ID; Escape leaves the command
-unchanged. Tab retains Tinty's full native list, including Base24 and Tinted8.
-The ranked picker requires `jq`; without it, Shift+Tab retains standard fzf
-completion. Rankings refresh at most daily and use the last cached values
-offline. Outside `apply` and `info`, Shift+Tab retains Fish completion.
-Run `tinty sync` first to download the catalog. `tinty gallery`
-opens a browser gallery for preview and application; it takes no scheme argument.
+Tab. Shift+Tab opens a family-first fzf picker ordered by the family's GitHub
+Stars (Radar), with distinct variant and scheme counts. Enter on a family opens
+its Base16/Base24 variants (a family with one scheme inserts it directly).
+The variant list distinguishes light/dark, palette system, and native tmux
+ports. Both screens preview `tinty info` colors; search the family first, then
+its variants. Enter inserts the exact applicable ID; Escape leaves the
+command unchanged. Unmatched families remain selectable without an invented
+Star ranking. Tab retains Tinty's native list, including Tinted8. The picker
+requires `jq`; without it Shift+Tab retains standard fzf completion. Rankings
+and family metadata refresh at most daily and use cached values offline;
+older family metadata falls back to the legacy ranking. Outside `apply` and
+`info`, Shift+Tab retains Fish completion. Run `tinty sync` first to download
+the catalog. `tinty gallery` opens a browser gallery for preview and application;
+it takes no scheme argument.
 
 The managed configuration is
 `chezmoi/dot_config/tinted-theming/tinty/config.toml.tmpl`. Edit that source to change

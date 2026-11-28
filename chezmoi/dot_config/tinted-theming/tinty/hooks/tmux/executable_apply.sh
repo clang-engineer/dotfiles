@@ -15,9 +15,10 @@ cp "$TINTY_THEME_FILE_PATH" "$palette"
 
 # Escape a path for a tmux double-quoted argument.
 tmux_quote() { printf '%s' "$1" | sed 's/\\/\\\\/g; s/"/\\"/g; s/\$/\\$/g; s/`/\\`/g'; }
+shell_quote() { printf "'%s'" "$(printf '%s' "$1" | sed "s/'/'\\\\''/g")"; }
 emit_run() {
-  shell_path=$(printf '%s' "$2" | sed "s/'/'\\\\''/g")
-  command="${1:+$1 }'$shell_path'"
+  command=$(shell_quote "$2")
+  if [ -n "$1" ]; then command="$(shell_quote "$1") $command"; fi
   printf 'run-shell "%s"\n' "$(tmux_quote "$command")"
 }
 render_native() (
@@ -25,8 +26,10 @@ render_native() (
   row=$(jq -c --arg scheme "$scheme" 'first(.themes[] | select(.schemes | index($scheme))) // empty' "$registry") || exit 1
   [ -n "$row" ] || exit 0
   field() { printf '%s' "$row" | jq -r "$1"; }
-  if [ "$(field '.requiresBash // empty')" = 4.2 ]; then
-    bash -c '(( BASH_VERSINFO[0] > 4 || (BASH_VERSINFO[0] == 4 && BASH_VERSINFO[1] >= 2) ))' || exit 1
+  requires=$(field '.requiresBash // empty') || exit 1
+  if [ "$requires" = 4.2 ]; then
+    bash_path=$(command -v bash) || exit 1
+    "$bash_path" -c '(( BASH_VERSINFO[0] > 4 || (BASH_VERSINFO[0] == 4 && BASH_VERSINFO[1] >= 2) ))' || exit 1
   fi
   keys=$(field '.repository, .dependencies[]?') || exit 1
   for key in $keys; do ensure_repo "$key" install || exit 1; done
@@ -40,6 +43,7 @@ render_native() (
   field '.before[]?' || exit 1
   mode=$(field '.mode // "run"') || exit 1
   launcher=$(field '.launcher // empty') || exit 1
+  if [ "$requires" = 4.2 ]; then launcher=$bash_path; fi
   case "$mode" in
     source) printf 'source-file "%s"\n' "$(tmux_quote "$plugin")" ;;
     run) emit_run "$launcher" "$plugin" || exit 1 ;;

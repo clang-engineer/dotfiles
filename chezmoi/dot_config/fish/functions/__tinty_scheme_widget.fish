@@ -5,14 +5,35 @@ function __tinty_scheme_widget
         return
     end
 
-    set -l row (__tinty_ranked_schemes | fzf --no-multi --no-sort --layout=reverse \
-        --border --height=85% --prompt='Scheme> ' --delimiter '\t' --with-nth 2 \
-        --header='Base16 · Stars ↓ · family / variant · [TMUX]: native port available · Enter: insert' \
-        --preview='CLICOLOR_FORCE=1 tinty info {1}' \
+    set -l rows (__tinty_ranked_schemes)
+    if test (count $rows) -eq 0
+        commandline -f repaint
+        return
+    end
+
+    set -l family_row (printf '%s\n' $rows | awk -F '\t' '$1 == "F"' | fzf --no-multi --no-sort --layout=reverse \
+        --border --height=85% --prompt='Family> ' --delimiter '\t' --with-nth 4 \
+        --header='Stars ↓ · variant count · Enter: choose family' \
+        --preview='CLICOLOR_FORCE=1 tinty info {2}' \
         --preview-window='right,60%,wrap')
-    if test $status -eq 0; and test -n "$row"
-        set -l fields (string split -m1 \t -- "$row")
-        commandline --current-token --replace -- "$fields[1]"
+    if test $status -eq 0; and test -n "$family_row"
+        set -l fields (string split \t -- "$family_row")
+        set -l id "$fields[2]"
+        if test "$fields[5]" -gt 1
+            set -l row (printf '%s\n' $rows | awk -F '\t' -v family="$fields[3]" '$1 == "V" && $3 == family' \
+                | fzf --no-multi --no-sort --layout=reverse \
+                    --border --height=85% --prompt='Variant> ' --delimiter '\t' --with-nth 4 \
+                    --header='Base16/24 · light/dark · [TMUX]: native port · Enter: insert' \
+                    --preview='CLICOLOR_FORCE=1 tinty info {2}' \
+                    --preview-window='right,60%,wrap')
+            if test $status -ne 0; or test -z "$row"
+                commandline -f repaint
+                return
+            end
+            set -l variant_fields (string split \t -- "$row")
+            set id "$variant_fields[2]"
+        end
+        commandline --current-token --replace -- "$id"
     end
     commandline -f repaint
 end

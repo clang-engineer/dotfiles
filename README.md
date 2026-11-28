@@ -10,7 +10,7 @@ One command to set up a reproducible, keyboard-driven development environment wi
 
 - **Declarative setup** — Homebrew/Scoop packages, mise runtimes, and managed configuration.
 - **Unified themes** — Tinty coordinates Ghostty, Neovim, tmux, fzf, Yazi, Delta, and lazygit.
-- **Ranked theme picker** — Fish completion grouped by theme family with GitHub Stars from [Radar](https://clang-engineer.github.io/radar/), color previews, and native tmux theme indicators.
+- **Ranked theme picker** — Fish family → variant selection (Base16/24) with GitHub Stars from [Radar](https://clang-engineer.github.io/radar/), color previews, and native tmux theme indicators.
 - **Consistent navigation** — fzf file and content search, Atuin history, zoxide, and sesh.
 - **Native-first configuration** — LazyVim and Oh My Tmux, with upstream configuration preserved for comparison.
 - **Public/private separation** — public configuration here; credentials and machine-specific secrets stay outside Git.

@@ -9,24 +9,63 @@ export PATH="$tmp/bin:$PATH"
 cat > "$tmp/bin/tinty" <<'EOF'
 #!/bin/sh
 if [ "${2:-}" = --json ]; then
-  printf '%s\n' '[{"id":"base16-fixture","system":"base16","variant":"dark"},{"id":"base24-fixture","system":"base24","variant":"light"},{"id":"base16-middle","system":"base16","variant":"light"},{"id":"base16-z-fixture","system":"base16","variant":"dark"},{"id":"base16-other","system":"base16","variant":"dark"}]'
+  printf '%s\n' '[{"id":"base16-fixture","system":"base16","variant":"dark"},{"id":"base24-fixture","system":"base24","variant":"light"},{"id":"base16-middle","system":"base16","variant":"light"},{"id":"base16-z-fixture","system":"base16","variant":"dark"},{"id":"base16-other","system":"base16","variant":"dark"},{"id":"base24-other","system":"base24","variant":"dark"}]'
 else
-  printf '%s\n' base16-fixture base24-fixture base16-middle base16-z-fixture base16-other
+  printf '%s\n' base16-fixture base24-fixture base16-middle base16-z-fixture base16-other-dark base16-other-light base24-other
 fi
 EOF
 chmod +x "$tmp/bin/tinty"
 cache="$XDG_CACHE_HOME/tinted-theming/tinty"
 printf '%s\n' '{"items":[]}' > "$cache/radar-ranks.json"
-printf '%s\n' '{"version":1,"families":{"fixture":{"stars":1234},"middle":{"stars":1234}},"schemes":{"base16-fixture":"fixture","base24-fixture":"fixture","base16-z-fixture":"fixture","base16-middle":"middle"}}' > "$cache/theme-families.json"
+printf '%s\n' '{"version":1,"families":{"fixture":{"stars":1234},"middle":{"stars":1234}},"schemes":{"base16-fixture":"fixture","base24-fixture":"fixture","base16-z-fixture":"fixture","base16-middle":"middle"},"groups":{"base16-fixture":"fixture","base24-fixture":"fixture","base16-z-fixture":"fixture","base16-middle":"middle","base16-other-dark":"other","base16-other-light":"other","base24-other":"other"},"labels":{"fixture":"Fixture","middle":"Middle","other":"Other"}}' > "$cache/theme-families.json"
 printf '%s\n' '{"themes":[{"schemes":["fixture"]}]}' > "$XDG_CONFIG_HOME/tinted-theming/tinty/hooks/tmux/native-themes.json"
 src="$root/chezmoi/dot_config/fish/functions/__tinty_ranked_schemes.fish"
 fish -n "$src"
 fish -c 'source $argv[1]; __tinty_ranked_schemes' "$src" > "$tmp/result"
 cat "$tmp/result"
-test "$(wc -l < "$tmp/result" | tr -d ' ')" = 4
-grep '^base16-fixture' "$tmp/result" | grep -F '1,234' | grep -F 'fixture' | grep -F '[TMUX]'
-grep '^base16-z-fixture' "$tmp/result" | grep -F 'fixture / z-fixture'
-grep '^base16-middle' "$tmp/result" | grep -F 'middle' | grep -F '[light]'
-if grep '^base24-' "$tmp/result"; then exit 1; fi
-if grep '^base16-other' "$tmp/result" | grep -F '[TMUX]'; then exit 1; fi
-test "$(cut -f1 "$tmp/result")" = "$(printf '%s\n' base16-fixture base16-z-fixture base16-middle base16-other)"
+test "$(grep -c '^F	' "$tmp/result")" = 3
+test "$(grep -c '^V	' "$tmp/result")" = 7
+grep '^F	base16-fixture' "$tmp/result" | grep -F '1,234' | grep -F 'Fixture  (2 variants · 3 schemes)'
+grep '^F	base16-middle' "$tmp/result" | grep -F 'Middle  (1 variant · 1 scheme)'
+grep '^F	base16-other' "$tmp/result" | grep -F 'Other  (3 variants · 3 schemes)' | grep -F ' - '
+grep '^V	base16-fixture' "$tmp/result" | grep -F '[16]' | grep -F '[dark]' | grep -F '[TMUX]'
+grep '^V	base24-fixture' "$tmp/result" | grep -F '[24]' | grep -F '[light]' | grep -F '[TMUX]'
+grep '^V	base16-other-light' "$tmp/result" | grep -F '[light]'
+grep '^V	base16-z-fixture' "$tmp/result" | grep -F 'z-fixture'
+if grep '^V	base16-other' "$tmp/result" | grep -F '[TMUX]'; then exit 1; fi
+test "$(awk -F '	' '$1=="F" {print $3}' "$tmp/result")" = "$(printf '%s\n' fixture middle other)"
+cat > "$tmp/bin/fzf" <<'EOF'
+#!/bin/sh
+printf '%s\n' "$*" >> "$FZF_CALLS"
+case "$*" in
+  *Family*) awk -F '\t' -v family="${FZF_FAMILY:-fixture}" '$1 == "F" && $3 == family { print; exit }' ;;
+  *Variant*)
+    if [ "${FZF_CANCEL_VARIANT:-0}" = 1 ]; then exit 130; fi
+    awk -F '\t' -v id="${FZF_SCHEME:-base24-fixture}" '$1 == "V" && $2 == id { print; exit }' ;;
+  *) exit 1 ;;
+esac
+EOF
+chmod +x "$tmp/bin/fzf"
+export FZF_CALLS="$tmp/calls"
+widget="$root/chezmoi/dot_config/fish/functions/__tinty_scheme_widget.fish"
+fish -n "$widget"
+run_widget() {
+  fish -c '
+    function commandline
+      if contains -- --cut-at-cursor $argv
+        echo "tinty apply "
+      else if contains -- --replace $argv
+        echo "SELECTED:$argv[-1]"
+      end
+    end
+    source $argv[1]; source $argv[2]; __tinty_scheme_widget
+  ' "$src" "$widget"
+}
+run_widget > "$tmp/widget"
+grep -qx 'SELECTED:base24-fixture' "$tmp/widget"
+test "$(wc -l < "$FZF_CALLS" | tr -d ' ')" = 2
+FZF_FAMILY=middle run_widget > "$tmp/widget"
+grep -qx 'SELECTED:base16-middle' "$tmp/widget"
+test "$(wc -l < "$FZF_CALLS" | tr -d ' ')" = 3
+FZF_FAMILY=fixture FZF_CANCEL_VARIANT=1 run_widget > "$tmp/widget"
+if grep -q '^SELECTED:' "$tmp/widget"; then cat "$FZF_CALLS" "$tmp/widget" >&2; exit 1; fi
