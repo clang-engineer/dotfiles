@@ -41,8 +41,21 @@ printf '%s\n' "$*" >> "$FZF_CALLS"
 case "$*" in
   *Variant*)
     if [ "${FZF_CANCEL_VARIANT:-0}" = 1 ]; then exit 130; fi
+    if [ -n "${FZF_RETURN_STATE:-}" ] && [ ! -e "$FZF_RETURN_STATE" ]; then
+      : > "$FZF_RETURN_STATE"
+      printf '%s\n' __tinty_back__
+      exit
+    fi
     awk -F '\t' -v id="${FZF_SCHEME:-base24-fixture}" '$1 == "V" && $2 == id { print; exit }' ;;
-  *Family*) awk -F '\t' -v family="${FZF_FAMILY:-fixture}" '$1 == "F" && $3 == family { print; exit }' ;;
+  *Family*)
+    if [ -n "${FZF_RETURN_STATE:-}" ] && [ -e "$FZF_RETURN_STATE" ]; then
+      case "$*" in
+        *'--bind load:pos(3)'*) awk 'NR == 3 { print; exit }' ;;
+        *) awk 'NR == 1 { print; exit }' ;;
+      esac
+    else
+      awk -F '\t' -v family="${FZF_FAMILY:-fixture}" '$1 == "F" && $3 == family { print; exit }'
+    fi ;;
   *) exit 1 ;;
 esac
 EOF
@@ -71,3 +84,6 @@ grep -qx 'SELECTED:base16-middle' "$tmp/widget"
 test "$(wc -l < "$FZF_CALLS" | tr -d ' ')" = 3
 FZF_FAMILY=fixture FZF_CANCEL_VARIANT=1 run_widget > "$tmp/widget"
 if grep -q '^SELECTED:' "$tmp/widget"; then cat "$FZF_CALLS" "$tmp/widget" >&2; exit 1; fi
+FZF_FAMILY=other FZF_SCHEME=base24-other FZF_CANCEL_VARIANT=0 FZF_RETURN_STATE="$tmp/returned" run_widget > "$tmp/widget"
+if ! grep -qx 'SELECTED:base24-other' "$tmp/widget"; then cat "$FZF_CALLS" "$tmp/widget" >&2; exit 1; fi
+test "$(wc -l < "$FZF_CALLS" | tr -d ' ')" = 9

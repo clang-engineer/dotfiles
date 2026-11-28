@@ -452,6 +452,10 @@ Tinty writes fzf's theme-only `fzf.opts` to
 `rg.fzf`, without replacing picker key bindings, headers, previews, or layout.
 The file appears after the first `tinty apply`; until then fzf uses its defaults.
 
+In Fish, Shift+Tab after `tinty apply ` or `tinty info ` opens the family → variant
+picker. In the variant list, Backspace deletes query text; with an empty query,
+it returns to the family list focused on the family just selected.
+
 Inside tmux, Ctrl+H/J/K/L moves between panes even while a shell fzf picker is
 open. `@vim_navigator_pattern` excludes fzf from Vim detection; Vim/Neovim
 retain their integrated split navigation. Use arrow keys to navigate fzf results.

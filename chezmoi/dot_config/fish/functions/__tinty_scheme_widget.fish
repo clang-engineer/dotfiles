@@ -11,9 +11,15 @@ function __tinty_scheme_widget
         return
     end
 
+    set -l families (printf '%s\n' $rows | awk -F '\t' '$1 == "F"')
+    set -l family_position 0
     while true
-        set -l family_row (printf '%s\n' $rows | awk -F '\t' '$1 == "F"' | fzf --no-multi --no-sort --layout=reverse \
-            --border --height=85% --prompt='Family> ' --delimiter '\t' --with-nth 4 \
+        set -l focus_args
+        if test "$family_position" -gt 0
+            set focus_args --bind "load:pos($family_position)"
+        end
+        set -l family_row (printf '%s\n' $families | fzf --no-multi --no-sort --layout=reverse \
+            --border --height=85% --prompt='Family> ' --delimiter '\t' --with-nth 4 $focus_args \
             --header='Stars ↓ · variant count · Enter: choose family' \
             --preview='printf "Scheme ID: %s\n\n" {2}; CLICOLOR_FORCE=1 tinty info {2}' \
             --preview-window='right,60%,wrap')
@@ -22,6 +28,7 @@ function __tinty_scheme_widget
         end
 
         set -l fields (string split \t -- "$family_row")
+        set family_position (contains --index -- "$family_row" $families)
         set -l id "$fields[2]"
         if test "$fields[5]" -gt 1
             set -l selection (printf '%s\n' $rows | awk -F '\t' -v family="$fields[3]" '$1 == "V" && $3 == family' \
