@@ -326,8 +326,9 @@ Tab. Shift+Tab opens a family-first fzf picker ordered by the family's GitHub
 Stars (Radar), with distinct variant and scheme counts. Enter on a family opens
 its Base16/Base24 variants (a family with one scheme inserts it directly).
 The variant list keeps the family's representative Stars in its header,
-not as a separate score for each Scheme; rows show Base16/24, mark light
-variants, and mark native tmux ports only for exact supported schemes.
+not as a separate score for each Scheme; rows show Base16/24 and mark light
+variants. `` denotes an exact native tmux layout match; other schemes still
+receive Tinty tmux colors.
 Both screens preview `tinty info` colors; search the family first, then
 its variants. In the variant list, Backspace deletes search text or, when
 the search is empty, returns to the family list. Enter inserts the exact

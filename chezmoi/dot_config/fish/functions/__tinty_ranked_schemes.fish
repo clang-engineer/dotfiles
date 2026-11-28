@@ -116,6 +116,6 @@ function __tinty_ranked_schemes
         | "F\t\($group.rows[0].id)\t\($group.family)\t\($group.stars | stars_label)  \($label)  (\($variants) variant\(if $variants == 1 then "" else "s" end) · \($count) scheme\(if $count == 1 then "" else "s" end))\t\($count)",
           ($group.rows[] | . as $row
             | (.id | sub("^base(16|24)-"; "")) as $slug
-            | "V\t\(.id)\t\(.family)\t[\(.system | sub("^base"; ""))]  \(variant_name)\(if .variant == "light" then "  [light]" else "" end)\(if ($native | index($slug)) != null then "  [TMUX]" else "" end)")
+            | "V\t\(.id)\t\(.family)\t[\(.system | sub("^base"; ""))]  \(variant_name)\(if .variant == "light" then "  [light]" else "" end)\(if ($native | index($slug)) != null then "  " else "" end)")
     '
 end
