@@ -325,8 +325,9 @@ In Fish, `tinty apply ` and `tinty info ` complete available scheme IDs with
 Tab. Shift+Tab opens a family-first fzf picker ordered by the family's GitHub
 Stars (Radar), with distinct variant and scheme counts. Enter on a family opens
 its Base16/Base24 variants (a family with one scheme inserts it directly).
-The variant list repeats the family's representative Stars, not a separate
-Scheme score, alongside light/dark, palette system, and native tmux ports.
+The variant screen keeps the family's representative Stars visible once in its
+header, not as a separate Scheme score; rows show light/dark, palette system,
+and native tmux ports.
 Both screens preview `tinty info` colors; search the family first, then
 its variants. Enter inserts the exact applicable ID; Escape leaves the
 command unchanged. Unmatched families remain selectable without an invented

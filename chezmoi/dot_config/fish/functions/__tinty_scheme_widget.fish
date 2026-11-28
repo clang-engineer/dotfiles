@@ -23,7 +23,7 @@ function __tinty_scheme_widget
             set -l row (printf '%s\n' $rows | awk -F '\t' -v family="$fields[3]" '$1 == "V" && $3 == family' \
                 | fzf --no-multi --no-sort --layout=reverse \
                     --border --height=85% --prompt='Variant> ' --delimiter '\t' --with-nth 4 \
-                    --header='Family Stars · Base16/24 · light/dark · [TMUX]: native port · Enter: insert' \
+                    --header="$fields[4]" \
                     --preview='CLICOLOR_FORCE=1 tinty info {2}' \
                     --preview-window='right,60%,wrap')
             if test $status -ne 0; or test -z "$row"
