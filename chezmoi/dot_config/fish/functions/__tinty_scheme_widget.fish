@@ -15,7 +15,7 @@ function __tinty_scheme_widget
         set -l family_row (printf '%s\n' $rows | awk -F '\t' '$1 == "F"' | fzf --no-multi --no-sort --layout=reverse \
             --border --height=85% --prompt='Family> ' --delimiter '\t' --with-nth 4 \
             --header='Stars ↓ · variant count · Enter: choose family' \
-            --preview='CLICOLOR_FORCE=1 tinty info {2}' \
+            --preview='printf "Scheme ID: %s\n\n" {2}; CLICOLOR_FORCE=1 tinty info {2}' \
             --preview-window='right,60%,wrap')
         if test $status -ne 0; or test -z "$family_row"
             break
@@ -29,7 +29,7 @@ function __tinty_scheme_widget
                     --border --height=85% --prompt='Variant> ' --delimiter '\t' --with-nth 4 \
                     --header="$fields[4] · Backspace: families" \
                     --bind 'backspace:transform:if [ -z "$FZF_QUERY" ]; then echo "print(__tinty_back__)+accept"; else echo backward-delete-char; fi' \
-                    --preview='CLICOLOR_FORCE=1 tinty info {2}' \
+                    --preview='printf "Scheme ID: %s\n\n" {2}; CLICOLOR_FORCE=1 tinty info {2}' \
                     --preview-window='right,60%,wrap')
             if test $status -ne 0; or test (count $selection) -eq 0
                 break

@@ -330,12 +330,12 @@ not as a separate score for each Scheme. Each row shows 16/24, a `󰖨` icon
 for every light variant (including names containing “light”), and a ``
 icon for exact native tmux layout matches. Other schemes still receive Tinty
 tmux colors.
-Both screens preview `tinty info` colors; search the family first, then
-its variants. In the variant list, Backspace deletes search text or, when
-the search is empty, returns to the family list. Enter inserts the exact
-applicable ID; Escape leaves the command unchanged. Unmatched families
-remain selectable without an invented Star ranking. Tab retains Tinty's
-native list, including Tinted8. The picker
+Both screens show the selected full Scheme ID above the `tinty info` color
+preview; search the family first, then its variants. In the variant list,
+Backspace deletes search text or returns to the family list when the query
+is empty. Enter inserts the exact applicable ID; Escape leaves the command
+unchanged. Unmatched families remain selectable without an invented Star
+ranking. Tab retains Tinty's native list, including Tinted8. The picker
 requires `jq`; without it Shift+Tab retains standard fzf completion. Rankings
 and family metadata refresh at most daily and use cached values offline;
 older family metadata falls back to the legacy ranking. Outside `apply` and
