@@ -322,13 +322,16 @@ tinty current
 `sync` downloads/updates the scheme catalog and official template repositories;
 `apply` selects their prebuilt app themes and runs the configured hooks.
 In Fish, `tinty apply ` and `tinty info ` complete available scheme IDs with
-Tab. Shift+Tab opens a Base16 fzf list sorted by GitHub project Stars (Radar),
-with a live `tinty info` color preview on the right. Enter inserts the selected
-ID; Escape leaves the command unchanged. Tab retains Tinty's full native list,
-including Base24 and Tinted8. The ranked picker requires `jq`; without it,
-Shift+Tab retains standard fzf completion. Rankings refresh at most daily and
-use the last cached values offline. Outside `apply` and `info`, Shift+Tab retains
-Fish completion. Run `tinty sync` first to download the catalog. `tinty gallery`
+Tab. Shift+Tab opens a Base16 fzf list ordered by GitHub project Stars (Radar),
+then grouped by theme family within each rank. Candidates show
+`family / variant` without repeating the full scheme ID, so searching a family
+finds all of its variants. A live `tinty info` color preview appears on the right.
+Enter inserts the selected ID; Escape leaves the command
+unchanged. Tab retains Tinty's full native list, including Base24 and Tinted8.
+The ranked picker requires `jq`; without it, Shift+Tab retains standard fzf
+completion. Rankings refresh at most daily and use the last cached values
+offline. Outside `apply` and `info`, Shift+Tab retains Fish completion.
+Run `tinty sync` first to download the catalog. `tinty gallery`
 opens a browser gallery for preview and application; it takes no scheme argument.
 
 The managed configuration is
