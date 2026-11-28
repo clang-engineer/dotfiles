@@ -21,7 +21,7 @@ function __tinty_scheme_widget
         set -l family_row (printf '%s\n' $families | fzf --no-multi --no-sort --layout=reverse \
             --border --height=85% --prompt='Family> ' --delimiter '\t' --with-nth 4 $focus_args \
             --header='Stars ↓ · variant count · Enter: choose family' \
-            --preview='printf "Scheme ID: %s\n\n" {2}; CLICOLOR_FORCE=1 tinty info {2}' \
+            --preview='printf "Repository: %s\nCreated: %s\nLast push: %s\nScheme ID: %s\n\n" {6} {7} {8} {2}; CLICOLOR_FORCE=1 tinty info {2}' \
             --preview-window='right,60%,wrap')
         if test $status -ne 0; or test -z "$family_row"
             break

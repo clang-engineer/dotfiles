@@ -16,8 +16,8 @@ fi
 EOF
 chmod +x "$tmp/bin/tinty"
 cache="$XDG_CACHE_HOME/tinted-theming/tinty"
-printf '%s\n' '{"items":[]}' > "$cache/radar-ranks.json"
-printf '%s\n' '{"version":1,"families":{"fixture":{"stars":1234},"middle":{"stars":1234}},"schemes":{"base16-fixture":"fixture","base24-fixture":"fixture","base16-z-fixture":"fixture","base16-middle":"middle"},"groups":{"base16-fixture":"fixture","base24-fixture":"fixture","base16-z-fixture":"fixture","base16-middle":"middle","base16-other-dark":"other","base16-other-light":"other","base24-other":"other"},"labels":{"fixture":"Fixture","middle":"Middle","other":"Other"}}' > "$cache/theme-families.json"
+printf '%s\n' '{"items":[{"id":"owner/fixture","stars":1234,"createdAt":"2020-02-03T12:00:00Z","pushedAt":"2025-06-07T08:00:00Z"}]}' > "$cache/radar-ranks.json"
+printf '%s\n' '{"version":1,"families":{"fixture":{"stars":1234,"representative":"owner/fixture"},"middle":{"stars":1234,"representative":"owner/middle"}},"schemes":{"base16-fixture":"fixture","base24-fixture":"fixture","base16-z-fixture":"fixture","base16-middle":"middle"},"groups":{"base16-fixture":"fixture","base24-fixture":"fixture","base16-z-fixture":"fixture","base16-middle":"middle","base16-other-dark":"other","base16-other-light":"other","base24-other":"other"},"labels":{"fixture":"Fixture","middle":"Middle","other":"Other"}}' > "$cache/theme-families.json"
 printf '%s\n' '{"themes":[{"schemes":["fixture"]}]}' > "$XDG_CONFIG_HOME/tinted-theming/tinty/hooks/tmux/native-themes.json"
 src="$root/chezmoi/dot_config/fish/functions/__tinty_ranked_schemes.fish"
 fish -n "$src"
@@ -28,6 +28,8 @@ test "$(grep -c '^V	' "$tmp/result")" = 7
 grep '^F	base16-fixture' "$tmp/result" | grep -F '1,234' | grep -F 'Fixture  (2 variants · 3 schemes)'
 grep '^F	base16-middle' "$tmp/result" | grep -F 'Middle  (1 variant · 1 scheme)'
 grep '^F	base16-other' "$tmp/result" | grep -F 'Other  (3 variants · 3 schemes)' | grep -F ' - '
+grep '^F	base16-fixture' "$tmp/result" | awk -F '	' '$6 == "owner/fixture" && $7 == "2020-02-03" && $8 == "2025-06-07" { found=1 } END { exit !found }'
+grep '^F	base16-middle' "$tmp/result" | awk -F '	' '$6 == "owner/middle" && $7 == "-" && $8 == "-" { found=1 } END { exit !found }'
 grep '^V	base16-fixture' "$tmp/result" | grep -F '16      default'
 grep '^V	base24-fixture' "$tmp/result" | grep -F '24  󰖨   default'
 grep '^V	base16-other-light' "$tmp/result" | grep -F '16  󰖨    '

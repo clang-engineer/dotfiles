@@ -25,27 +25,31 @@ function __tinty_ranked_schemes
     __tinty_refresh_rank_cache "$cache" https://clang-engineer.github.io/data/rankings.json \
         '.categories[] | select(.id == "developer-color-themes" and (.items | type == "array"))'
 
-    set -l stars '{}'
+    set -l ranks '{"stars":{},"repos":{}}'
     if test -f "$cache"
-        # Join families by name; same-name repositories use the highest Stars.
-        set stars (jq -c '
-            [.items[] | select((.id | type) == "string" and (.stars | type) == "number")
+        # Join legacy ranks by name; keep repo dates for the family preview.
+        set ranks (jq -c '
+            .items as $items
+            | {stars: ([$items[] | select((.id | type) == "string" and (.stars | type) == "number")
                 | {key: (.id | split("/")[-1] | ascii_downcase
                     | sub("[.](nvim|vim)$"; "") | sub("-theme$"; "")
                     | gsub("[^a-z0-9]"; "")), value: .stars}]
-            | sort_by(.key) | group_by(.key) | map(max_by(.value)) | from_entries
+                | sort_by(.key) | group_by(.key) | map(max_by(.value)) | from_entries),
+               repos: ([$items[] | select((.id | type) == "string")
+                   | {key: .id, value: {createdAt: .createdAt, pushedAt: .pushedAt}}]
+                   | from_entries)}
         ' "$cache" 2>/dev/null)
-        or set stars '{}'
+        or set ranks '{"stars":{},"repos":{}}'
     end
 
     # Prefer centrally generated family matches; retain legacy ranks when unavailable.
     set -l family_cache "$cache_home/tinted-theming/tinty/theme-families.json"
     __tinty_refresh_rank_cache "$family_cache" https://clang-engineer.github.io/data/theme-families.json \
         'select(.version == 1 and (.families | type == "object") and (.schemes | type == "object"))'
-    set -l families '{"schemes":{},"groups":{},"labels":{},"stars":{}}'
+    set -l families '{"schemes":{},"groups":{},"labels":{},"stars":{},"representatives":{}}'
     if test -f "$family_cache"
-        set families (jq -c '{schemes: .schemes, groups: (.groups // {}), labels: (.labels // {}), stars: (.families | with_entries(.value = .value.stars))}' "$family_cache" 2>/dev/null)
-        or set families '{"schemes":{},"groups":{},"labels":{},"stars":{}}'
+        set families (jq -c '{schemes: .schemes, groups: (.groups // {}), labels: (.labels // {}), stars: (.families | with_entries(.value = .value.stars)), representatives: (.families | with_entries(.value = .value.representative))}' "$family_cache" 2>/dev/null)
+        or set families '{"schemes":{},"groups":{},"labels":{},"stars":{},"representatives":{}}'
     end
 
     set -l config_home "$HOME/.config"
@@ -61,7 +65,7 @@ function __tinty_ranked_schemes
 
     # The JSON ID can omit a variant suffix present in the applyable plain list.
     set -l ids (command tinty list | jq -Rsc 'split("\n") | map(select(length > 0))')
-    command tinty list --json | jq -r --argjson ids "$ids" --argjson stars "$stars" --argjson families "$families" --argjson native "$native" '
+    command tinty list --json | jq -r --argjson ids "$ids" --argjson ranks "$ranks" --argjson families "$families" --argjson native "$native" '
         def leftpad($width): (" " * ([$width - length, 0] | max)) + .;
         def commas:
             tostring | split("") as $digits
@@ -76,11 +80,11 @@ function __tinty_ranked_schemes
             | ($slug | split("-")) as $words
             | [range(1; ($words | length) + 1) as $n
                 | {key: ($words[:$n] | join("")), next: ($words[$n] // "")}
-                | select($stars[.key] != null)]
+                | select($ranks.stars[.key] != null)]
             | .[-1] // null
-            | if . == null or ($stars[.next] != null)
+            | if . == null or ($ranks.stars[.next] != null)
                 then {family: $slug, stars: 0}
-                else {family: .key, stars: $stars[.key]} end;
+                else {family: .key, stars: $ranks.stars[.key]} end;
         def variant_name:
             (.id | sub("^base(16|24)-"; "")) as $slug
             | .family as $family
@@ -113,7 +117,9 @@ function __tinty_ranked_schemes
         | ($group.rows | length) as $count
         | ([$group.rows[].id | sub("^base(16|24)-"; "")] | unique | length) as $variants
         | ($families.labels[$group.family] // $group.family) as $label
-        | "F\t\($group.rows[0].id)\t\($group.family)\t\($group.stars | stars_label)  \($label)  (\($variants) variant\(if $variants == 1 then "" else "s" end) · \($count) scheme\(if $count == 1 then "" else "s" end))\t\($count)",
+        | ($families.representatives[$group.family] // "-") as $repo
+        | ($ranks.repos[$repo] // {}) as $activity
+        | "F\t\($group.rows[0].id)\t\($group.family)\t\($group.stars | stars_label)  \($label)  (\($variants) variant\(if $variants == 1 then "" else "s" end) · \($count) scheme\(if $count == 1 then "" else "s" end))\t\($count)\t\($repo)\t\(if ($activity.createdAt | type) == "string" then $activity.createdAt[:10] else "-" end)\t\(if ($activity.pushedAt | type) == "string" then $activity.pushedAt[:10] else "-" end)",
           ($group.rows[] | . as $row
             | (.id | sub("^base(16|24)-"; "")) as $slug
             | "V\t\(.id)\t\(.family)\t\(.system | sub("^base"; ""))  \(if .variant == "light" then "󰖨" else " " end) \(if ($native | index($slug)) != null then "" else " " end)  \(variant_name)")

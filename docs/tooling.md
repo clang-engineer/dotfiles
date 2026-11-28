@@ -331,7 +331,10 @@ for every light variant (including names containing “light”), and a ``
 icon for exact native tmux layout matches. Other schemes still receive Tinty
 tmux colors.
 Both screens show the selected full Scheme ID above the `tinty info` color
-preview; search the family first, then its variants. In the variant list,
+preview; search the family first, then its variants. The family preview also
+shows the Radar representative repository's creation and last push dates when
+cached. These are repository events, not first/last commit dates; missing Radar
+metadata is shown as `-`. In the variant list,
 Backspace deletes search text or returns to the family list when the query
 is empty. Enter inserts the exact applicable ID; Escape leaves the command
 unchanged. Unmatched families remain selectable without an invented Star
