@@ -329,9 +329,11 @@ The variant list repeats the family's representative Stars beside each Scheme,
 not a separate score for each variant; rows also show light/dark, palette
 system, and native tmux ports.
 Both screens preview `tinty info` colors; search the family first, then
-its variants. Enter inserts the exact applicable ID; Escape leaves the
-command unchanged. Unmatched families remain selectable without an invented
-Star ranking. Tab retains Tinty's native list, including Tinted8. The picker
+its variants. In the variant list, Backspace deletes search text or, when
+the search is empty, returns to the family list. Enter inserts the exact
+applicable ID; Escape leaves the command unchanged. Unmatched families
+remain selectable without an invented Star ranking. Tab retains Tinty's
+native list, including Tinted8. The picker
 requires `jq`; without it Shift+Tab retains standard fzf completion. Rankings
 and family metadata refresh at most daily and use cached values offline;
 older family metadata falls back to the legacy ranking. Outside `apply` and
