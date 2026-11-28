@@ -142,6 +142,8 @@ Fish has built-in suggestions and syntax highlighting; it does not load zsh
 plugins. Shell histories are separate; Atuin retains its own shared history.
 
 On macOS, the Brewfile installs fastfetch for manual use (`fastfetch`).
+Fish uses its built-in greeting; zsh prints a matching two-line greeting on
+interactive startup. Fastfetch does not run automatically in either shell.
 
 Run `tinty sync` once to download schemes. In Fish, type `tinty apply ` and press
 Tab to complete a scheme ID. With `tinty`, `fzf`, and `jq` installed, Shift+Tab
