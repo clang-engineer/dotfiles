@@ -141,6 +141,8 @@ integration provides fzf completion on Shift+Tab for all commands.
 Fish has built-in suggestions and syntax highlighting; it does not load zsh
 plugins. Shell histories are separate; Atuin retains its own shared history.
 
+On macOS, the Brewfile installs fastfetch for manual use (`fastfetch`).
+
 Run `tinty sync` once to download schemes. In Fish, type `tinty apply ` and press
 Tab to complete a scheme ID. With `tinty`, `fzf`, and `jq` installed, Shift+Tab
 opens a ranked Base16 picker for `tinty apply` and `tinty info`; elsewhere it
