@@ -114,12 +114,11 @@ function __tinty_ranked_schemes
                stars: ([.[].stars] | max)})
         | sort_by(-.stars, .family)[]
         | . as $group
-        | ($group.rows | length) as $count
         | ([$group.rows[].id | sub("^base(16|24)-"; "")] | unique | length) as $variants
         | ($families.labels[$group.family] // $group.family) as $label
         | ($families.representatives[$group.family] // "-") as $repo
         | ($ranks.repos[$repo] // {}) as $activity
-        | "F\t\($group.rows[0].id)\t\($group.family)\t\($group.stars | stars_label)  \($label)  (\($variants) variant\(if $variants == 1 then "" else "s" end) · \($count) scheme\(if $count == 1 then "" else "s" end))\t\($count)\t\($repo)\t\(if ($activity.createdAt | type) == "string" then $activity.createdAt[:10] else "-" end)\t\(if ($activity.pushedAt | type) == "string" then $activity.pushedAt[:10] else "-" end)",
+        | "F\t\($group.rows[0].id)\t\($group.family)\t\($group.stars | stars_label)  \($label)  (\($variants) variant\(if $variants == 1 then "" else "s" end))\t\($repo)\t\(if ($activity.createdAt | type) == "string" then $activity.createdAt[:10] else "-" end)\t\(if ($activity.pushedAt | type) == "string" then $activity.pushedAt[:10] else "-" end)\t\($label)",
           ($group.rows[] | . as $row
             | (.id | sub("^base(16|24)-"; "")) as $slug
             | "V\t\(.id)\t\(.family)\t\(.system | sub("^base"; ""))  \(if .variant == "light" then "󰖨" else " " end) \(if ($native | index($slug)) != null then "" else " " end)  \(variant_name)")
