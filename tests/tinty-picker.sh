@@ -28,9 +28,9 @@ test "$(grep -c '^V	' "$tmp/result")" = 7
 grep '^F	base16-fixture' "$tmp/result" | grep -F '1,234' | grep -F 'Fixture  (2 variants · 3 schemes)'
 grep '^F	base16-middle' "$tmp/result" | grep -F 'Middle  (1 variant · 1 scheme)'
 grep '^F	base16-other' "$tmp/result" | grep -F 'Other  (3 variants · 3 schemes)' | grep -F ' - '
-grep '^V	base16-fixture' "$tmp/result" | grep -F '[16]' | grep -F '[dark]' | grep -F '[TMUX]'
-grep '^V	base24-fixture' "$tmp/result" | grep -F '[24]' | grep -F '[light]' | grep -F '[TMUX]'
-grep '^V	base16-other-light' "$tmp/result" | grep -F '[light]'
+grep '^V	base16-fixture' "$tmp/result" | grep -F '1,234' | grep -F '[16]' | grep -F '[dark]' | grep -F '[TMUX]'
+grep '^V	base24-fixture' "$tmp/result" | grep -F '1,234' | grep -F '[24]' | grep -F '[light]' | grep -F '[TMUX]'
+grep '^V	base16-other-light' "$tmp/result" | grep -F ' - ' | grep -F '[light]'
 grep '^V	base16-z-fixture' "$tmp/result" | grep -F 'z-fixture'
 if grep '^V	base16-other' "$tmp/result" | grep -F '[TMUX]'; then exit 1; fi
 test "$(awk -F '	' '$1=="F" {print $3}' "$tmp/result")" = "$(printf '%s\n' fixture middle other)"
@@ -38,10 +38,10 @@ cat > "$tmp/bin/fzf" <<'EOF'
 #!/bin/sh
 printf '%s\n' "$*" >> "$FZF_CALLS"
 case "$*" in
-  *Family*) awk -F '\t' -v family="${FZF_FAMILY:-fixture}" '$1 == "F" && $3 == family { print; exit }' ;;
   *Variant*)
     if [ "${FZF_CANCEL_VARIANT:-0}" = 1 ]; then exit 130; fi
     awk -F '\t' -v id="${FZF_SCHEME:-base24-fixture}" '$1 == "V" && $2 == id { print; exit }' ;;
+  *Family*) awk -F '\t' -v family="${FZF_FAMILY:-fixture}" '$1 == "F" && $3 == family { print; exit }' ;;
   *) exit 1 ;;
 esac
 EOF
