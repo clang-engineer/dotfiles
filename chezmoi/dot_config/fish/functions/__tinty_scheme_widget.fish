@@ -27,7 +27,7 @@ function __tinty_scheme_widget
             set -l selection (printf '%s\n' $rows | awk -F '\t' -v family="$fields[3]" '$1 == "V" && $3 == family' \
                 | fzf --no-multi --no-sort --layout=reverse --with-shell='sh -c' \
                     --border --height=85% --prompt='Variant> ' --delimiter '\t' --with-nth 4 \
-                    --header="$fields[3] · Stars: family representative · Backspace (empty search): families" \
+                    --header="$fields[4] · Backspace: families" \
                     --bind 'backspace:transform:if [ -z "$FZF_QUERY" ]; then echo "print(__tinty_back__)+accept"; else echo backward-delete-char; fi' \
                     --preview='CLICOLOR_FORCE=1 tinty info {2}' \
                     --preview-window='right,60%,wrap')
