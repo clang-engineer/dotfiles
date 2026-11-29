@@ -10,5 +10,8 @@ set -gu status-bg
 set -gu status-fg
 source-file -qF "#{?XDG_CONFIG_HOME,#{XDG_CONFIG_HOME},#{HOME}/.config}/tinted-theming/tinty/generated/tmux.conf"
 source-file -qF "#{?XDG_CONFIG_HOME,#{XDG_CONFIG_HOME},#{HOME}/.config}/tinted-theming/tinty/generated/tmux-native.conf"
+# OMT rebinds root C-l to clear-screen on every reload. Reapply the installed
+# navigator after OMT so C-l keeps moving right, including after Tinty reloads.
+if-shell 'test -x "{{ .chezmoi.homeDir }}/.tmux/plugins/vim-tmux-navigator/vim-tmux-navigator.tmux"' 'run-shell "{{ .chezmoi.homeDir }}/.tmux/plugins/vim-tmux-navigator/vim-tmux-navigator.tmux"'
 bind r source-file "{{ .chezmoi.homeDir }}/.tmux.conf" \; display-message "Configuration reloaded"
 bind e new-window -n "#{TMUX_CONF_LOCAL}" sh -c '_E=${VISUAL:-${EDITOR:-vim}}; case "$_E" in *vim*) $_E -c ":set syntax=tmux" "$TMUX_CONF_LOCAL";; *) $_E "$TMUX_CONF_LOCAL";; esac && "$TMUX_PROGRAM" ${TMUX_SOCKET:+-S "$TMUX_SOCKET"} source "$HOME/.tmux.conf" \; display "Configuration reloaded"'
