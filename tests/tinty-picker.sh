@@ -15,16 +15,16 @@ case "$1" in
     printf '%s\n' "${TINTY_CURRENT-base24-fixture}" ;;
   list)
     if [ "${2:-}" = --json ]; then
-      printf '%s\n' '[{"id":"base16-fixture","system":"base16","variant":"dark"},{"id":"base24-fixture","system":"base24","variant":"light"},{"id":"base16-middle","system":"base16","variant":"light"},{"id":"base16-z-fixture","system":"base16","variant":"dark"},{"id":"base16-other","system":"base16","variant":"dark"},{"id":"base24-other","system":"base24","variant":"dark"}]'
+      printf '%s\n' '[{"id":"base16-fixture","system":"base16","variant":"dark"},{"id":"base24-fixture","system":"base24","variant":"light"},{"id":"tinted8-fixture","system":"tinted8","variant":"dark"},{"id":"future-fixture","system":"future","variant":"dark"},{"id":"base16-middle","system":"base16","variant":"light"},{"id":"base16-z-fixture","system":"base16","variant":"dark"},{"id":"base16-other","system":"base16","variant":"dark"},{"id":"base24-other","system":"base24","variant":"dark"}]'
     else
-      printf '%s\n' base16-fixture base24-fixture base16-middle base16-z-fixture base16-other-dark base16-other-light base24-other
+      printf '%s\n' base16-fixture base24-fixture tinted8-fixture future-fixture base16-middle base16-z-fixture base16-other-dark base16-other-light base24-other
     fi ;;
 esac
 EOF
 chmod +x "$tmp/bin/tinty"
 cache="$XDG_CACHE_HOME/tinted-theming/tinty"
 printf '%s\n' '{"items":[{"id":"owner/fixture","stars":1234,"createdAt":"2020-02-03T12:00:00Z","pushedAt":"2025-06-07T08:00:00Z"}]}' > "$cache/radar-ranks.json"
-printf '%s\n' '{"version":1,"families":{"fixture":{"stars":1234,"representative":"owner/fixture"},"middle":{"stars":1234,"representative":"owner/middle"}},"schemes":{"base16-fixture":"fixture","base24-fixture":"fixture","base16-z-fixture":"fixture","base16-middle":"middle"},"groups":{"base16-fixture":"fixture","base24-fixture":"fixture","base16-z-fixture":"fixture","base16-middle":"middle","base16-other-dark":"other","base16-other-light":"other","base24-other":"other"},"labels":{"fixture":"Fixture","middle":"Middle","other":"Other"}}' > "$cache/theme-families.json"
+printf '%s\n' '{"version":1,"families":{"fixture":{"stars":1234,"representative":"owner/fixture"},"middle":{"stars":1234,"representative":"owner/middle"}},"schemes":{"base16-fixture":"fixture","base24-fixture":"fixture","tinted8-fixture":"fixture","future-fixture":"fixture","base16-z-fixture":"fixture","base16-middle":"middle"},"groups":{"base16-fixture":"fixture","base24-fixture":"fixture","base16-z-fixture":"fixture","base16-middle":"middle","base16-other-dark":"other","base16-other-light":"other","base24-other":"other"},"labels":{"fixture":"Fixture","middle":"Middle","other":"Other"}}' > "$cache/theme-families.json"
 printf '%s\n' '{"themes":[{"schemes":["fixture"]}]}' > "$XDG_CONFIG_HOME/tinted-theming/tinty/hooks/tmux/native-themes.json"
 src="$root/chezmoi/dot_config/fish/functions/__tinty_ranked_schemes.fish"
 fish -n "$src"
@@ -34,7 +34,7 @@ test "$(grep -c '^F	' "$tmp/result")" = 3
 test "$(grep -c '^V	' "$tmp/result")" = 7
 grep '^F	base16-fixture' "$tmp/result" | grep -F '1,234' | grep -F 'Fixture  (2 variants)'
 grep '^F	base16-middle' "$tmp/result" | grep -F 'Middle  (1 variant)'
-grep '^F	base16-other' "$tmp/result" | grep -F 'Other  (3 variants)' | grep -F ' - '
+grep '^F	base24-other' "$tmp/result" | grep -F 'Other  (3 variants)' | grep -F ' - '
 grep '^F	base16-fixture' "$tmp/result" | awk -F '	' '$5 == "owner/fixture" && $6 == "2020-02-03" && $7 == "2025-06-07" { found=1 } END { exit !found }'
 grep '^F	base16-fixture' "$tmp/result" | awk -F '	' '$8 == "Fixture" { found=1 } END { exit !found }'
 grep '^F	base16-middle' "$tmp/result" | awk -F '	' '$5 == "owner/middle" && $6 == "-" && $7 == "-" { found=1 } END { exit !found }'
@@ -45,6 +45,8 @@ grep '^V	base16-z-fixture' "$tmp/result" | grep -F '16       z-fixture'
 if grep '^V	base16-fixture' "$tmp/result" | grep -F '󰖨'; then exit 1; fi
 if grep '^V	base16-other' "$tmp/result" | grep -F ''; then exit 1; fi
 test "$(awk -F '	' '$1=="F" {print $3}' "$tmp/result")" = "$(printf '%s\n' fixture middle other)"
+test "$(awk -F '\t' '$1=="V" && $3=="fixture" {print $2}' "$tmp/result")" = "$(printf '%s\n' base16-fixture base24-fixture tinted8-fixture future-fixture base16-z-fixture)"
+grep '^V	tinted8-fixture' "$tmp/result" | grep -F 'T8'
 cat > "$tmp/bin/fzf" <<'EOF'
 #!/bin/sh
 printf 'CALL\n' >> "$FZF_CALLS"
