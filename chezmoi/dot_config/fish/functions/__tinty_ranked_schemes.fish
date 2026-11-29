@@ -15,7 +15,7 @@ function __tinty_refresh_rank_cache --argument-names cache url filter
     return 1
 end
 
-function __tinty_ranked_schemes
+function __tinty_ranked_schemes --argument-names current_id
     set -l cache_home "$HOME/.cache"
     if set -q XDG_CACHE_HOME; and test -n "$XDG_CACHE_HOME"
         set cache_home "$XDG_CACHE_HOME"
@@ -65,7 +65,7 @@ function __tinty_ranked_schemes
 
     # The JSON ID can omit a variant suffix present in the applyable plain list.
     set -l ids (command tinty list | jq -Rsc 'split("\n") | map(select(length > 0))')
-    command tinty list --json | jq -r --argjson ids "$ids" --argjson ranks "$ranks" --argjson families "$families" --argjson native "$native" '
+    command tinty list --json | jq -r --arg current "$current_id" --argjson ids "$ids" --argjson ranks "$ranks" --argjson families "$families" --argjson native "$native" '
         def leftpad($width): (" " * ([$width - length, 0] | max)) + .;
         def commas:
             tostring | split("") as $digits
@@ -121,9 +121,9 @@ function __tinty_ranked_schemes
         | ($families.labels[$group.family] // $group.family) as $label
         | ($families.representatives[$group.family] // "-") as $repo
         | ($ranks.repos[$repo] // {}) as $activity
-        | "F\t\($group.rows[0].id)\t\($group.family)\t\($group.stars | stars_label)  \($label)  (\($variants) variant\(if $variants == 1 then "" else "s" end))\t\($repo)\t\(if ($activity.createdAt | type) == "string" then $activity.createdAt[:10] else "-" end)\t\(if ($activity.pushedAt | type) == "string" then $activity.pushedAt[:10] else "-" end)\t\($label)",
+        | "F\t\($group.rows[0].id)\t\($group.family)\t\(if any($group.rows[]; .id == $current) then "* " else "  " end)\($group.stars | stars_label)  \($label)  (\($variants) variant\(if $variants == 1 then "" else "s" end))\t\($repo)\t\(if ($activity.createdAt | type) == "string" then $activity.createdAt[:10] else "-" end)\t\(if ($activity.pushedAt | type) == "string" then $activity.pushedAt[:10] else "-" end)\t\($label)",
           ($group.rows[] | . as $row
             | scheme_slug(.id; .system) as $slug
-            | "V\t\(.id)\t\(.family)\t\(.system | system_label)  \(if .variant == "light" then "󰖨" else " " end) \(if ($native | index($slug)) != null then "" else " " end)  \(variant_name)")
+            | "V\t\(.id)\t\(.family)\t\(if .id == $current then "* " else "  " end)\(.system | system_label)  \(if .variant == "light" then "󰖨" else " " end) \(if ($native | index($slug)) != null then "" else " " end)  \(variant_name)")
     '
 end

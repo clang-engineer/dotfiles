@@ -5,14 +5,14 @@ function __tinty_scheme_widget
         return
     end
 
-    set -l rows (__tinty_ranked_schemes)
+    set -l current_id (command tinty current 2>/dev/null)
+    set -l rows (__tinty_ranked_schemes "$current_id")
     if test (count $rows) -eq 0
         commandline -f repaint
         return
     end
 
     set -l families (printf '%s\n' $rows | awk -F '\t' '$1 == "F"')
-    set -l current_id (command tinty current 2>/dev/null)
     set -l current_label
     if test -n "$current_id"
         set current_label "Current: $current_id"

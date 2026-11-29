@@ -331,9 +331,11 @@ for every light variant (including names containing “light”), and a ``
 icon for exact native tmux layout matches. Other schemes still receive Tinty
 tmux colors.
 Both picker screens show the current family's display name and exact Scheme ID
-on the top border (no extra header row). If `tinty current` is not in the
-picker catalog, they show the ID alone; if no scheme is active, the label is
-omitted. The current scheme is read once when opening the picker.
+on the top border (no extra header row). A `*` marks the current family in the
+family list and the exact current scheme in its variant list. If `tinty current`
+is not in the picker catalog, the border shows the ID alone and no row is marked;
+if no scheme is active, the label is omitted. The current scheme is read once
+when opening the picker.
 Both screens show the selected full Scheme ID above the `tinty info` color
 preview; search the family first, then its variants. The family preview also
 shows the Radar representative repository's creation and last push dates when
