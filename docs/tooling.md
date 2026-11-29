@@ -364,7 +364,7 @@ Dracula/Catppuccin palettes; native tmux ports are the exception.
 | Application | Tinty integration |
 | --- | --- |
 | Ghostty | Native theme file; fonts and terminal behavior remain managed separately |
-| Neovim | `tinted-vim` themes from Tinty's synced repository; new Neovim sessions read Tinty's current scheme |
+| Neovim | `tinted-nvim` for Base16/Base24/Tinted8; Tinty copies the selected loader through its hook |
 | tmux | `tinted-tmux` colors plus theme-author statusbars where available; otherwise OMT layout with Tinty-driven ANSI colors |
 | fzf | Generated `fzf.opts` read by Bash/Zsh/Fish through `FZF_DEFAULT_OPTS_FILE` |
 | Yazi | Native `tinted-scheme` flavor; other theme settings, layout and keymaps are preserved |
@@ -373,9 +373,13 @@ Dracula/Catppuccin palettes; native tmux ports are the exception.
 
 After the first apply, open a new shell so the lazygit merge environment and
 `FZF_DEFAULT_OPTS_FILE` are refreshed. Later fzf/delta invocations read the new
-theme directly; reopen lazygit, Yazi, and Neovim. A new Neovim session reads
-Tinty's current scheme from its data directory and loads the matching `tinted-vim`
-colorscheme. Open sessions keep their existing theme.
+theme directly; reopen lazygit, Yazi, and Neovim. Tinty's Neovim hook copies
+the selected `tinted-nvim` loader to `colors/tinted-theming.vim`; the
+`tinted-nvim` plugin provides the palette and highlights for Base16, Base24,
+and Tinted8. Existing Neovim sessions keep their theme. Run `chezmoi apply`,
+`tinty sync`, and `nvim --headless "+Lazy sync" +qa` on a new machine before
+`tinty apply tinted8-catppuccin-latte`.
+
 Ghostty reloads automatically via SIGUSR2. For tmux, `tinty apply` resets the
 running server to OMT, then applies Tinty colors and any matching native
 statusbar. The same order runs on tmux startup/reload, so a previous statusbar
