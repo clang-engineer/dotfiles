@@ -1,6 +1,6 @@
 function __tinty_scheme_widget
     set -l input (commandline --current-process --cut-at-cursor)
-    if not string match --quiet --regex '^\s*tinty\s+(apply|info)\s+[a-zA-Z0-9-]*$' -- "$input"
+    if not string match --quiet --regex '^\s*tinty\s+apply\s+[a-zA-Z0-9-]*$' -- "$input"
         commandline -f complete-and-search
         return
     end
