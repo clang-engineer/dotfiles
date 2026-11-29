@@ -324,12 +324,13 @@ tinty current
 In Fish, `tinty apply ` and `tinty info ` complete available scheme IDs with
 Tab. Shift+Tab opens a family-first fzf picker ordered by the family's GitHub
 Stars (Radar), with a distinct variant count per family. Enter on any family
-opens its Base16/Base24 variant list, even when only one scheme is available.
-The variant list keeps the family's representative Stars in its header,
-not as a separate score for each Scheme. Each row shows 16/24, a `󰖨` icon
-for every light variant (including names containing “light”), and a ``
-icon for exact native tmux layout matches. Other schemes still receive Tinty
-tmux colors.
+opens its available variants (including Base16, Base24, and Tinted8), even when only one
+scheme is available. The variant list keeps the family's representative Stars
+in its header, not as a separate score for each scheme. Each row shows
+16/24/T8, a `󰖨` icon for every light variant (including names containing
+“light”), and a `` icon for exact native tmux layout matches. Other schemes
+still receive Tinty tmux colors.
+
 Both picker screens show the current family's display name and exact Scheme ID
 on the top border (no extra header row). A `*` marks the current family in the
 family list and the exact current scheme in its variant list. If `tinty current`

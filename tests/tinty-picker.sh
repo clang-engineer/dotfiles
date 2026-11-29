@@ -28,7 +28,7 @@ printf '%s\n' '{"version":1,"families":{"fixture":{"stars":1234,"representative"
 printf '%s\n' '{"themes":[{"schemes":["fixture"]}]}' > "$XDG_CONFIG_HOME/tinted-theming/tinty/hooks/tmux/native-themes.json"
 src="$root/chezmoi/dot_config/fish/functions/__tinty_ranked_schemes.fish"
 fish -n "$src"
-fish -c 'source $argv[1]; __tinty_ranked_schemes' "$src" > "$tmp/result"
+fish -c 'source $argv[1]; __tinty_ranked_schemes base24-fixture' "$src" > "$tmp/result"
 cat "$tmp/result"
 test "$(grep -c '^F	' "$tmp/result")" = 3
 test "$(grep -c '^V	' "$tmp/result")" = 9
@@ -37,9 +37,10 @@ grep '^F	base16-middle' "$tmp/result" | grep -F 'Middle  (1 variant)'
 grep '^F	base24-other' "$tmp/result" | grep -F 'Other  (3 variants)' | grep -F ' - '
 grep '^F	base16-fixture' "$tmp/result" | awk -F '	' '$5 == "owner/fixture" && $6 == "2020-02-03" && $7 == "2025-06-07" { found=1 } END { exit !found }'
 grep '^F	base16-fixture' "$tmp/result" | awk -F '	' '$8 == "Fixture" { found=1 } END { exit !found }'
+awk -F '	' '$1 == "F" && $4 ~ /^\* / { count++; if ($3 != "fixture") bad=1 } END { exit (bad || count != 1) }' "$tmp/result"
 grep '^F	base16-middle' "$tmp/result" | awk -F '	' '$5 == "owner/middle" && $6 == "-" && $7 == "-" { found=1 } END { exit !found }'
 grep '^V	base16-fixture' "$tmp/result" | grep -F '16      default'
-grep '^V	base24-fixture' "$tmp/result" | grep -F '24  󰖨   default'
+grep '^V	base24-fixture' "$tmp/result" | grep -F '* 24  󰖨   default'
 grep '^V	base16-other-light' "$tmp/result" | grep -F '16  󰖨    '
 grep '^V	base16-z-fixture' "$tmp/result" | grep -F '16       z-fixture'
 if grep '^V	base16-fixture' "$tmp/result" | grep -F '󰖨'; then exit 1; fi
@@ -47,6 +48,7 @@ if grep '^V	base16-other' "$tmp/result" | grep -F ''; then exit 1; fi
 test "$(awk -F '	' '$1=="F" {print $3}' "$tmp/result")" = "$(printf '%s\n' fixture middle other)"
 test "$(awk -F '\t' '$1=="V" && $3=="fixture" {print $2}' "$tmp/result")" = "$(printf '%s\n' base16-fixture base24-fixture tinted8-fixture future-fixture base16-z-fixture)"
 grep '^V	tinted8-fixture' "$tmp/result" | grep -F 'T8'
+awk -F '	' '$1 == "V" && $4 ~ /^\* / { count++; if ($2 != "base24-fixture") bad=1 } END { exit (bad || count != 1) }' "$tmp/result"
 cat > "$tmp/bin/fzf" <<'EOF'
 #!/bin/sh
 printf 'CALL\n' >> "$FZF_CALLS"
@@ -94,7 +96,7 @@ test "$(wc -l < "$FZF_CALLS" | tr -d ' ')" = 2
 grep -F -- '   1,234  Fixture  (2 variants) · Backspace: families' "$FZF_ARGS"
 test "$(grep -Fc -- '--border-label=Current: Fixture · base24-fixture' "$FZF_ARGS")" = 2
 if grep -F -- '--prompt=Family>' "$FZF_ARGS" | grep -q -- '--header='; then exit 1; fi
-grep -F -- '--header=   1,234  Fixture  (2 variants) · Backspace: families' "$FZF_ARGS" >/dev/null
+grep -F -- '--header=*    1,234  Fixture  (2 variants) · Backspace: families' "$FZF_ARGS" >/dev/null
 test "$(wc -l < "$TINTY_CURRENT_CALLS" | tr -d ' ')" = 1
 FZF_FAMILY=middle FZF_SCHEME=base16-middle run_widget > "$tmp/widget"
 grep -qx 'SELECTED:base16-middle' "$tmp/widget"

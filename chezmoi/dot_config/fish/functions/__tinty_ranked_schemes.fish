@@ -78,6 +78,8 @@ function __tinty_ranked_schemes --argument-names current_id
         def scheme_slug($id; $system): $id | ltrimstr($system + "-");
         def system_order: if . == "base16" then 0 elif . == "base24" then 1 elif . == "tinted8" then 2 else 3 end;
         def system_label: if . == "base16" then "16" elif . == "base24" then "24" elif . == "tinted8" then "T8" else . end;
+        def current_mark: if . then "* " else "  " end;
+        def date: if type == "string" then .[:10] else "-" end;
         def rank($id; $system):
             scheme_slug($id; $system) as $slug
             | ($slug | split("-")) as $words
@@ -121,9 +123,9 @@ function __tinty_ranked_schemes --argument-names current_id
         | ($families.labels[$group.family] // $group.family) as $label
         | ($families.representatives[$group.family] // "-") as $repo
         | ($ranks.repos[$repo] // {}) as $activity
-        | "F\t\($group.rows[0].id)\t\($group.family)\t\(if any($group.rows[]; .id == $current) then "* " else "  " end)\($group.stars | stars_label)  \($label)  (\($variants) variant\(if $variants == 1 then "" else "s" end))\t\($repo)\t\(if ($activity.createdAt | type) == "string" then $activity.createdAt[:10] else "-" end)\t\(if ($activity.pushedAt | type) == "string" then $activity.pushedAt[:10] else "-" end)\t\($label)",
-          ($group.rows[] | . as $row
+        | "F\t\($group.rows[0].id)\t\($group.family)\t\(any($group.rows[]; .id == $current) | current_mark)\($group.stars | stars_label)  \($label)  (\($variants) variant\(if $variants == 1 then "" else "s" end))\t\($repo)\t\($activity.createdAt | date)\t\($activity.pushedAt | date)\t\($label)",
+          ($group.rows[]
             | scheme_slug(.id; .system) as $slug
-            | "V\t\(.id)\t\(.family)\t\(if .id == $current then "* " else "  " end)\(.system | system_label)  \(if .variant == "light" then "󰖨" else " " end) \(if ($native | index($slug)) != null then "" else " " end)  \(variant_name)")
+            | "V\t\(.id)\t\(.family)\t\((.id == $current) | current_mark)\(.system | system_label)  \(if .variant == "light" then "󰖨" else " " end) \(if ($native | index($slug)) != null then "" else " " end)  \(variant_name)")
     '
 end
