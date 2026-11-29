@@ -75,8 +75,11 @@ function __tinty_ranked_schemes
                     then "," else "" end)]
             | join("");
         def stars_label: if . > 0 then " " + (. | commas | leftpad(7)) else "  " + ("-" | leftpad(7)) end;
-        def rank($id):
-            ($id | sub("^base(16|24)-"; "")) as $slug
+        def scheme_slug($id; $system): $id | ltrimstr($system + "-");
+        def system_order: if . == "base16" then 0 elif . == "base24" then 1 elif . == "tinted8" then 2 else 3 end;
+        def system_label: if . == "base16" then "16" elif . == "base24" then "24" elif . == "tinted8" then "T8" else . end;
+        def rank($id; $system):
+            scheme_slug($id; $system) as $slug
             | ($slug | split("-")) as $words
             | [range(1; ($words | length) + 1) as $n
                 | {key: ($words[:$n] | join("")), next: ($words[$n] // "")}
@@ -86,12 +89,12 @@ function __tinty_ranked_schemes
                 then {family: $slug, stars: 0}
                 else {family: .key, stars: $ranks.stars[.key]} end;
         def variant_name:
-            (.id | sub("^base(16|24)-"; "")) as $slug
+            scheme_slug(.id; .system) as $slug
             | .family as $family
             | if $slug == $family then "default"
               elif ($slug | startswith($family + "-")) then $slug[($family | length) + 1:]
               else (.name // $slug) end;
-        [.[] | select(.system == "base16" or .system == "base24") | . as $scheme
+        [.[] | select((.system | type) == "string" and (.system | length) > 0) | . as $scheme
             | ($scheme.id as $id
                 | ($id, $id + "-dark", $id + "-light",
                    (if ($id | endswith("-dark")) then ($id | sub("-dark$"; "")) else empty end)) as $candidate
@@ -102,7 +105,7 @@ function __tinty_ranked_schemes
                     else ($valid_id | split("-")[-1]) end)}
             | ($families.groups[$valid_id] // null) as $group
             | (if $group != null then {family: $group, stars: 0}
-               else rank($valid_id) end) as $legacy
+               else rank($valid_id; $scheme.system) end) as $legacy
             | $families.schemes[$valid_id] as $matched
             | ($group // $matched // $legacy.family) as $family
             | . + {id: $valid_id, family: $family,
@@ -110,17 +113,17 @@ function __tinty_ranked_schemes
                         elif $group != null then 0
                         else $legacy.stars end)}]
         | unique_by(.id) | group_by(.family)
-        | map({family: .[0].family, rows: (sort_by(.system, .id)),
+        | map({family: .[0].family, rows: (sort_by(scheme_slug(.id; .system), (.system | system_order), .system, .id)),
                stars: ([.[].stars] | max)})
         | sort_by(-.stars, .family)[]
         | . as $group
-        | ([$group.rows[].id | sub("^base(16|24)-"; "")] | unique | length) as $variants
+        | ([$group.rows[] | scheme_slug(.id; .system)] | unique | length) as $variants
         | ($families.labels[$group.family] // $group.family) as $label
         | ($families.representatives[$group.family] // "-") as $repo
         | ($ranks.repos[$repo] // {}) as $activity
         | "F\t\($group.rows[0].id)\t\($group.family)\t\($group.stars | stars_label)  \($label)  (\($variants) variant\(if $variants == 1 then "" else "s" end))\t\($repo)\t\(if ($activity.createdAt | type) == "string" then $activity.createdAt[:10] else "-" end)\t\(if ($activity.pushedAt | type) == "string" then $activity.pushedAt[:10] else "-" end)\t\($label)",
           ($group.rows[] | . as $row
             | (.id | sub("^base(16|24)-"; "")) as $slug
-            | "V\t\(.id)\t\(.family)\t\(.system | sub("^base"; ""))  \(if .variant == "light" then "󰖨" else " " end) \(if ($native | index($slug)) != null then "" else " " end)  \(variant_name)")
+            | "V\t\(.id)\t\(.family)\t\(.system | system_label)  \(if .variant == "light" then "󰖨" else " " end) \(if ($native | index($slug)) != null then "" else " " end)  \(variant_name)")
     '
 end
