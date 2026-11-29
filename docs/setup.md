@@ -382,7 +382,6 @@ else is a managed file; edit with `chezmoi edit --apply ~/.zshrc`.
 | `packages/` | package manifests — Brewfile (macOS/Linux), casks (macOS), Scoop (Windows) |
 | `scripts/` | tooling: key generation, workspace identity, and Windows installers |
 | `tools/harlequin-config/` | [Go Harlequin configuration generator](../tools/harlequin-config/README.md) — use native `harlequin -P` profile completion |
-| `vim/` | legacy Vim config snapshots (not linked; kept for reference) |
 
 ### SOPS public recipient
 
