@@ -50,20 +50,7 @@ function __tinty_scheme_widget
                 --border --height=85% --prompt='Variant> ' --delimiter '\t' --with-nth 4 $current_args \
                 --header="$variant_header" \
                 --bind 'backspace:transform:if [ -z "$FZF_QUERY" ]; then echo "print(__tinty_back__)+accept"; else echo backward-delete-char; fi' \
-                --preview='printf "Scheme ID: %s\\n\\n" {2}; python3 -c \'import pathlib, subprocess, sys
-try:
-    import tomllib
-    path = subprocess.check_output(["tinty", "config", "--config-path"], text=True, stderr=subprocess.DEVNULL).strip()
-    items = tomllib.loads(pathlib.Path(path).read_text()).get("items", [])
-    system = sys.argv[1].split("-", 1)[0]
-    print("Configured compatibility (not file availability):")
-    for item in items:
-        supported = system in item.get("supported-systems", ["base16"])
-        print(("  + " if supported else "  - ") + item["name"])
-    print()
-except (ImportError, OSError, ValueError, subprocess.SubprocessError, KeyError):
-    print("Compatibility unavailable")
-\' {2} 2>/dev/null || printf "Compatibility unavailable\\n"; CLICOLOR_FORCE=1 tinty info {2}' \
+                --preview='printf "Scheme ID: %s\\n\\n" {2}; python3 "${XDG_CONFIG_HOME:-$HOME/.config}/tinted-theming/tinty/hooks/preview-compatibility.py" {2} 2>/dev/null || printf "Compatibility unavailable\\n"; CLICOLOR_FORCE=1 tinty info {2}' \
                 --preview-window='right,60%,wrap')
         if test $status -ne 0; or test (count $selection) -eq 0
             break
