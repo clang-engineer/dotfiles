@@ -2,7 +2,6 @@
 
 A single LazyVim-based configuration. Plugins and settings are modularized under `nvim/lazy/lua/`.
 
-> Legacy Vim configurations are kept under `vim/` for reference only.
 
 ## Installation
 
