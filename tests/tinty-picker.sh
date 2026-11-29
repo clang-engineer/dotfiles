@@ -31,7 +31,7 @@ fish -n "$src"
 fish -c 'source $argv[1]; __tinty_ranked_schemes' "$src" > "$tmp/result"
 cat "$tmp/result"
 test "$(grep -c '^F	' "$tmp/result")" = 3
-test "$(grep -c '^V	' "$tmp/result")" = 7
+test "$(grep -c '^V	' "$tmp/result")" = 9
 grep '^F	base16-fixture' "$tmp/result" | grep -F '1,234' | grep -F 'Fixture  (2 variants)'
 grep '^F	base16-middle' "$tmp/result" | grep -F 'Middle  (1 variant)'
 grep '^F	base24-other' "$tmp/result" | grep -F 'Other  (3 variants)' | grep -F ' - '
