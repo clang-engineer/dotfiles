@@ -49,7 +49,7 @@ Windows support is scaffolded but not yet verified on a real machine. See [docs/
 
 ## Design
 
-Prefer built-in behavior, then official or widely adopted integrations, then minimal configuration. Write custom code only for a concrete need. Preserve upstream structure and keep historical Vim configurations for reference.
+Prefer built-in behavior, then official or widely adopted integrations, then minimal configuration. Write custom code only for a concrete need. Preserve upstream structure.
 
 ## Documentation
 
