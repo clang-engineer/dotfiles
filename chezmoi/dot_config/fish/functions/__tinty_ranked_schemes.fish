@@ -123,7 +123,7 @@ function __tinty_ranked_schemes
         | ($ranks.repos[$repo] // {}) as $activity
         | "F\t\($group.rows[0].id)\t\($group.family)\t\($group.stars | stars_label)  \($label)  (\($variants) variant\(if $variants == 1 then "" else "s" end))\t\($repo)\t\(if ($activity.createdAt | type) == "string" then $activity.createdAt[:10] else "-" end)\t\(if ($activity.pushedAt | type) == "string" then $activity.pushedAt[:10] else "-" end)\t\($label)",
           ($group.rows[] | . as $row
-            | (.id | sub("^base(16|24)-"; "")) as $slug
+            | scheme_slug(.id; .system) as $slug
             | "V\t\(.id)\t\(.family)\t\(.system | system_label)  \(if .variant == "light" then "󰖨" else " " end) \(if ($native | index($slug)) != null then "" else " " end)  \(variant_name)")
     '
 end
