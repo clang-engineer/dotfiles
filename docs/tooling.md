@@ -473,6 +473,10 @@ it returns to the family list focused on the family just selected.
 Inside tmux, Ctrl+H/J/K/L moves between panes even while a shell fzf picker is
 open. `@vim_navigator_pattern` excludes fzf from Vim detection; Vim/Neovim
 retain their integrated split navigation. Use arrow keys to navigate fzf results.
+The tmux wrapper reapplies vim-tmux-navigator after Oh My Tmux on each reload:
+Oh My Tmux's root Ctrl+L clear-screen binding would otherwise replace right
+navigation when Tinty reloads the config. If an existing session is still using
+the old binding, apply the chezmoi config and reload tmux (`prefix + r`).
 
 Startup logic stays explicit in each shell file: Homebrew/secrets loading, tool
 initialization, tmux, Zsh completion/plugins, Fish key bindings, and Git Bash's
