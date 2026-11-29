@@ -23,7 +23,7 @@ cp "$TINTY_THEME_FILE_PATH" "$tmp" && mv -f "$tmp" "$dir/tinted-theming.vim" || 
 name = "tinted-terminal"
 path = "https://github.com/tinted-theming/tinted-terminal"
 themes-dir = "themes/ghostty"
-supported-systems = ["base16", "base24"]
+supported-systems = ["base16", "base24", "tinted8"]
 hook = '''
 dir="${XDG_CONFIG_HOME:-$HOME/.config}/ghostty/themes"
 mkdir -p "$dir" || exit 1
@@ -39,7 +39,7 @@ fi
 name = "tinted-tmux"
 path = "https://github.com/tinted-theming/tinted-tmux"
 themes-dir = "colors"
-supported-systems = ["base16", "base24"]
+supported-systems = ["base16", "base24", "tinted8"]
 hook = '''
 "${XDG_CONFIG_HOME:-$HOME/.config}/tinted-theming/tinty/hooks/tmux/apply.sh"
 '''
@@ -48,7 +48,7 @@ hook = '''
 name = "tinted-fzf"
 path = "https://github.com/tinted-theming/tinted-fzf"
 themes-dir = "sh"
-supported-systems = ["base16", "base24"]
+supported-systems = ["base16", "base24", "tinted8"]
 hook = '''
 dir="${XDG_CONFIG_HOME:-$HOME/.config}/tinted-theming/tinty/generated"
 mkdir -p "$dir" || exit
