@@ -22,7 +22,8 @@ emit_run() {
   printf 'run-shell "%s"\n' "$(tmux_quote "$command")"
 }
 render_native() (
-  case "$TINTY_SCHEME_ID" in base16-*|base24-*) scheme=${TINTY_SCHEME_ID#base??-} ;; *) exit 0 ;; esac
+  scheme=${TINTY_SCHEME_ID#*-}
+  [ "$scheme" != "$TINTY_SCHEME_ID" ] || exit 0
   row=$(jq -c --arg scheme "$scheme" 'first(.themes[] | select(.schemes | index($scheme))) // empty' "$registry") || exit 1
   [ -n "$row" ] || exit 0
   field() { printf '%s' "$row" | jq -r "$1"; }
