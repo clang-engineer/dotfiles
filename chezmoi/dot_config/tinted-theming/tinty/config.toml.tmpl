@@ -56,7 +56,11 @@ mkdir -p "$dir" || exit
 FZF_DEFAULT_OPTS=
 . "$TINTY_THEME_FILE_PATH"
 tmp=$(mktemp "$dir/.fzf.opts.XXXXXX") || exit 1
-printf "%s\n" "$FZF_DEFAULT_OPTS" > "$tmp" && mv -f "$tmp" "$dir/fzf.opts" || { rm -f "$tmp"; exit 1; }
+# Upstream Tinted8 templates may use bare "#" for missing colors.
+# Replace missing colors with -1 (terminal default) without touching hex colors.
+for option in $FZF_DEFAULT_OPTS; do
+  printf "%s\n" "$option" | sed -e s/:#,/:-1,/g -e s/:#$/:-1/g
+done > "$tmp" && mv -f "$tmp" "$dir/fzf.opts" || { rm -f "$tmp"; exit 1; }
 '''
 
 [[items]]

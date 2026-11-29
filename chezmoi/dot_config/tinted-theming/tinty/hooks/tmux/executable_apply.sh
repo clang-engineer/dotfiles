@@ -11,7 +11,9 @@ native=
 trap 'rm -f "$palette" "$native"' EXIT
 trap 'exit 1' HUP INT TERM
 native=$(mktemp "$dir/tmux-native.conf.XXXXXX")
-cp "$TINTY_THEME_FILE_PATH" "$palette"
+# Upstream Tinted8 templates can render missing palette slots as "#".
+# Use tmux's default color for those slots instead of loading invalid styles.
+sed -E 's/(fg|bg)=#([,"])/\1=default\2/g; s/"#"/"default"/g' "$TINTY_THEME_FILE_PATH" > "$palette"
 
 # Escape a path for a tmux double-quoted argument.
 tmux_quote() { printf '%s' "$1" | sed 's/\\/\\\\/g; s/"/\\"/g; s/\$/\\$/g; s/`/\\`/g'; }

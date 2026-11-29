@@ -458,6 +458,10 @@ Tinty writes fzf's theme-only `fzf.opts` to
 `FZF_DEFAULT_OPTS_FILE`. Its color flags apply to plain fzf, Ctrl+T, and
 `rg.fzf`, without replacing picker key bindings, headers, previews, or layout.
 The file appears after the first `tinty apply`; until then fzf uses its defaults.
+Some upstream Tinted8 templates render absent palette colors as a bare `#`.
+The fzf hook replaces these with `-1` (terminal default), and the tmux hook
+uses `default`, so switching to a Tinted8 scheme does not leave either app
+with invalid colors.
 
 In Fish, Shift+Tab after `tinty apply ` or `tinty info ` opens the family → variant
 picker. In the variant list, Backspace deletes query text; with an empty query,
