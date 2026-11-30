@@ -323,7 +323,10 @@ tinty current
 `apply` selects their prebuilt app themes and runs the configured hooks.
 In Fish, `tinty apply ` and `tinty info ` complete available scheme IDs with
 Tab. Shift+Tab opens a family-first fzf picker ordered by the family's GitHub
-Stars (Radar), with a distinct variant count per family. Enter on any family
+Stars (Radar), with a distinct variant count per family. A fixed-width `T8`
+column between Stars and the family name means at least one Tinted8 scheme is
+available in the local Tinty catalog, not that every app integration supports
+it. Families without Tinted8 leave that column blank. Enter on any family
 opens its available variants (including Base16, Base24, and Tinted8), even when only one
 scheme is available. The variant list keeps the family's representative Stars
 in its header, not as a separate score for each scheme. Each row shows
@@ -343,7 +346,9 @@ shows the Radar representative repository's creation and last push dates when
 cached. These are repository events, not first/last commit dates; missing Radar
 metadata is shown as `-`. In the variant list,
 Backspace deletes search text or returns to the family list when the query
-is empty. Enter inserts the exact applicable ID; Escape leaves the command
+is empty, restoring the family search query and selected position within its
+filtered results. Variant search starts empty when entering a family.
+Enter inserts the exact applicable ID; Escape leaves the command
 unchanged. Unmatched families remain selectable without an invented Star
 ranking. Tab retains Tinty's native list, including Tinted8. The picker
 requires `jq`; without it Shift+Tab retains standard fzf completion. Rankings

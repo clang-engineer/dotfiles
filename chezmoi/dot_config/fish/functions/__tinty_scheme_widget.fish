@@ -37,19 +37,24 @@ function __tinty_scheme_widget
         set -a picker_args --border-label="$current_label" --border-label-pos=2
     end
     set -l family_position 0
+    set -l family_query ""
+    set -l family_accept 'transform:printf "print(%s)+accept" "$FZF_POS"'
     while true
         set -l focus_args
         if test "$family_position" -gt 0
             set focus_args --bind "load:pos($family_position)"
         end
-        set -l family_row (printf '%s\n' $families | fzf $picker_args $focus_args --prompt='Family> ' \
+        set -l family_selection (printf '%s\n' $families | fzf $picker_args $focus_args --prompt='Family> ' \
+            --with-shell='sh -c' --print-query --query="$family_query" \
+            --bind "enter:$family_accept" --bind "double-click:$family_accept" \
             --preview='printf "Repository: %s\nCreated: %s\nLast push: %s\nScheme ID: %s\n\n" {5} {6} {7} {2}; CLICOLOR_FORCE=1 tinty info {2}')
-        if test $status -ne 0; or test -z "$family_row"
+        if test $status -ne 0; or test (count $family_selection) -lt 3
             break
         end
 
-        set -l fields (string split \t -- "$family_row")
-        set family_position (contains --index -- "$family_row" $families)
+        set family_query "$family_selection[1]"
+        set family_position "$family_selection[2]"
+        set -l fields (string split \t -- "$family_selection[3]")
         set -l variant_header "$fields[4] · Backspace: families"
         set -l selection (printf '%s\n' $rows | awk -F '\t' -v family="$fields[3]" '$1 == "V" && $3 == family' \
             | fzf $picker_args --with-shell='sh -c' --prompt='Variant> ' --header="$variant_header" \
