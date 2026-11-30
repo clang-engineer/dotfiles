@@ -1,5 +1,6 @@
 # Official Tinted integrations; run tinty sync before the first tinty apply.
 default-scheme = "base16-dracula"
+hooks = ['"${XDG_CONFIG_HOME:-$HOME/.config}/tinted-theming/tinty/hooks/harlequin/apply.py"']
 
 # Indirect integrations: terminal palette inheritance (no hooks).
 # bat and OpenCode: native theme selection via chezmoi.

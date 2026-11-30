@@ -370,6 +370,7 @@ Dracula/Catppuccin palettes; native tmux ports are the exception.
 | Yazi | Native `tinted-scheme` flavor; other theme settings, layout and keymaps are preserved |
 | delta | Native theme written to `~/.config/delta/theme.gitconfig`, included by Git |
 | lazygit | Official theme merged after native config through `LG_CONFIG_FILE`; explicit user overrides win |
+| Harlequin | Matching installed native theme; otherwise `textual-light`/`textual-dark` according to the Tinty variant |
 
 After the first apply, open a new shell so the lazygit merge environment and
 `FZF_DEFAULT_OPTS_FILE` are refreshed. Later fzf/delta invocations read the new
@@ -379,6 +380,18 @@ the selected `tinted-nvim` loader to `colors/tinted-theming.vim`; the
 and Tinted8. Existing Neovim sessions keep their theme. Run `chezmoi apply`,
 `tinty sync`, and `nvim --headless "+Lazy sync" +qa` on a new machine before
 `tinty apply tinted8-catppuccin-latte`.
+
+Harlequin's global Tinty hook updates only `theme` in every existing profile
+of `$HARLEQUIN_CONFIG_PATH` (default: `~/.config/db/harlequin.toml`).
+It reads the installed Harlequin theme registry rather than maintaining a
+scheme-name mapping. For example, `tinted8-catppuccin-latte` selects the native
+`catppuccin-latte`; unmatched schemes select `textual-light` or `textual-dark`.
+This selects native colors, not Tinty's exact palette. Connections, keymaps,
+and TOML comments are preserved; the rewritten file is mode 0600.
+The hook uses Harlequin's own Python environment (Homebrew/uv/pipx layout).
+Without Harlequin or a profile file it does nothing: generate profiles first,
+then reapply the Tinty scheme. The profile generator preserves these selections;
+reapply after adding profiles, and restart Harlequin to see the new theme.
 
 Ghostty reloads automatically via SIGUSR2. For tmux, `tinty apply` resets the
 running server to OMT, then applies Tinty colors and any matching native
