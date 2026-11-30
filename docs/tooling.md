@@ -494,6 +494,16 @@ In Fish, Shift+Tab after `tinty apply ` or `tinty info ` opens the family → va
 picker. In the variant list, Backspace deletes query text; with an empty query,
 it returns to the family list focused on the family just selected.
 
+For `kill` in Fish, the second Shift+Tab (or Shift+Tab after opening completions
+with Tab) opens an fzf list of PID, TCP listening ports, and command name.
+Search any column; Enter inserts only the selected PID(s), and cancellation
+preserves the original input. Processes without a visible listener show `—`.
+One `lsof` query per opening groups all ports per PID and deduplicates IPv4/IPv6
+listeners. UDP sockets and outbound TCP connections are excluded. No privilege
+escalation is used, so other users' listeners may be invisible. This requires
+`lsof` (included with macOS; install it separately on Linux). Signal options
+and `%` job references retain Fish's normal completion candidates.
+
 Inside tmux, Ctrl+H/J/K/L moves between panes even while a shell fzf picker is
 open. `@vim_navigator_pattern` excludes fzf from Vim detection; Vim/Neovim
 retain their integrated split navigation. Use arrow keys to navigate fzf results.
