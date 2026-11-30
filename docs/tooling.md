@@ -381,6 +381,10 @@ and Tinted8. Existing Neovim sessions keep their theme. Run `chezmoi apply`,
 `tinty sync`, and `nvim --headless "+Lazy sync" +qa` on a new machine before
 `tinty apply tinted8-catppuccin-latte`.
 
+The dashboard ASCII art derives its colors from Neovim highlight groups on
+`ColorScheme` instead of using fixed hex colors; its bold and italic accents
+remain unchanged.
+
 Harlequin's global Tinty hook updates only `theme` in every existing profile
 of `$HARLEQUIN_CONFIG_PATH` (default: `~/.config/db/harlequin.toml`).
 It reads the installed Harlequin theme registry rather than maintaining a

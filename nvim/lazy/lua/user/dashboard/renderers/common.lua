@@ -8,12 +8,24 @@ M.hl = {
   signature = "DashboardArtSignature",
 }
 
+-- Copy theme colors rather than linking so the art keeps its bold/italic accents.
 local function set_palette()
-  vim.api.nvim_set_hl(0, M.hl.purple, { fg = "#bd5eff" })
-  vim.api.nvim_set_hl(0, M.hl.yellow, { fg = "#f1ff5e", bold = true })
-  vim.api.nvim_set_hl(0, M.hl.cyan, { fg = "#5ef1ff" })
-  vim.api.nvim_set_hl(0, M.hl.grey, { fg = "#9aa5b1" })
-  vim.api.nvim_set_hl(0, M.hl.signature, { fg = "#b8abd4", italic = true })
+  local sources = {
+    purple = "Keyword",
+    yellow = "Type",
+    cyan = "Function",
+    grey = "Comment",
+    signature = "Special",
+  }
+  for role, source in pairs(sources) do
+    local color = vim.api.nvim_get_hl(0, { name = source, link = false })
+    vim.api.nvim_set_hl(0, M.hl[role], {
+      fg = color.fg,
+      ctermfg = color.ctermfg,
+      bold = role == "yellow",
+      italic = role == "signature",
+    })
+  end
 end
 
 local palette_group = vim.api.nvim_create_augroup("dashboard_ascii_palette", { clear = true })
