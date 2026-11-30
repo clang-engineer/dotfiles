@@ -384,6 +384,10 @@ and Tinted8. Existing Neovim sessions keep their theme. Run `chezmoi apply`,
 `tinty sync`, and `nvim --headless "+Lazy sync" +qa` on a new machine before
 `tinty apply tinted8-catppuccin-latte`.
 
+Bufferline derives tab colors from the active theme. Its local configuration
+clears LazyVim's native Catppuccin overrides, whose name match also catches
+Tinted IDs such as `tinted8-catppuccin-latte` and otherwise applies dark tab colors.
+
 The dashboard ASCII art derives its colors from Neovim highlight groups on
 `ColorScheme` instead of using fixed hex colors; its bold and italic accents
 remain unchanged.

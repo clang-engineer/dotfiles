@@ -9,4 +9,12 @@ return {
     "LazyVim/LazyVim",
     opts = { colorscheme = "tinted-theming" },
   },
+  {
+    "akinsho/bufferline.nvim",
+    opts = function(_, opts)
+      -- LazyVim's Catppuccin name match also catches Tinted scheme IDs.
+      -- Let bufferline derive its colors from the active theme instead.
+      opts.highlights = {}
+    end,
+  },
 }
