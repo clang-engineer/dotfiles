@@ -428,6 +428,9 @@ Tomorrow (default/night/eighties), and the first-party Nightfox variants
 (Nightfox, Carbonfox, Dawnfox, Dayfox, Duskfox, Nordfox, Terafox).
 These trusted upstream tmux configs may execute shell code; Catppuccin is pinned
 to v2.3.2. Matching Base16 and Base24 IDs use the same native tmux port.
+Catppuccin's status modules are explicitly placed by `native-themes.json`:
+session on the left, application and metrics on the right. Session foregrounds
+resolve from the current palette when switching between dark flavors and Latte.
 Other schemes retain OMT's status layout, with Tinty colors from Ghostty and
 `tinted-tmux`. Native plugin palettes may differ from Tinted renditions in
 other apps.
