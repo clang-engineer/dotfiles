@@ -61,23 +61,23 @@ SEARCH='shopt -s extglob
         if [[ $rg_query != "$(cat "$RG_FZF_PREV" 2>/dev/null)" ]]; then
           printf "%s" "$rg_query" > "$RG_FZF_PREV"
           flags=
-          case "$prompt" in *"H:on"*) flags="--hidden";; esac
-          case "$prompt" in *"I:on"*) flags="$flags --no-ignore";; esac
+          case "$prompt" in *"hidden:on"*) flags="--hidden";; esac
+          case "$prompt" in *"ignored:on"*) flags="$flags --no-ignore";; esac
           printf "reload(rg %s --glob '!.git' --column --color=always --smart-case \"\$(cat \"\$RG_FZF_PREV\")\" || :)+" "$flags"
         fi
         printf "search:%s" "$fzf_query"'
 # Invalidate the cached rg query so a visibility change reloads unchanged input.
 # shellcheck disable=SC2016
 TOGGLE='prompt={fzf:prompt}
-        case "$prompt" in *"H:on"*) hidden=on;; *) hidden=off;; esac
-        case "$prompt" in *"I:on"*) ignored=on;; *) ignored=off;; esac
+        case "$prompt" in *"hidden:on"*) hidden=on;; *) hidden=off;; esac
+        case "$prompt" in *"ignored:on"*) ignored=on;; *) ignored=off;; esac
         if [[ $key == H ]]; then
           if [[ $hidden == on ]]; then hidden=off; else hidden=on; fi
         else
           if [[ $ignored == on ]]; then ignored=off; else ignored=on; fi
         fi
         printf " " > "$RG_FZF_PREV"
-        prompt="H:$hidden I:$ignored > "
+        prompt="hidden:$hidden ignored:$ignored > "
         printf "change-prompt[%s]+" "$prompt"'
 
 # Evaluated by fzf's Bash child when opening the selection.
@@ -91,18 +91,18 @@ OPENER='EDITOR=${EDITOR:-vim}
           "$EDITOR" {+1}
         fi'
 
-HEADER=$'RG QUERY / FZF QUERY\nenter insert  ·  shift-h hidden  ·  shift-i ignored  ·  ctrl-o open (no exit)  ·  alt-a/d (de)select  ·  ctrl-/ preview'
+HEADER=$'content query / result filter\nshift-h hidden · shift-i ignored · ctrl-o open · ctrl-/ preview'
 clipboard_bindings=()
 if [[ $(uname -s) == Darwin ]]; then
   clipboard_bindings=(
     --bind 'ctrl-y:execute-silent(realpath -- {1} | perl -pe chomp | pbcopy)+abort'
   )
-  HEADER+=$'\nctrl-y copy absolute'
+  HEADER+=' · ctrl-y copy'
 fi
 
 fzf --no-height --disabled --ansi --multi --print0 --query "${*:-}" \
   --with-shell 'bash -c' \
-  --prompt 'H:off I:off > ' \
+  --prompt 'hidden:off ignored:off > ' \
   --bind "start,change:transform:$SEARCH" \
   --bind "H:transform:key=H; $TOGGLE; $SEARCH" \
   --bind "I:transform:key=I; $TOGGLE; $SEARCH" \

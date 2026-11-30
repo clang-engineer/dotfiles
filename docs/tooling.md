@@ -484,7 +484,7 @@ token. Piped input bypasses this command.
 
 In both the Ctrl+T file picker and Ctrl+F / `rg.fzf` content picker, Shift-H
 toggles hidden files and Shift-I toggles ignored files independently. Both
-states start off. The prompt shows both states; each key reloads the list while
+states start off. The `hidden:off ignored:off >` prompt shows both states; each key reloads the list while
 retaining the current query (including `rg.fzf`'s result filter). `.git` stays
 excluded in every state. The Fish Ctrl+T widget retains its parsed search
 directory on reload. These bindings do not affect piped fzf input.
@@ -550,8 +550,11 @@ Bash, Zsh, and Fish Ctrl+T file pickers use `--no-height` to fill the current
 terminal pane, with a hidden-by-default right-side 50% `bat` preview with line numbers.
 Like `rg.fzf`, Ctrl+T uses the default bottom-input layout, a bordered multiline
 query/help header without bold/dim escape codes, and a border separating the preview.
-Picker help is in English; both pickers use a standalone query title, a single
-action-help row, and a macOS-only absolute-path copy hint.
+Picker help is in English and stays on two lines: `file query` for Ctrl+T or
+`content query / result filter` for Ctrl+F, followed by hidden/ignored toggles,
+open, and preview shortcuts. The macOS-only copy hint stays on that same action
+row. Enter/Tab and Ctrl+F's Alt+A/D selection shortcuts still work but are not
+listed in the compact header.
 Fish reconstructs the header with a startup action so its shell integration
 cannot flatten embedded newlines while collecting default options.
 Ctrl+/ toggles the preview on and off; Ctrl+Down shows it below at 40%, and

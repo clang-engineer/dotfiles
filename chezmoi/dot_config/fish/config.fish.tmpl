@@ -100,7 +100,7 @@ if command --query fzf
     if test -f "$config_home/tinted-theming/tinty/generated/fzf.opts"
         set -gx FZF_DEFAULT_OPTS_FILE "$config_home/tinted-theming/tinty/generated/fzf.opts"
     end
-{{ $header := printf "%s\n%s" .fzf.ctrlTHeader (get .fzf.ctrlTHeaderByOS .chezmoi.os | default "") | trim }}
+{{ $header := printf "%s%s" .fzf.ctrlTHeader (get .fzf.ctrlTHeaderByOS .chezmoi.os | default "") | trim }}
 {{ $headerAction := printf "start:transform-header:printf '%%b' %s" (printf "%q" $header) }}
 {{ $options := printf "%s %s %s %s --bind '%s'" .fzf.ctrlT .fzf.toggleHidden .fzf.toggleIgnored (get .fzf.ctrlTByOS .chezmoi.os | default "") ($headerAction | replace "'" "'\\''") | trim }}
     set -gx FZF_DEFAULT_COMMAND '{{ .fzf.fileCommand | replace "\\" "\\\\" | replace "'" "\\'" }} --strip-cwd-prefix'
