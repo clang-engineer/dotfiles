@@ -348,8 +348,11 @@ unchanged. Unmatched families remain selectable without an invented Star
 ranking. Tab retains Tinty's native list, including Tinted8. The picker
 requires `jq`; without it Shift+Tab retains standard fzf completion. Rankings
 and family metadata refresh at most daily and use cached values offline;
-older family metadata falls back to the legacy ranking. Outside `apply` and
-`info`, Shift+Tab retains Fish completion. Run `tinty sync` first to download
+older family metadata falls back to the legacy ranking. Outside the theme
+picker, Shift+Tab first opens Fish's searchable completion list. Pressing it
+again while that list is open cancels the temporary selection and opens fzf
+from the original input. This also works when Tab opened the Fish list.
+Keys inside fzf retain fzf's own behavior. Run `tinty sync` first to download
 the catalog. `tinty gallery` opens a browser gallery for preview and application;
 it takes no scheme argument.
 

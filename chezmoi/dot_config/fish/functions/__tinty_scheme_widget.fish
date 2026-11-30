@@ -1,6 +1,13 @@
 function __tinty_scheme_widget
+    set -e __tinty_fzf_pending
     set -l input (commandline --current-process --cut-at-cursor)
     if not string match --quiet --regex '^\s*tinty\s+apply\s+[a-zA-Z0-9-]*$' -- "$input"
+        if commandline --paging-mode
+            # The next binding command runs after this queued editor action.
+            set -g __tinty_fzf_pending 1
+            commandline -f cancel
+            return
+        end
         commandline -f complete-and-search
         return
     end
