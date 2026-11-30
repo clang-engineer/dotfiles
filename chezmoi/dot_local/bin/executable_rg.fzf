@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 
 # Adapted from https://github.com/junegunn/everything.fzf/blob/77edfb6e763281efb09d0d0aa925822ec64d7426/rg.fzf
-# Local changes: path insertion, editor/clipboard actions, and right-side preview bindings.
+# Local changes: path insertion, visibility toggles, editor/clipboard actions, and right-side preview bindings.
 #
 # MIT License
 #
@@ -41,9 +41,10 @@ trap 'exit 129' HUP
 RG_FZF_OUTPUT=$(mktemp) || exit
 printf ' ' >"$RG_FZF_PREV" # sentinel: leading space is impossible after trim, forces initial reload
 
-# Evaluated by fzf's Bash child, not while defining ACTION.
+# Evaluated by fzf's Bash child, not while defining SEARCH.
 # shellcheck disable=SC2016
-ACTION='bg-transform:shopt -s extglob
+SEARCH='shopt -s extglob
+        if [[ -z ${prompt:-} ]]; then prompt={fzf:prompt}; fi
         rg_query=" "{q}
         rg_query=${rg_query% / *}
         rg_query=${rg_query##+( )}
@@ -59,9 +60,26 @@ ACTION='bg-transform:shopt -s extglob
         fi
         if [[ $rg_query != "$(cat "$RG_FZF_PREV" 2>/dev/null)" ]]; then
           printf "%s" "$rg_query" > "$RG_FZF_PREV"
-          printf "reload(rg --hidden --glob '!.git' --column --color=always --smart-case \"\$(cat \"\$RG_FZF_PREV\")\" || :)+"
+          flags=
+          case "$prompt" in *"H:on"*) flags="--hidden";; esac
+          case "$prompt" in *"I:on"*) flags="$flags --no-ignore";; esac
+          printf "reload(rg %s --glob '!.git' --column --color=always --smart-case \"\$(cat \"\$RG_FZF_PREV\")\" || :)+" "$flags"
         fi
         printf "search:%s" "$fzf_query"'
+# Invalidate the cached rg query so a visibility change reloads unchanged input.
+# shellcheck disable=SC2016
+TOGGLE='prompt={fzf:prompt}
+        case "$prompt" in *"H:on"*) hidden=on;; *) hidden=off;; esac
+        case "$prompt" in *"I:on"*) ignored=on;; *) ignored=off;; esac
+        if [[ $key == H ]]; then
+          if [[ $hidden == on ]]; then hidden=off; else hidden=on; fi
+        else
+          if [[ $ignored == on ]]; then ignored=off; else ignored=on; fi
+        fi
+        printf " " > "$RG_FZF_PREV"
+        prompt="H:$hidden I:$ignored > "
+        printf "change-prompt[%s]+" "$prompt"'
+
 # Evaluated by fzf's Bash child when opening the selection.
 # shellcheck disable=SC2016
 OPENER='EDITOR=${EDITOR:-vim}
@@ -73,7 +91,7 @@ OPENER='EDITOR=${EDITOR:-vim}
           "$EDITOR" {+1}
         fi'
 
-HEADER=$'RG QUERY / FZF QUERY\nenter insert  ·  ctrl-o open (no exit)  ·  alt-a/d (de)select  ·  ctrl-/ preview'
+HEADER=$'RG QUERY / FZF QUERY\nenter insert  ·  shift-h hidden  ·  shift-i ignored  ·  ctrl-o open (no exit)  ·  alt-a/d (de)select  ·  ctrl-/ preview'
 clipboard_bindings=()
 if [[ $(uname -s) == Darwin ]]; then
   clipboard_bindings=(
@@ -84,7 +102,10 @@ fi
 
 fzf --no-height --disabled --ansi --multi --print0 --query "${*:-}" \
   --with-shell 'bash -c' \
-  --bind "start,change:$ACTION" \
+  --prompt 'H:off I:off > ' \
+  --bind "start,change:transform:$SEARCH" \
+  --bind "H:transform:key=H; $TOGGLE; $SEARCH" \
+  --bind "I:transform:key=I; $TOGGLE; $SEARCH" \
   --bind 'enter:accept' \
   --bind "ctrl-o:execute:$OPENER" \
   --bind 'alt-a:select-all,alt-d:deselect-all,ctrl-/:toggle-preview' \

@@ -482,11 +482,12 @@ directories are excluded and fd's default ignore rules (including `.gitignore`)
 still apply. Fish Ctrl+T also searches from the directory parsed from the current
 token. Piped input bypasses this command.
 
-In the Ctrl+T file picker, Shift-H toggles hidden files and Shift-I toggles
-ignored files independently. The prompt shows both states; each key reloads
-the list while retaining the current query. The Fish widget retains its parsed
-search directory on reload. These bindings do not affect piped fzf input or
-the separate `rg.fzf` content-search picker.
+In both the Ctrl+T file picker and Ctrl+F / `rg.fzf` content picker, Shift-H
+toggles hidden files and Shift-I toggles ignored files independently. Both
+states start off. The prompt shows both states; each key reloads the list while
+retaining the current query (including `rg.fzf`'s result filter). `.git` stays
+excluded in every state. The Fish Ctrl+T widget retains its parsed search
+directory on reload. These bindings do not affect piped fzf input.
 
 On macOS, Ctrl+Y copies the selected file's absolute path, shows confirmation
 on the fzf header border for two seconds, then restores its `FILES` label
@@ -571,8 +572,9 @@ Chezmoi installs `chezmoi/dot_local/bin/executable_rg.fzf` to `~/.local/bin/rg.f
 on macOS/Linux. The managed script is adapted from a
 [pinned upstream revision](https://github.com/junegunn/everything.fzf/blob/77edfb6e763281efb09d0d0aa925822ec64d7426/rg.fzf),
 with its license retained. It requires Bash, fzf, ripgrep, and bat.
-Content search includes hidden files and directories, excludes `.git`, and
-continues to respect ripgrep's default ignore rules, including `.gitignore`.
+Content search excludes hidden files and directories by default and respects
+ripgrep's default ignore rules, including `.gitignore`. Shift-H includes hidden
+files; Shift-I includes ignored files. `.git` remains excluded with either toggle.
 Type `pattern / filter` to search contents with rg and narrow the results with fzf
 (for example, `rg.fzf 'handleLogin / .ts:'`). Enter returns selected file paths,
 without line numbers or matched text; the Ctrl+F shell binding inserts them
