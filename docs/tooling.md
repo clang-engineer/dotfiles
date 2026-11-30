@@ -499,11 +499,26 @@ and platform-specific help. Each shell template renders these values before init
 there is no runtime config loader. Edit the YAML and run `chezmoi apply` to update
 the generated shell files.
 
-Zsh uses Homebrew's `fzf-tab` for general Tab completion, including command
-options, paths, and Harlequin profiles. It loads after `compinit` and fzf's shell
-integration, before autosuggestions and syntax highlighting. Ctrl+T remains the
-fzf file picker; Ctrl+R remains Atuin. After applying `~/.zshrc`, open a new Zsh
-session (`exec zsh`) to load the completion settings.
+Zsh keeps native completion on Tab and uses Homebrew's `fzf-tab` on Shift+Tab
+to search command options, paths, and Harlequin profiles. Shift+Tab replaces
+reverse completion; keys inside fzf retain fzf's own behavior. The plugin loads
+after `compinit` and fzf's shell integration, before autosuggestions and syntax
+highlighting. Ctrl+T remains the fzf file picker; Ctrl+R remains Atuin. After
+applying `~/.zshrc`, open a new Zsh session (`exec zsh`) to load the bindings.
+
+Bash 4.3+ loads `bash-completion` before fzf, then uses
+[`lincheney/fzf-tab-completion`](https://github.com/lincheney/fzf-tab-completion)
+for ordinary Tab selection. Chezmoi downloads only the Bash script to
+`~/.config/bash/fzf-bash-completion.sh`, pinned to commit
+`7014e0a7cd68fe3530e2f58c45740d17e98f05b8` with a SHA256 checksum.
+Command-specific candidates come from `bash-completion`; the fzf plugin does
+not generate them itself. Homebrew installs `bash-completion@2`. Without
+Homebrew, Bash also checks `/usr/share/bash-completion/bash_completion` and
+`/etc/bash_completion`. macOS additionally installs GNU awk/sed/grep and
+coreutils; the GNU coreutils PATH is scoped to the Tab widget, not the session.
+The plugin uses Bash scripts only, with no `LD_PRELOAD` integration.
+fzf's native `**` + Tab completion remains available. Open a new Bash session
+after applying the configuration.
 
 Tinty writes fzf's theme-only `fzf.opts` to
 `~/.config/tinted-theming/tinty/generated/`; Bash/Zsh/Fish read it through
@@ -566,15 +581,19 @@ On macOS, Ctrl+Y copies the focused file's absolute path via `realpath` and
 `pbcopy` without closing the Ctrl+T picker. There is no custom Alt+Y binding.
 The copy binding and its header are omitted on Linux and Windows.
 
-For interactive file-content search, press Ctrl+F in Zsh/Fish, or run
-`rg.fzf [QUERY]` from a project directory. In Zsh/Fish, Ctrl+F replaces Emacs
+For interactive file-content search, press Ctrl+F in Zsh/Fish or Bash 4+,
+or run `rg.fzf [QUERY]` from a project directory. Ctrl+F replaces Emacs
 forward-character editing when `rg.fzf` is installed; the right arrow remains
-available. Bash keeps its standard Ctrl+F cursor movement and has no custom
-content-picker insertion binding; `rg.fzf` remains available as a command.
+available. Bash inserts shell-escaped, NUL-delimited paths at the current
+Readline cursor and preserves the input to its right; cancellation preserves
+the existing input. It accounts for Bash 4's byte offsets versus Bash 5+'s
+character offsets. Older Bash retains its standard Ctrl+F movement.
 Chezmoi installs `chezmoi/dot_local/bin/executable_rg.fzf` to `~/.local/bin/rg.fzf`
 on macOS/Linux. The managed script is adapted from a
 [pinned upstream revision](https://github.com/junegunn/everything.fzf/blob/77edfb6e763281efb09d0d0aa925822ec64d7426/rg.fzf),
 with its license retained. It requires Bash, fzf, ripgrep, and bat.
+Use a recent fzf: the interactive bindings were verified with 0.75.0;
+Debian's 0.60 build rejected the existing `ctrl-down` preview binding.
 Content search excludes hidden files and directories by default and respects
 ripgrep's default ignore rules, including `.gitignore`. Shift-H includes hidden
 files; Shift-I includes ignored files. `.git` remains excluded with either toggle.

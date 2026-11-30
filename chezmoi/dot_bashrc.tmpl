@@ -88,6 +88,18 @@ if command -v mise >/dev/null 2>&1; then
     eval "$(mise activate bash)"
   fi
 fi
+# Load command-specific completions before fzf wraps the completion functions.
+if (( BASH_VERSINFO[0] > 4 || (BASH_VERSINFO[0] == 4 && BASH_VERSINFO[1] >= 3) )); then
+  for bash_completion in "${HOMEBREW_PREFIX:-}/etc/profile.d/bash_completion.sh" \
+    /usr/share/bash-completion/bash_completion /etc/bash_completion; do
+    if [ -r "$bash_completion" ]; then
+      source "$bash_completion"
+      break
+    fi
+  done
+  unset bash_completion
+fi
+
 if command -v fzf >/dev/null 2>&1; then
   fzf_theme="${XDG_CONFIG_HOME:-$HOME/.config}/tinted-theming/tinty/generated/fzf.opts"
   if [ -f "$fzf_theme" ]; then
@@ -101,6 +113,41 @@ if command -v fzf >/dev/null 2>&1; then
   export FZF_CTRL_T_OPTS='{{ $options | replace "'" "'\\''" }}'
   eval "$(fzf --bash)"
 fi
+if (( BASH_VERSINFO[0] >= 4 )) && command -v rg.fzf >/dev/null 2>&1; then
+  _rg_fzf_widget() {
+    # Bash 4 exposes byte offsets; Bash 5+ exposes character offsets.
+    if (( BASH_VERSINFO[0] < 5 )); then
+      local LC_ALL=C
+    fi
+    local path quoted selected=''
+    while IFS= read -r -d '' path; do
+      printf -v quoted '%q ' "$path"
+      selected+="$quoted"
+    done < <(command rg.fzf --print0)
+    [[ -n $selected ]] || return 0
+    READLINE_LINE="${READLINE_LINE:0:READLINE_POINT}${selected}${READLINE_LINE:READLINE_POINT}"
+    READLINE_POINT=$((READLINE_POINT + ${#selected}))
+  }
+  bind -x '"\C-f": _rg_fzf_widget'
+fi
+
+if (( BASH_VERSINFO[0] > 4 || (BASH_VERSINFO[0] == 4 && BASH_VERSINFO[1] >= 3) )) \
+  && command -v fzf >/dev/null 2>&1 \
+  && [ -r "${XDG_CONFIG_HOME:-$HOME/.config}/bash/fzf-bash-completion.sh" ]; then
+  source "${XDG_CONFIG_HOME:-$HOME/.config}/bash/fzf-bash-completion.sh"
+  _fzf_tab_widget() {
+{{ if eq .chezmoi.os "darwin" }}
+    # Only this completion needs GNU tac; do not change the session's PATH.
+    local PATH="${HOMEBREW_PREFIX}/opt/coreutils/libexec/gnubin:$PATH"
+{{ end }}
+    if (( BASH_VERSINFO[0] < 5 )); then
+      local LC_ALL=C
+    fi
+    fzf_bash_completion
+  }
+  bind -x '"\t": _fzf_tab_widget'
+fi
+
 # fzf 다음에 초기화하여 Ctrl+R을 Atuin에 맡긴다.
 if command -v atuin >/dev/null 2>&1; then
   eval "$(atuin init bash)"
