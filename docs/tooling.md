@@ -323,7 +323,7 @@ tinty current
 `apply` selects their prebuilt app themes and runs the configured hooks.
 In Fish, `tinty apply ` and `tinty info ` complete available scheme IDs with
 Tab. Shift+Tab opens a family-first fzf picker ordered by the family's GitHub
-Stars (Radar), with a distinct variant count per family. A fixed-width `T8`
+Stars (Radar), with a distinct variant count per family. A fixed-width `⁸`
 column between Stars and the family name means at least one Tinted8 scheme is
 available in the local Tinty catalog, not that every app integration supports
 it. Families without Tinted8 leave that column blank. Enter on any family
