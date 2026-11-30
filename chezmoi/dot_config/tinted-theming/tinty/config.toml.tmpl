@@ -1,6 +1,16 @@
 # Official Tinted integrations; run tinty sync before the first tinty apply.
 default-scheme = "base16-dracula"
-hooks = ['"${XDG_CONFIG_HOME:-$HOME/.config}/tinted-theming/tinty/hooks/harlequin/apply.py"']
+hooks = [
+  '"${XDG_CONFIG_HOME:-$HOME/.config}/tinted-theming/tinty/hooks/harlequin/apply.py"',
+  '''
+dir="${XDG_CONFIG_HOME:-$HOME/.config}/delta"
+mkdir -p "$dir" || exit 1
+syntax=base16-256; [ "$TINTY_SCHEME_SYSTEM" != tinted8 ] || syntax=ansi
+light=false; [ "$TINTY_SCHEME_VARIANT" != light ] || light=true
+git config --file "$dir/theme.gitconfig" delta.syntax-theme "$syntax" &&
+git config --file "$dir/theme.gitconfig" delta.light "$light"
+''',
+]
 
 # Indirect integrations: terminal palette inheritance (no hooks).
 # bat and OpenCode: native theme selection via chezmoi.
@@ -57,10 +67,13 @@ mkdir -p "$dir" || exit
 FZF_DEFAULT_OPTS=
 . "$TINTY_THEME_FILE_PATH"
 tmp=$(mktemp "$dir/.fzf.opts.XXXXXX") || exit 1
-# Upstream Tinted8 templates may use bare "#" for missing colors.
-# Replace missing colors with -1 (terminal default) without touching hex colors.
+# Upstream Tinted8 templates leave some UI roles empty. Reuse the selected
+# search accent and secondary foreground, not unrelated terminal defaults.
+accent=$(printf "%s\n" "$FZF_DEFAULT_OPTS" | sed -n "s/.*[,=]hl:\(#[[:xdigit:]]\{6\}\).*/\1/p")
+border=$(printf "%s\n" "$FZF_DEFAULT_OPTS" | sed -n "s/.*[,=]header:\(#[[:xdigit:]]\{6\}\).*/\1/p")
+[ -n "$accent" ] && [ -n "$border" ] || { rm -f "$tmp"; exit 1; }
 for option in $FZF_DEFAULT_OPTS; do
-  printf "%s\n" "$option" | sed -e s/:#,/:-1,/g -e s/:#$/:-1/g
+  printf "%s\n" "$option" | sed -E "s/(border):#(,|$)/\1:$border\2/g; s/:#(,|$)/:$accent\1/g"
 done > "$tmp" && mv -f "$tmp" "$dir/fzf.opts" || { rm -f "$tmp"; exit 1; }
 '''
 
@@ -73,18 +86,6 @@ dir="${YAZI_CONFIG_HOME:-${XDG_CONFIG_HOME:-$HOME/.config}/yazi}/flavors/tinted-
 mkdir -p "$dir" || exit 1
 tmp=$(mktemp "$dir/.flavor.toml.XXXXXX") || exit 1
 cp "$TINTY_THEME_FILE_PATH" "$tmp" && mv -f "$tmp" "$dir/flavor.toml" || { rm -f "$tmp"; exit 1; }
-'''
-
-[[items]]
-name = "tinted-delta"
-path = "https://github.com/tinted-theming/tinted-delta"
-themes-dir = "configs"
-supported-systems = ["base16", "base24"]
-hook = '''
-dir="${XDG_CONFIG_HOME:-$HOME/.config}/delta"
-mkdir -p "$dir" || exit 1
-tmp=$(mktemp "$dir/.theme.gitconfig.XXXXXX") || exit 1
-cp "$TINTY_THEME_FILE_PATH" "$tmp" && mv -f "$tmp" "$dir/theme.gitconfig" || { rm -f "$tmp"; exit 1; }
 '''
 
 [[items]]

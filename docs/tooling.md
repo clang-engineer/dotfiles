@@ -371,7 +371,7 @@ Dracula/Catppuccin palettes; native tmux ports are the exception.
 | tmux | `tinted-tmux` colors plus theme-author statusbars where available; otherwise OMT layout with Tinty-driven ANSI colors |
 | fzf | Generated `fzf.opts` read by Bash/Zsh/Fish through `FZF_DEFAULT_OPTS_FILE` |
 | Yazi | Native `tinted-scheme` flavor; other theme settings, layout and keymaps are preserved |
-| delta | Native theme written to `~/.config/delta/theme.gitconfig`, included by Git |
+| delta | Global hook updates ANSI syntax theme and light/dark mode for Base16/Base24/Tinted8 in `~/.config/delta/theme.gitconfig`, included by Git |
 | lazygit | Official theme merged after native config through `LG_CONFIG_FILE`; explicit user overrides win |
 | Harlequin | Matching installed native theme; otherwise `textual-light`/`textual-dark` according to the Tinty variant |
 
@@ -387,6 +387,18 @@ and Tinted8. Existing Neovim sessions keep their theme. Run `chezmoi apply`,
 Bufferline derives tab colors from the active theme. Its local configuration
 clears LazyVim's native Catppuccin overrides, whose name match also catches
 Tinted IDs such as `tinted8-catppuccin-latte` and otherwise applies dark tab colors.
+
+Delta follows every `tinty apply` through a short inline global hook in
+`config.toml`, using `git config --file` without a separate script.
+This replaces the Base16/Base24-only `tinted-delta` item. Base16/Base24 retain `base16-256`;
+Tinted8 uses `ansi`, so syntax colors inherit the terminal's standard palette.
+The hook also updates `light` from the scheme variant, preventing a previous
+dark theme from persisting after switching to a light Tinted8 scheme.
+Diff backgrounds remain Delta's built-in light/dark styles, not exact Tinted8
+palette colors. Existing Git navigation, line numbers, and layout are unchanged;
+the next Delta invocation reads the updated settings without a shell restart.
+Lazygit's standard and side-by-side renderers run Delta with `--paging=never`
+but without `--dark` or `--light`, so they do not override this selection.
 
 The dashboard ASCII art derives its colors from Neovim highlight groups on
 `ColorScheme` instead of using fixed hex colors; its bold and italic accents
@@ -489,10 +501,11 @@ Tinty writes fzf's theme-only `fzf.opts` to
 `FZF_DEFAULT_OPTS_FILE`. Its color flags apply to plain fzf, Ctrl+T, and
 `rg.fzf`, without replacing picker key bindings, headers, previews, or layout.
 The file appears after the first `tinty apply`; until then fzf uses its defaults.
-Some upstream Tinted8 templates render absent palette colors as a bare `#`.
-The fzf hook replaces these with `-1` (terminal default), and the tmux hook
-uses `default`, so switching to a Tinted8 scheme does not leave either app
-with invalid colors.
+Some upstream Tinted8 templates render border, prompt, pointer, and spinner
+colors as a bare `#`. The fzf hook fills missing borders with the theme's
+secondary foreground (`header`) and other missing roles with its search accent
+(`hl`), preserving valid upstream colors and explicit terminal defaults.
+The tmux hook separately replaces missing colors with `default`.
 
 In Fish, Shift+Tab after `tinty apply ` or `tinty info ` opens the family → variant
 picker. In the variant list, Backspace deletes query text; with an empty query,
