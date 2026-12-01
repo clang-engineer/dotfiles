@@ -206,6 +206,10 @@ Vim highlights the cursor line like LazyVim. In xterm-compatible terminals
 (including Ghostty and tmux), Normal/Visual use a block cursor, Insert a bar,
 and Replace an underline; other terminals retain their native cursor shape.
 
+On local Vim builds with `+clipboard`, yanks and pastes use the system clipboard
+(`unnamedplus`), as in LazyVim. SSH sessions retain Vim's default registers;
+unlike Neovim, this profile does not provide remote OSC 52 clipboard support.
+
 After installing Vim, reapply the active scheme with
 `tinty apply "$(tinty current)"` to create Vim's theme file. Tinted8 uses the
 same scheme's Base24/Base16 Vim rendition when available. Restart Vim to load it.
