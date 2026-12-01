@@ -232,6 +232,10 @@ connecting; a separate `xxh +I ...` is unnecessary:
 - Upstream [xxh-shell-fish](https://github.com/xxh/xxh-shell-fish).
 - Upstream [xxh-plugin-fish-userconfig](https://github.com/xxh/xxh-plugin-fish-userconfig).
 
+`+I` lists xxh packages, not each tool or configuration file. The Fish
+userconfig package carries the staged `fish/` tree, including Vim settings
+under `fish/vim/`; Vim therefore has no separate `+I` entry or bundled binary.
+
 chezmoi's native externals download **fzf, rg, fd, bat, jq, zoxide, and
 Starship** into the Fish staging tree's `fish/bin`, plus a pinned vim-plug
 manager under `fish/vim/autoload`. Tool versions and SHA256 checksums live in
