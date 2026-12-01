@@ -321,6 +321,9 @@ files. Opening a file skips the welcome screen. The Vim artwork is uncolored
 and centered when it fits; narrow windows show `Vim` instead of wrapping art.
 It is **not** LazyVim: Neovim-only Lua plugins and Treesitter do not run in Vim.
 
+Both local and xxh headers are generated from
+[`chezmoi/.chezmoitemplates/vim-startify-header`](../chezmoi/.chezmoitemplates/vim-startify-header).
+
 The server must already have Vim and Git. After the first upload, exit and
 reconnect so Fish loads the copied config, then in the xxh session run:
 
