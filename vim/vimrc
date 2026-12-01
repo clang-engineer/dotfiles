@@ -8,6 +8,13 @@ set scrolloff=4
 set signcolumn=yes
 set updatetime=300
 
+" Keep Git and diagnostic signs without a contrasting gutter background.
+highlight SignColumn ctermbg=NONE guibg=NONE
+augroup portable_vim_colors
+  autocmd!
+  autocmd ColorScheme * highlight SignColumn ctermbg=NONE guibg=NONE
+augroup END
+
 let s:vim_root = expand('<sfile>:p:h')
 execute 'set runtimepath^=' . fnameescape(s:vim_root)
 call plug#begin(s:vim_root . '/plugged')

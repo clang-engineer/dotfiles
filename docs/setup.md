@@ -315,6 +315,8 @@ inside xxh (including Git's editor) loads this profile without changing
 ordinary SSH.
 The profile uses vim-plug for a Startify welcome screen, file tree, fzf search,
 Git signs/commands, editing helpers, status line, and Vim LSP/completion.
+The sign column stays reserved for Git and diagnostic icons without a separate
+background; this override is reapplied after colorscheme changes.
 Launching Vim without a file shows the shared Neovim dashboard ASCII artwork,
 actions for file/text search, the explorer, a new file, and quit, plus recent
 files. Opening a file skips the welcome screen. The Vim artwork is uncolored
