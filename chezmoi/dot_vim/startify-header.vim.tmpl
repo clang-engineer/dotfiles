@@ -8,6 +8,12 @@ let s:portrait = []
 {{ else }}call add(s:landscape, split({{ $art | quote }}, "\n"))
 {{ end }}{{ end }}
 function! VimDashboardHeader() abort
-  let l:headers = &columns < &lines * 2 ? s:portrait : s:landscape
-  return l:headers[localtime() % len(l:headers)]
+  let l:headers = &columns < &lines * 2 ? s:portrait + s:landscape : s:landscape + s:portrait
+  let l:fits = []
+  for l:art in l:headers
+    if max(map(copy(l:art), 'strdisplaywidth(v:val)')) <= winwidth(0) - 2
+      call add(l:fits, l:art)
+    endif
+  endfor
+  return empty(l:fits) ? ['Vim'] : l:fits[localtime() % len(l:fits)]
 endfunction

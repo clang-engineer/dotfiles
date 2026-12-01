@@ -15,6 +15,9 @@ call plug#begin(s:vim_root . '/plugged')
 Plug 'junegunn/fzf'
 Plug 'junegunn/fzf.vim'
 Plug 'preservim/nerdtree', { 'on': 'NERDTreeToggle' }
+let g:NERDTreeMapToggleHidden = 'H'
+let g:NERDTreeMapToggleFilters = 'I'
+let g:NERDTreeIgnore = []
 Plug 'christoomey/vim-tmux-navigator'
 Plug 'liuchengxu/vim-which-key'
 Plug 'mhinz/vim-startify'
@@ -26,6 +29,9 @@ Plug 'tpope/vim-sleuth'
 Plug 'tpope/vim-fugitive'
 Plug 'airblade/vim-gitgutter'
 Plug 'vim-airline/vim-airline'
+if has('terminal') && exists('*popup_create')
+  Plug 'voldikss/vim-floaterm'
+endif
 " LSP and completion need Vim 8 with +job/+channel and a language server.
 if has('job') && has('channel')
   Plug 'prabirshrestha/vim-lsp'
@@ -37,7 +43,7 @@ call plug#end()
 
 " Reuse the ASCII art from the Neovim dashboard in an empty Vim launch.
 execute 'source' fnameescape(s:vim_root . '/startify-header.vim')
-let g:startify_custom_header = 'VimDashboardHeader()'
+let g:startify_custom_header = 'startify#center(VimDashboardHeader())'
 let g:startify_enable_special = 0
 let g:startify_change_to_dir = 0
 let g:startify_commands = [
@@ -51,6 +57,10 @@ let g:startify_lists = [
       \ {'type': 'commands', 'header': ['   Actions']},
       \ {'type': 'files', 'header': ['   Recent files']},
       \ ]
+augroup portable_vim_startify
+  autocmd!
+  autocmd FileType startify setlocal nowrap
+augroup END
 
 " Match LazyVim's common picker groups; fzf.vim searches the current directory.
 set timeoutlen=500
@@ -70,11 +80,24 @@ let g:which_key_map = {
       \   'r': 'recent files',
       \ },
       \ 's': { 'name': '+search', 'g': 'search text' },
-      \ 'g': { 'name': '+git', 's': 'git status', 'b': 'git blame' },
+      \ 'g': { 'name': '+git', 's': 'git status', 'b': 'git blame', 'g': 'lazygit' },
       \ 'h': { 'name': '+hunks', 's': 'stage hunk', 'u': 'undo hunk', 'p': 'preview hunk' },
       \ 'q': { 'name': '+quit', 'q': 'quit all' },
       \ }
 call which_key#register('<Space>', 'g:which_key_map')
+" LazyGit opens in a Vim popup; never silently replace it with a split.
+function! s:open_lazygit() abort
+  if !executable('lazygit')
+    echoerr 'Lazygit is not installed on this host'
+    return
+  endif
+  if !has('terminal') || !exists('*popup_create') || !exists(':FloatermNew')
+    echoerr 'Floating Lazygit requires Vim with +terminal and +popupwin'
+    return
+  endif
+  FloatermNew --name=lazygit --wintype=float --width=0.9 --height=0.85 --autoclose=always lazygit
+endfunction
+command! LazyGit call s:open_lazygit()
 nnoremap <silent> <leader>e :NERDTreeToggle<CR>
 nnoremap <silent> <leader>fe :NERDTreeToggle<CR>
 nnoremap <silent> <leader><Space> :Files<CR>
@@ -87,6 +110,7 @@ nnoremap <silent> <leader>/ :Rg<CR>
 nnoremap <silent> <leader>sg :Rg<CR>
 nnoremap <silent> <leader>gs :Git<CR>
 nnoremap <silent> <leader>gb :Git blame<CR>
+nnoremap <silent> <leader>gg :LazyGit<CR>
 nnoremap <silent> <S-h> :bprevious<CR>
 nnoremap <silent> <S-l> :bnext<CR>
 nnoremap <silent> <leader>qq :qa<CR>

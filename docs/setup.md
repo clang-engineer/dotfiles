@@ -238,8 +238,8 @@ connecting; a separate `xxh +I ...` is unnecessary:
 userconfig package carries the staged `fish/` tree, including Vim settings
 under `fish/vim/`; Vim therefore has no separate `+I` entry or bundled binary.
 
-chezmoi's native externals download **fzf, rg, fd, bat, jq, zoxide, and
-Starship** into the Fish staging tree's `fish/bin`, plus a pinned vim-plug
+chezmoi's native externals download **fzf, rg, fd, bat, jq, zoxide, Starship,
+and Lazygit** into the Fish staging tree's `fish/bin`, plus a pinned vim-plug
 manager under `fish/vim/autoload`. Tool versions and SHA256 checksums live in
 [`chezmoi/.chezmoidata/xxh.yaml`](../chezmoi/.chezmoidata/xxh.yaml); the
 vim-plug checksum lives beside its external definition. The userconfig plugin
@@ -266,11 +266,12 @@ and `x86_64`:
 ssh my-server 'uname -s; uname -m'
 ```
 
-fzf is a static Linux build; rg, fd, bat, zoxide, and Starship use upstream musl
-builds, and jq uses the upstream Linux amd64 binary. No server-side package
-installation is needed for these seven tools. Atuin remains optional and is not
-bundled. Install it under the server account, or place a matching Linux binary
-in the real account's `~/.xxh/.local/bin` (`$HOME/.local/bin` in an xxh session).
+fzf and Lazygit are static Linux builds; rg, fd, bat, zoxide, and Starship
+use upstream musl builds, and jq uses the upstream Linux amd64 binary.
+No server-side package installation is needed for these eight tools. Atuin
+remains optional and is not bundled. Install it under the server account, or
+place a matching Linux binary in the real account's `~/.xxh/.local/bin`
+(`$HOME/.local/bin` in an xxh session).
 
 xxh defaults `HOME` to the remote account's `~/.xxh`. Tool history and
 configuration normally stay under that HOME, persist per remote server, and
@@ -316,7 +317,8 @@ The profile uses vim-plug for a Startify welcome screen, file tree, fzf search,
 Git signs/commands, editing helpers, status line, and Vim LSP/completion.
 Launching Vim without a file shows the shared Neovim dashboard ASCII artwork,
 actions for file/text search, the explorer, a new file, and quit, plus recent
-files. Opening a file skips the welcome screen. The Vim artwork is uncolored.
+files. Opening a file skips the welcome screen. The Vim artwork is uncolored
+and centered when it fits; narrow windows show `Vim` instead of wrapping art.
 It is **not** LazyVim: Neovim-only Lua plugins and Treesitter do not run in Vim.
 
 The server must already have Vim and Git. After the first upload, exit and
@@ -342,16 +344,24 @@ LazyVim-style mappings: `<Space>e` / `<Space>fe` toggle the file tree;
 `<Space><Space>` / `<Space>ff` find files, `<Space>fg` finds Git-tracked
 files, `<Space>,` / `<Space>fb` pick buffers, and `<Space>fr` picks recent
 files. `<Space>/` / `<Space>sg` search contents; `<Space>gs` opens Git
-status and `<Space>gb` blames the current file. `<S-h>` / `<S-l>` switch
-buffers. fzf.vim operates from Vim's current directory, not LazyVim's
-auto-detected project root. With an active LSP server: `gd` definition,
+status, `<Space>gb` blames the current file, and `<Space>gg` opens Lazygit
+in a floating Vim terminal via vim-floaterm. It requires Vim with `+terminal`
+and `+popupwin`; on older Vim the shortcut reports the missing features
+instead of opening a split. Lazygit must be installed locally; xxh bundles
+the Linux x86_64 binary. `<S-h>` / `<S-l>` switch buffers. fzf.vim operates
+from Vim's current directory, not LazyVim's auto-detected project root.
+With an active LSP server: `gd` definition,
 `gr` references, `K` hover, `<Space>cr` rename, `<Space>ca` code action,
 `[d` / `]d` diagnostics.
 
-Inside NERDTree, `l` opens a file or toggles a directory, `h` closes the
-selected open directory (or its parent when already closed), and `<BS>` moves
-the tree root up one directory (the same action as `u`). These bindings come
-from `vim/nerdtree_plugin/snacks-navigation.vim`; `?` shows the tree's full
+Inside NERDTree, `l` opens a file or toggles a directory; `h` collapses the
+selected branch and all its open ancestors up to the tree root. `<BS>` moves
+the tree root up one directory, and `.` focuses the selected file's parent
+or directory as the tree root. `H` toggles dotfiles; `I` toggles files excluded
+by Git's ignore rules (including nested `.gitignore` files). The ignored-path
+list is cached per Git repository; toggle `I` off and on after editing ignore
+rules to refresh it. These bindings come from
+`vim/nerdtree_plugin/snacks-navigation.vim`; `?` shows the tree's full
 key help. `<C-h/j/k/l>` move between Vim splits and, when Vim is
 running **inside a remote tmux session**, forward at the edge to a tmux pane.
 For navigation from a remote shell pane back into Vim, tmux also needs the
