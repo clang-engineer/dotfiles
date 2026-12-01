@@ -379,6 +379,9 @@ and `+popupwin`; on older Vim the shortcut reports the missing features
 instead of opening a split. Lazygit must be installed locally; xxh bundles
 the Linux x86_64 binary. `<S-h>` / `<S-l>` switch buffers. fzf.vim operates
 from Vim's current directory, not LazyVim's auto-detected project root.
+File, buffer, and text-search shortcuts invoked from NERDTree reuse the previous
+editing window, falling back to another normal window in the same tab. If none
+remains, they create a right-hand editor split while keeping the tree intact.
 
 Additional LazyVim-style bindings in this profile:
 

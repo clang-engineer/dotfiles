@@ -263,6 +263,25 @@ function! s:open_lazygit() abort
 endfunction
 command! LazyGit call s:open_lazygit()
 
+" Start pickers in an editor so their sinks never replace the explorer.
+function! s:pick(command) abort
+  if &filetype ==# 'nerdtree'
+    let tree = win_getid()
+    for window in [winnr('#')] + range(1, winnr('$'))
+      if window > 0 && getbufvar(winbufnr(window), '&buftype') ==# ''
+            \ && !getwinvar(window, '&previewwindow')
+        execute window . 'wincmd w'
+        break
+      endif
+    endfor
+    if win_getid() == tree
+      rightbelow vnew
+      call win_execute(tree, 'vertical resize ' . g:NERDTreeWinSize)
+    endif
+  endif
+  execute a:command
+endfunction
+
 function! s:recent_files_cwd() abort
   let cwd = fnamemodify(getcwd(), ':p')
   let files = filter(fzf#vim#_recent_files(), {_, file -> stridx(fnamemodify(file, ':p'), cwd) == 0})
@@ -275,19 +294,19 @@ endfunction
 
 nnoremap <silent> <leader>e :NERDTreeToggle<CR>
 nnoremap <silent> <leader>fe :NERDTreeToggle<CR>
-nnoremap <silent> <leader><Space> :Files<CR>
-nnoremap <silent> <leader>ff :Files<CR>
-nnoremap <silent> <leader>fg :GFiles<CR>
-nnoremap <silent> <leader>, :Buffers<CR>
-nnoremap <silent> <leader>fb :Buffers<CR>
-nnoremap <silent> <leader>fr :History<CR>
-nnoremap <silent> <leader>fR :call <SID>recent_files_cwd()<CR>
-nnoremap <silent> <leader>/ :Rg<CR>
-nnoremap <silent> <leader>sg :Rg<CR>
-nnoremap <silent> <leader>sw :execute 'Rg ' . escape(expand('<cword>'), '\.^$*+?()[]{}<Bar>')<CR>
-nnoremap <silent> <leader>sb :BLines<CR>
-nnoremap <silent> <leader>sk :Maps<CR>
-nnoremap <silent> <leader>sh :Helptags<CR>
+nnoremap <silent> <leader><Space> :call <SID>pick('Files')<CR>
+nnoremap <silent> <leader>ff :call <SID>pick('Files')<CR>
+nnoremap <silent> <leader>fg :call <SID>pick('GFiles')<CR>
+nnoremap <silent> <leader>, :call <SID>pick('Buffers')<CR>
+nnoremap <silent> <leader>fb :call <SID>pick('Buffers')<CR>
+nnoremap <silent> <leader>fr :call <SID>pick('History')<CR>
+nnoremap <silent> <leader>fR :call <SID>pick('call s:recent_files_cwd()')<CR>
+nnoremap <silent> <leader>/ :call <SID>pick('Rg')<CR>
+nnoremap <silent> <leader>sg :call <SID>pick('Rg')<CR>
+nnoremap <silent> <leader>sw :call <SID>pick('Rg ' . escape(expand('<cword>'), '\.^$*+?()[]{}<Bar>'))<CR>
+nnoremap <silent> <leader>sb :call <SID>pick('BLines')<CR>
+nnoremap <silent> <leader>sk :call <SID>pick('Maps')<CR>
+nnoremap <silent> <leader>sh :call <SID>pick('Helptags')<CR>
 nnoremap <silent> <leader>su :UndotreeToggle<CR>
 nnoremap <silent> <leader>gs :Git<CR>
 nnoremap <silent> <leader>gb :Git blame<CR>
@@ -299,7 +318,7 @@ nnoremap <silent> <leader>bd :call <SID>delete_buffer()<CR>
 nnoremap <silent> <leader>bo :call <SID>delete_other_buffers(0)<CR>
 nnoremap <silent> <leader>bi :call <SID>delete_other_buffers(1)<CR>
 nnoremap <silent> <leader>bD :bdelete<CR>
-nnoremap <silent> <leader>bj :Buffers<CR>
+nnoremap <silent> <leader>bj :call <SID>pick('Buffers')<CR>
 nnoremap <silent> <leader>- <C-w>s
 nnoremap <silent> <leader><Bar> <C-w>v
 nnoremap <silent> <leader>wd <C-w>c
