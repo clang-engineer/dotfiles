@@ -179,16 +179,16 @@ function! s:HighlightMatches() abort
   endif
 endfunction
 
-" Use the sidebar's tabline space for input, leaving NERDTree's root and node
-" lines untouched (its cursor/navigation logic parses those lines).
-function! s:SearchBarText(active) abort
+" Show the saved query above the tree when input is not focused. A popup
+" cannot receive Vim's real cursor, so editing happens in a prompt window.
+function! s:SearchBarText() abort
   let l:prefix = ' Explorer   '
   let l:query = get(b:, 'snacks_search_query', '')
-  let l:available = max([0, winwidth(0) - strdisplaywidth(l:prefix) - a:active])
+  let l:available = max([0, winwidth(0) - strdisplaywidth(l:prefix)])
   while strdisplaywidth(l:query) > l:available
     let l:query = strcharpart(l:query, 1)
   endwhile
-  let l:text = l:prefix . l:query . (a:active ? '▏' : '')
+  let l:text = l:prefix . l:query
   if has('textprop')
     return [{'text': l:text, 'props': [{'col': strlen(' Explorer  ') + 1,
           \ 'length': strlen(''), 'type': 'NERDTreeSnacksPrompt'}]}]
@@ -198,6 +198,7 @@ endfunction
 
 function! s:ShowSearchBar() abort
   if !exists('*popup_create') || &filetype !=# 'nerdtree' || !exists('b:NERDTree')
+        \ || get(b:, 'snacks_search_active', 0)
     return
   endif
   let l:position = win_screenpos(0)
@@ -206,35 +207,32 @@ function! s:ShowSearchBar() abort
   let l:popup = get(b:, 'snacks_search_popup', 0)
   if l:popup && !empty(popup_getpos(l:popup))
     call popup_move(l:popup, l:options)
-    call popup_settext(l:popup, s:SearchBarText(get(b:, 'snacks_search_active', 0)))
+    call popup_settext(l:popup, s:SearchBarText())
   else
-    let b:snacks_search_active = 0
-    let b:snacks_search_popup = popup_create(s:SearchBarText(0), extend(l:options, {
-          \ 'wrap': 0, 'highlight': 'TabLineFill', 'mapping': 1, 'padding': [0, 0, 0, 0],
-          \ 'filtermode': 'n', 'filter': function('s:PassiveSearchKey', [win_getid()]),
+    let b:snacks_search_popup = popup_create(s:SearchBarText(), extend(l:options, {
+          \ 'wrap': 0, 'highlight': 'TabLineFill', 'mapping': 0, 'padding': [0, 0, 0, 0],
           \ }))
   endif
   if !empty(get(b:, 'snacks_search_query', '')) && !exists('w:snacks_search_match')
     call s:HighlightMatches()
   endif
-  if get(b:, 'snacks_search_dirty', 0) && !get(b:, 'snacks_search_active', 0)
-        \ && !get(b:, 'snacks_search_timer', 0)
+  if get(b:, 'snacks_search_dirty', 0) && !get(b:, 'snacks_search_timer', 0)
     call s:ScheduleSearch(win_getid())
   endif
 endfunction
 
 function! s:CloseSearchBar() abort
-  if get(b:, 'snacks_search_timer', 0)
+  if !get(b:, 'snacks_search_active', 0) && get(b:, 'snacks_search_timer', 0)
     call timer_stop(b:snacks_search_timer)
     let b:snacks_search_timer = 0
   endif
   if exists('b:snacks_search_popup')
-    if !empty(popup_getpos(b:snacks_search_popup))
-      call popup_close(b:snacks_search_popup)
-    endif
+    let l:popup = b:snacks_search_popup
     unlet b:snacks_search_popup
+    if !empty(popup_getpos(l:popup))
+      call popup_close(l:popup)
+    endif
   endif
-  let b:snacks_search_active = 0
   if exists('w:snacks_search_match')
     call matchdelete(w:snacks_search_match)
     unlet w:snacks_search_match
@@ -248,6 +246,7 @@ endfunction
 function! s:FilterTree() abort
   let l:query = tolower(get(b:, 'snacks_search_query', ''))
   let l:root = b:NERDTree.root.path.str()
+  let l:selected = g:NERDTreeFileNode.GetSelected()
   let l:visible = {}
   if !empty(l:query)
     if !get(b:, 'snacks_search_paths_ready', 0) && !s:SearchPaths()
@@ -269,6 +268,29 @@ function! s:FilterTree() abort
     call b:NERDTree.root.openRecursively()
   endif
   call b:NERDTree.render()
+  " NERDTree.render() restores a numeric line, not the selected path. Filtered
+  " lines move; keep a matching node or select the first visible match.
+  if l:selected !=# {} && !l:selected.isRoot()
+        \ && (empty(l:query) || stridx(tolower(fnamemodify(l:selected.path.str(), ':t')), l:query) >= 0)
+        \ && b:NERDTree.ui.getLineNum(l:selected) != -1
+    call l:selected.putCursorHere(0, 0)
+  elseif !empty(l:query)
+    for l:line in range(1, line('$'))
+      call cursor(l:line, 1)
+      let l:node = g:NERDTreeFileNode.GetSelected()
+      if l:node !=# {} && !l:node.isRoot()
+            \ && stridx(tolower(fnamemodify(l:node.path.str(), ':t')), l:query) >= 0
+        call l:node.putCursorHere(0, 0)
+        break
+      endif
+    endfor
+    if l:line == line('$') && (l:node ==# {} || l:node.isRoot()
+          \ || stridx(tolower(fnamemodify(l:node.path.str(), ':t')), l:query) < 0)
+      call b:NERDTree.root.putCursorHere(0, 0)
+    endif
+  else
+    call b:NERDTree.root.putCursorHere(0, 0)
+  endif
   let b:snacks_search_dirty = 0
   call s:HighlightMatches()
   call s:ShowSearchBar()
@@ -292,6 +314,7 @@ augroup portable_vim_explorer_search
     endif
     autocmd VimResized * if &filetype ==# 'nerdtree' | call s:ShowSearchBar() | endif
   endif
+  autocmd TextChangedI * if &buftype ==# 'prompt' && exists('b:snacks_tree_win') | call NERDTreeSnacksSearchChanged() | endif
 augroup END
 
 " NERDTree expands and redraws the filtered tree; coalesce rapid keystrokes.
@@ -324,50 +347,35 @@ function! NERDTreeSnacksSearchUpdate() abort
   call s:FilterTree()
 endfunction
 
-function! s:PassiveSearchKey(tree, popup, key) abort
-  if a:key ==# '/' && win_getid() == a:tree && &filetype ==# 'nerdtree'
-    call NERDTreeSnacksSearch()
-    return 1
+function! NERDTreeSnacksSearchChanged() abort
+  let l:tree = b:snacks_tree_win
+  if !win_id2win(l:tree)
+    return
   endif
-  return 0
+  let l:buffer = winbufnr(l:tree)
+  call setbufvar(l:buffer, 'snacks_search_query', getline(1))
+  call setbufvar(l:buffer, 'snacks_search_dirty', 1)
+  call s:ScheduleSearch(l:tree)
 endfunction
 
-function! s:SearchKey(tree, popup, key) abort
-  if a:key ==# "\<Esc>" || a:key ==# "\<CR>" || a:key ==# "\<C-c>"
-    if win_id2win(a:tree)
-      let l:buffer = winbufnr(a:tree)
-      let l:pending = getbufvar(l:buffer, 'snacks_search_timer', 0)
-      if l:pending
-        call timer_stop(l:pending)
-        call s:ApplySearch(a:tree, l:pending)
-      endif
+function! NERDTreeSnacksSearchFinish(...) abort
+  let l:tree = b:snacks_tree_win
+  if win_id2win(l:tree)
+    let l:buffer = winbufnr(l:tree)
+    call setbufvar(l:buffer, 'snacks_search_query', getline(1))
+    let l:pending = getbufvar(l:buffer, 'snacks_search_timer', 0)
+    if l:pending
+      call timer_stop(l:pending)
+      call setbufvar(l:buffer, 'snacks_search_timer', 0)
     endif
-    call setbufvar(winbufnr(a:tree), 'snacks_search_active', 0)
-    call popup_setoptions(a:popup, {
-          \ 'filter': function('s:PassiveSearchKey', [a:tree]), 'filtermode': 'n', 'mapping': 1 })
-    call win_execute(a:tree, 'call NERDTreeSnacksSearchBar()')
-    return 1
+    call setbufvar(l:buffer, 'snacks_search_active', 0)
+    call win_execute(l:tree, 'call NERDTreeSnacksSearchUpdate()')
   endif
-  if win_id2win(a:tree) == 0
-    call popup_close(a:popup)
-    return 1
+  close!
+  if win_id2win(l:tree)
+    call win_gotoid(l:tree)
+    call s:ShowSearchBar()
   endif
-  let l:buffer = winbufnr(a:tree)
-  let l:query = getbufvar(l:buffer, 'snacks_search_query', '')
-  if a:key ==# "\<BS>" || a:key ==# "\<C-h>"
-    let l:query = strcharpart(l:query, 0, strchars(l:query) - 1)
-  elseif a:key ==# "\<C-u>"
-    let l:query = ''
-  elseif strchars(a:key) == 1 && a:key !~# '^<'
-    let l:query .= a:key
-  else
-    return 1
-  endif
-  call setbufvar(l:buffer, 'snacks_search_query', l:query)
-  call setbufvar(l:buffer, 'snacks_search_dirty', 1)
-  call win_execute(a:tree, 'call NERDTreeSnacksSearchBar()')
-  call s:ScheduleSearch(a:tree)
-  return 1
 endfunction
 
 function! NERDTreeSnacksSearch() abort
@@ -376,14 +384,23 @@ function! NERDTreeSnacksSearch() abort
     return
   endif
   let b:snacks_search_paths_ready = 0
-  if !exists('*popup_create')
+  if !exists('*popup_create') || !exists('*prompt_setprompt')
     let b:snacks_search_query = input('Explorer / ', get(b:, 'snacks_search_query', ''))
     call s:FilterTree()
     return
   endif
-  call s:ShowSearchBar()
+  let l:tree = win_getid()
+  let l:query = get(b:, 'snacks_search_query', '')
   let b:snacks_search_active = 1
-  call popup_setoptions(b:snacks_search_popup, {
-        \ 'mapping': 0, 'filtermode': 'n', 'filter': function('s:SearchKey', [win_getid()]) })
-  call popup_settext(b:snacks_search_popup, s:SearchBarText(1))
+  call s:CloseSearchBar()
+  aboveleft 1new
+  setlocal buftype=prompt bufhidden=wipe nobuflisted noswapfile nowrap
+  setlocal nonumber norelativenumber signcolumn=no foldcolumn=0 winfixheight
+  let b:snacks_tree_win = l:tree
+  call prompt_setprompt(bufnr('%'), ' Explorer   ')
+  call prompt_setcallback(bufnr('%'), function('NERDTreeSnacksSearchFinish'))
+  call setline(1, l:query)
+  inoremap <buffer> <Esc> <Esc>:call NERDTreeSnacksSearchFinish()<CR>
+  inoremap <buffer> <C-c> <Esc>:call NERDTreeSnacksSearchFinish()<CR>
+  startinsert!
 endfunction

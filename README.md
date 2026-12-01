@@ -53,6 +53,9 @@ Prefer built-in behavior, then official or widely adopted integrations, then min
 
 Use `.tmpl` only for chezmoi files that contain template actions; keep static configuration files untemplated.
 
+The managed Vim entrypoint `vim/vimrc` sources purpose-specific `vim/config/`
+modules; chezmoi renders both for local Vim and xxh. Neovim remains separate.
+
 ## Documentation
 
 - [Setup and security](docs/setup.md) — installation, layout, identity, secrets, and recovery.

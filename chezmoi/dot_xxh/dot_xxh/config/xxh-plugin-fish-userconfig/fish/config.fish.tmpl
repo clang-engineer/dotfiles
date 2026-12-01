@@ -23,5 +23,6 @@ if command --query zoxide
     zoxide init fish | source
 end
 if command --query starship
+    set --global --export STARSHIP_CONFIG "$config_home/fish/starship.toml"
     starship init fish | source
 end

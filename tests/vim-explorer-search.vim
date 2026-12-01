@@ -19,6 +19,7 @@ endfunction
 try
   execute 'NERDTreeToggle ' . fnameescape(s:root)
   let s:tree = win_getid()
+  call assert_equal('nerdtree', &filetype, 'The explorer starts with the cursor in its file list')
   if exists('*popup_list')
     let s:bar = popup_list()[-1]
     call assert_match('Explorer  ', join(getbufline(winbufnr(s:bar), 1, '$'), ''),
@@ -27,12 +28,11 @@ try
           \ 'The search field sits above the root instead of covering it')
   endif
   call feedkeys('/sele', 'xt')
-  if exists('*popup_list')
-    let s:popups = popup_list()
-    call assert_true(!empty(s:popups), '/ opens a search field above the explorer')
-    call assert_match(' sele', join(getbufline(winbufnr(s:popups[-1]), 1, '$'), ''),
-          \ 'The search field shows the typed query')
-  endif
+  call assert_equal('prompt', &buftype, '/ moves the real cursor into the search input')
+  call assert_notequal(s:tree, win_getid(), 'The input is a separate focused window')
+  call assert_match('sele', getline(1), 'Typing updates the focused input')
+  call assert_equal('sele', getbufvar(winbufnr(s:tree), 'snacks_search_query'),
+        \ 'Typing updates the tree query without waiting for Enter')
   call feedkeys("cted\<CR>", 'xt')
   call assert_equal('selected', b:snacks_search_query, '/ types into the explorer search field')
   call assert_match('nested/', s:tree_text(), 'The matching parent is expanded')
@@ -52,9 +52,13 @@ try
           \ 'The filtered query remains visible')
   endif
   call assert_equal(s:tree, win_getid(), 'Filtering keeps the explorer focused')
+  call assert_equal(s:root . '/nested/selected.txt', g:NERDTreeFileNode.GetSelected().path.str(),
+        \ 'Filtering selects the matching file, not its old numeric line')
 
   call feedkeys('/', 'xt')
-  call assert_equal(1, get(b:, 'snacks_search_active', 0), '/ re-enters the persistent search field')
+  call assert_equal('prompt', &buftype, '/ returns the cursor to the editable field')
+  call assert_equal('selected', getline(1), 'Re-entering search resumes the existing query')
+  call assert_equal(1, getbufvar(winbufnr(s:tree), 'snacks_search_active', 0), 'Search input is active')
   call feedkeys("\<C-u>\<CR>", 'xt')
   call assert_equal('', b:snacks_search_query, 'Ctrl+U clears the filter')
   call assert_match('other.txt', s:tree_text(), 'Clearing restores other files')
@@ -73,6 +77,8 @@ try
   call assert_equal(s:tree, win_getid(), 'I operates in the explorer window')
   call assert_equal(1, get(b:, 'snacks_show_ignored', 0), 'I toggles ignored files while filtered')
   call assert_match('ignored.txt', s:tree_text(), 'I reveals Git-ignored matches even while filtering')
+  call assert_equal(s:root . '/ignored.txt', g:NERDTreeFileNode.GetSelected().path.str(),
+        \ 'Revealing ignored results selects the matching file')
   normal I
   call assert_notmatch('ignored.txt', s:tree_text(), 'I hides ignored matches again')
 
@@ -94,9 +100,11 @@ try
   call assert_match('selected.txt', s:tree_text(), 'The filter follows root navigation')
   call assert_notmatch('other.txt', s:tree_text(), 'Unmatched files remain hidden after root navigation')
   call feedkeys("/\<C-u>missing\<Esc>", 'xt')
+  call assert_equal(s:tree, win_getid(), 'Escape returns focus to the tree')
   call assert_notmatch('selected.txt', s:tree_text(), 'Escape applies the latest query without waiting for idle')
   call feedkeys("/\<C-u>\<Esc>", 'xt')
   call assert_match('selected.txt', s:tree_text(), 'Escape also restores the tree after clearing the query')
+  call assert_equal(s:tree, win_getid(), 'Escape returns the real cursor to the explorer')
   if exists('*popup_list')
     let s:bar = b:snacks_search_popup
     NERDTreeClose

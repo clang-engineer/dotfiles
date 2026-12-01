@@ -195,11 +195,15 @@ In Vim, run `:PlugInstall` once. Plugins live under `~/.vim/plugged` and
 require Git and access to GitHub. `:PlugUpdate` updates them later. Vim reads
 `~/.vim/vimrc` when there is no `~/.vimrc`; if you already have a `~/.vimrc`,
 review it before opting into this profile. The mappings are listed in
-[Vim in xxh](#vim-in-xxh); the same `vim/` sources are rendered into both
-local `~/.vim/` and xxh's `fish/vim/` staging directory, including the
-Startify welcome screen (with the Neovim dashboard's ASCII artwork) and
-NERDTree's LazyVim-like navigation and `/` filename filtering. Local Vim needs
-its own `fzf`, `rg`, `fd`, and `bat` binaries for the corresponding features.
+[Vim in xxh](#vim-in-xxh). Edit the shared [`vim/vimrc`](../vim/vimrc) entrypoint
+or its `vim/config/` modules by responsibility: `options.vim` for editor defaults,
+`plugins.vim` for vim-plug declarations and pre-load settings, `appearance.vim`
+for the tabline and dashboard, `mappings.vim` for commands/pickers/keymaps, and
+`lsp.vim` for LSP buffer bindings. Keep plugin declarations inside the
+`plug#begin()`/`plug#end()` interval and mappings with their script-local helpers.
+Chezmoi renders these same files into local `~/.vim/` and xxh's `fish/vim/`
+staging directory. Local Vim needs its own `fzf`, `rg`, `fd`, and `bat` binaries
+for the corresponding features.
 `$EDITOR` remains Neovim locally.
 
 Vim highlights the cursor line like LazyVim. In xterm-compatible terminals
@@ -313,8 +317,11 @@ separate copies.
 
 The search bindings use the bundled fzf, fd, ripgrep, and bat from `fish/bin`;
 Bash remains a server prerequisite for `rg.fzf`. Zoxide and Starship initialize
-in interactive Fish sessions; zoxide's directory history stays under the remote
-xxh HOME, not on the client. Atuin initializes only when available on the server.
+in interactive Fish sessions; xxh sets a dedicated Starship config so its prompt
+starts with `REMOTE` and always includes the server hostname, even if SSH
+environment variables are absent. The local prompt is unchanged. Zoxide's
+directory history stays under the remote xxh HOME, not on the client. Atuin
+initializes only when available on the server.
 
 This staging tree does not copy the full local Fish config, load secrets,
 attach tmux, or transfer history or universal variables. The Tinty Shift+Tab
@@ -323,7 +330,8 @@ separately and checked against the bundled Fish version.
 
 #### Vim in xxh
 
-The staged `fish/vim/vimrc` comes from [`vim/vimrc`](../vim/vimrc).
+The staged `fish/vim/vimrc` and `fish/vim/config/` modules come from
+[`vim/vimrc`](../vim/vimrc) and [`vim/config/`](../vim/config/), respectively.
 Fish exports `EDITOR=vim`, `VISUAL=vim`, and `VIMINIT` so Vim launched
 inside xxh (including Git's editor) loads this profile without changing
 ordinary SSH.
@@ -362,6 +370,12 @@ palette values. The status line shows mode, file, Git and position above Vim's
 command row; unlike Neovim's global status line, Vim uses a line per split.
 Spaced separators keep the tabline compact. Tabs do not add Neovim
 bufferline's clickable close buttons.
+
+The NERDTree Git plugin marks modified, staged, deleted, and untracked paths
+inside Git repositories; unchanged paths have no marker. It refreshes after
+writes and on idle. Install it with `:PlugInstall` locally and in xxh's Vim
+after applying the updated config.
+
 Buffer selection continues to use fzf.vim. Small adapters select cleanup targets
 and protect splits in other tabs rather than reimplementing buffer deletion.
 Cross-tab buffer operations require Vim's `win_execute()`.
