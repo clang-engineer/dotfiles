@@ -73,6 +73,5 @@ function! NERDTreeSnacksClose(node) abort
   endif
   call l:dir.close()
   call b:NERDTree.render()
-  let l:next = l:dir.parent.isRoot() ? l:dir : l:dir.parent
-  call l:next.putCursorHere(0, 0)
+  call l:dir.putCursorHere(0, 0)
 endfunction

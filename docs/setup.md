@@ -354,9 +354,10 @@ With an active LSP server: `gd` definition,
 `gr` references, `K` hover, `<Space>cr` rename, `<Space>ca` code action,
 `[d` / `]d` diagnostics.
 
-Inside NERDTree, `l` opens a file or toggles a directory; each `h` closes
-one directory and moves the cursor to its parent, so repeated presses climb
-the tree one level at a time. `<BS>` moves the tree root up one directory;
+Inside NERDTree, `l` opens a file or toggles a directory; `h` closes the
+selected open directory (or a file's parent) and leaves the cursor on that
+closed directory. Press `h` again to close its parent, one level at a time.
+`<BS>` moves the tree root up one directory;
 `.` focuses the selected directory (or a file's parent) as the tree root.
 `H` toggles dotfiles; `I` toggles files excluded
 by Git's ignore rules (including nested `.gitignore` files). The ignored-path
