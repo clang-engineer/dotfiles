@@ -211,11 +211,10 @@ connecting; a separate `xxh +I ...` is unnecessary:
 - Upstream [xxh-shell-fish](https://github.com/xxh/xxh-shell-fish).
 - Upstream [xxh-plugin-fish-userconfig](https://github.com/xxh/xxh-plugin-fish-userconfig).
 
-chezmoi's native external archives download **fzf, rg, fd, and bat** into the
+chezmoi's native externals download **fzf, rg, fd, bat, and jq** into the
 existing Fish staging tree's `fish/bin`. Versions and SHA256 checksums live in
 [`chezmoi/.chezmoidata/xxh.yaml`](../chezmoi/.chezmoidata/xxh.yaml).
-The existing userconfig plugin packages these files along with the settings;
-there is no custom build script or prerun plugin.
+The existing userconfig plugin packages these files along with the Fish settings.
 
 `sshpass` is declared in the Brewfile for xxh password authentication. SSH keys
 are preferred and do not require it. Never put a password in the xxh config.
@@ -238,8 +237,9 @@ and `x86_64`:
 ssh my-server 'uname -s; uname -m'
 ```
 
-fzf is a static Linux build; rg, fd, and bat use the upstream musl builds.
-No server-side package installation is needed for these four tools.
+fzf is a static Linux build; rg, fd, and bat use upstream musl builds, and jq
+uses the upstream Linux amd64 binary. No server-side package installation is
+needed for these five tools.
 Atuin, zoxide, and Starship remain optional and are not bundled. Install them
 under the server account, or place matching Linux binaries in the real
 account's `~/.xxh/.local/bin` (`$HOME/.local/bin` in an xxh session).

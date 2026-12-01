@@ -7,3 +7,8 @@
     executable = true
     checksum.sha256 = {{ $tool.sha256 | quote }}
 {{ end -}}
+["jq"]
+    type = "file"
+    url = {{ .xxh.jq.url | quote }}
+    executable = true
+    checksum.sha256 = {{ .xxh.jq.sha256 | quote }}
