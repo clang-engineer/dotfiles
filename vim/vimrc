@@ -336,10 +336,7 @@ function! s:open_project(path) abort
     NERDTreeCWD
     call win_gotoid(editor)
   endif
-  call fzf#vim#files(a:path, {
-        \ 'window': {'width': 0.8, 'height': 0.6},
-        \ 'options': ['--layout=reverse', '--prompt', 'Files> '],
-        \ })
+  Startify
 endfunction
 
 function! s:project_picker() abort

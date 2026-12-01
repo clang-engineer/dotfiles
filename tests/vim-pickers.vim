@@ -115,9 +115,12 @@ try
   let $FZF_DEFAULT_COMMAND = ''
   let $FZF_DEFAULT_OPTS = '--select-1 --exit-0 --sync --no-sort'
   call s:pick('fp')
-  call assert_equal(s:editor, win_getid(), 'Project files open in the existing editor')
+  call assert_equal(s:editor, win_getid(), 'The project dashboard opens in the existing editor')
   call assert_equal(resolve(s:project_root), resolve(getcwd()), 'Project selection changes the working directory')
-  call assert_equal(['selected project file'], getline(1, '$'), 'The project picker hands off to file selection')
+  call assert_equal('startify', &filetype, 'Project selection lands on the dashboard')
+  call assert_equal([], popup_list(), 'Project selection does not require a file choice')
+  call assert_equal([], win_findbuf(bufnr(s:project_root . '/selected.txt')),
+        \ 'The project file remains unopened in any window')
   call assert_equal(2, winnr('$'), 'Project switching retains the editor and left Explorer')
   let s:tree_buffer = getwininfo(s:tree_window)[0].bufnr
   call assert_equal('nerdtree', getbufvar(s:tree_buffer, '&filetype'))
