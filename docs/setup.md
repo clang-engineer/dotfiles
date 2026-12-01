@@ -315,6 +315,9 @@ inside xxh (including Git's editor) loads this profile without changing
 ordinary SSH.
 The profile uses vim-plug for a Startify welcome screen, file tree, fzf search,
 Git signs/commands, editing helpers, status line, and Vim LSP/completion.
+[lexima.vim](https://github.com/cohama/lexima.vim) closes brackets and quotes
+without adding language-specific `end`/`fi` blocks;
+[Undotree](https://github.com/mbbill/undotree) loads on demand for undo-history browsing.
 The sign column stays reserved for Git and diagnostic icons without a separate
 background; this override is reapplied after colorscheme changes.
 Launching Vim without a file shows the shared Neovim dashboard ASCII artwork,
@@ -326,7 +329,7 @@ It is **not** LazyVim: Neovim-only Lua plugins and Treesitter do not run in Vim.
 Both local and xxh headers are generated from
 [`chezmoi/.chezmoitemplates/vim-startify-header`](../chezmoi/.chezmoitemplates/vim-startify-header).
 
-The server must already have Vim and Git. After the first upload, exit and
+The server must already have Vim 8.1+ and Git. After the first upload, exit and
 reconnect so Fish loads the copied config, then in the xxh session run:
 
 ```vim
@@ -342,9 +345,9 @@ language server is not already available. Server installation may need
 language-specific runtimes and network access. Without them, editing, search,
 and Git plugins still work after `:PlugInstall`.
 
-Press `<Space>` and pause 500 ms to show the which-key guide. Its `f`, `s`,
-`g`, `h`, and `q` submenus group the mapped find, search, Git, GitGutter hunk,
-and quit actions; unmapped actions are not advertised. `<Space>qq` quits Vim.
+Press `<Space>` and pause 500 ms to show the which-key guide. It labels buffer,
+code, find/search, Git/hunk, window, quickfix, and quit mappings; LSP action
+labels appear only in LSP-enabled buffers. `<Space>qq` quits Vim.
 LazyVim-style mappings: `<Space>e` / `<Space>fe` toggle the file tree;
 `<Space><Space>` / `<Space>ff` find files, `<Space>fg` finds Git-tracked
 files, `<Space>,` / `<Space>fb` pick buffers, and `<Space>fr` picks recent
@@ -355,9 +358,24 @@ and `+popupwin`; on older Vim the shortcut reports the missing features
 instead of opening a split. Lazygit must be installed locally; xxh bundles
 the Linux x86_64 binary. `<S-h>` / `<S-l>` switch buffers. fzf.vim operates
 from Vim's current directory, not LazyVim's auto-detected project root.
+
+Additional LazyVim-style bindings in this profile:
+
+- `<Space>sw` searches the cursor word literally; `<Space>sb` searches current-buffer lines.
+- `<Space>sk` searches mappings; `<Space>sh` searches help tags (requires Perl).
+- `<Space>su` toggles the undo-history panel; its diff panel uses `diff`.
+- `<C-/>` (normally encoded as `<C-_>`) toggles a dedicated floating shell,
+  separate from Lazygit, in normal and terminal mode. It needs `+terminal` and `+popupwin`.
+- `<Space>-` / `<Space>|` split below/right; `<Space>wd` closes the current window.
+- `<Space>bb` switches to the previously used buffer.
+- `[q` / `]q` navigate quickfix entries; `<Space>xq` toggles the quickfix window.
+- Uncounted `j` / `k` follow wrapped display lines; explicit counts retain normal
+  line movement. Visual `<` / `>` keep the selection for repeated indentation.
+
 With an active LSP server: `gd` definition,
 `gr` references, `K` hover, `<Space>cr` rename, `<Space>ca` code action,
-`[d` / `]d` diagnostics.
+`<Space>cf` document formatting, and `[d` / `]d` diagnostics. Language-server
+capabilities determine which actions are available.
 
 Inside NERDTree, `l` opens a file or toggles a directory; `h` closes the
 selected open directory (or a file's parent) and leaves the cursor on that

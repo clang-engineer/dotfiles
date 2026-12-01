@@ -4,6 +4,7 @@ let mapleader = ' '
 set number norelativenumber
 set splitbelow splitright
 set ignorecase smartcase
+set backspace=indent,eol,start
 set scrolloff=4
 set signcolumn=yes
 set updatetime=300
@@ -33,11 +34,16 @@ Plug 'tpope/vim-surround'
 Plug 'tpope/vim-repeat'
 Plug 'tpope/vim-commentary'
 Plug 'tpope/vim-sleuth'
+Plug 'cohama/lexima.vim'
+let g:lexima_enable_endwise_rules = 0
+Plug 'mbbill/undotree', { 'on': 'UndotreeToggle' }
 Plug 'tpope/vim-fugitive'
 Plug 'airblade/vim-gitgutter'
 Plug 'vim-airline/vim-airline'
 if has('terminal') && exists('*popup_create')
   Plug 'voldikss/vim-floaterm'
+  nnoremap <silent> <C-_> :FloatermToggle shell<CR>
+  tnoremap <silent> <C-_> <C-\><C-n>:FloatermToggle shell<CR>
 endif
 " LSP and completion need Vim 8 with +job/+channel and a language server.
 if has('job') && has('channel')
@@ -77,6 +83,12 @@ let g:which_key_map = {
       \ ' ': 'find files',
       \ ',': 'buffers',
       \ '/': 'search text',
+      \ '-': 'split below',
+      \ '|': 'split right',
+      \ 'b': { 'name': '+buffer', 'b': 'previous buffer' },
+      \ 'c': {-> empty(maparg('<leader>cr', 'n'))
+      \   ? { 'name': '+code' }
+      \   : { 'name': '+code', 'r': 'rename', 'a': 'code action', 'f': 'format' }},
       \ 'e': 'explorer',
       \ 'f': {
       \   'name': '+find',
@@ -86,10 +98,20 @@ let g:which_key_map = {
       \   'b': 'buffers',
       \   'r': 'recent files',
       \ },
-      \ 's': { 'name': '+search', 'g': 'search text' },
+      \ 's': {
+      \   'name': '+search',
+      \   'b': 'buffer lines',
+      \   'g': 'search text',
+      \   'h': 'help',
+      \   'k': 'keymaps',
+      \   'u': 'undo history',
+      \   'w': 'word search',
+      \ },
       \ 'g': { 'name': '+git', 's': 'git status', 'b': 'git blame', 'g': 'lazygit' },
       \ 'h': { 'name': '+hunks', 's': 'stage hunk', 'u': 'undo hunk', 'p': 'preview hunk' },
       \ 'q': { 'name': '+quit', 'q': 'quit all' },
+      \ 'w': { 'name': '+window', 'd': 'close window' },
+      \ 'x': { 'name': '+lists', 'q': 'quickfix' },
       \ }
 call which_key#register('<Space>', 'g:which_key_map')
 " LazyGit opens in a Vim popup; never silently replace it with a split.
@@ -115,11 +137,29 @@ nnoremap <silent> <leader>fb :Buffers<CR>
 nnoremap <silent> <leader>fr :History<CR>
 nnoremap <silent> <leader>/ :Rg<CR>
 nnoremap <silent> <leader>sg :Rg<CR>
+nnoremap <silent> <leader>sw :execute 'Rg ' . escape(expand('<cword>'), '\.^$*+?()[]{}<Bar>')<CR>
+nnoremap <silent> <leader>sb :BLines<CR>
+nnoremap <silent> <leader>sk :Maps<CR>
+nnoremap <silent> <leader>sh :Helptags<CR>
+nnoremap <silent> <leader>su :UndotreeToggle<CR>
 nnoremap <silent> <leader>gs :Git<CR>
 nnoremap <silent> <leader>gb :Git blame<CR>
 nnoremap <silent> <leader>gg :LazyGit<CR>
 nnoremap <silent> <S-h> :bprevious<CR>
 nnoremap <silent> <S-l> :bnext<CR>
+nnoremap <silent> <leader>bb :buffer #<CR>
+nnoremap <silent> <leader>- <C-w>s
+nnoremap <silent> <leader><Bar> <C-w>v
+nnoremap <silent> <leader>wd <C-w>c
+nnoremap <silent> [q :cprevious<CR>
+nnoremap <silent> ]q :cnext<CR>
+nnoremap <silent> <leader>xq :execute getqflist({'winid': 0}).winid ? 'cclose' : 'copen'<CR>
+nnoremap <expr> j v:count == 0 ? 'gj' : 'j'
+nnoremap <expr> k v:count == 0 ? 'gk' : 'k'
+xnoremap <expr> j v:count == 0 ? 'gj' : 'j'
+xnoremap <expr> k v:count == 0 ? 'gk' : 'k'
+xnoremap < <gv
+xnoremap > >gv
 nnoremap <silent> <leader>qq :qa<CR>
 if has('job') && has('channel')
   nnoremap <silent> [d :LspPreviousDiagnostic<CR>
@@ -136,4 +176,5 @@ function! s:map_lsp_buffer() abort
   nnoremap <silent> <buffer> K :LspHover<CR>
   nnoremap <silent> <buffer> <leader>cr :LspRename<CR>
   nnoremap <silent> <buffer> <leader>ca :LspCodeAction<CR>
+  nnoremap <silent> <buffer> <leader>cf :LspDocumentFormat<CR>
 endfunction
