@@ -407,8 +407,11 @@ Opening a file inside a Git or SVN project automatically registers its root
 without changing the file or working directory. The list persists across Vim
 sessions; existing projects are added as their files are reopened. For folders
 without a `.git` or `.svn` marker, register once with `:Project /path/to/repo`.
-Type to filter, press Enter to open, or Esc to cancel. Project metadata stays in
-`~/.vim/vim-project-config`; session/viminfo replacement remains disabled.
+Type to filter, press Enter to choose a project, or Esc to cancel. Choosing a
+project changes the working directory without closing buffers, updates an open
+Explorer's left-hand tree, and opens a file-search popup rather than a directory
+listing in the editor. Project metadata stays in `~/.vim/vim-project-config`;
+session/viminfo replacement remains disabled.
 
 Additional LazyVim-style bindings in this profile:
 

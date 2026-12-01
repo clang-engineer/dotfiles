@@ -329,6 +329,19 @@ function! s:recent_files_cwd() abort
         \ })
 endfunction
 
+function! s:open_project(path) abort
+  execute 'cd' fnameescape(a:path)
+  if exists('g:NERDTree') && g:NERDTree.IsOpen()
+    let editor = win_getid()
+    NERDTreeCWD
+    call win_gotoid(editor)
+  endif
+  call fzf#vim#files(a:path, {
+        \ 'window': {'width': 0.8, 'height': 0.6},
+        \ 'options': ['--layout=reverse', '--prompt', 'Files> '],
+        \ })
+endfunction
+
 function! s:project_picker() abort
   if !has('terminal') || !exists('*popup_create')
     echoerr 'Floating project picker requires Vim with +terminal and +popupwin'
@@ -339,7 +352,7 @@ function! s:project_picker() abort
         \ {_, project -> project.name . '  ' . fnamemodify(project.fullpath, ':~')})
   call fzf#run(fzf#wrap('projects', {
         \ 'source': choices,
-        \ 'sink': {choice -> project#OpenProject(projects[index(choices, choice)])},
+        \ 'sink': {choice -> s:open_project(projects[index(choices, choice)].fullpath)},
         \ 'window': {'width': 0.8, 'height': 0.6},
         \ 'options': ['--no-multi', '--layout=reverse', '--prompt', 'Projects> ',
         \   '--header', 'Enter: open | Esc: cancel | Add: :Project /path/to/repo'],

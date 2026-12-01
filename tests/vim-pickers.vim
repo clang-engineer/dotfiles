@@ -98,6 +98,39 @@ try
   call assert_equal(2, winnr('$'))
   call assert_equal(g:NERDTreeWinSize, getwininfo(s:tree_window)[0].width)
   call s:assert_tree(s:tree_window, s:tree)
+
+  call s:reset()
+  let g:vim_project_config.config_home = s:directory . '/project-registry'
+  call project#Begin()
+  let s:project_root = s:directory . '/beta project'
+  call mkdir(s:project_root . '/.git', 'p')
+  call writefile(['selected project file'], s:project_root . '/selected.txt')
+  execute 'edit ' . fnameescape(s:project_root . '/selected.txt')
+  execute 'edit ' . fnameescape(s:directory . '/alpha.txt')
+  call setline(1, 'unsaved alpha')
+  let s:unsaved = bufnr('%')
+  let s:editor = win_getid()
+  NERDTree
+  let s:tree_window = win_getid()
+  let $FZF_DEFAULT_COMMAND = ''
+  let $FZF_DEFAULT_OPTS = '--select-1 --exit-0 --sync --no-sort'
+  call s:pick('fp')
+  call assert_equal(s:editor, win_getid(), 'Project files open in the existing editor')
+  call assert_equal(resolve(s:project_root), resolve(getcwd()), 'Project selection changes the working directory')
+  call assert_equal(['selected project file'], getline(1, '$'), 'The project picker hands off to file selection')
+  call assert_equal(2, winnr('$'), 'Project switching retains the editor and left Explorer')
+  let s:tree_buffer = getwininfo(s:tree_window)[0].bufnr
+  call assert_equal('nerdtree', getbufvar(s:tree_buffer, '&filetype'))
+  let s:tree_root = getbufvar(s:tree_buffer, 'NERDTree').root.path.str()
+  call assert_equal(resolve(s:project_root), resolve(s:tree_root), 'Explorer follows the selected project')
+  call assert_true(getwininfo(s:tree_window)[0].wincol < getwininfo(s:editor)[0].wincol,
+        \ 'Explorer stays to the left of the editor')
+  call assert_equal(1, getbufvar(s:unsaved, '&modified'), 'Project switching preserves unsaved changes')
+  call assert_equal(['unsaved alpha'], getbufline(s:unsaved, 1, '$'))
+  for s:window in getwininfo()
+    call assert_notequal('netrw', getbufvar(s:window.bufnr, '&filetype'),
+          \ 'Project switching never opens a directory listing in the editor')
+  endfor
 catch
   call add(v:errors, v:exception . ' at ' . v:throwpoint)
 finally
