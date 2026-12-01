@@ -1,9 +1,14 @@
-" Preserve Snacks Explorer's h/l behavior in the remote Vim tree.
+" Preserve Snacks Explorer's h/l and Backspace navigation in Vim's NERDTree.
 call NERDTreeAddKeyMap({ 'key': 'l', 'scope': 'all', 'callback': 'NERDTreeSnacksOpen', 'quickhelpText': 'open file / toggle directory' })
 call NERDTreeAddKeyMap({ 'key': 'h', 'scope': 'Node', 'callback': 'NERDTreeSnacksClose', 'quickhelpText': 'close directory' })
+call NERDTreeAddKeyMap({ 'key': '<BS>', 'scope': 'all', 'callback': 'NERDTreeSnacksUp', 'quickhelpText': 'move tree root up a directory' })
 
 function! NERDTreeSnacksOpen() abort
   call nerdtree#ui_glue#invokeKeyMap(g:NERDTreeMapActivateNode)
+endfunction
+
+function! NERDTreeSnacksUp() abort
+  call nerdtree#ui_glue#upDir(0)
 endfunction
 
 function! NERDTreeSnacksClose(node) abort

@@ -197,8 +197,9 @@ require Git and access to GitHub. `:PlugUpdate` updates them later. Vim reads
 review it before opting into this profile. The mappings are listed in
 [Vim in xxh](#vim-in-xxh); the same `vim/` sources are rendered into both
 local `~/.vim/` and xxh's `fish/vim/` staging directory, including the
-NERDTree `h/l` mappings. Local Vim needs its own `fzf`, `rg`, `fd`, and `bat`
-binaries for the corresponding features. `$EDITOR` remains Neovim locally.
+Startify welcome screen and NERDTree `h/l` mappings. Local Vim needs its own
+`fzf`, `rg`, `fd`, and `bat` binaries for the corresponding features.
+`$EDITOR` remains Neovim locally.
 
 ### Optional portable remote shells (xxh)
 
@@ -310,9 +311,11 @@ The staged `fish/vim/vimrc` comes from [`vim/vimrc`](../vim/vimrc).
 Fish exports `EDITOR=vim`, `VISUAL=vim`, and `VIMINIT` so Vim launched
 inside xxh (including Git's editor) loads this profile without changing
 ordinary SSH.
-The profile uses vim-plug for a file tree, fzf search, Git signs/commands,
-editing helpers, status line, and Vim LSP/completion. It is **not** LazyVim:
-Neovim-only Lua plugins and Treesitter do not run in Vim.
+The profile uses vim-plug for a Startify welcome screen, file tree, fzf search,
+Git signs/commands, editing helpers, status line, and Vim LSP/completion.
+Launching Vim without a file shows actions for file/text search, the explorer,
+a new file, and quit, plus recent files. Opening a file skips the welcome screen.
+It is **not** LazyVim: Neovim-only Lua plugins and Treesitter do not run in Vim.
 
 The server must already have Vim and Git. After the first upload, exit and
 reconnect so Fish loads the copied config, then in the xxh session run:
@@ -343,10 +346,11 @@ auto-detected project root. With an active LSP server: `gd` definition,
 `gr` references, `K` hover, `<Space>cr` rename, `<Space>ca` code action,
 `[d` / `]d` diagnostics.
 
-Inside NERDTree, `l` opens a file or toggles a directory, while `h` closes
-the selected open directory (or its parent when already closed). These
-bindings come from `vim/nerdtree_plugin/snacks-navigation.vim`; `?` shows the
-tree's full key help. `<C-h/j/k/l>` move between Vim splits and, when Vim is
+Inside NERDTree, `l` opens a file or toggles a directory, `h` closes the
+selected open directory (or its parent when already closed), and `<BS>` moves
+the tree root up one directory (the same action as `u`). These bindings come
+from `vim/nerdtree_plugin/snacks-navigation.vim`; `?` shows the tree's full
+key help. `<C-h/j/k/l>` move between Vim splits and, when Vim is
 running **inside a remote tmux session**, forward at the edge to a tmux pane.
 For navigation from a remote shell pane back into Vim, tmux also needs the
 vim-tmux-navigator bindings on that server. An SSH session inside a *local*

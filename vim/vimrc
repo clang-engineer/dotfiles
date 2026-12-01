@@ -17,6 +17,7 @@ Plug 'junegunn/fzf.vim'
 Plug 'preservim/nerdtree', { 'on': 'NERDTreeToggle' }
 Plug 'christoomey/vim-tmux-navigator'
 Plug 'liuchengxu/vim-which-key'
+Plug 'mhinz/vim-startify'
 " Editing and Git, carried over from the old Vim profile where applicable.
 Plug 'tpope/vim-surround'
 Plug 'tpope/vim-repeat'
@@ -33,6 +34,22 @@ if has('job') && has('channel')
   Plug 'prabirshrestha/asyncomplete-lsp.vim'
 endif
 call plug#end()
+
+" Show a compact start screen only for an empty Vim launch.
+let g:startify_custom_header = ['   Vim']
+let g:startify_enable_special = 0
+let g:startify_change_to_dir = 0
+let g:startify_commands = [
+      \ {'f': ['Find files', 'Files']},
+      \ {'g': ['Find text', 'Rg']},
+      \ {'t': ['File explorer', 'NERDTreeToggle']},
+      \ {'n': ['New file', 'enew']},
+      \ {'x': ['Quit', 'qa']},
+      \ ]
+let g:startify_lists = [
+      \ {'type': 'commands', 'header': ['   Actions']},
+      \ {'type': 'files', 'header': ['   Recent files']},
+      \ ]
 
 " Match LazyVim's common picker groups; fzf.vim searches the current directory.
 set timeoutlen=500
