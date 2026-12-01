@@ -406,7 +406,8 @@ Server state stays outside the managed archive, under
 
 Press `<Space>` and pause 500 ms to show the which-key guide. It labels buffer,
 code, find/search, Git/hunk, window, quickfix, and quit mappings; LSP action
-labels appear only in LSP-enabled buffers. `<Space>qq` quits Vim.
+labels appear only in LSP-enabled buffers. The guide and undefined-key messages
+display the space key as `<space>` instead of `SPC`. `<Space>qq` quits Vim.
 LazyVim-style mappings: `<Space>e` / `<Space>fe` toggle the file tree;
 `<Space><Space>` / `<Space>ff` find files, `<Space>fg` finds Git-tracked
 files, `<Space>,` / `<Space>fb` pick buffers, and `<Space>fr` picks recent

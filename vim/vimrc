@@ -207,6 +207,7 @@ augroup END
 
 " Match LazyVim's common picker groups; fzf.vim searches the current directory.
 set timeoutlen=500
+let g:which_key_display_names = { ' ': '<space>', '<C-H>': 'BS', '<TAB>': 'TAB' }
 nnoremap <silent> <leader> :<C-u>WhichKey '<Space>'<CR>
 let g:which_key_map = {
       \ 'name': '+leader',
