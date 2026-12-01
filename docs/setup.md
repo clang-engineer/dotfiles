@@ -323,8 +323,12 @@ without adding language-specific `end`/`fi` blocks;
 [vim-sensible](https://github.com/tpope/vim-sensible) supplies common editing
 defaults, [vim-unimpaired](https://github.com/tpope/vim-unimpaired) owns bracket
 navigation, and [Bbye](https://github.com/moll/vim-bbye) handles buffer deletion.
-The existing vim-airline tabline shows buffers even with multiple tab pages;
-buffer selection continues to use fzf.vim. Small adapters select cleanup targets
+The vim-airline tabline shows file buffers even with multiple tab pages, aligned
+above the editor beside a 30-column left explorer. The offset follows explorer
+resizing, toggling, and tab-page changes; duplicate filenames retain distinguishing
+paths. Flat separators and a compact status line avoid redundant mode and encoding
+labels. Vim retains per-window status lines, not Neovim's global status line.
+Buffer selection continues to use fzf.vim. Small adapters select cleanup targets
 and protect splits in other tabs rather than reimplementing buffer deletion.
 Cross-tab buffer operations require Vim's `win_execute()`.
 The sign column stays reserved for Git and diagnostic icons without a separate

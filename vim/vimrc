@@ -1,9 +1,11 @@
 " Shared Vim profile for local use and xxh's isolated HOME.
+scriptencoding utf-8
 set nocompatible
 let mapleader = ' '
 set number norelativenumber
 set hidden
 set splitbelow splitright
+set laststatus=2 showtabline=2 noshowmode
 set ignorecase smartcase
 set scrolloff=4
 set signcolumn=yes
@@ -36,6 +38,10 @@ call plug#begin(s:vim_root . '/plugged')
 Plug 'junegunn/fzf'
 Plug 'junegunn/fzf.vim'
 Plug 'preservim/nerdtree', { 'on': 'NERDTreeToggle' }
+let g:NERDTreeWinPos = 'left'
+let g:NERDTreeWinSize = 30
+let g:NERDTreeMinimalUI = 1
+let g:NERDTreeStatusline = 'Explorer'
 let g:NERDTreeMapToggleHidden = 'H'
 let g:NERDTreeMapToggleFilters = 'I'
 let g:NERDTreeIgnore = []
@@ -61,6 +67,18 @@ Plug 'airblade/vim-gitgutter'
 Plug 'vim-airline/vim-airline'
 let g:airline#extensions#tabline#enabled = 1
 let g:airline#extensions#tabline#show_tabs = 0
+let g:airline#extensions#tabline#show_tab_type = 0
+let g:airline#extensions#tabline#buf_label_first = 1
+let g:airline#extensions#tabline#buffers_label = ''
+let g:airline#extensions#tabline#formatter = 'unique_tail'
+let g:airline_left_sep = ''
+let g:airline_left_alt_sep = ''
+let g:airline_right_sep = ''
+let g:airline_right_alt_sep = ''
+let g:airline#extensions#tabline#left_sep = ''
+let g:airline#extensions#tabline#left_alt_sep = '│'
+let g:airline_section_y = ''
+let g:airline_section_z = '%3p%% %l:%c'
 if has('terminal') && exists('*popup_create')
   Plug 'voldikss/vim-floaterm'
   nnoremap <silent> <C-_> :FloatermToggle shell<CR>
@@ -79,6 +97,31 @@ call plug#end()
 if !empty(globpath(&runtimepath, 'colors/tinted-theming.vim'))
   colorscheme tinted-theming
 endif
+
+" Use Airline's label as a sidebar offset so overflow still fits the editor.
+function! s:tabline() abort
+  let width = getbufvar(winbufnr(1), '&filetype') ==# 'nerdtree' && winwidth(1) < &columns
+        \ ? winwidth(1) : 0
+  " Airline adds one space on each side; include the vertical split column.
+  let label = width ? printf('%-*.*s', width - 1, width - 1, 'Explorer') : ''
+  if label !=# g:airline#extensions#tabline#buffers_label
+    let g:airline#extensions#tabline#buffers_label = label
+    let g:airline#extensions#tabline#show_tab_type = width > 0
+    call airline#extensions#tabline#buffers#invalidate()
+  endif
+  return airline#extensions#tabline#get()
+endfunction
+
+function! s:setup_tabline() abort
+  let &tabline = '%!' . expand('<SID>') . 'tabline()'
+  " Register after Airline's own toggle handler, which restores its tabline.
+  autocmd portable_vim_layout User AirlineToggledOn let &tabline = '%!' . expand('<SID>') . 'tabline()'
+endfunction
+
+augroup portable_vim_layout
+  autocmd!
+  autocmd User AirlineAfterInit call s:setup_tabline()
+augroup END
 
 " Reuse the ASCII art from the Neovim dashboard in an empty Vim launch.
 execute 'source' fnameescape(s:vim_root . '/startify-header.vim')
