@@ -12,7 +12,7 @@ One command to set up a reproducible, keyboard-driven development environment wi
 - **Unified themes** — Tinty coordinates Ghostty, Neovim, tmux, fzf, Yazi, Delta, and lazygit.
 - **Ranked theme picker** — Fish family → variant selection (Base16/24) with GitHub Stars from [Radar](https://clang-engineer.github.io/radar/), color previews, and native tmux theme indicators.
 - **Consistent navigation** — fzf file and content search, Atuin history, zoxide, and sesh.
-- **Native-first configuration** — LazyVim and Oh My Tmux, with upstream configuration preserved for comparison.
+- **Native-first configuration** — LazyVim, Oh My Tmux, and Oh My Bash, with upstream configuration preserved for comparison.
 - **Public/private separation** — public configuration here; credentials and machine-specific secrets stay outside Git.
 
 ## Stack
@@ -20,7 +20,7 @@ One command to set up a reproducible, keyboard-driven development environment wi
 | Layer | Tools |
 |---|---|
 | Terminal | Ghostty, Oh My Tmux, sesh |
-| Shell | Fish, Zsh, Bash, PowerShell |
+| Shell | Fish, Zsh, Bash (Oh My Bash), PowerShell |
 | Editor | LazyVim / Neovim |
 | Navigation | fzf, ripgrep, fd, Atuin, zoxide, Yazi |
 | Git | lazygit, Delta |

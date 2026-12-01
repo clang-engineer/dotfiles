@@ -60,19 +60,24 @@ case $- in
   *) return ;;
 esac
 
+# The managed OMB/fzf/Tab setup requires modern Bash, not macOS /bin/bash 3.2.
+if (( BASH_VERSINFO[0] < 4 || (BASH_VERSINFO[0] == 4 && BASH_VERSINFO[1] < 3) )); then
+  printf '%s\n' 'Bash setup requires Bash 4.3+; launch Homebrew Bash or upgrade Bash on this host.' >&2
+  return 1
+fi
+
+export OSH="$HOME/.oh-my-bash"
+if [ ! -r "$OSH/oh-my-bash.sh" ]; then
+  printf 'Missing managed Oh My Bash: %s. Apply ~/.oh-my-bash and ~/.bashrc with chezmoi.\n' "$OSH/oh-my-bash.sh" >&2
+  return 1
+fi
+
 # EDITOR와 무관하게 Emacs 편집 모드를 유지한다.
 set -o emacs
 
 if command -v tmux >/dev/null 2>&1 && [ -z "${TMUX:-}" ] && [ "${TERMINAL_EMULATOR:-}" != JetBrains-JediTerm ]; then
   command tmux attach || command tmux new -s default
 fi
-{{ range $name, $command := .shell.aliases }}
-if command -v '{{ $command | replace "'" "'\\''" }}' >/dev/null 2>&1; then
-  alias {{ $name }}='{{ $command | replace "'" "'\\''" }}'
-fi
-{{ end }}
-alias g++='g++ -std={{ .shell.cppStandard }}'
-alias clang++='clang++ -std={{ .shell.cppStandard }}'
 
 # Windows mise의 PATH는 세미콜론 구분이므로 Git Bash에서는 shim을 사용한다.
 if command -v mise >/dev/null 2>&1; then
@@ -88,17 +93,14 @@ if command -v mise >/dev/null 2>&1; then
     eval "$(mise activate bash)"
   fi
 fi
-# Load command-specific completions before fzf wraps the completion functions.
-if (( BASH_VERSINFO[0] > 4 || (BASH_VERSINFO[0] == 4 && BASH_VERSINFO[1] >= 3) )); then
-  for bash_completion in "${HOMEBREW_PREFIX:-}/etc/profile.d/bash_completion.sh" \
-    /usr/share/bash-completion/bash_completion /etc/bash_completion; do
-    if [ -r "$bash_completion" ]; then
-      source "$bash_completion"
-      break
-    fi
-  done
-  unset bash_completion
+
+{{ if eq .chezmoi.os "linux" }}
+# OMB's system provider handles Homebrew only on macOS; keep Linuxbrew's native entrypoint.
+if [ -n "${HOMEBREW_PREFIX:-}" ] \
+  && [ -r "$HOMEBREW_PREFIX/etc/profile.d/bash_completion.sh" ]; then
+  source "$HOMEBREW_PREFIX/etc/profile.d/bash_completion.sh"
 fi
+{{ end }}
 
 if command -v fzf >/dev/null 2>&1; then
   fzf_theme="${XDG_CONFIG_HOME:-$HOME/.config}/tinted-theming/tinty/generated/fzf.opts"
@@ -111,9 +113,29 @@ if command -v fzf >/dev/null 2>&1; then
   export FZF_DEFAULT_COMMAND='{{ .fzf.fileCommand | replace "'" "'\\''" }} --strip-cwd-prefix'
   export FZF_CTRL_T_COMMAND="$FZF_DEFAULT_COMMAND"
   export FZF_CTRL_T_OPTS='{{ $options | replace "'" "'\\''" }}'
-  eval "$(fzf --bash)"
 fi
-if (( BASH_VERSINFO[0] >= 4 )) && command -v rg.fzf >/dev/null 2>&1; then
+
+# Chezmoi owns the pinned archive; OMB must not update itself or own the prompt.
+DISABLE_AUTO_UPDATE=true
+OSH_THEME=''
+plugins=(bash-preexec git sudo colored-man-pages zoxide)
+aliases=(general)
+completions=(system)
+source "$OSH/oh-my-bash.sh" || return
+
+# OMB loads plugins before completions. Defer fzf so it wraps system candidates.
+_omb_module_require_plugin fzf || return
+
+# Shared aliases take precedence over OMB's defaults.
+{{ range $name, $command := .shell.aliases }}
+if command -v '{{ $command | replace "'" "'\\''" }}' >/dev/null 2>&1; then
+  alias {{ $name }}='{{ $command | replace "'" "'\\''" }}'
+fi
+{{ end }}
+alias g++='g++ -std={{ .shell.cppStandard }}'
+alias clang++='clang++ -std={{ .shell.cppStandard }}'
+
+if command -v rg.fzf >/dev/null 2>&1; then
   _rg_fzf_widget() {
     # Bash 4 exposes byte offsets; Bash 5+ exposes character offsets.
     if (( BASH_VERSINFO[0] < 5 )); then
@@ -131,8 +153,7 @@ if (( BASH_VERSINFO[0] >= 4 )) && command -v rg.fzf >/dev/null 2>&1; then
   bind -x '"\C-f": _rg_fzf_widget'
 fi
 
-if (( BASH_VERSINFO[0] > 4 || (BASH_VERSINFO[0] == 4 && BASH_VERSINFO[1] >= 3) )) \
-  && command -v fzf >/dev/null 2>&1 \
+if command -v fzf >/dev/null 2>&1 \
   && [ -r "${XDG_CONFIG_HOME:-$HOME/.config}/bash/fzf-bash-completion.sh" ]; then
   source "${XDG_CONFIG_HOME:-$HOME/.config}/bash/fzf-bash-completion.sh"
   _fzf_tab_widget() {
@@ -151,9 +172,6 @@ fi
 # fzf 다음에 초기화하여 Ctrl+R을 Atuin에 맡긴다.
 if command -v atuin >/dev/null 2>&1; then
   eval "$(atuin init bash)"
-fi
-if command -v zoxide >/dev/null 2>&1; then
-  eval "$(zoxide init bash)"
 fi
 if command -v starship >/dev/null 2>&1; then
   eval "$(starship init bash)"

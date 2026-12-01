@@ -7,6 +7,13 @@
     url = "https://github.com/gpakosz/.tmux.git"
     refreshPeriod = "168h"
 
+# Oh My Bash — chezmoi alone owns this revision; never edit/update this tree.
+[".oh-my-bash"]
+    type = "archive"
+    url = "https://codeload.github.com/ohmybash/oh-my-bash/tar.gz/94c2977eda06f230aafa9628fcd869123f01896b"
+    exact = true
+    stripComponents = 1
+
 # Bash's normal Tab uses existing completion candidates through fzf.
 [".config/bash/fzf-bash-completion.sh"]
     type = "file"

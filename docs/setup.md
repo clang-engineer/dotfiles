@@ -122,6 +122,63 @@ tldr --version
 chezmoi apply
 ```
 
+### Bash interactive shell (Oh My Bash)
+
+The Bash configuration uses [Oh My Bash](https://github.com/ohmybash/oh-my-bash)
+wholesale for its core defaults, with the `bash-preexec`, `git`, `sudo`,
+`colored-man-pages`, `fzf`, and `zoxide` plugins, `general` aliases, and system
+completion. Chezmoi
+owns the commit-pinned archive at `~/.oh-my-bash`; OMB self-update
+is disabled and its theme is empty so Starship remains the prompt.
+
+Use **Bash 4.3+**. The Brewfile installs modern Bash and
+`bash-completion@2`, as well as the external CLI dependencies; the configuration
+does not install them at shell startup. macOS `/bin/bash` 3.2 is not supported
+by this complete setup: it prints a diagnostic and returns before OMB/plugins
+load. Launch the Homebrew `bash` from PATH instead. On Linux, upgrade Bash if
+needed. With Linuxbrew, `.bashrc` loads Homebrew's native
+`$HOMEBREW_PREFIX/etc/profile.d/bash_completion.sh` when available before OMB.
+Without Homebrew, install the distribution's `bash-completion` package so
+OMB's `system` provider can load `/etc/bash_completion` or
+`/etc/profile.d/bash_completion.sh`.
+
+For an existing configured machine, preview and apply only Bash's framework,
+ordinary Tab plugin, and startup file without running installers or touching
+Fish/Zsh startup files:
+
+```sh
+chezmoi diff --recursive --exclude=scripts \
+  ~/.oh-my-bash ~/.config/bash ~/.bashrc
+chezmoi apply --recursive --exclude=scripts \
+  ~/.oh-my-bash ~/.config/bash ~/.bashrc
+bash
+```
+
+These commands do not install missing packages, change the login shell, or
+update existing tmux panes. The shared `~/.local/bin/rg.fzf` and
+`~/.config/shell/env_unset.sh` helpers come from the normal full setup. Back up
+any previous local `~/.oh-my-bash` customizations first: the archive is an exact
+managed tree, so apply can remove files not present upstream. Do not run OMB's
+`install.sh` or updater; change the archive revision in
+`.chezmoiexternal.toml`. Missing OMB produces a visible startup error,
+not a partial fallback.
+
+Ctrl+T stays with OMB's fzf integration; Ctrl+F stays with the managed `rg.fzf`
+widget, ordinary Tab stays with the pinned lincheney plugin, and Atuin loads
+after OMB/fzf to own Ctrl+R. OMB's first plugin, `bash-preexec`, loads its bundled
+backend so Atuin also records commands; there is no separate hook installer.
+The backend removes Bash's leading-space history exclusion, so do not rely on
+a leading space to hide secrets from history. Shared aliases override OMB's
+aliases, mise and
+Windows shims remain, and the existing tmux/JetBrains guard is retained.
+OMB itself does not provide autosuggestions or syntax highlighting (it is not
+ble.sh), nor does it install the external CLI tools.
+
+Review the [Bash behavior changes](tooling.md#bash-oh-my-bash) before use:
+in particular `noclobber` (`>|` for deliberate overwrites), directory/glob
+options, OMB's `cd` wrapper, interactive aliases, and Bash history policy are
+intentional upstream defaults.
+
 ### Fish interactive shell
 
 The Brewfile installs fish. Apply the managed configuration, then run `fish` to
@@ -359,7 +416,8 @@ turns it into your home directory:
 |---|---|---|
 | `dot_zshrc.tmpl`, `dot_bashrc.tmpl`, `dot_gitconfig.tmpl`, `dot_tmux.conf`, … | `~/.zshrc`, `~/.bashrc`, `~/.gitconfig`, … | **managed file** (copy/render) |
 | `dot_config/fish/` | `~/.config/fish/` | managed fish startup, functions, and completions |
-| `.chezmoiexternal.toml` Bash entry | `~/.config/bash/fzf-bash-completion.sh` | external file; pinned revision and SHA256 |
+| `.chezmoiexternal.toml` OMB entry | `~/.oh-my-bash` | exact upstream archive; pinned revision, no self-update |
+| `.chezmoiexternal.toml` Bash Tab entry | `~/.config/bash/fzf-bash-completion.sh` | external file; pinned revision and SHA256 |
 | `private_dot_ssh/` | `~/.ssh/` (0700) | managed files; keys stay per-machine |
 | `dot_config/symlink_nvim.tmpl` | `~/.config/nvim` → `nvim/lazy` | **symlink** |
 | `symlink_dot_hammerspoon.tmpl` | `~/.hammerspoon` → `hammerspoon/` | symlink |

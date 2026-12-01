@@ -506,19 +506,85 @@ after `compinit` and fzf's shell integration, before autosuggestions and syntax
 highlighting. Ctrl+T remains the fzf file picker; Ctrl+R remains Atuin. After
 applying `~/.zshrc`, open a new Zsh session (`exec zsh`) to load the bindings.
 
-Bash 4.3+ loads `bash-completion` before fzf, then uses
-[`lincheney/fzf-tab-completion`](https://github.com/lincheney/fzf-tab-completion)
-for ordinary Tab selection. Chezmoi downloads only the Bash script to
+### Bash: Oh My Bash
+
+Bash uses [Oh My Bash (OMB)](https://github.com/ohmybash/oh-my-bash) as the
+interactive configuration framework, not a collection of replacement loaders.
+Chezmoi deploys the complete upstream archive to `~/.oh-my-bash`, pinned to
+`94c2977eda06f230aafa9628fcd869123f01896b`.
+The external uses an exact directory: local edits or extra files inside that
+tree are not preserved by apply. Change the revision in
+`.chezmoiexternal.toml`; do not run OMB's installer or updater.
+`DISABLE_AUTO_UPDATE=true` disables its update check, and `OSH_THEME=''` leaves
+the prompt to Starship.
+
+The enabled plugins are `bash-preexec`, `git`, `sudo`, `colored-man-pages`,
+`fzf`, and `zoxide`; the alias module is `general`, and the completion module is
+`system`. `bash-preexec` loads first and uses OMB's bundled
+`tools/bash-preexec.sh` to provide the preexec/precmd hooks Atuin needs to
+record commands; loading Atuin's UI alone is not sufficient. No separate
+backend download or custom hook implementation is needed. The Git plugin
+already loads OMB's Git completion provider. OMB loads plugins before
+completion modules, so the fzf plugin is deliberately loaded once through OMB's
+module loader immediately after core startup: it can then wrap the system's
+existing completion candidates. There is no separate `fzf --bash` or
+`zoxide init bash` in `.bashrc`. Shared fd/bat picker options are set before OMB;
+the shared `cat=bat` / `ls=eza` aliases are set afterward and win over upstream
+defaults. `bashmarks` is not enabled because its `g` conflicts with Git; OMB's
+`tmux-autoattach` is not enabled because the existing tmux session and JetBrains
+guard remain authoritative.
+
+This complete interactive setup requires **Bash 4.3+**, even though OMB itself
+supports older Bash. macOS `/bin/bash` 3.2 and other older versions print a
+diagnostic and stop interactive initialization before loading OMB or modern
+plugins; use Homebrew Bash or upgrade Bash on the host. A missing managed OMB
+loader also prints an error and returns failure instead of silently running a
+partial configuration. Noninteractive startup still loads only the existing
+environment/secrets configuration and returns before OMB.
+
+OMB's core libraries are intentionally accepted as a whole, even when a plugin
+list is empty. Important changes from the former minimal Bash setup:
+
+- `noclobber` prevents `>` from overwriting an existing file; use `>|` for a
+  deliberate overwrite.
+- Extended/recursive globbing, `autocd`, directory spelling correction, and
+  `CDPATH=.` are enabled. OMB wraps `cd` with its own directory-stack tracking
+  and numbered navigation.
+- Bash history appends on each prompt, uses a very large history limit, removes
+  duplicates, ignores several common commands, and searches by prefix with the
+  up/down arrows. The enabled `bash-preexec` backend removes `ignorespace`
+  behavior so its hooks can observe commands with leading spaces; a leading
+  space is therefore not a reliable way to keep a command out of Bash history.
+  Atuin retains its separate history store and filtering policy, records through
+  those hooks, and owns Ctrl+R after its later initialization.
+- The `general` alias module adds interactive `cp`/`mv`, parent-creating `mkdir`,
+  and other upstream convenience aliases. Inspect `alias` before relying on
+  unqualified interactive commands.
+
+OMB supplies configuration, aliases, completion providers, and plugin wiring;
+it does not install fzf, zoxide, Atuin, Starship, fd, bat, or ripgrep. Those
+executables remain in the package manifests. OMB is not
+[ble.sh](https://github.com/akinomyoga/ble.sh) and does not itself add inline
+autosuggestions or syntax highlighting; no ble.sh integration is enabled here.
+
+For ordinary Tab selection, Bash additionally keeps
+[`lincheney/fzf-tab-completion`](https://github.com/lincheney/fzf-tab-completion).
+OMB's fzf plugin provides native `**` + Tab completion, not this general Tab
+candidate picker. Chezmoi downloads only the Bash script to
 `~/.config/bash/fzf-bash-completion.sh`, pinned to commit
 `7014e0a7cd68fe3530e2f58c45740d17e98f05b8` with a SHA256 checksum.
-Command-specific candidates come from `bash-completion`; the fzf plugin does
-not generate them itself. Homebrew installs `bash-completion@2`. Without
-Homebrew, Bash also checks `/usr/share/bash-completion/bash_completion` and
-`/etc/bash_completion`. macOS additionally installs GNU awk/sed/grep and
-coreutils; the GNU coreutils PATH is scoped to the Tab widget, not the session.
-The plugin uses Bash scripts only, with no `LD_PRELOAD` integration.
-fzf's native `**` + Tab completion remains available. Open a new Bash session
-after applying the configuration.
+Command-specific candidates come from `bash-completion`; the fzf plugins do
+not generate them themselves. Homebrew installs `bash-completion@2`. OMB's
+`system` provider reads `/etc/bash_completion` and
+`/etc/profile.d/bash_completion.sh`, plus Homebrew completion locations on
+macOS. On Linux with Homebrew, `.bashrc` first sources Homebrew's native
+`$HOMEBREW_PREFIX/etc/profile.d/bash_completion.sh` when the prefix is set and
+the file is readable, before OMB/fzf. This preserves Linuxbrew completion;
+OMB still owns the distribution/system provider. macOS additionally installs GNU awk/sed/grep and
+coreutils; the GNU coreutils PATH remains scoped to the Tab widget, not the
+session. The Tab plugin uses Bash scripts only, with no `LD_PRELOAD`
+integration. Open a new modern Bash session after applying the configuration;
+see the [targeted setup instructions](setup.md#bash-interactive-shell-oh-my-bash).
 
 Tinty writes fzf's theme-only `fzf.opts` to
 `~/.config/tinted-theming/tinty/generated/`; Bash/Zsh/Fish read it through
@@ -556,11 +622,14 @@ the old binding, apply the chezmoi config and reload tmux (`prefix + r`).
 Startup logic stays explicit in each shell file: Homebrew/secrets loading, tool
 initialization, tmux, Zsh completion/plugins, Fish key bindings, and Git Bash's
 Scoop/mise shims. A little duplication is intentional; there is no cross-shell
-initialization dispatcher or shared tool list. Bash/Zsh/Fish initialize
-mise → fzf → Atuin → zoxide → Starship, use Emacs editing, and auto-attach tmux
-outside existing tmux sessions and JetBrains terminals. Noninteractive Bash/Fish
-startup skips interactive tools. Fish uses built-in suggestions/highlighting.
-Harlequin completion remains Zsh/Fish-specific.
+initialization dispatcher or shared tool list. Bash initializes mise →
+Linuxbrew's completion profile when present → OMB (bash-preexec, zoxide, and
+system completions) → OMB fzf → custom Ctrl+F /
+ordinary Tab → Atuin → Starship. Zsh/Fish retain mise → fzf → Atuin → zoxide →
+Starship. All use
+Emacs editing and auto-attach tmux outside existing tmux sessions and JetBrains
+terminals. Noninteractive Bash/Fish startup skips interactive tools. Fish uses
+built-in suggestions/highlighting. Harlequin completion remains Zsh/Fish-specific.
 Bash, Zsh, and Fish Ctrl+T file pickers use `--no-height` to fill the current
 terminal pane, with a hidden-by-default right-side 50% `bat` preview with line numbers.
 Like `rg.fzf`, Ctrl+T uses the default bottom-input layout, a bordered multiline
