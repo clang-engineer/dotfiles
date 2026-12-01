@@ -1,7 +1,7 @@
 " Shared Vim profile for local use and xxh's isolated HOME.
 set nocompatible
 let mapleader = ' '
-set number relativenumber
+set number norelativenumber
 set splitbelow splitright
 set ignorecase smartcase
 set scrolloff=4
@@ -15,6 +15,8 @@ call plug#begin(s:vim_root . '/plugged')
 Plug 'junegunn/fzf'
 Plug 'junegunn/fzf.vim'
 Plug 'preservim/nerdtree', { 'on': 'NERDTreeToggle' }
+Plug 'christoomey/vim-tmux-navigator'
+Plug 'liuchengxu/vim-which-key'
 " Editing and Git, carried over from the old Vim profile where applicable.
 Plug 'tpope/vim-surround'
 Plug 'tpope/vim-repeat'
@@ -32,13 +34,44 @@ if has('job') && has('channel')
 endif
 call plug#end()
 
+" Match LazyVim's common picker groups; fzf.vim searches the current directory.
+set timeoutlen=500
+nnoremap <silent> <leader> :<C-u>WhichKey '<Space>'<CR>
+let g:which_key_map = {
+      \ 'name': '+leader',
+      \ ' ': 'find files',
+      \ ',': 'buffers',
+      \ '/': 'search text',
+      \ 'e': 'explorer',
+      \ 'f': {
+      \   'name': '+find',
+      \   'e': 'explorer',
+      \   'f': 'find files',
+      \   'g': 'git files',
+      \   'b': 'buffers',
+      \   'r': 'recent files',
+      \ },
+      \ 's': { 'name': '+search', 'g': 'search text' },
+      \ 'g': { 'name': '+git', 's': 'git status', 'b': 'git blame' },
+      \ 'h': { 'name': '+hunks', 's': 'stage hunk', 'u': 'undo hunk', 'p': 'preview hunk' },
+      \ 'q': { 'name': '+quit', 'q': 'quit all' },
+      \ }
+call which_key#register('<Space>', 'g:which_key_map')
 nnoremap <silent> <leader>e :NERDTreeToggle<CR>
+nnoremap <silent> <leader>fe :NERDTreeToggle<CR>
+nnoremap <silent> <leader><Space> :Files<CR>
 nnoremap <silent> <leader>ff :Files<CR>
-nnoremap <silent> <leader>fg :Rg<CR>
+nnoremap <silent> <leader>fg :GFiles<CR>
+nnoremap <silent> <leader>, :Buffers<CR>
 nnoremap <silent> <leader>fb :Buffers<CR>
 nnoremap <silent> <leader>fr :History<CR>
+nnoremap <silent> <leader>/ :Rg<CR>
+nnoremap <silent> <leader>sg :Rg<CR>
 nnoremap <silent> <leader>gs :Git<CR>
 nnoremap <silent> <leader>gb :Git blame<CR>
+nnoremap <silent> <S-h> :bprevious<CR>
+nnoremap <silent> <S-l> :bnext<CR>
+nnoremap <silent> <leader>qq :qa<CR>
 if has('job') && has('channel')
   nnoremap <silent> [d :LspPreviousDiagnostic<CR>
   nnoremap <silent> ]d :LspNextDiagnostic<CR>
@@ -52,6 +85,6 @@ function! s:map_lsp_buffer() abort
   nnoremap <silent> <buffer> gd :LspDefinition<CR>
   nnoremap <silent> <buffer> gr :LspReferences<CR>
   nnoremap <silent> <buffer> K :LspHover<CR>
-  nnoremap <silent> <buffer> <leader>rn :LspRename<CR>
+  nnoremap <silent> <buffer> <leader>cr :LspRename<CR>
   nnoremap <silent> <buffer> <leader>ca :LspCodeAction<CR>
 endfunction

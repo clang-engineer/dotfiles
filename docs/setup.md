@@ -195,9 +195,10 @@ In Vim, run `:PlugInstall` once. Plugins live under `~/.vim/plugged` and
 require Git and access to GitHub. `:PlugUpdate` updates them later. Vim reads
 `~/.vim/vimrc` when there is no `~/.vimrc`; if you already have a `~/.vimrc`,
 review it before opting into this profile. The mappings are listed in
-[Vim in xxh](#vim-in-xxh); local Vim uses the same profile but needs its own
-`fzf`, `rg`, `fd`, and `bat` binaries for the corresponding features.
-`$EDITOR` remains Neovim for local shells.
+[Vim in xxh](#vim-in-xxh); the same `vim/` sources are rendered into both
+local `~/.vim/` and xxh's `fish/vim/` staging directory, including the
+NERDTree `h/l` mappings. Local Vim needs its own `fzf`, `rg`, `fd`, and `bat`
+binaries for the corresponding features. `$EDITOR` remains Neovim locally.
 
 ### Optional portable remote shells (xxh)
 
@@ -325,10 +326,27 @@ language server is not already available. Server installation may need
 language-specific runtimes and network access. Without them, editing, search,
 and Git plugins still work after `:PlugInstall`.
 
-Common mappings: `<Space>e` file tree, `<Space>ff` files, `<Space>fg` content
-search, `<Space>fb` buffers, `<Space>fr` recent files, `<Space>gs` Git status,
-`<Space>gb` blame. With an active LSP server: `gd` definition, `gr` references,
-`K` hover, `<Space>rn` rename, `<Space>ca` code action, `[d`/`]d` diagnostics.
+Press `<Space>` and pause 500 ms to show the which-key guide. Its `f`, `s`,
+`g`, `h`, and `q` submenus group the mapped find, search, Git, GitGutter hunk,
+and quit actions; unmapped actions are not advertised. `<Space>qq` quits Vim.
+LazyVim-style mappings: `<Space>e` / `<Space>fe` toggle the file tree;
+`<Space><Space>` / `<Space>ff` find files, `<Space>fg` finds Git-tracked
+files, `<Space>,` / `<Space>fb` pick buffers, and `<Space>fr` picks recent
+files. `<Space>/` / `<Space>sg` search contents; `<Space>gs` opens Git
+status and `<Space>gb` blames the current file. `<S-h>` / `<S-l>` switch
+buffers. fzf.vim operates from Vim's current directory, not LazyVim's
+auto-detected project root. With an active LSP server: `gd` definition,
+`gr` references, `K` hover, `<Space>cr` rename, `<Space>ca` code action,
+`[d` / `]d` diagnostics.
+
+Inside NERDTree, `l` opens a file or toggles a directory, while `h` closes
+the selected open directory (or its parent when already closed). These
+bindings come from `vim/nerdtree_plugin/snacks-navigation.vim`; `?` shows the
+tree's full key help. `<C-h/j/k/l>` move between Vim splits and, when Vim is
+running **inside a remote tmux session**, forward at the edge to a tmux pane.
+For navigation from a remote shell pane back into Vim, tmux also needs the
+vim-tmux-navigator bindings on that server. An SSH session inside a *local*
+tmux pane cannot directly select a local pane using the remote `$TMUX` socket.
 
 The plugin copies files after Fish has read its startup configuration.
 After the first upload or a config update, exit and reconnect to load the new
