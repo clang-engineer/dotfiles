@@ -59,6 +59,7 @@ Prefer built-in behavior, then official or widely adopted integrations, then min
 - [Neovim configuration](nvim/README.md)
 - [Vim local trial and xxh setup](docs/setup.md#local-vim-trial)
 - [Terminal fonts](docs/terminal-fonts.md)
+- [Tool inventory](docs/tool-inventory.md) — categorized current stack and workflow ownership.
 - [Tool recommendations](docs/recommendations.md)
 - [Devkit](https://github.com/clang-engineer/devkit) — general tool reference.
 
