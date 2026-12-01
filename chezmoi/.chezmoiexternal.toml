@@ -18,4 +18,3 @@
 [".config/bash/fzf-bash-completion.sh"]
     type = "file"
     url = "https://raw.githubusercontent.com/lincheney/fzf-tab-completion/7014e0a7cd68fe3530e2f58c45740d17e98f05b8/bash/fzf-bash-completion.sh"
-    checksum.sha256 = "f3d3bf6a8ea343ca84a5fdfd55dac62f2d953df3cd6bb60faf525da307de6ef1"

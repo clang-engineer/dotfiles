@@ -417,7 +417,7 @@ turns it into your home directory:
 | `dot_zshrc.tmpl`, `dot_bashrc.tmpl`, `dot_gitconfig.tmpl`, `dot_tmux.conf`, … | `~/.zshrc`, `~/.bashrc`, `~/.gitconfig`, … | **managed file** (copy/render) |
 | `dot_config/fish/` | `~/.config/fish/` | managed fish startup, functions, and completions |
 | `.chezmoiexternal.toml` OMB entry | `~/.oh-my-bash` | exact upstream archive; pinned revision, no self-update |
-| `.chezmoiexternal.toml` Bash Tab entry | `~/.config/bash/fzf-bash-completion.sh` | external file; pinned revision and SHA256 |
+| `.chezmoiexternal.toml` Bash Tab entry | `~/.config/bash/fzf-bash-completion.sh` | external file; pinned revision |
 | `private_dot_ssh/` | `~/.ssh/` (0700) | managed files; keys stay per-machine |
 | `dot_config/symlink_nvim.tmpl` | `~/.config/nvim` → `nvim/lazy` | **symlink** |
 | `symlink_dot_hammerspoon.tmpl` | `~/.hammerspoon` → `hammerspoon/` | symlink |

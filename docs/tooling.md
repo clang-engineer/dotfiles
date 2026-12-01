@@ -572,7 +572,7 @@ For ordinary Tab selection, Bash additionally keeps
 OMB's fzf plugin provides native `**` + Tab completion, not this general Tab
 candidate picker. Chezmoi downloads only the Bash script to
 `~/.config/bash/fzf-bash-completion.sh`, pinned to commit
-`7014e0a7cd68fe3530e2f58c45740d17e98f05b8` with a SHA256 checksum.
+`7014e0a7cd68fe3530e2f58c45740d17e98f05b8`.
 Command-specific candidates come from `bash-completion`; the fzf plugins do
 not generate them themselves. Homebrew installs `bash-completion@2`. OMB's
 `system` provider reads `/etc/bash_completion` and
