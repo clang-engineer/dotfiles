@@ -32,11 +32,13 @@ if has('persistent_undo')
   set undofile
 endif
 
-" Keep Git and diagnostic signs without a contrasting gutter background.
+" Keep gutters and split separators on the editor background.
 highlight SignColumn ctermbg=NONE guibg=NONE
+highlight VertSplit term=NONE cterm=NONE gui=NONE ctermbg=NONE guibg=NONE
 augroup portable_vim_colors
   autocmd!
   autocmd ColorScheme * highlight SignColumn ctermbg=NONE guibg=NONE
+  autocmd ColorScheme * highlight VertSplit term=NONE cterm=NONE gui=NONE ctermbg=NONE guibg=NONE
 augroup END
 
 let s:vim_root = expand('<sfile>:p:h')

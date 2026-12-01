@@ -391,10 +391,11 @@ and Tinted8. Existing Neovim sessions keep their theme. Run `chezmoi apply`,
 `tinty apply tinted8-catppuccin-latte`.
 
 Local Vim enables truecolor and loads the copied theme on startup; no Vim theme
-plugin is required. Before the first supported Tinty selection, Vim keeps its
-default colors. Tinted8 does not update Vim, so it retains the last supported
-theme. Restart Vim or run `:colorscheme tinted-theming` after applying a
-Base16/Base24 scheme.
+plugin is required. Its explorer split keeps a plain separator without Vim's
+default reverse-video background; that remains true after changing colorschemes.
+Before the first supported Tinty selection, Vim keeps its default colors.
+Tinted8 does not update Vim, so it retains the last supported theme. Restart
+Vim or run `:colorscheme tinted-theming` after applying a Base16/Base24 scheme.
 
 Bufferline derives tab colors from the active theme. Its local configuration
 clears LazyVim's native Catppuccin overrides, whose name match also catches
