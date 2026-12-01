@@ -383,10 +383,20 @@ This clones the plugins into the remote xxh HOME under
 `~/.xxh/.config/fish/vim/plugged`; it needs network access from the server to
 GitHub. Plugin updates are explicit (`:PlugUpdate`) and remain on that server;
 the xxh upload does not reinstall them. For LSP, use Vim 8+ with `+job` and
-`+channel`, open a supported filetype, then run `:LspInstallServer` if its
-language server is not already available. Server installation may need
+`+channel`. For languages other than Java, open a supported filetype and run
+`:LspInstallServer` if its server is not already available. Installation may need
 language-specific runtimes and network access. Without them, editing, search,
 and Git plugins still work after `:PlugInstall`.
+
+For both local Vim and xxh, chezmoi supplies checksum-pinned
+[JDT LS 1.60.0](https://github.com/eclipse-jdtls/eclipse.jdt.ls/tree/v1.60.0)
+and Lombok under the shared Vim directory's `jdtls/`. This stable release runs
+on an existing Java 21; do not use `:LspInstallServer` to update Java's server,
+since its upstream installer tracks development snapshots. The launcher uses
+`JDTLS_JAVA_HOME` when set, otherwise an installed mise `java@temurin-21`, then
+`java` on PATH. It never installs a JDK or changes `JAVA_HOME` for project builds.
+Server state stays outside the managed archive, under
+`${XDG_CACHE_HOME:-$HOME/.cache}/vim-jdtls/{config,data}`.
 
 Press `<Space>` and pause 500 ms to show the which-key guide. It labels buffer,
 code, find/search, Git/hunk, window, quickfix, and quit mappings; LSP action
