@@ -35,8 +35,9 @@ if has('job') && has('channel')
 endif
 call plug#end()
 
-" Show a compact start screen only for an empty Vim launch.
-let g:startify_custom_header = ['   Vim']
+" Reuse the ASCII art from the Neovim dashboard in an empty Vim launch.
+execute 'source' fnameescape(s:vim_root . '/startify-header.vim')
+let g:startify_custom_header = 'VimDashboardHeader()'
 let g:startify_enable_special = 0
 let g:startify_change_to_dir = 0
 let g:startify_commands = [

@@ -197,7 +197,8 @@ require Git and access to GitHub. `:PlugUpdate` updates them later. Vim reads
 review it before opting into this profile. The mappings are listed in
 [Vim in xxh](#vim-in-xxh); the same `vim/` sources are rendered into both
 local `~/.vim/` and xxh's `fish/vim/` staging directory, including the
-Startify welcome screen and NERDTree `h/l` mappings. Local Vim needs its own
+Startify welcome screen (with the Neovim dashboard's ASCII artwork) and
+NERDTree `h/l` mappings. Local Vim needs its own
 `fzf`, `rg`, `fd`, and `bat` binaries for the corresponding features.
 `$EDITOR` remains Neovim locally.
 
@@ -313,8 +314,9 @@ inside xxh (including Git's editor) loads this profile without changing
 ordinary SSH.
 The profile uses vim-plug for a Startify welcome screen, file tree, fzf search,
 Git signs/commands, editing helpers, status line, and Vim LSP/completion.
-Launching Vim without a file shows actions for file/text search, the explorer,
-a new file, and quit, plus recent files. Opening a file skips the welcome screen.
+Launching Vim without a file shows the shared Neovim dashboard ASCII artwork,
+actions for file/text search, the explorer, a new file, and quit, plus recent
+files. Opening a file skips the welcome screen. The Vim artwork is uncolored.
 It is **not** LazyVim: Neovim-only Lua plugins and Treesitter do not run in Vim.
 
 The server must already have Vim and Git. After the first upload, exit and

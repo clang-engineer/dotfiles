@@ -1,0 +1,13 @@
+" Reuse the original Neovim dashboard artwork without copying it by hand.
+let s:landscape = []
+let s:portrait = []
+{{ range $name := list "duo-cats" "magic-cat" "oh-bugger" "mozz" "longcat" }}
+{{ $source := include (printf "../nvim/lazy/lua/user/dashboard/headers/%s.lua" $name) }}
+{{ $art := regexFind "(?s)local text = \\[\\[\\n.*?\\]\\]" $source | trimPrefix "local text = [[\n" | trimSuffix "]]" }}
+{{ if eq $name "longcat" }}call add(s:portrait, split({{ $art | quote }}, "\n"))
+{{ else }}call add(s:landscape, split({{ $art | quote }}, "\n"))
+{{ end }}{{ end }}
+function! VimDashboardHeader() abort
+  let l:headers = &columns < &lines * 2 ? s:portrait : s:landscape
+  return l:headers[localtime() % len(l:headers)]
+endfunction
