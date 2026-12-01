@@ -65,14 +65,14 @@ function! NERDTreeSnacksClose(node) abort
     return
   endif
   let l:dir = a:node.path.isDirectory ? a:node : a:node.parent
-  let l:highest = l:dir
-  while !l:dir.isRoot()
-    if l:dir.isOpen
-      call l:dir.close()
-    endif
-    let l:highest = l:dir
+  if !l:dir.isOpen
     let l:dir = l:dir.parent
-  endwhile
+  endif
+  if l:dir.isRoot()
+    return
+  endif
+  call l:dir.close()
   call b:NERDTree.render()
-  call l:highest.putCursorHere(0, 0)
+  let l:next = l:dir.parent.isRoot() ? l:dir : l:dir.parent
+  call l:next.putCursorHere(0, 0)
 endfunction
