@@ -182,8 +182,8 @@ intentional upstream defaults.
 ### Local Vim trial
 
 The restored Vim profile is shared by local Vim and optional xxh sessions;
-Neovim/LazyVim remains separate. Preview and apply only the managed Vim files,
-then install plugins from inside Vim:
+`vim` and `nvim` remain separate commands. Preview and apply only the managed Vim
+files, then install plugins from inside Vim:
 
 ```sh
 chezmoi diff --recursive ~/.vim
