@@ -352,6 +352,17 @@ files. Opening a file skips the welcome screen. The Vim artwork is uncolored
 and centered when it fits; narrow windows show `Vim` instead of wrapping art.
 It is **not** LazyVim: Neovim-only Lua plugins and Treesitter do not run in Vim.
 
+Syntax highlighting uses [java-syntax.vim](https://github.com/uiiaoo/java-syntax.vim)
+for Java and [vim-polyglot](https://github.com/sheerun/vim-polyglot) for language
+packs including Kotlin, JavaScript/TypeScript, Python, Go, and Rust. These grammars
+work without a language server and use the active colorscheme's standard groups.
+Polyglot's autoindent and sensible defaults are disabled so vim-sleuth and
+vim-sensible retain ownership of those settings. Run `:PlugInstall` after updating
+an existing local or xxh Vim installation.
+On Vim builds with `+textprop`, vim-lsp also enables semantic highlighting when the
+configured language server supports semantic tokens. Without such a server,
+grammar-based highlighting remains available; this does not add Treesitter to Vim.
+
 Both local and xxh headers are generated from
 [`chezmoi/.chezmoitemplates/vim-startify-header`](../chezmoi/.chezmoitemplates/vim-startify-header).
 

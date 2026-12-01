@@ -102,8 +102,14 @@ if has('terminal') && exists('*popup_create')
   nnoremap <silent> <C-_> :FloatermToggle shell<CR>
   tnoremap <silent> <C-_> <C-\><C-n>:FloatermToggle shell<CR>
 endif
+" Prefer Java's dedicated grammar; use Polyglot for the other languages.
+Plug 'uiiaoo/java-syntax.vim'
+let g:polyglot_disabled = ['autoindent', 'sensible']
+Plug 'sheerun/vim-polyglot'
 " LSP and completion need Vim 8 with +job/+channel and a language server.
 if has('job') && has('channel')
+  " Add semantic token colors when both Vim and the language server support them.
+  let g:lsp_semantic_enabled = has('textprop')
   Plug 'prabirshrestha/vim-lsp'
   Plug 'mattn/vim-lsp-settings'
   Plug 'prabirshrestha/asyncomplete.vim'
