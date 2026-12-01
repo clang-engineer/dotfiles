@@ -4,6 +4,11 @@ if test -n "$XDG_CONFIG_HOME"
     set config_home "$XDG_CONFIG_HOME"
 end
 fish_add_path "$config_home/fish/bin" "$HOME/.local/bin"
+# Configure only Vim launched inside xxh; ordinary SSH and local Vim stay unchanged.
+set --global --export EDITOR vim
+set --global --export VISUAL vim
+set --global --export XXH_VIMRC "$config_home/fish/vim/vimrc"
+set --global --export VIMINIT 'execute "source" fnameescape(expand("$XXH_VIMRC"))'
 
 if not status is-interactive
     return

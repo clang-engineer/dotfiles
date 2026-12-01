@@ -179,6 +179,26 @@ in particular `noclobber` (`>|` for deliberate overwrites), directory/glob
 options, OMB's `cd` wrapper, interactive aliases, and Bash history policy are
 intentional upstream defaults.
 
+### Local Vim trial
+
+The restored Vim profile is shared by local Vim and optional xxh sessions;
+Neovim/LazyVim remains separate. Preview and apply only the managed Vim files,
+then install plugins from inside Vim:
+
+```sh
+chezmoi diff --recursive ~/.vim
+chezmoi apply --recursive ~/.vim
+vim
+```
+
+In Vim, run `:PlugInstall` once. Plugins live under `~/.vim/plugged` and
+require Git and access to GitHub. `:PlugUpdate` updates them later. Vim reads
+`~/.vim/vimrc` when there is no `~/.vimrc`; if you already have a `~/.vimrc`,
+review it before opting into this profile. The mappings are listed in
+[Vim in xxh](#vim-in-xxh); local Vim uses the same profile but needs its own
+`fzf`, `rg`, `fd`, and `bat` binaries for the corresponding features.
+`$EDITOR` remains Neovim for local shells.
+
 ### Optional portable remote shells (xxh)
 
 Use [xxh](https://github.com/xxh/xxh) to bring portable Fish, selected settings,
@@ -211,10 +231,12 @@ connecting; a separate `xxh +I ...` is unnecessary:
 - Upstream [xxh-shell-fish](https://github.com/xxh/xxh-shell-fish).
 - Upstream [xxh-plugin-fish-userconfig](https://github.com/xxh/xxh-plugin-fish-userconfig).
 
-chezmoi's native externals download **fzf, rg, fd, bat, jq, and zoxide** into the
-existing Fish staging tree's `fish/bin`. Versions and SHA256 checksums live in
-[`chezmoi/.chezmoidata/xxh.yaml`](../chezmoi/.chezmoidata/xxh.yaml).
-The existing userconfig plugin packages these files along with the Fish settings.
+chezmoi's native externals download **fzf, rg, fd, bat, jq, zoxide, and
+Starship** into the Fish staging tree's `fish/bin`, plus a pinned vim-plug
+manager under `fish/vim/autoload`. Tool versions and SHA256 checksums live in
+[`chezmoi/.chezmoidata/xxh.yaml`](../chezmoi/.chezmoidata/xxh.yaml); the
+vim-plug checksum lives beside its external definition. The userconfig plugin
+packages these files along with Fish and Vim settings.
 
 `sshpass` is declared in the Brewfile for xxh password authentication. SSH keys
 are preferred and do not require it. Never put a password in the xxh config.
@@ -237,10 +259,10 @@ and `x86_64`:
 ssh my-server 'uname -s; uname -m'
 ```
 
-fzf is a static Linux build; rg, fd, bat, and zoxide use upstream musl builds,
-and jq uses the upstream Linux amd64 binary. No server-side package installation
-is needed for these six tools. Atuin and Starship remain optional and are not
-bundled. Install them under the server account, or place matching Linux binaries
+fzf is a static Linux build; rg, fd, bat, zoxide, and Starship use upstream musl
+builds, and jq uses the upstream Linux amd64 binary. No server-side package
+installation is needed for these seven tools. Atuin remains optional and is not
+bundled. Install it under the server account, or place a matching Linux binary
 in the real account's `~/.xxh/.local/bin` (`$HOME/.local/bin` in an xxh session).
 
 xxh defaults `HOME` to the remote account's `~/.xxh`. Tool history and
@@ -266,15 +288,47 @@ are rendered for **Linux**, without macOS clipboard bindings. Ctrl+F uses the
 same `rg.fzf` script and Fish path-insertion widget as the local shell.
 chezmoi renders both from their existing sources rather than maintaining
 separate copies.
+
 The search bindings use the bundled fzf, fd, ripgrep, and bat from `fish/bin`;
-Bash remains a server prerequisite for `rg.fzf`. Zoxide initializes in interactive
-Fish sessions and stores its directory history under the remote xxh HOME, not on
-the client. Atuin and Starship initialize only when available on the server.
+Bash remains a server prerequisite for `rg.fzf`. Zoxide and Starship initialize
+in interactive Fish sessions; zoxide's directory history stays under the remote
+xxh HOME, not on the client. Atuin initializes only when available on the server.
 
 This staging tree does not copy the full local Fish config, load secrets,
 attach tmux, or transfer history or universal variables. The Tinty Shift+Tab
 picker is not included. Other functions and completions must be selected
 separately and checked against the bundled Fish version.
+
+#### Vim in xxh
+
+The staged `fish/vim/vimrc` comes from [`vim/vimrc`](../vim/vimrc).
+Fish exports `EDITOR=vim`, `VISUAL=vim`, and `VIMINIT` so Vim launched
+inside xxh (including Git's editor) loads this profile without changing
+ordinary SSH.
+The profile uses vim-plug for a file tree, fzf search, Git signs/commands,
+editing helpers, status line, and Vim LSP/completion. It is **not** LazyVim:
+Neovim-only Lua plugins and Treesitter do not run in Vim.
+
+The server must already have Vim and Git. After the first upload, exit and
+reconnect so Fish loads the copied config, then in the xxh session run:
+
+```vim
+:PlugInstall
+```
+
+This clones the plugins into the remote xxh HOME under
+`~/.xxh/.config/fish/vim/plugged`; it needs network access from the server to
+GitHub. Plugin updates are explicit (`:PlugUpdate`) and remain on that server;
+the xxh upload does not reinstall them. For LSP, use Vim 8+ with `+job` and
+`+channel`, open a supported filetype, then run `:LspInstallServer` if its
+language server is not already available. Server installation may need
+language-specific runtimes and network access. Without them, editing, search,
+and Git plugins still work after `:PlugInstall`.
+
+Common mappings: `<Space>e` file tree, `<Space>ff` files, `<Space>fg` content
+search, `<Space>fb` buffers, `<Space>fr` recent files, `<Space>gs` Git status,
+`<Space>gb` blame. With an active LSP server: `gd` definition, `gr` references,
+`K` hover, `<Space>rn` rename, `<Space>ca` code action, `[d`/`]d` diagnostics.
 
 The plugin copies files after Fish has read its startup configuration.
 After the first upload or a config update, exit and reconnect to load the new

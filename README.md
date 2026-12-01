@@ -21,7 +21,7 @@ One command to set up a reproducible, keyboard-driven development environment wi
 |---|---|
 | Terminal | Ghostty, Oh My Tmux, sesh |
 | Shell | Fish, Zsh, Bash (Oh My Bash), PowerShell |
-| Editor | LazyVim / Neovim |
+| Editor | LazyVim / Neovim; optional managed Vim profile for servers |
 | Navigation | fzf, ripgrep, fd, Atuin, zoxide, Yazi |
 | Git | lazygit, Delta |
 | Database | Harlequin |
@@ -57,6 +57,7 @@ Prefer built-in behavior, then official or widely adopted integrations, then min
 - [Optional portable remote shells](docs/setup.md#optional-portable-remote-shells-xxh) — opt-in xxh environment.
 - [Tool integrations](docs/tooling.md) — themes, shell bindings, tmux, and upstream comparison.
 - [Neovim configuration](nvim/README.md)
+- [Vim local trial and xxh setup](docs/setup.md#local-vim-trial)
 - [Terminal fonts](docs/terminal-fonts.md)
 - [Tool recommendations](docs/recommendations.md)
 - [Devkit](https://github.com/clang-engineer/devkit) — general tool reference.
