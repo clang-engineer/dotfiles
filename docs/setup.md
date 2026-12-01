@@ -471,7 +471,7 @@ Additional LazyVim-style bindings in this profile:
   and leaves an empty editable buffer in their windows without duplicating the sidebar.
 - `[b` / `]b` and `<S-h>` / `<S-l>` switch buffers through vim-unimpaired.
 - `[q` / `]q` navigate quickfix entries; `<Space>xq` toggles the quickfix window.
-- `<Space>fn` opens a new buffer; `<Space>`` (backtick) switches to the alternate
+- `<Space>fn` opens a new buffer; Space + backtick switches to the alternate
   buffer, and `<Space>xl` toggles the location list. `<Space><Tab><Tab>` opens a
   tab; `<Space><Tab>[` / `]` move between tabs, `f` / `l` go to first / last,
   `d` closes one, and `o` closes the others.

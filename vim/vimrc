@@ -484,8 +484,8 @@ nnoremap <silent> <leader><Tab><Tab> :tabnew<CR>
 nnoremap <silent> <C-s> :w<CR>
 inoremap <silent> <C-s> <Esc>:w<CR>
 xnoremap <silent> <C-s> <Esc>:w<CR>
-nnoremap <silent> <A-j> :execute 'move .+' . v:count1<CR>==
-nnoremap <silent> <A-k> :execute 'move .-' . (v:count1 + 1)<CR>==
+nnoremap <silent> <A-j> :<C-u>execute 'move .+' . v:count1<CR>==
+nnoremap <silent> <A-k> :<C-u>execute 'move .-' . (v:count1 + 1)<CR>==
 inoremap <silent> <A-j> <Esc>:m .+1<CR>==gi
 inoremap <silent> <A-k> <Esc>:m .-2<CR>==gi
 xnoremap <silent> <A-j> :<C-u>execute "'<,'>move '>+" . v:count1<CR>gv=gv
