@@ -323,6 +323,11 @@ without adding language-specific `end`/`fi` blocks;
 [vim-sensible](https://github.com/tpope/vim-sensible) supplies common editing
 defaults, [vim-unimpaired](https://github.com/tpope/vim-unimpaired) owns bracket
 navigation, and [Bbye](https://github.com/moll/vim-bbye) handles buffer deletion.
+[vim-smoothie](https://github.com/psliwka/vim-smoothie) animates page/window
+scrolling (`Ctrl+D/U`, `Ctrl+F/B`, `zz`, `zt`, `zb`) on Vim 8.2.1978+ with
+`+timers` and `+float`; older builds keep native scrolling. Ordinary `j/k`
+movement is unchanged. On slow SSH connections, disable animation for the
+session with `:let g:smoothie_enabled = 0`.
 The vim-airline tabline shows file buffers even with multiple tab pages, aligned
 above the editor beside a 30-column left explorer. The offset follows explorer
 resizing, toggling, and tab-page changes; duplicate filenames retain distinguishing

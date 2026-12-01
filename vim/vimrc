@@ -37,6 +37,10 @@ call plug#begin(s:vim_root . '/plugged')
 " Search and navigation (fzf, rg, fd and bat are provided by the host or xxh).
 Plug 'junegunn/fzf'
 Plug 'junegunn/fzf.vim'
+" Animate page scrolling on supported Vim builds; keep older servers usable.
+if has('patch-8.2.1978') && has('timers') && has('float')
+  Plug 'psliwka/vim-smoothie'
+endif
 Plug 'preservim/nerdtree', { 'on': 'NERDTreeToggle' }
 let g:NERDTreeWinPos = 'left'
 let g:NERDTreeWinSize = 30
