@@ -211,7 +211,7 @@ connecting; a separate `xxh +I ...` is unnecessary:
 - Upstream [xxh-shell-fish](https://github.com/xxh/xxh-shell-fish).
 - Upstream [xxh-plugin-fish-userconfig](https://github.com/xxh/xxh-plugin-fish-userconfig).
 
-chezmoi's native externals download **fzf, rg, fd, bat, and jq** into the
+chezmoi's native externals download **fzf, rg, fd, bat, jq, and zoxide** into the
 existing Fish staging tree's `fish/bin`. Versions and SHA256 checksums live in
 [`chezmoi/.chezmoidata/xxh.yaml`](../chezmoi/.chezmoidata/xxh.yaml).
 The existing userconfig plugin packages these files along with the Fish settings.
@@ -237,12 +237,11 @@ and `x86_64`:
 ssh my-server 'uname -s; uname -m'
 ```
 
-fzf is a static Linux build; rg, fd, and bat use upstream musl builds, and jq
-uses the upstream Linux amd64 binary. No server-side package installation is
-needed for these five tools.
-Atuin, zoxide, and Starship remain optional and are not bundled. Install them
-under the server account, or place matching Linux binaries in the real
-account's `~/.xxh/.local/bin` (`$HOME/.local/bin` in an xxh session).
+fzf is a static Linux build; rg, fd, bat, and zoxide use upstream musl builds,
+and jq uses the upstream Linux amd64 binary. No server-side package installation
+is needed for these six tools. Atuin and Starship remain optional and are not
+bundled. Install them under the server account, or place matching Linux binaries
+in the real account's `~/.xxh/.local/bin` (`$HOME/.local/bin` in an xxh session).
 
 xxh defaults `HOME` to the remote account's `~/.xxh`. Tool history and
 configuration normally stay under that HOME, persist per remote server, and
@@ -267,10 +266,10 @@ are rendered for **Linux**, without macOS clipboard bindings. Ctrl+F uses the
 same `rg.fzf` script and Fish path-insertion widget as the local shell.
 chezmoi renders both from their existing sources rather than maintaining
 separate copies.
-
 The search bindings use the bundled fzf, fd, ripgrep, and bat from `fish/bin`;
-Bash remains a server prerequisite for `rg.fzf`. Atuin, zoxide, and Starship
-are initialized only when their executables are available.
+Bash remains a server prerequisite for `rg.fzf`. Zoxide initializes in interactive
+Fish sessions and stores its directory history under the remote xxh HOME, not on
+the client. Atuin and Starship initialize only when available on the server.
 
 This staging tree does not copy the full local Fish config, load secrets,
 attach tmux, or transfer history or universal variables. The Tinty Shift+Tab

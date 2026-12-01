@@ -20,3 +20,7 @@ xxh:
       url: https://github.com/sharkdp/bat/releases/download/v0.27.0/bat-v0.27.0-x86_64-unknown-linux-musl.tar.gz
       path: bat-v0.27.0-x86_64-unknown-linux-musl/bat
       sha256: 350b244087c555d316f82c3c2ee45e3273b4dac2530890be892452eb8aa3d22c
+    zoxide:
+      url: https://github.com/ajeetdsouza/zoxide/releases/download/v0.10.0/zoxide-0.10.0-x86_64-unknown-linux-musl.tar.gz
+      path: zoxide
+      sha256: 2d93385b99f3e82cf2701609a1bffcad863fbeb75aa3fe7eb6be4d29be68b1ae
