@@ -325,9 +325,15 @@ defaults, [vim-unimpaired](https://github.com/tpope/vim-unimpaired) owns bracket
 navigation, and [Bbye](https://github.com/moll/vim-bbye) handles buffer deletion.
 [vim-smoothie](https://github.com/psliwka/vim-smoothie) animates page/window
 scrolling (`Ctrl+D/U`, `Ctrl+F/B`, `zz`, `zt`, `zb`) on Vim 8.2.1978+ with
-`+timers` and `+float`; older builds keep native scrolling. Ordinary `j/k`
-movement is unchanged. On slow SSH connections, disable animation for the
-session with `:let g:smoothie_enabled = 0`.
+`+timers` and `+float`; older builds keep native scrolling. Its 10ms refresh
+interval and internal speed factors shorten the animation to roughly 100ms for
+typical page movements, approximating the current LazyVim Snacks configuration.
+Smoothie still decelerates: it does not expose Snacks' linear easing or exact
+100ms duration cap. Ordinary `j/k` movement is unchanged. Mouse mode and the
+vertical/horizontal context margins match LazyVim; wheel/trackpad scrolling
+remains native, without Smoothie's keyboard animation. Builds with
+`smoothscroll` also scroll wrapped lines by screen row. On slow SSH connections,
+disable animation for the session with `:let g:smoothie_enabled = 0`.
 The vim-airline tabline shows file buffers even with multiple tab pages, aligned
 above the editor beside a 30-column left explorer. The offset follows explorer
 resizing, toggling, and tab-page changes; duplicate filenames retain distinguishing

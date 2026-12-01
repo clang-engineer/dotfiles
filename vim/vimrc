@@ -7,7 +7,11 @@ set hidden
 set splitbelow splitright
 set laststatus=2 showtabline=2 noshowmode
 set ignorecase smartcase
-set scrolloff=4
+" Match LazyVim's mouse and viewport behavior.
+set mouse=a scrolloff=4 sidescrolloff=8
+if exists('+smoothscroll')
+  set smoothscroll
+endif
 " Match LazyVim's indent fallback, with folds initially open.
 set foldmethod=indent foldlevel=99
 set signcolumn=yes
@@ -46,6 +50,12 @@ endif
 " Animate page scrolling on supported Vim builds; keep older servers usable.
 if has('patch-8.2.1978') && has('timers') && has('float')
   Plug 'psliwka/vim-smoothie'
+  " Approximate Snacks' short animation; Smoothie has no duration/easing API.
+  " These upstream tuning options are internal, not a fixed 100ms duration.
+  let g:smoothie_update_interval = 10
+  let g:smoothie_speed_constant_factor = 40
+  let g:smoothie_speed_linear_factor = 40
+  let g:smoothie_speed_exponentiation_factor = 1.0
 endif
 Plug 'preservim/nerdtree', { 'on': 'NERDTreeToggle' }
 let g:NERDTreeWinPos = 'left'
