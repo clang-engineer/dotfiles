@@ -417,6 +417,9 @@ capabilities determine which actions are available.
 Inside NERDTree, `l` opens a file or toggles a directory; `h` closes the
 selected open directory (or a file's parent) and leaves the cursor on that
 closed directory. Press `h` again to close its parent, one level at a time.
+Opening a file with `<CR>`, `o`, or `l` reuses a file-backed archive browser
+(such as a JAR/ZIP listing) in the previous editor window instead of adding a
+horizontal split. Explicit `i` / `s` still request horizontal / vertical splits.
 `<BS>` moves the tree root up one directory;
 `.` focuses the selected directory (or a file's parent) as the tree root.
 `H` toggles dotfiles; `I` toggles files excluded

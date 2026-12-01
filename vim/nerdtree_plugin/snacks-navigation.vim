@@ -5,12 +5,40 @@ call NERDTreeAddKeyMap({ 'key': '<BS>', 'scope': 'all', 'callback': 'NERDTreeSna
 call NERDTreeAddKeyMap({ 'key': '.', 'scope': 'Node', 'callback': 'NERDTreeSnacksFocus', 'quickhelpText': 'focus selected directory' })
 call NERDTreeAddKeyMap({ 'key': 'I', 'scope': 'all', 'callback': 'NERDTreeSnacksToggleIgnored', 'quickhelpText': 'toggle Git-ignored files' })
 call NERDTreeAddPathFilter('NERDTreeSnacksGitIgnored')
+for s:key in [g:NERDTreeMapActivateNode, g:NERDTreeMapCustomOpen, '<2-LeftMouse>']
+  call NERDTreeAddKeyMap({
+        \ 'key': s:key, 'scope': 'FileNode', 'callback': 'NERDTreeSnacksOpenFile',
+        \ 'quickhelpText': 'open file in editor', 'override': 1 })
+endfor
 
 let s:git_roots = {}
 let s:ignored_by_repo = {}
 
 function! NERDTreeSnacksOpen() abort
   call nerdtree#ui_glue#invokeKeyMap(g:NERDTreeMapActivateNode)
+endfunction
+
+function! NERDTreeSnacksOpenFile(node) abort
+  let l:previous = winnr('#')
+  let l:buffer = winbufnr(l:previous)
+  " File-backed browsers (e.g. ZIP) are editor content, not extra sidebars.
+  if l:previous != winnr() && getbufvar(l:buffer, '&buftype') ==# 'nofile'
+        \ && filereadable(bufname(l:buffer))
+        \ && !getwinvar(l:previous, '&previewwindow')
+        \ && !getwinvar(l:previous, '&winfixwidth')
+        \ && !getwinvar(l:previous, '&winfixheight')
+        \ && empty(win_findbuf(bufnr(a:node.path.str())))
+    if get(b:, 'NERDTreeZoomed', 0)
+      call b:NERDTree.ui.toggleZoom()
+    endif
+    execute l:previous . 'wincmd w'
+    call a:node.path.edit()
+    if nerdtree#closeTreeOnOpen()
+      call g:NERDTree.Close()
+    endif
+    return
+  endif
+  call a:node.activate({ 'reuse': 'all', 'where': 'p', 'keepopen': !nerdtree#closeTreeOnOpen() })
 endfunction
 
 function! NERDTreeSnacksUp() abort

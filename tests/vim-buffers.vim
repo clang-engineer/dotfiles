@@ -1,4 +1,4 @@
-" Run after chezmoi apply ~/.vim/vimrc and :PlugInstall:
+" Run after chezmoi apply --recursive ~/.vim and :PlugInstall (requires unzip):
 " vim -N -u ~/.vim/vimrc -i NONE -n -es -S tests/vim-buffers.vim
 set nomore
 let s:directory = tempname()
@@ -7,6 +7,8 @@ execute 'cd ' . fnameescape(s:directory)
 for s:name in ['alpha.txt', 'beta.txt', 'gamma.txt']
   call writefile([s:name], s:name)
 endfor
+" A real stored ZIP containing inside.txt; no external archive writer is needed.
+call writefile(0z504b030414000000000000002150e5e2dc850e0000000e0000000a000000696e736964652e7478746172636869766520656e7472790a504b0102140314000000000000002150e5e2dc850e0000000e0000000a0000000000000000000000800100000000696e736964652e747874504b0506000000000100010038000000360000000000, 'archive.jar')
 
 function! s:reset() abort
   silent! NERDTreeClose
@@ -35,6 +37,36 @@ function! s:cleanup(keys) abort
 endfunction
 
 try
+  for s:key in ["\<CR>", 'l', 'o']
+    call s:reset()
+    edit archive.jar
+    call assert_equal('nofile', &buftype, 'The archive opens in Vim ZIP browser')
+    let s:editor = win_getid()
+    let s:archive = bufnr('%')
+    tabnew gamma.txt
+    tabprevious
+    NERDTree
+    let s:tree_window = win_getid()
+    call assert_true(search('\Vbeta.txt\m$', 'w') > 0, 'The file is present in Explorer')
+    execute 'normal ' . s:key
+    call assert_equal(s:editor, win_getid(), 'Opening from an archive reuses the editor')
+    call assert_equal(2, winnr('$'), 'Opening from an archive never adds a horizontal split')
+    call assert_equal(2, tabpagenr('$'), 'Opening from an archive preserves other tabs')
+    call assert_equal('beta.txt', expand('%:t'))
+    call assert_equal(['beta.txt'], getline(1, '$'))
+    call assert_equal('nofile', getbufvar(s:archive, '&buftype'), 'The hidden archive stays a browser')
+    call win_gotoid(s:tree_window)
+    call search('\Valpha.txt\m$', 'w')
+    normal l
+    call assert_equal(s:editor, win_getid(), 'Subsequent files reuse the same editor')
+    call assert_equal('alpha.txt', expand('%:t'))
+    call assert_equal(2, winnr('$'), 'Subsequent files do not accumulate splits')
+  endfor
+  call win_gotoid(s:tree_window)
+  call search('\Vbeta.txt\m$', 'w')
+  normal i
+  call assert_equal(3, winnr('$'), 'Explicit horizontal splitting is still available')
+
   call s:reset()
   let s:windows = s:open_files()
   let s:keep = bufnr('%')
@@ -103,5 +135,5 @@ if !empty(v:errors)
   call writefile(v:errors, '/dev/stderr')
   cquit
 endif
-call writefile(['Vim buffer cleanup tests passed'], '/dev/stdout')
+call writefile(['Vim buffer tests passed'], '/dev/stdout')
 qa!
