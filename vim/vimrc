@@ -12,6 +12,16 @@ if has('termguicolors')
   set termguicolors
 endif
 
+" Keep undo history across restarts, inside the local or xxh HOME.
+if has('persistent_undo')
+  let s:undo_dir = expand('~/.vim/undo')
+  if !isdirectory(s:undo_dir)
+    call mkdir(s:undo_dir, 'p', 0700)
+  endif
+  let &undodir = s:undo_dir
+  set undofile
+endif
+
 " Keep Git and diagnostic signs without a contrasting gutter background.
 highlight SignColumn ctermbg=NONE guibg=NONE
 augroup portable_vim_colors
@@ -29,6 +39,9 @@ Plug 'preservim/nerdtree', { 'on': 'NERDTreeToggle' }
 let g:NERDTreeMapToggleHidden = 'H'
 let g:NERDTreeMapToggleFilters = 'I'
 let g:NERDTreeIgnore = []
+" Leave Ctrl+j/k to vim-tmux-navigator, including inside the tree.
+let g:NERDTreeMapJumpNextSibling = ']s'
+let g:NERDTreeMapJumpPrevSibling = '[s'
 Plug 'christoomey/vim-tmux-navigator'
 Plug 'liuchengxu/vim-which-key'
 Plug 'mhinz/vim-startify'
