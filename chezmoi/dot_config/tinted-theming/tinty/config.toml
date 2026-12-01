@@ -10,6 +10,23 @@ light=false; [ "$TINTY_SCHEME_VARIANT" != light ] || light=true
 git config --file "$dir/theme.gitconfig" delta.syntax-theme "$syntax" &&
 git config --file "$dir/theme.gitconfig" delta.light "$light"
 ''',
+  '''
+# tinted-vim has no Tinted8 output; use the same scheme in Base24 (or Base16)
+# when available, without changing the selected Tinty scheme.
+if [ "$TINTY_SCHEME_SYSTEM" = tinted8 ]; then
+  scheme=${TINTY_SCHEME_ID#tinted8-}
+  themes="$(tinty config --data-dir-path)/repos/tinted-vim/colors"
+  theme="$themes/base24-$scheme.vim"
+  [ -f "$theme" ] || theme="$themes/base16-$scheme.vim"
+  if [ -f "$theme" ]; then
+    dir="$HOME/.vim/colors"
+    mkdir -p "$dir" || exit 1
+    tmp=$(mktemp "$dir/.tinted-theming.XXXXXX") || exit 1
+    { printf "set background=%s\n" "$TINTY_SCHEME_VARIANT"; cat "$theme"; } > "$tmp" &&
+      mv -f "$tmp" "$dir/tinted-theming.vim" || { rm -f "$tmp"; exit 1; }
+  fi
+fi
+''',
 ]
 
 # Indirect integrations: terminal palette inheritance (no hooks).

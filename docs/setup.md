@@ -198,9 +198,13 @@ review it before opting into this profile. The mappings are listed in
 [Vim in xxh](#vim-in-xxh); the same `vim/` sources are rendered into both
 local `~/.vim/` and xxh's `fish/vim/` staging directory, including the
 Startify welcome screen (with the Neovim dashboard's ASCII artwork) and
-NERDTree `h/l` mappings. Local Vim needs its own
-`fzf`, `rg`, `fd`, and `bat` binaries for the corresponding features.
+NERDTree's LazyVim-like navigation and `/` filename filtering. Local Vim needs
+its own `fzf`, `rg`, `fd`, and `bat` binaries for the corresponding features.
 `$EDITOR` remains Neovim locally.
+
+After installing Vim, reapply the active scheme with
+`tinty apply "$(tinty current)"` to create Vim's theme file. Tinted8 uses the
+same scheme's Base24/Base16 Vim rendition when available. Restart Vim to load it.
 
 ### Optional portable remote shells (xxh)
 
@@ -339,18 +343,15 @@ above the editor beside a 30-column left explorer. The offset follows explorer
 resizing, toggling, and tab-page changes; duplicate filenames retain distinguishing
 paths. LazyVim-like tabs use filetype icons, a bold editor-colored active buffer,
 muted inactive buffers, and a `●` marker for unsaved changes. Colors follow the
-active Vim colorscheme, including Tinty reloads. Icons use
-[vim-devicons](https://github.com/ryanoasis/vim-devicons) and require a Nerd Font
-in the local terminal, including for xxh; run `:PlugInstall` after updating an
-existing installation. Spaced separators keep the tabline compact. Airline styles
-only the buffer tabs: `laststatus=0` lets bottom-row windows share native
-file/position information with mode/messages and command input instead of adding
-a separate status line. This reuses the native command row rather than hiding it;
-file-open messages can temporarily appear there. Horizontal split separators
-retain native per-window status lines; this is not Neovim's global status line or
-Noice's popup command UI. Tabs do not add Neovim bufferline's clickable close buttons.
-For command-area limits and the distinction from Neovim/Noice, see the
-[Vim command-area reference](https://github.com/clang-engineer/devkit/blob/main/reference/cheatsheets/vim.md#명령줄-공백과-상태줄).
+active Vim colorscheme, including Tinty reloads. Icons in both the tabs and
+NERDTree use [vim-devicons](https://github.com/ryanoasis/vim-devicons) and
+require a Nerd Font in the local terminal, including for xxh; run `:PlugInstall`
+after updating an existing installation. Airline's Base16 theme derives its
+status-line colors from the active Vim highlight groups rather than fixed
+palette values. The status line shows mode, file, Git and position above Vim's
+command row; unlike Neovim's global status line, Vim uses a line per split.
+Spaced separators keep the tabline compact. Tabs do not add Neovim
+bufferline's clickable close buttons.
 Buffer selection continues to use fzf.vim. Small adapters select cleanup targets
 and protect splits in other tabs rather than reimplementing buffer deletion.
 Cross-tab buffer operations require Vim's `win_execute()`.
@@ -460,6 +461,26 @@ Additional LazyVim-style bindings in this profile:
   and leaves an empty editable buffer in their windows without duplicating the sidebar.
 - `[b` / `]b` and `<S-h>` / `<S-l>` switch buffers through vim-unimpaired.
 - `[q` / `]q` navigate quickfix entries; `<Space>xq` toggles the quickfix window.
+- `<Space>fn` opens a new buffer; `<Space>`` (backtick) switches to the alternate
+  buffer, and `<Space>xl` toggles the location list. `<Space><Tab><Tab>` opens a
+  tab; `<Space><Tab>[` / `]` move between tabs, `f` / `l` go to first / last,
+  `d` closes one, and `o` closes the others.
+- `<C-s>` saves from normal, insert, or visual mode (returning to normal mode).
+  `<A-j>` / `<A-k>` move the current line or visual selection; counts work in
+  normal and visual mode. Up/down arrows follow wrapped rows without a count,
+  like `j` / `k`. `<Space>ur` clears search highlighting and redraws.
+- `[h` / `]h` navigate Git hunks (count and diff mode follow GitGutter).
+  `<Space>ghs` stages a hunk, `<Space>ghr` **discards its working-tree changes**,
+  and `<Space>ghp` previews it. GitGutter's native `<Space>hs` / `hu` / `hp`
+  remain available; `hu` also discards working-tree changes, **not** Neovim
+  Gitsigns' “undo stage” operation. `[e` / `]e` and `[w` / `]w` navigate LSP
+  errors and warnings when Vim has `+job` and `+channel`.
+- Vim's `<Space>gb` opens Fugitive's **file-wide** blame, whereas LazyVim's
+  key picks line history. Vim's find/grep bindings search cwd, not LazyVim's
+  project root; no duplicate root/cwd shortcut is advertised. In NERDTree,
+  `I` toggles Git-ignored paths and `f` toggles NERDTree's general filters;
+  uppercase `F` keeps its native file-visibility toggle.
+  Neovim's local `<Space>ft` is Cmd TreeMap, not LazyVim's default terminal.
 - `zc` / `zo` close/open a fold; `za` toggles it; `zM` / `zR` close/open all folds.
   A folding-capable language server supplies syntax-aware ranges through vim-lsp;
   otherwise Vim uses indentation. Folds start open in both cases. This does not
@@ -488,10 +509,16 @@ Opening a file with `<CR>`, `o`, or `l` reuses a file-backed archive browser
 horizontal split. Explicit `i` / `s` still request horizontal / vertical splits.
 `<BS>` moves the tree root up one directory;
 `.` focuses the selected directory (or a file's parent) as the tree root.
+`/` opens a search field at the top of the tree and filters filenames as you
+type, including matches inside nested directories. `<CR>` or `<Esc>` returns
+to the filtered tree; `/` reopens the current query, `<BS>` deletes a character,
+and `<C-u>` clears it. This requires `fd`; older Vim builds without popup support
+use a command-line prompt and filter after `<CR>`. The search matches filename
+substrings (case-insensitive), not Snacks' fuzzy ranking.
 `H` toggles dotfiles; `I` toggles files excluded
-by Git's ignore rules (including nested `.gitignore` files). The ignored-path
-list is cached per Git repository; toggle `I` off and on after editing ignore
-rules to refresh it. These bindings come from
+by Git's ignore rules (including nested `.gitignore` files), even while
+filtering. The ignored-path list is cached per Git repository; toggle `I` off
+and on after editing ignore rules to refresh it. These bindings come from
 `vim/nerdtree_plugin/snacks-navigation.vim`; `?` shows the tree's full
 key help. `<C-h/j/k/l>` move between Vim splits and, when Vim is
 running **inside a remote tmux session**, forward at the edge to a tmux pane.
