@@ -350,8 +350,10 @@ muted inactive buffers, and a `●` marker for unsaved changes. Colors follow th
 active Vim colorscheme, including Tinty reloads. Icons in both the tabs and
 NERDTree use [vim-devicons](https://github.com/ryanoasis/vim-devicons) and
 require a Nerd Font in the local terminal, including for xxh; run `:PlugInstall`
-after updating an existing installation. Airline's Base16 theme derives its
-status-line colors from the active Vim highlight groups rather than fixed
+after updating an existing installation. Folder icons indicate open/closed state
+without separate NERDTree arrows. NERDTree indents descendants but does not
+draw LazyVim's connector lines. Airline's Base16 theme derives its status-line
+colors from the active Vim highlight groups rather than fixed
 palette values. The status line shows mode, file, Git and position above Vim's
 command row; unlike Neovim's global status line, Vim uses a line per split.
 Spaced separators keep the tabline compact. Tabs do not add Neovim

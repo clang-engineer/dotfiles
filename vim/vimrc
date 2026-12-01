@@ -74,6 +74,10 @@ let g:NERDTreeWinPos = 'left'
 let g:NERDTreeWinSize = 30
 let g:NERDTreeMinimalUI = 1
 let g:NERDTreeStatusline = 'Explorer'
+" Folder icons already distinguish open and closed directories.
+let g:NERDTreeDirArrowExpandable = ''
+let g:NERDTreeDirArrowCollapsible = ''
+let g:NERDTreeMapToggleHidden = 'H'
 let g:NERDTreeIgnore = []
 " Leave Ctrl+j/k to vim-tmux-navigator, including inside the tree.
 let g:NERDTreeMapJumpNextSibling = ']s'
