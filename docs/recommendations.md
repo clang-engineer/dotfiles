@@ -179,6 +179,15 @@ benefit from a keyboard-driven terminal UI similar to lazygit.
 - gh-dash: GitHub dashboard if the native gh workflow becomes cumbersome.
 - Posting or ATAC: choose one if terminal HTTP API testing becomes frequent.
 
+## 나중에 실험해볼 도구
+
+2026-12-01 기록. 도입이 확정된 설치 계획이 아니라, 관심이 생겼을 때 하나씩
+시도해볼 목록이다. 현재 chezmoi 기반 구성을 대체한다는 의미는 아니다.
+
+- [ ] **[Nix](https://nixos.org/)** — 재현 가능한 패키지·개발 환경 실험.
+- [ ] **[NixOS](https://nixos.org/)** — VM에서 선언적 OS 설정·복구 실험.
+- [ ] **[xxh](https://github.com/xxh/xxh)** — 원격 SSH에서도 익숙한 셸 환경 사용해보기.
+
 ## AI agent and MCP usage
 
 Keep the MCP set deliberately small. MCP tools add their tool definitions and
