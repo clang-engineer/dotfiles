@@ -24,3 +24,7 @@ xxh:
       url: https://github.com/ajeetdsouza/zoxide/releases/download/v0.10.0/zoxide-0.10.0-x86_64-unknown-linux-musl.tar.gz
       path: zoxide
       sha256: 2d93385b99f3e82cf2701609a1bffcad863fbeb75aa3fe7eb6be4d29be68b1ae
+    starship:
+      url: https://github.com/starship/starship/releases/download/v1.27.0/starship-x86_64-unknown-linux-musl.tar.gz
+      path: starship
+      sha256: 10c8eb4cb3b761d9bf59ea828444c2dab36c900b7d69a69e08814b286969df89
