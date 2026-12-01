@@ -184,6 +184,8 @@ endfunction
 augroup portable_vim_layout
   autocmd!
   autocmd User AirlineAfterInit call s:setup_tabline()
+  " Use a continuous divider beside the explorer, like Neovim's split glyph.
+  autocmd FileType nerdtree setlocal fillchars=vert:│
 augroup END
 
 " Reuse the ASCII art from the Neovim dashboard in an empty Vim launch.
