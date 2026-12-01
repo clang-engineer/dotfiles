@@ -342,9 +342,15 @@ muted inactive buffers, and a `●` marker for unsaved changes. Colors follow th
 active Vim colorscheme, including Tinty reloads. Icons use
 [vim-devicons](https://github.com/ryanoasis/vim-devicons) and require a Nerd Font
 in the local terminal, including for xxh; run `:PlugInstall` after updating an
-existing installation. Spaced separators and a compact status line avoid redundant
-mode and encoding labels. Vim retains per-window status lines, not Neovim's global
-status line; this does not add Neovim bufferline's clickable close buttons.
+existing installation. Spaced separators keep the tabline compact. Airline styles
+only the buffer tabs: `laststatus=0` lets bottom-row windows share native
+file/position information with mode/messages and command input instead of adding
+a separate status line. This reuses the native command row rather than hiding it;
+file-open messages can temporarily appear there. Horizontal split separators
+retain native per-window status lines; this is not Neovim's global status line or
+Noice's popup command UI. Tabs do not add Neovim bufferline's clickable close buttons.
+For command-area limits and the distinction from Neovim/Noice, see the
+[Vim command-area reference](https://github.com/clang-engineer/devkit/blob/main/reference/cheatsheets/vim.md#명령줄-공백과-상태줄).
 Buffer selection continues to use fzf.vim. Small adapters select cleanup targets
 and protect splits in other tabs rather than reimplementing buffer deletion.
 Cross-tab buffer operations require Vim's `win_execute()`.
