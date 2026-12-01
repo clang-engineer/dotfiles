@@ -373,6 +373,7 @@ Dracula/Catppuccin palettes; native tmux ports are the exception.
 | --- | --- |
 | Ghostty | Native theme file; fonts and terminal behavior remain managed separately |
 | Neovim | `tinted-nvim` for Base16/Base24/Tinted8; Tinty copies the selected loader through its hook |
+| Vim (local) | Official `tinted-vim` for Base16/Base24; selected theme copied to `~/.vim/colors/tinted-theming.vim` |
 | tmux | `tinted-tmux` colors plus theme-author statusbars where available; otherwise OMT layout with Tinty-driven ANSI colors |
 | fzf | Generated `fzf.opts` read by Bash/Zsh/Fish through `FZF_DEFAULT_OPTS_FILE` |
 | Yazi | Native `tinted-scheme` flavor; other theme settings, layout and keymaps are preserved |
@@ -388,6 +389,12 @@ the selected `tinted-nvim` loader to `colors/tinted-theming.vim`; the
 and Tinted8. Existing Neovim sessions keep their theme. Run `chezmoi apply`,
 `tinty sync`, and `nvim --headless "+Lazy sync" +qa` on a new machine before
 `tinty apply tinted8-catppuccin-latte`.
+
+Local Vim enables truecolor and loads the copied theme on startup; no Vim theme
+plugin is required. Before the first supported Tinty selection, Vim keeps its
+default colors. Tinted8 does not update Vim, so it retains the last supported
+theme. Restart Vim or run `:colorscheme tinted-theming` after applying a
+Base16/Base24 scheme.
 
 Bufferline derives tab colors from the active theme. Its local configuration
 clears LazyVim's native Catppuccin overrides, whose name match also catches

@@ -8,6 +8,9 @@ set ignorecase smartcase
 set scrolloff=4
 set signcolumn=yes
 set updatetime=300
+if has('termguicolors')
+  set termguicolors
+endif
 
 " Keep Git and diagnostic signs without a contrasting gutter background.
 highlight SignColumn ctermbg=NONE guibg=NONE
@@ -58,6 +61,11 @@ if has('job') && has('channel')
   Plug 'prabirshrestha/asyncomplete-lsp.vim'
 endif
 call plug#end()
+
+" Tinty supplies a self-contained colorscheme; no theme plugin is needed.
+if !empty(globpath(&runtimepath, 'colors/tinted-theming.vim'))
+  colorscheme tinted-theming
+endif
 
 " Reuse the ASCII art from the Neovim dashboard in an empty Vim launch.
 execute 'source' fnameescape(s:vim_root . '/startify-header.vim')
