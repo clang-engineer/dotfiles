@@ -371,7 +371,8 @@ labels appear only in LSP-enabled buffers. `<Space>qq` quits Vim.
 LazyVim-style mappings: `<Space>e` / `<Space>fe` toggle the file tree;
 `<Space><Space>` / `<Space>ff` find files, `<Space>fg` finds Git-tracked
 files, `<Space>,` / `<Space>fb` pick buffers, and `<Space>fr` picks recent
-files. `<Space>/` / `<Space>sg` search contents; `<Space>gs` opens Git
+files; `<Space>fR` limits them to the current directory and its subdirectories.
+`<Space>/` / `<Space>sg` search contents; `<Space>gs` opens Git
 status, `<Space>gb` blames the current file, and `<Space>gg` opens Lazygit
 in a floating Vim terminal via vim-floaterm. It requires Vim with `+terminal`
 and `+popupwin`; on older Vim the shortcut reports the missing features

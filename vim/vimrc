@@ -179,6 +179,7 @@ let g:which_key_map = {
       \   'g': 'git files',
       \   'b': 'buffers',
       \   'r': 'recent files',
+      \   'R': 'recent files (cwd)',
       \ },
       \ 's': {
       \   'name': '+search',
@@ -259,6 +260,17 @@ function! s:open_lazygit() abort
   FloatermNew --name=lazygit --wintype=float --width=0.9 --height=0.85 --autoclose=always lazygit
 endfunction
 command! LazyGit call s:open_lazygit()
+
+function! s:recent_files_cwd() abort
+  let cwd = fnamemodify(getcwd(), ':p')
+  let files = filter(fzf#vim#_recent_files(), {_, file -> stridx(fnamemodify(file, ':p'), cwd) == 0})
+  let header = !empty(files) && files[0] ==# expand('%:~:.')
+  call fzf#vim#history({
+        \ 'source': files,
+        \ 'options': ['--header-lines', header, '--prompt', 'Hist (cwd)> '],
+        \ })
+endfunction
+
 nnoremap <silent> <leader>e :NERDTreeToggle<CR>
 nnoremap <silent> <leader>fe :NERDTreeToggle<CR>
 nnoremap <silent> <leader><Space> :Files<CR>
@@ -267,6 +279,7 @@ nnoremap <silent> <leader>fg :GFiles<CR>
 nnoremap <silent> <leader>, :Buffers<CR>
 nnoremap <silent> <leader>fb :Buffers<CR>
 nnoremap <silent> <leader>fr :History<CR>
+nnoremap <silent> <leader>fR :call <SID>recent_files_cwd()<CR>
 nnoremap <silent> <leader>/ :Rg<CR>
 nnoremap <silent> <leader>sg :Rg<CR>
 nnoremap <silent> <leader>sw :execute 'Rg ' . escape(expand('<cword>'), '\.^$*+?()[]{}<Bar>')<CR>
