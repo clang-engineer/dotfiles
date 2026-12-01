@@ -122,9 +122,11 @@ fi
 # syntax-highlighting must be sourced last, after all other zle setup.
 if [[ -n "$BREW_PREFIX" ]]; then
   if command -v fzf &>/dev/null && [[ -r "$BREW_PREFIX/opt/fzf-tab/share/fzf-tab/fzf-tab.zsh" ]]; then
-    # Let fzf-tab select completion candidates instead of Zsh's menu.
+    # Keep native completion on Tab; use Shift+Tab to search candidates with fzf.
     zstyle ':completion:*' menu no
     source "$BREW_PREFIX/opt/fzf-tab/share/fzf-tab/fzf-tab.zsh"
+    bindkey '^I' expand-or-complete
+    bindkey '^[[Z' fzf-tab-complete
   fi
   [[ -f "$BREW_PREFIX/share/zsh-autosuggestions/zsh-autosuggestions.zsh" ]] \
     && source "$BREW_PREFIX/share/zsh-autosuggestions/zsh-autosuggestions.zsh"
