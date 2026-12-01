@@ -331,8 +331,14 @@ session with `:let g:smoothie_enabled = 0`.
 The vim-airline tabline shows file buffers even with multiple tab pages, aligned
 above the editor beside a 30-column left explorer. The offset follows explorer
 resizing, toggling, and tab-page changes; duplicate filenames retain distinguishing
-paths. Flat separators and a compact status line avoid redundant mode and encoding
-labels. Vim retains per-window status lines, not Neovim's global status line.
+paths. LazyVim-like tabs use filetype icons, a bold editor-colored active buffer,
+muted inactive buffers, and a `●` marker for unsaved changes. Colors follow the
+active Vim colorscheme, including Tinty reloads. Icons use
+[vim-devicons](https://github.com/ryanoasis/vim-devicons) and require a Nerd Font
+in the local terminal, including for xxh; run `:PlugInstall` after updating an
+existing installation. Spaced separators and a compact status line avoid redundant
+mode and encoding labels. Vim retains per-window status lines, not Neovim's global
+status line; this does not add Neovim bufferline's clickable close buttons.
 Buffer selection continues to use fzf.vim. Small adapters select cleanup targets
 and protect splits in other tabs rather than reimplementing buffer deletion.
 Cross-tab buffer operations require Vim's `win_execute()`.
