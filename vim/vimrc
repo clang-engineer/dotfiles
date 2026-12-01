@@ -219,14 +219,21 @@ endfunction
 
 function! s:delete_other_buffers(hidden_only) abort
   let keep = bufnr('%')
+  let replacement = keep
   for buffer in getbufinfo({'buflisted': 1})
     if buffer.bufnr == keep || buffer.changed || getbufvar(buffer.bufnr, '&buftype') !=# ''
           \ || (a:hidden_only && !empty(buffer.windows))
       continue
     endif
+    " An unlisted sidebar must not become the replacement in file windows.
+    if !empty(buffer.windows) && !buflisted(replacement)
+      let replacement = bufadd('')
+      call setbufvar(replacement, '&buflisted', 1)
+      call setbufvar(replacement, '&bufhidden', 'wipe')
+    endif
     " Keep every split, including other tabs, displaying a retained buffer.
     for window in buffer.windows
-      call win_execute(window, 'buffer ' . keep)
+      call win_execute(window, 'buffer ' . replacement)
     endfor
     if buflisted(buffer.bufnr)
       execute 'Bdelete ' . buffer.bufnr

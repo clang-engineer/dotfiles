@@ -387,6 +387,8 @@ Additional LazyVim-style bindings in this profile:
 - `<Space>bo` deletes other clean file buffers; `<Space>bi` deletes only clean file
   buffers invisible in every tab. Both preserve unsaved buffers, terminal jobs,
   and other special buffers, and keep the current buffer and window layout.
+  From an unlisted sidebar such as NERDTree, `<Space>bo` closes clean file buffers
+  and leaves an empty editable buffer in their windows without duplicating the sidebar.
 - `[b` / `]b` and `<S-h>` / `<S-l>` switch buffers through vim-unimpaired.
 - `[q` / `]q` navigate quickfix entries; `<Space>xq` toggles the quickfix window.
 - Uncounted `j` / `k` follow wrapped display lines; explicit counts retain normal
