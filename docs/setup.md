@@ -241,9 +241,11 @@ under `fish/vim/`; Vim therefore has no separate `+I` entry or bundled binary.
 chezmoi's native externals download **fzf, rg, fd, bat, jq, zoxide, Starship,
 and Lazygit** into the Fish staging tree's `fish/bin`, plus a pinned vim-plug
 manager under `fish/vim/autoload`. Tool versions and SHA256 checksums live in
-[`chezmoi/.chezmoidata/xxh.yaml`](../chezmoi/.chezmoidata/xxh.yaml); the
-vim-plug checksum lives beside its external definition. The userconfig plugin
-packages these files along with Fish and Vim settings.
+[the Fish staging root's `.chezmoiexternal.toml`](../chezmoi/dot_xxh/dot_xxh/config/xxh-plugin-fish-userconfig/fish/.chezmoiexternal.toml);
+the vim-plug checksum lives beside its external definition. These static manifests
+use native chezmoi external fields, including relative target paths, `type`, and checksums.
+The userconfig plugin packages the tools, Neovim distribution, LazyVim starter,
+and Fish/Vim settings.
 
 `sshpass` is declared in the Brewfile for xxh password authentication. SSH keys
 are preferred and do not require it. Never put a password in the xxh config.
