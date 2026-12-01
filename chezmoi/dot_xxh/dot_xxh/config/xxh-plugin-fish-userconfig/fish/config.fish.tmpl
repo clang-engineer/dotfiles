@@ -1,13 +1,16 @@
 # Remote xxh config: keep local secrets, tmux startup, and Fish 4.x bindings out.
-fish_add_path "$HOME/.local/bin"
+set -l config_home "$HOME/.config"
+if test -n "$XDG_CONFIG_HOME"
+    set config_home "$XDG_CONFIG_HOME"
+end
+fish_add_path "$config_home/fish/bin" "$HOME/.local/bin"
 
 if not status is-interactive
     return
 end
 
-if command --query fzf
-    fzf --fish | source
-end
+set --global fish_key_bindings fish_default_key_bindings
+{{ template "fish-fzf" (dict "fzf" .fzf "os" "linux") }}
 if command --query atuin
     atuin init fish | source
 end

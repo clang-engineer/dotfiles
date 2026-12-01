@@ -181,18 +181,18 @@ intentional upstream defaults.
 
 ### Optional portable remote shells (xxh)
 
-Use [xxh](https://github.com/xxh/xxh) to opt into remote Bash + Oh My Bash
-or portable Fish without changing the remote account's login configuration.
-Ordinary `ssh` remains unchanged. Bash is still the default; Fish is selected
-explicitly per connection.
+Use [xxh](https://github.com/xxh/xxh) to bring portable Fish, selected settings,
+and search tools to a remote server without changing its login configuration.
+Ordinary `ssh` remains unchanged. Fish is the default for xxh connections.
 
 With this repository already cloned and initialized as the chezmoi source,
 install the local prerequisites (also declared in the Brewfile), then preview
-and apply **only** xxh's configuration; no home-wide apply or scripts are needed:
+and apply **only** xxh's configuration and Fish staging tree. This also downloads
+the pinned server binaries; no home-wide apply or run scripts are needed:
 
 ```sh
 brew install xxh sshpass
-chezmoi diff --exclude=scripts ~/.config/xxh ~/.xxh
+chezmoi diff --recursive --exclude=scripts ~/.config/xxh ~/.xxh
 chezmoi apply --exclude=scripts ~/.config/xxh ~/.xxh
 ```
 
@@ -204,49 +204,45 @@ Keep ordinary SSH connection settings, keys, and aliases in your personal
 xxh my-server +i
 ```
 
-The managed xxh configuration applies to all **xxh** destinations, selects Bash,
-sets `OSH_THEME` empty, and declares four upstream packages. xxh installs missing
-packages locally when connecting; a separate `xxh +I ...` is unnecessary:
+The managed xxh configuration applies to all **xxh** destinations, selects Fish,
+and declares two upstream packages. xxh installs missing packages locally when
+connecting; a separate `xxh +I ...` is unnecessary:
 
-- Upstream [xxh-shell-bash](https://github.com/xxh/xxh-shell-bash), which uses the
-  server's system Bash, **4.3+**; Bash itself is not bundled.
-- Upstream [xxh-plugin-bash-ohmybash](https://github.com/xxh/xxh-plugin-bash-ohmybash).
 - Upstream [xxh-shell-fish](https://github.com/xxh/xxh-shell-fish).
 - Upstream [xxh-plugin-fish-userconfig](https://github.com/xxh/xxh-plugin-fish-userconfig).
+
+chezmoi's native external archives download **fzf, rg, fd, and bat** into the
+existing Fish staging tree's `fish/bin`. Versions and SHA256 checksums live in
+[`chezmoi/.chezmoidata/xxh.yaml`](../chezmoi/.chezmoidata/xxh.yaml).
+The existing userconfig plugin packages these files along with the settings;
+there is no custom build script or prerun plugin.
 
 `sshpass` is declared in the Brewfile for xxh password authentication. SSH keys
 are preferred and do not require it. Never put a password in the xxh config.
 
-The server needs SSH, Bash 4.3+, GNU `find`, `readlink`, `base64` and other basic
-coreutils, `tar`, and `scp` or `rsync` according to the xxh transport. Its
-`~/.xxh` must be writable and permit execution. No custom build scripts or
-binary bundles are maintained in this repository. OMB retains its upstream
-plugin defaults with an empty theme, not Starship.
+The server still needs SSH, **Bash 4.3+**, GNU `find`, `readlink`, `base64`, basic
+coreutils, `tar`, and `scp` or `rsync` according to the xxh transport. Bash is
+needed by xxh's bootstrap scripts even though the interactive shell is Fish.
+The remote `~/.xxh` must be writable and permit execution.
 
-#### Optional tools (manual)
+#### Target and bundled tools
 
-fzf, Atuin, fd, rg, and bat are **not** installed or uploaded by this configuration.
-Install them yourself under your server account, or manually place executable
-Linux binaries matching the server's CPU in the real account's
-`~/.xxh/.local/bin`. The latter is `$HOME/.local/bin` inside an xxh session.
-Do not copy macOS executables to Linux.
+The upstream Fish build bundles **Fish 3.4.1 for Linux x86_64**. This
+configuration deliberately downloads Linux x86_64 tool binaries even from a
+macOS/ARM client; it does **not** select a target from the client's OS or CPU.
+ARM servers and non-Linux servers are not supported by this Fish setup.
+If the server type is unknown, check it first; the expected output is `Linux`
+and `x86_64`:
 
-After preparing fzf and Atuin, run the following **inside each xxh session**
-to enable their upstream integrations:
-
-```bash
-export PATH="$HOME/.local/bin:$PATH"
-_omb_module_require_plugin bash-preexec
-_omb_module_require_plugin fzf
-eval "$(atuin init bash)"
+```sh
+ssh my-server 'uname -s; uname -m'
 ```
 
-Ctrl+T then uses fzf and Atuin owns Ctrl+R. OMB's bundled bash-preexec backend
-records commands; it removes the leading-space history exclusion, so do not
-use a leading space to hide credentials. There is no managed Ctrl+F `rg.fzf`
-widget or ordinary-Tab plugin. Atuin configuration is also manual: set
-`auto_sync = false` and `update_check = false` in its native
-`$HOME/.config/atuin/config.toml` inside xxh if you want offline-only history.
+fzf is a static Linux build; rg, fd, and bat use the upstream musl builds.
+No server-side package installation is needed for these four tools.
+Atuin, zoxide, and Starship remain optional and are not bundled. Install them
+under the server account, or place matching Linux binaries in the real
+account's `~/.xxh/.local/bin` (`$HOME/.local/bin` in an xxh session).
 
 xxh defaults `HOME` to the remote account's `~/.xxh`. Tool history and
 configuration normally stay under that HOME, persist per remote server, and
@@ -256,43 +252,36 @@ credentials and Git identity are not copied. This is **not a security sandbox**:
 the account retains its normal filesystem permissions, and initial SSH startup
 may source existing remote startup files before xxh takes over.
 
-Reapply xxh's config-only commands after changing the managed configuration.
-To deliberately update upstream OMB and re-upload package files:
+#### Fish configuration and updates
 
-```sh
-xxh +RI xxh-plugin-bash-ohmybash
-xxh my-server +if
-```
-
-The OMB plugin fetches unpinned upstream OMB when rebuilt. `+if` replaces
-package files but preserves the remote HOME, including manually placed
-`~/.xxh/.local/bin` executables and Atuin history. Do not use `+iff`, `+hhr`,
-or delete the remote `~/.xxh` for routine updates: that HOME contains your data.
-
-#### Optional Fish sessions
-
-Connect with `xxh my-server +s fish +i`; `+s fish` overrides the Bash default
-without removing or changing the Bash/OMB packages. The upstream Fish build
-currently bundles **Fish 3.4.1 for Linux x86_64**, not the local Fish version.
-Do not assume Fish 4.x configuration or ARM targets are compatible.
-
-chezmoi manages the local userconfig staging file at
-`~/.xxh/.xxh/config/xxh-plugin-fish-userconfig/fish/config.fish`.
+chezmoi manages the local userconfig staging tree at
+`~/.xxh/.xxh/config/xxh-plugin-fish-userconfig/fish/`.
 The Fish userconfig plugin packages that directory and copies its contents to
 the remote xxh environment's `$XDG_CONFIG_HOME/fish` (normally
 `~/.xxh/.config/fish` under the real remote account).
 
-The staged config adds `$HOME/.local/bin` to PATH and initializes fzf, Atuin,
-zoxide, and Starship only when their executables are available. It does not
-install those binaries, copy the full local Fish config, load secrets, attach
-tmux, or transfer history or universal variables. Functions and completions
-must be selected separately and checked against the bundled Fish version.
+The staged config adds its `fish/bin` directory and `$HOME/.local/bin` to PATH
+and initializes fzf, Atuin, zoxide, and Starship when available. Ctrl+T shares
+the local fd-based search, hidden/ignored toggles, and bat preview; its options
+are rendered for **Linux**, without macOS clipboard bindings. Ctrl+F uses the
+same `rg.fzf` script and Fish path-insertion widget as the local shell.
+chezmoi renders both from their existing sources rather than maintaining
+separate copies.
+
+The search bindings use the bundled fzf, fd, ripgrep, and bat from `fish/bin`;
+Bash remains a server prerequisite for `rg.fzf`. Atuin, zoxide, and Starship
+are initialized only when their executables are available.
+
+This staging tree does not copy the full local Fish config, load secrets,
+attach tmux, or transfer history or universal variables. The Tinty Shift+Tab
+picker is not included. Other functions and completions must be selected
+separately and checked against the bundled Fish version.
 
 The plugin copies files after Fish has read its startup configuration.
 After the first upload or a config update, exit and reconnect to load the new
-startup config. Applying chezmoi updates the local staging file, not an
-already-built plugin or any remote host. After a staging change, rebuild and
-upload explicitly:
+startup config. Applying chezmoi updates the local staging files and binaries,
+not an already-built plugin or any remote host. After changing settings or
+tool version pins, rebuild and upload explicitly:
 
 ```sh
 xxh +RI xxh-plugin-fish-userconfig
@@ -300,6 +289,14 @@ xxh my-server +s fish +if
 ```
 
 Then exit and reconnect with `xxh my-server +s fish`.
+
+`+if` replaces package files but preserves the remote HOME, including manually
+placed `~/.xxh/.local/bin` executables and history. Do not use `+iff`, `+hhr`,
+or delete the remote `~/.xxh` for routine updates: that HOME contains your data.
+
+When migrating from the old Bash/OMB setup, its unused local xxh packages can
+be removed with `xxh +R xxh-shell-bash +R xxh-plugin-bash-ohmybash`.
+The normal local Bash/Oh My Bash configuration is independent and unchanged.
 
 ### Fish interactive shell
 

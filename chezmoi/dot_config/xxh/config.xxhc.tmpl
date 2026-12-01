@@ -1,11 +1,7 @@
 # Applies only to xxh, never ordinary ssh. Connection details stay in ~/.ssh/config.
 hosts:
   ".*":
-    +s: bash
+    +s: fish
     +I:
-      - xxh-shell-bash
-      - xxh-plugin-bash-ohmybash
       - xxh-shell-fish
       - xxh-plugin-fish-userconfig
-    +e:
-      - OSH_THEME=
