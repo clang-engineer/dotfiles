@@ -54,6 +54,7 @@ Prefer built-in behavior, then official or widely adopted integrations, then min
 ## Documentation
 
 - [Setup and security](docs/setup.md) — installation, layout, identity, secrets, and recovery.
+- [Optional portable remote Bash](docs/setup.md#optional-portable-remote-bash-xxh) — opt-in xxh environment.
 - [Tool integrations](docs/tooling.md) — themes, shell bindings, tmux, and upstream comparison.
 - [Neovim configuration](nvim/README.md)
 - [Terminal fonts](docs/terminal-fonts.md)

@@ -1,0 +1,9 @@
+# Applies only to xxh, never ordinary ssh. Connection details stay in ~/.ssh/config.
+hosts:
+  ".*":
+    +s: bash
+    +I:
+      - xxh-shell-bash
+      - xxh-plugin-bash-ohmybash
+    +e:
+      - OSH_THEME=

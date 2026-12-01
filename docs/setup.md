@@ -179,6 +179,90 @@ in particular `noclobber` (`>|` for deliberate overwrites), directory/glob
 options, OMB's `cd` wrapper, interactive aliases, and Bash history policy are
 intentional upstream defaults.
 
+### Optional portable remote Bash (xxh)
+
+Use [xxh](https://github.com/xxh/xxh) to opt into remote Bash + Oh My Bash
+without changing the remote account's real `~/.bashrc`. Ordinary `ssh` remains
+unchanged. Only the official shell and OMB plugins are configured here;
+external tools and their initialization are managed manually.
+
+With this repository already cloned and initialized as the chezmoi source,
+install the local prerequisites (also declared in the Brewfile), then preview
+and apply **only** xxh's configuration; no home-wide apply or scripts are needed:
+
+```sh
+brew install xxh
+chezmoi diff --exclude=scripts ~/.config/xxh/config.xxhc
+chezmoi apply --exclude=scripts ~/.config/xxh/config.xxhc
+```
+
+Keep ordinary SSH connection settings, keys, and aliases in your personal
+`~/.ssh/config`; never commit them here. Connect using an existing SSH alias
+(replace `my-server` below with yours):
+
+```sh
+xxh my-server +i
+```
+
+The managed xxh configuration applies to all **xxh** destinations, selects Bash,
+sets `OSH_THEME` empty, and installs two upstream packages:
+
+- Upstream [xxh-shell-bash](https://github.com/xxh/xxh-shell-bash), which uses the
+  server's system Bash, **4.3+**; Bash itself is not bundled.
+- Upstream [xxh-plugin-bash-ohmybash](https://github.com/xxh/xxh-plugin-bash-ohmybash).
+
+The server needs SSH, Bash 4.3+, GNU `find`, `readlink`, `base64` and other basic
+coreutils, `tar`, and `scp` or `rsync` according to the xxh transport. Its
+`~/.xxh` must be writable and permit execution. No custom build scripts or
+binary bundles are maintained in this repository. OMB retains its upstream
+plugin defaults with an empty theme, not Starship.
+
+#### Optional tools (manual)
+
+fzf, Atuin, fd, rg, and bat are **not** installed or uploaded by this configuration.
+Install them yourself under your server account, or manually place executable
+Linux binaries matching the server's CPU in the real account's
+`~/.xxh/.local/bin`. The latter is `$HOME/.local/bin` inside an xxh session.
+Do not copy macOS executables to Linux.
+
+After preparing fzf and Atuin, run the following **inside each xxh session**
+to enable their upstream integrations:
+
+```bash
+export PATH="$HOME/.local/bin:$PATH"
+_omb_module_require_plugin bash-preexec
+_omb_module_require_plugin fzf
+eval "$(atuin init bash)"
+```
+
+Ctrl+T then uses fzf and Atuin owns Ctrl+R. OMB's bundled bash-preexec backend
+records commands; it removes the leading-space history exclusion, so do not
+use a leading space to hide credentials. There is no managed Ctrl+F `rg.fzf`
+widget or ordinary-Tab plugin. Atuin configuration is also manual: set
+`auto_sync = false` and `update_check = false` in its native
+`$HOME/.config/atuin/config.toml` inside xxh if you want offline-only history.
+
+xxh defaults `HOME` to the remote account's `~/.xxh`. Tool history and
+configuration normally stay under that HOME, persist per remote server, and
+are not copied from the local machine. HOME
+separation also changes where programs look for `~/.ssh` and `~/.gitconfig`;
+credentials and Git identity are not copied. This is **not a security sandbox**:
+the account retains its normal filesystem permissions, and initial SSH startup
+may source existing remote startup files before xxh takes over.
+
+Reapply xxh's config-only commands after changing the managed configuration.
+To deliberately update upstream OMB and re-upload package files:
+
+```sh
+xxh +RI xxh-plugin-bash-ohmybash
+xxh my-server +if
+```
+
+The OMB plugin fetches unpinned upstream OMB when rebuilt. `+if` replaces
+package files but preserves the remote HOME, including manually placed
+`~/.xxh/.local/bin` executables and Atuin history. Do not use `+iff`, `+hhr`,
+or delete the remote `~/.xxh` for routine updates: that HOME contains your data.
+
 ### Fish interactive shell
 
 The Brewfile installs fish. Apply the managed configuration, then run `fish` to
