@@ -463,6 +463,11 @@ With an active LSP server: `gd` definition,
 `<Space>cf` document formatting, and `[d` / `]d` diagnostics. Language-server
 capabilities determine which actions are available.
 
+The Explorer keeps its `Explorer` title and shows only the root folder name
+below it, like LazyVim's Snacks Explorer. Vim's syntax conceal hides the parent
+path and trailing slash without changing NERDTree's internal path or navigation;
+Vim builds without `+conceal` retain the native path display.
+
 Inside NERDTree, `l` opens a file or toggles a directory; `h` closes the
 selected open directory (or a file's parent) and leaves the cursor on that
 closed directory. Press `h` again to close its parent, one level at a time.

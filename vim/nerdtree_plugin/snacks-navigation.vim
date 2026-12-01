@@ -1,4 +1,15 @@
 " Preserve Snacks Explorer's navigation and visibility keys in Vim's NERDTree.
+" Hide path decoration only; NERDTree still parses its original root line.
+if has('conceal')
+  augroup portable_vim_explorer_heading
+    autocmd!
+    autocmd Syntax nerdtree syntax match NERDTreeSnacksRootParent
+          \ #^[</]\%(.*/\)\?\ze[^/]\+/$# contained conceal containedin=NERDTreeCWD
+    autocmd Syntax nerdtree syntax match NERDTreeSnacksRootSlash
+          \ #.\zs/$# contained conceal containedin=NERDTreeCWD
+  augroup END
+endif
+
 call NERDTreeAddKeyMap({ 'key': 'l', 'scope': 'all', 'callback': 'NERDTreeSnacksOpen', 'quickhelpText': 'open file / toggle directory' })
 call NERDTreeAddKeyMap({ 'key': 'h', 'scope': 'Node', 'callback': 'NERDTreeSnacksClose', 'quickhelpText': 'close directory' })
 call NERDTreeAddKeyMap({ 'key': '<BS>', 'scope': 'all', 'callback': 'NERDTreeSnacksUp', 'quickhelpText': 'move tree root up a directory' })
