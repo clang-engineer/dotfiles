@@ -202,6 +202,10 @@ NERDTree's LazyVim-like navigation and `/` filename filtering. Local Vim needs
 its own `fzf`, `rg`, `fd`, and `bat` binaries for the corresponding features.
 `$EDITOR` remains Neovim locally.
 
+Vim highlights the cursor line like LazyVim. In xterm-compatible terminals
+(including Ghostty and tmux), Normal/Visual use a block cursor, Insert a bar,
+and Replace an underline; other terminals retain their native cursor shape.
+
 After installing Vim, reapply the active scheme with
 `tinty apply "$(tinty current)"` to create Vim's theme file. Tinted8 uses the
 same scheme's Base24/Base16 Vim rendition when available. Restart Vim to load it.

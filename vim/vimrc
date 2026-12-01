@@ -10,6 +10,15 @@ set laststatus=2 showtabline=2 noshowmode noruler
 set ignorecase smartcase
 " Match LazyVim's mouse and viewport behavior.
 set mouse=a scrolloff=4 sidescrolloff=8
+" Match LazyVim's cursor shapes and current-line highlight.
+set cursorline
+set guicursor=n-v-c-sm:block,i-ci-ve:ver25,r-cr-o:hor20
+" Terminal Vim uses termcap sequences, not 'guicursor', for mode changes.
+if has('cursorshape') && &term =~# '^\%(xterm\|tmux\|screen\)'
+  let &t_SI = "\e[6 q"
+  let &t_SR = "\e[4 q"
+  let &t_EI = "\e[2 q"
+endif
 if exists('+smoothscroll')
   set smoothscroll
 endif
