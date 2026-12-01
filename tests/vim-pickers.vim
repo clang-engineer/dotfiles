@@ -118,11 +118,12 @@ try
   call assert_equal(s:editor, win_getid(), 'The project dashboard opens in the existing editor')
   call assert_equal(resolve(s:project_root), resolve(getcwd()), 'Project selection changes the working directory')
   call assert_equal('startify', &filetype, 'Project selection lands on the dashboard')
-  call assert_equal([], popup_list(), 'Project selection does not require a file choice')
+  let s:tree_buffer = getwininfo(s:tree_window)[0].bufnr
+  call assert_equal([getbufvar(s:tree_buffer, 'snacks_search_popup')], popup_list(),
+        \ 'Project selection leaves only the Explorer search field, not a file chooser')
   call assert_equal([], win_findbuf(bufnr(s:project_root . '/selected.txt')),
         \ 'The project file remains unopened in any window')
   call assert_equal(2, winnr('$'), 'Project switching retains the editor and left Explorer')
-  let s:tree_buffer = getwininfo(s:tree_window)[0].bufnr
   call assert_equal('nerdtree', getbufvar(s:tree_buffer, '&filetype'))
   let s:tree_root = getbufvar(s:tree_buffer, 'NERDTree').root.path.str()
   call assert_equal(resolve(s:project_root), resolve(s:tree_root), 'Explorer follows the selected project')

@@ -500,10 +500,12 @@ With an active LSP server: `gd` definition,
 `<Space>cf` document formatting, and `[d` / `]d` diagnostics. Language-server
 capabilities determine which actions are available.
 
-The Explorer keeps its `Explorer` title and shows only the root folder name
-below it, like LazyVim's Snacks Explorer. Vim's syntax conceal hides the parent
-path and trailing slash without changing NERDTree's internal path or navigation;
-Vim builds without `+conceal` retain the native path display.
+The Explorer shows an `Explorer  ` search field in the left tabline area,
+above the root folder name, on Vim builds with popup support. The field remains
+visible after leaving search input; its colors follow the current Vim theme.
+Vim's syntax conceal hides the root's parent path and trailing slash without
+changing NERDTree's internal path or navigation; builds without `+conceal`
+retain the native path display.
 
 Inside NERDTree, `l` opens a file or toggles a directory; `h` closes the
 selected open directory (or a file's parent) and leaves the cursor on that
@@ -513,12 +515,13 @@ Opening a file with `<CR>`, `o`, or `l` reuses a file-backed archive browser
 horizontal split. Explicit `i` / `s` still request horizontal / vertical splits.
 `<BS>` moves the tree root up one directory;
 `.` focuses the selected directory (or a file's parent) as the tree root.
-`/` opens a search field at the top of the tree and filters filenames as you
-type, including matches inside nested directories. `<CR>` or `<Esc>` returns
-to the filtered tree; `/` reopens the current query, `<BS>` deletes a character,
-and `<C-u>` clears it. This requires `fd`; older Vim builds without popup support
-use a command-line prompt and filter after `<CR>`. The search matches filename
-substrings (case-insensitive), not Snacks' fuzzy ranking.
+`/` focuses the search field and filters filenames as you type, including
+matches inside nested directories. Matching text in the tree is highlighted.
+`<CR>` or `<Esc>` returns to the filtered tree while keeping the query visible;
+`/` resumes that query, `<BS>` deletes a character, and `<C-u>` clears it.
+This requires `fd`; older Vim builds without popup support use a command-line
+prompt and filter after `<CR>`. Search matches filename substrings
+(case-insensitive), not Snacks' fuzzy ranking.
 `H` toggles dotfiles; `I` toggles files excluded
 by Git's ignore rules (including nested `.gitignore` files), even while
 filtering. The ignored-path list is cached per Git repository; toggle `I` off
