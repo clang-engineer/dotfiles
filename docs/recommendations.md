@@ -1,6 +1,6 @@
 # Dotfiles Recommendations
 
-Status refreshed on 2026-10-11. This distinguishes adopted tools from useful
+Status reviewed on 2026-12-01. See [tool inventory](tool-inventory.md) for the categorized current environment. This distinguishes adopted tools from useful
 future additions, not an installation plan. Adopt new tools only when the
 corresponding workflow is needed. Actual integrations are documented in
 [tooling.md](tooling.md).
@@ -186,7 +186,48 @@ benefit from a keyboard-driven terminal UI similar to lazygit.
 
 - [ ] **[Nix](https://nixos.org/)** — 재현 가능한 패키지·개발 환경 실험.
 - [ ] **[NixOS](https://nixos.org/)** — VM에서 선언적 OS 설정·복구 실험.
-- [ ] **[xxh](https://github.com/xxh/xxh)** — 원격 SSH에서도 익숙한 셸 환경 사용해보기.
+- [x] **[xxh](https://github.com/xxh/xxh)** — opt-in 원격 셸 구성을 도입했다. 실제 대상별 호환성은 추가 검증한다.
+
+## Exploration backlog (2026-12-01)
+
+These are research/trial candidates, not automatic installation requests.
+Prefer one tool for each recurring workflow; use the existing stack as the
+baseline and keep experiments isolated from daily setup.
+
+| Area | Candidate | Priority / reason |
+| --- | --- | --- |
+| Interactive HTTP API | [Posting](https://github.com/darrenburns/posting), ATAC | High; test keyboard-driven request workflows; choose one |
+| HTTP regression tests | [Hurl](https://github.com/Orange-OpenSource/hurl) | High if repeated API checks need versioned assertions; complements interactive clients |
+| System monitoring | [btop](https://github.com/aristocratos/btop) | Medium; interactive CPU/memory/process diagnostics |
+| Log exploration | [lnav](https://github.com/tstack/lnav), lazyjournal | Medium; compare file logs versus journal-oriented workflow |
+| JSON browsing | [jless](https://github.com/PaulJuliusMartinez/jless) | Medium; interactive navigation, complementary to jq |
+| YAML processing | [yq](https://github.com/mikefarah/yq) | Medium; structured transformations when scripts need them |
+| Kubernetes | [k9s](https://github.com/derailed/k9s) | Conditional on regular Kubernetes operations |
+| Git merges | [Mergiraf](https://mergiraf.org/) | Conditional on recurring syntax-related merge conflicts |
+| GitHub dashboard | gh-dash | Conditional; existing gh is the baseline |
+| Database TUI | rainfrog | Low; evaluate only if Harlequin has a concrete gap |
+| Reproducible builds | [Nix](https://nixos.org/) | High learning value; try separately from the current setup |
+| Declarative OS | [NixOS](https://nixos.org/) | After Nix fundamentals; experiment in a VM |
+| Shell toolkit | [X-CMD](https://github.com/x-cmd/x-cmd) | Research only; evaluate its modules/catalog before installing |
+
+Suggested exploration: Posting/Hurl for API work; lnav/btop for operations;
+jless/yq for structured data; Nix and then NixOS for a deeper architectural
+learning path. Skip any candidate without a recurring need.
+
+### Existing integration and verification follow-ups
+
+- xxh: verify remote Linux architecture, executable dependencies, first deployment,
+  redeployment, and isolation; do not assume local Fish version compatibility.
+- Tinty: reconcile the Harlequin integration description in tooling.md with the
+  existing native-theme-selection hook (native theme or Textual light/dark
+  fallback, not exact palette generation).
+- Windows: verify actual bootstrap, aliases, PSFzf and package installation;
+  add PSScriptAnalyzer if maintaining PowerShell scripts.
+- Neovim: assess Neotest and the chezmoi extra only when the workflow warrants them.
+- AI agents: check managed config versus package provisioning and document manual
+  prerequisites where appropriate.
+- Keep setup and theme changes out of active work sessions unless needed for
+  the task; record non-urgent experiments here instead.
 
 ## AI agent and MCP usage
 
@@ -231,8 +272,7 @@ work over a large general-purpose tool catalog.**
   provisioned by the public package manifests.
 - OpenCode and Codex have managed configuration or wrappers but are not declared
   in the Brew or Scoop manifests.
-- PowerShell conditionally configures `bat` and `eza`, but Scoop does not install
-  them.
+- Scoop now declares `bat` and `eza`; verify that PowerShell aliases and actual installation work on Windows.
 - Windows support is still documented as scaffolded and has not been verified on
   a real machine after the chezmoi migration.
 
