@@ -39,6 +39,10 @@ call plug#begin(s:vim_root . '/plugged')
 " Search and navigation (fzf, rg, fd and bat are provided by the host or xxh).
 Plug 'junegunn/fzf'
 Plug 'junegunn/fzf.vim'
+if has('patch-8.2.3591')
+  Plug 'leafOfTree/vim-project'
+  let g:vim_project_config = {'auto_detect': 'always'}
+endif
 " Animate page scrolling on supported Vim builds; keep older servers usable.
 if has('patch-8.2.1978') && has('timers') && has('float')
   Plug 'psliwka/vim-smoothie'
@@ -221,6 +225,10 @@ let g:which_key_map = {
       \ 'w': { 'name': '+window', 'd': 'close window' },
       \ 'x': { 'name': '+lists', 'q': 'quickfix' },
       \ }
+if has('patch-8.2.3591')
+  let g:which_key_map.f.p = 'projects'
+  nnoremap <silent> <leader>fp :call <SID>pick('call s:project_picker()')<CR>
+endif
 call which_key#register('<Space>', 'g:which_key_map')
 
 function! s:delete_buffer() abort
@@ -313,6 +321,23 @@ function! s:recent_files_cwd() abort
         \ 'source': files,
         \ 'options': ['--header-lines', header, '--prompt', 'Hist (cwd)> '],
         \ })
+endfunction
+
+function! s:project_picker() abort
+  if !has('terminal') || !exists('*popup_create')
+    echoerr 'Floating project picker requires Vim with +terminal and +popupwin'
+    return
+  endif
+  let projects = copy(project#GetProjects())
+  let choices = map(copy(projects),
+        \ {_, project -> project.name . '  ' . fnamemodify(project.fullpath, ':~')})
+  call fzf#run(fzf#wrap('projects', {
+        \ 'source': choices,
+        \ 'sink': {choice -> project#OpenProject(projects[index(choices, choice)])},
+        \ 'window': {'width': 0.8, 'height': 0.6},
+        \ 'options': ['--no-multi', '--layout=reverse', '--prompt', 'Projects> ',
+        \   '--header', 'Enter: open | Esc: cancel | Add: :Project /path/to/repo'],
+        \ }))
 endfunction
 
 nnoremap <silent> <leader>e :NERDTreeToggle<CR>

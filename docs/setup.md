@@ -389,6 +389,16 @@ File, buffer, and text-search shortcuts invoked from NERDTree reuse the previous
 editing window, falling back to another normal window in the same tab. If none
 remains, they create a right-hand editor split while keeping the tree intact.
 
+`<Space>fp` opens a centered fzf popup of projects tracked by
+[vim-project](https://github.com/leafOfTree/vim-project), including the current
+project. It needs Vim 8.2.3591+ with `+terminal` and `+popupwin`.
+Opening a file inside a Git or SVN project automatically registers its root
+without changing the file or working directory. The list persists across Vim
+sessions; existing projects are added as their files are reopened. For folders
+without a `.git` or `.svn` marker, register once with `:Project /path/to/repo`.
+Type to filter, press Enter to open, or Esc to cancel. Project metadata stays in
+`~/.vim/vim-project-config`; session/viminfo replacement remains disabled.
+
 Additional LazyVim-style bindings in this profile:
 
 - `<Space>sw` searches the cursor word literally; `<Space>sb` searches current-buffer lines.
