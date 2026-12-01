@@ -8,6 +8,8 @@ set splitbelow splitright
 set laststatus=2 showtabline=2 noshowmode
 set ignorecase smartcase
 set scrolloff=4
+" Match LazyVim's indent fallback, with folds initially open.
+set foldmethod=indent foldlevel=99
 set signcolumn=yes
 set updatetime=300
 if has('termguicolors')
@@ -319,6 +321,9 @@ if has('job') && has('channel')
 endif
 function! s:map_lsp_buffer() abort
   setlocal omnifunc=lsp#complete
+  if !empty(filter(lsp#get_allowed_servers(), 'lsp#capabilities#has_folding_range_provider(v:val)'))
+    setlocal foldmethod=expr foldexpr=lsp#ui#vim#folding#foldexpr()
+  endif
   nnoremap <silent> <buffer> gd :LspDefinition<CR>
   nnoremap <silent> <buffer> gr :LspReferences<CR>
   nnoremap <silent> <buffer> K :LspHover<CR>

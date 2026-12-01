@@ -399,6 +399,10 @@ Additional LazyVim-style bindings in this profile:
   and leaves an empty editable buffer in their windows without duplicating the sidebar.
 - `[b` / `]b` and `<S-h>` / `<S-l>` switch buffers through vim-unimpaired.
 - `[q` / `]q` navigate quickfix entries; `<Space>xq` toggles the quickfix window.
+- `zc` / `zo` close/open a fold; `za` toggles it; `zM` / `zR` close/open all folds.
+  A folding-capable language server supplies syntax-aware ranges through vim-lsp;
+  otherwise Vim uses indentation. Folds start open in both cases. This does not
+  use Neovim's Treesitter engine, so fold boundaries may differ from LazyVim.
 - Uncounted `j` / `k` follow wrapped display lines; explicit counts retain normal
   line movement. Visual `<` / `>` keep the selection for repeated indentation.
 
