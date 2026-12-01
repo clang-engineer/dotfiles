@@ -9,7 +9,7 @@ import sys
 import tempfile
 import tomllib
 
-config = tomllib.loads((Path(sys.argv[1]) / "chezmoi/dot_config/tinted-theming/tinty/config.toml.tmpl").read_text())
+config = tomllib.loads((Path(sys.argv[1]) / "chezmoi/dot_config/tinted-theming/tinty/config.toml").read_text())
 hook = next(item["hook"] for item in config["items"] if item["name"] == "tinted-fzf")
 
 with tempfile.TemporaryDirectory(prefix="tinty-fzf-") as temp:

@@ -51,6 +51,8 @@ Windows support is scaffolded but not yet verified on a real machine. See [docs/
 
 Prefer built-in behavior, then official or widely adopted integrations, then minimal configuration. Write custom code only for a concrete need. Preserve upstream structure.
 
+Use `.tmpl` only for chezmoi files that contain template actions; keep static configuration files untemplated.
+
 ## Documentation
 
 - [Setup and security](docs/setup.md) — installation, layout, identity, secrets, and recovery.

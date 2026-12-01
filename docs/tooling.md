@@ -257,7 +257,7 @@ chezmoi가 `~/.config/git/hooks/pre-commit`을 관리한다. 이 hook 자체에�
 prek run --config "$HOME/.config/prek/global.yaml"
 ```
 
-공통 검사 정의는 `chezmoi/dot_config/prek/global.yaml.tmpl`에 둔다.
+공통 검사 정의는 `chezmoi/dot_config/prek/global.yaml`에 둔다.
 
 ```text
 Shell -> ShellCheck + shfmt --diff
@@ -362,7 +362,7 @@ the catalog. `tinty gallery` opens a browser gallery for preview and application
 it takes no scheme argument.
 
 The managed configuration is
-`chezmoi/dot_config/tinted-theming/tinty/config.toml.tmpl`. Edit that source to change
+`chezmoi/dot_config/tinted-theming/tinty/config.toml`. Edit that source to change
 targets. Start with **Base16**: it is the common supported system
 across these integrations. Base24 and Tinted8 are different palette systems,
 not higher-quality versions, and not all configured targets support them.

@@ -9,7 +9,7 @@ from pathlib import Path
 import sys
 import tomllib
 
-config = tomllib.loads((Path(sys.argv[1]) / "chezmoi/dot_config/tinted-theming/tinty/config.toml.tmpl").read_text())
+config = tomllib.loads((Path(sys.argv[1]) / "chezmoi/dot_config/tinted-theming/tinty/config.toml").read_text())
 print(next(hook for hook in config["hooks"] if "delta.syntax-theme" in hook))
 PY
 export HOME="$tmp/home user's" XDG_CONFIG_HOME="$tmp/config dir's"
