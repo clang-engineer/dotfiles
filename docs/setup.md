@@ -521,13 +521,15 @@ Opening a file with `<CR>`, `o`, or `l` reuses a file-backed archive browser
 horizontal split. Explicit `i` / `s` still request horizontal / vertical splits.
 `<BS>` moves the tree root up one directory;
 `.` focuses the selected directory (or a file's parent) as the tree root.
-`/` focuses the search field and filters filenames as you type, including
-matches inside nested directories. Matching text in the tree is highlighted.
-`<CR>` or `<Esc>` returns to the filtered tree while keeping the query visible;
-`/` resumes that query, `<BS>` deletes a character, and `<C-u>` clears it.
-This requires `fd`; older Vim builds without popup support use a command-line
-prompt and filter after `<CR>`. Search matches filename substrings
-(case-insensitive), not Snacks' fuzzy ranking.
+`/` focuses the search field immediately. It filters filenames after a brief
+typing pause instead of redrawing the whole tree for every key; `<CR>` and
+`<Esc>` apply any pending query immediately. Matches inside nested directories
+are shown and matching text is highlighted. The file list is read with `fd`
+when filtering starts, not when `/` opens. `<CR>` or `<Esc>` returns to the
+filtered tree while keeping the query visible; `/` resumes that query,
+`<BS>` deletes a character, and `<C-u>` clears it. Older Vim builds without
+popup support use a command-line prompt and filter after `<CR>`. Search matches
+filename substrings (case-insensitive), not Snacks' fuzzy ranking.
 `H` toggles dotfiles; `I` toggles files excluded
 by Git's ignore rules (including nested `.gitignore` files), even while
 filtering. The ignored-path list is cached per Git repository; toggle `I` off

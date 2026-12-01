@@ -164,6 +164,7 @@ function! s:SearchPaths() abort
   endif
   let b:snacks_search_root = l:root
   let b:snacks_search_paths = split(l:paths, nr2char(1))
+  let b:snacks_search_paths_ready = 1
   return 1
 endfunction
 
@@ -216,9 +217,17 @@ function! s:ShowSearchBar() abort
   if !empty(get(b:, 'snacks_search_query', '')) && !exists('w:snacks_search_match')
     call s:HighlightMatches()
   endif
+  if get(b:, 'snacks_search_dirty', 0) && !get(b:, 'snacks_search_active', 0)
+        \ && !get(b:, 'snacks_search_timer', 0)
+    call s:ScheduleSearch(win_getid())
+  endif
 endfunction
 
 function! s:CloseSearchBar() abort
+  if get(b:, 'snacks_search_timer', 0)
+    call timer_stop(b:snacks_search_timer)
+    let b:snacks_search_timer = 0
+  endif
   if exists('b:snacks_search_popup')
     if !empty(popup_getpos(b:snacks_search_popup))
       call popup_close(b:snacks_search_popup)
@@ -241,6 +250,9 @@ function! s:FilterTree() abort
   let l:root = b:NERDTree.root.path.str()
   let l:visible = {}
   if !empty(l:query)
+    if !get(b:, 'snacks_search_paths_ready', 0) && !s:SearchPaths()
+      return
+    endif
     for l:path in get(b:, 'snacks_search_paths', [])
       if stridx(tolower(fnamemodify(l:path, ':t')), l:query) < 0
         continue
@@ -257,6 +269,7 @@ function! s:FilterTree() abort
     call b:NERDTree.root.openRecursively()
   endif
   call b:NERDTree.render()
+  let b:snacks_search_dirty = 0
   call s:HighlightMatches()
   call s:ShowSearchBar()
 endfunction
@@ -281,6 +294,32 @@ augroup portable_vim_explorer_search
   endif
 augroup END
 
+" NERDTree expands and redraws the filtered tree; coalesce rapid keystrokes.
+function! s:ApplySearch(tree, timer) abort
+  if !win_id2win(a:tree)
+    return
+  endif
+  let l:buffer = winbufnr(a:tree)
+  if getbufvar(l:buffer, 'snacks_search_timer', 0) != a:timer
+    return
+  endif
+  call setbufvar(l:buffer, 'snacks_search_timer', 0)
+  call win_execute(a:tree, 'call NERDTreeSnacksSearchUpdate()')
+endfunction
+
+function! s:ScheduleSearch(tree) abort
+  let l:buffer = winbufnr(a:tree)
+  let l:pending = getbufvar(l:buffer, 'snacks_search_timer', 0)
+  if l:pending
+    call timer_stop(l:pending)
+  endif
+  if exists('*timer_start')
+    call setbufvar(l:buffer, 'snacks_search_timer', timer_start(90, function('s:ApplySearch', [a:tree])))
+  else
+    call win_execute(a:tree, 'call NERDTreeSnacksSearchUpdate()')
+  endif
+endfunction
+
 function! NERDTreeSnacksSearchUpdate() abort
   call s:FilterTree()
 endfunction
@@ -295,6 +334,14 @@ endfunction
 
 function! s:SearchKey(tree, popup, key) abort
   if a:key ==# "\<Esc>" || a:key ==# "\<CR>" || a:key ==# "\<C-c>"
+    if win_id2win(a:tree)
+      let l:buffer = winbufnr(a:tree)
+      let l:pending = getbufvar(l:buffer, 'snacks_search_timer', 0)
+      if l:pending
+        call timer_stop(l:pending)
+        call s:ApplySearch(a:tree, l:pending)
+      endif
+    endif
     call setbufvar(winbufnr(a:tree), 'snacks_search_active', 0)
     call popup_setoptions(a:popup, {
           \ 'filter': function('s:PassiveSearchKey', [a:tree]), 'filtermode': 'n', 'mapping': 1 })
@@ -317,21 +364,22 @@ function! s:SearchKey(tree, popup, key) abort
     return 1
   endif
   call setbufvar(l:buffer, 'snacks_search_query', l:query)
-  call win_execute(a:tree, 'call NERDTreeSnacksSearchUpdate()')
+  call setbufvar(l:buffer, 'snacks_search_dirty', 1)
+  call win_execute(a:tree, 'call NERDTreeSnacksSearchBar()')
+  call s:ScheduleSearch(a:tree)
   return 1
 endfunction
 
 function! NERDTreeSnacksSearch() abort
-  if !s:SearchPaths()
+  if !executable('fd')
+    echoerr 'Explorer filtering requires fd'
     return
   endif
+  let b:snacks_search_paths_ready = 0
   if !exists('*popup_create')
     let b:snacks_search_query = input('Explorer / ', get(b:, 'snacks_search_query', ''))
     call s:FilterTree()
     return
-  endif
-  if !empty(get(b:, 'snacks_search_query', ''))
-    call s:FilterTree()
   endif
   call s:ShowSearchBar()
   let b:snacks_search_active = 1

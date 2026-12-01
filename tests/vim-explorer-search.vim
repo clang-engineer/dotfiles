@@ -93,6 +93,10 @@ try
   call assert_equal(resolve(s:root . '/nested'), b:NERDTree.root.path.str(), 'The matching directory becomes the root')
   call assert_match('selected.txt', s:tree_text(), 'The filter follows root navigation')
   call assert_notmatch('other.txt', s:tree_text(), 'Unmatched files remain hidden after root navigation')
+  call feedkeys("/\<C-u>missing\<Esc>", 'xt')
+  call assert_notmatch('selected.txt', s:tree_text(), 'Escape applies the latest query without waiting for idle')
+  call feedkeys("/\<C-u>\<Esc>", 'xt')
+  call assert_match('selected.txt', s:tree_text(), 'Escape also restores the tree after clearing the query')
   if exists('*popup_list')
     let s:bar = b:snacks_search_popup
     NERDTreeClose
