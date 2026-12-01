@@ -440,6 +440,11 @@ Additional LazyVim-style bindings in this profile:
 
 - `<Space>sw` searches the cursor word literally; `<Space>sb` searches current-buffer lines.
 - `<Space>sk` searches mappings; `<Space>sh` searches help tags (requires Perl).
+- `<Space>sm` lists current-buffer lowercase and global uppercase letter marks.
+  Like LazyVim's Snacks picker, `Ctrl+A` selects all filtered matches and `Ctrl+X`
+  deletes the selection (or the current mark if nothing is selected). Enter jumps
+  to a mark; Esc cancels. Deletion refreshes the list without clearing the search.
+  Numbered/special marks, the changelist, and other buffers' lowercase marks stay intact.
 - `<Space>su` toggles the undo-history panel; its diff panel uses `diff`.
 - `<C-/>` (normally encoded as `<C-_>`) toggles a dedicated floating shell,
   separate from Lazygit, in normal and terminal mode. It needs `+terminal` and `+popupwin`.

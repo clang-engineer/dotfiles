@@ -244,6 +244,7 @@ let g:which_key_map = {
       \   'g': 'search text',
       \   'h': 'help',
       \   'k': 'keymaps',
+      \   'm': 'marks',
       \   'u': 'undo history',
       \   'w': 'word search',
       \ },
@@ -351,6 +352,30 @@ function! s:recent_files_cwd() abort
         \ })
 endfunction
 
+function! s:marks_sink(lines) abort
+  if len(a:lines) < 3
+    return
+  endif
+  if a:lines[1] ==# 'ctrl-x'
+    for line in a:lines[2:]
+      execute 'delmarks ' . matchstr(line, '\S')
+    endfor
+    SignatureRefresh
+    call s:marks_picker(a:lines[0])
+  else
+    execute 'normal! `' . matchstr(a:lines[2], '\S') . 'zz'
+  endif
+endfunction
+
+function! s:marks_picker(...) abort
+  call fzf#vim#marks('abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ', {
+        \ 'sink*': function('s:marks_sink'),
+        \ 'options': ['--multi', '--bind', 'ctrl-a:select-all', '--expect=ctrl-x',
+        \   '--print-query', '--query', get(a:, 1, ''),
+        \   '--footer', 'Enter: jump | Ctrl+A: select all | Ctrl+X: delete'],
+        \ })
+endfunction
+
 function! s:open_project(path) abort
   execute 'cd' fnameescape(a:path)
   if exists('g:NERDTree') && g:NERDTree.IsOpen()
@@ -392,6 +417,7 @@ nnoremap <silent> <leader>sg :call <SID>pick('Rg')<CR>
 nnoremap <silent> <leader>sw :call <SID>pick('Rg ' . escape(expand('<cword>'), '\.^$*+?()[]{}<Bar>'))<CR>
 nnoremap <silent> <leader>sb :call <SID>pick('BLines')<CR>
 nnoremap <silent> <leader>sk :call <SID>pick('Maps')<CR>
+nnoremap <silent> <leader>sm :call <SID>pick('call s:marks_picker()')<CR>
 nnoremap <silent> <leader>sh :call <SID>pick('Helptags')<CR>
 nnoremap <silent> <leader>su :UndotreeToggle<CR>
 nnoremap <silent> <leader>gs :Git<CR>
