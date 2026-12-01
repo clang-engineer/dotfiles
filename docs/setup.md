@@ -331,7 +331,9 @@ labels. Vim retains per-window status lines, not Neovim's global status line.
 Buffer selection continues to use fzf.vim. Small adapters select cleanup targets
 and protect splits in other tabs rather than reimplementing buffer deletion.
 Cross-tab buffer operations require Vim's `win_execute()`.
-The sign column stays reserved for Git and diagnostic icons without a separate
+[vim-signature](https://github.com/kshenoy/vim-signature) displays local and global
+letter marks (`ma` / `mA`) beside line numbers.
+The sign column stays reserved for marks, Git, and diagnostics without a separate
 background; this override is reapplied after colorscheme changes.
 Launching Vim without a file shows the shared Neovim dashboard ASCII artwork,
 actions for file/text search, the explorer, a new file, and quit, plus recent

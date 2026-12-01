@@ -49,6 +49,7 @@ let g:NERDTreeIgnore = []
 let g:NERDTreeMapJumpNextSibling = ']s'
 let g:NERDTreeMapJumpPrevSibling = '[s'
 Plug 'christoomey/vim-tmux-navigator'
+Plug 'kshenoy/vim-signature'
 Plug 'liuchengxu/vim-which-key'
 Plug 'mhinz/vim-startify'
 " Editing and Git, carried over from the old Vim profile where applicable.
