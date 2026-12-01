@@ -2,9 +2,9 @@
 set nocompatible
 let mapleader = ' '
 set number norelativenumber
+set hidden
 set splitbelow splitright
 set ignorecase smartcase
-set backspace=indent,eol,start
 set scrolloff=4
 set signcolumn=yes
 set updatetime=300
@@ -30,6 +30,9 @@ Plug 'christoomey/vim-tmux-navigator'
 Plug 'liuchengxu/vim-which-key'
 Plug 'mhinz/vim-startify'
 " Editing and Git, carried over from the old Vim profile where applicable.
+Plug 'tpope/vim-sensible'
+Plug 'tpope/vim-unimpaired'
+Plug 'moll/vim-bbye'
 Plug 'tpope/vim-surround'
 Plug 'tpope/vim-repeat'
 Plug 'tpope/vim-commentary'
@@ -40,6 +43,8 @@ Plug 'mbbill/undotree', { 'on': 'UndotreeToggle' }
 Plug 'tpope/vim-fugitive'
 Plug 'airblade/vim-gitgutter'
 Plug 'vim-airline/vim-airline'
+let g:airline#extensions#tabline#enabled = 1
+let g:airline#extensions#tabline#show_tabs = 0
 if has('terminal') && exists('*popup_create')
   Plug 'voldikss/vim-floaterm'
   nnoremap <silent> <C-_> :FloatermToggle shell<CR>
@@ -85,7 +90,15 @@ let g:which_key_map = {
       \ '/': 'search text',
       \ '-': 'split below',
       \ '|': 'split right',
-      \ 'b': { 'name': '+buffer', 'b': 'previous buffer' },
+      \ 'b': {
+      \   'name': '+buffer',
+      \   'b': 'previous buffer',
+      \   'd': 'delete buffer',
+      \   'D': 'delete buffer and window',
+      \   'i': 'delete hidden buffers',
+      \   'j': 'pick buffer',
+      \   'o': 'delete other buffers',
+      \ },
       \ 'c': {-> empty(maparg('<leader>cr', 'n'))
       \   ? { 'name': '+code' }
       \   : { 'name': '+code', 'r': 'rename', 'a': 'code action', 'f': 'format' }},
@@ -114,6 +127,49 @@ let g:which_key_map = {
       \ 'x': { 'name': '+lists', 'q': 'quickfix' },
       \ }
 call which_key#register('<Space>', 'g:which_key_map')
+
+function! s:delete_buffer() abort
+  if &modified
+    echoerr 'Buffer has unsaved changes; save it before closing'
+    return
+  endif
+  let target = bufnr('%')
+  " Bbye preserves windows in this tab; move other-tab views out of its way.
+  let other_windows = filter(win_findbuf(target), {_, id -> win_id2tabwin(id)[0] != tabpagenr()})
+  if !empty(other_windows)
+    let replacement = bufnr('#')
+    if replacement == target || !buflisted(replacement)
+      let candidates = filter(getbufinfo({'buflisted': 1}), {_, buffer -> buffer.bufnr != target})
+      let replacement = empty(candidates) ? bufadd('') : candidates[0].bufnr
+      if empty(candidates)
+        call setbufvar(replacement, '&buflisted', 1)
+        call setbufvar(replacement, '&bufhidden', 'wipe')
+      endif
+    endif
+    for window in other_windows
+      call win_execute(window, 'buffer ' . replacement)
+    endfor
+  endif
+  execute 'Bdelete ' . target
+endfunction
+
+function! s:delete_other_buffers(hidden_only) abort
+  let keep = bufnr('%')
+  for buffer in getbufinfo({'buflisted': 1})
+    if buffer.bufnr == keep || buffer.changed || getbufvar(buffer.bufnr, '&buftype') !=# ''
+          \ || (a:hidden_only && !empty(buffer.windows))
+      continue
+    endif
+    " Keep every split, including other tabs, displaying a retained buffer.
+    for window in buffer.windows
+      call win_execute(window, 'buffer ' . keep)
+    endfor
+    if buflisted(buffer.bufnr)
+      execute 'Bdelete ' . buffer.bufnr
+    endif
+  endfor
+endfunction
+
 " LazyGit opens in a Vim popup; never silently replace it with a split.
 function! s:open_lazygit() abort
   if !executable('lazygit')
@@ -145,14 +201,17 @@ nnoremap <silent> <leader>su :UndotreeToggle<CR>
 nnoremap <silent> <leader>gs :Git<CR>
 nnoremap <silent> <leader>gb :Git blame<CR>
 nnoremap <silent> <leader>gg :LazyGit<CR>
-nnoremap <silent> <S-h> :bprevious<CR>
-nnoremap <silent> <S-l> :bnext<CR>
+nmap <silent> <S-h> [b
+nmap <silent> <S-l> ]b
 nnoremap <silent> <leader>bb :buffer #<CR>
+nnoremap <silent> <leader>bd :call <SID>delete_buffer()<CR>
+nnoremap <silent> <leader>bo :call <SID>delete_other_buffers(0)<CR>
+nnoremap <silent> <leader>bi :call <SID>delete_other_buffers(1)<CR>
+nnoremap <silent> <leader>bD :bdelete<CR>
+nnoremap <silent> <leader>bj :Buffers<CR>
 nnoremap <silent> <leader>- <C-w>s
 nnoremap <silent> <leader><Bar> <C-w>v
 nnoremap <silent> <leader>wd <C-w>c
-nnoremap <silent> [q :cprevious<CR>
-nnoremap <silent> ]q :cnext<CR>
 nnoremap <silent> <leader>xq :execute getqflist({'winid': 0}).winid ? 'cclose' : 'copen'<CR>
 nnoremap <expr> j v:count == 0 ? 'gj' : 'j'
 nnoremap <expr> k v:count == 0 ? 'gk' : 'k'

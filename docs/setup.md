@@ -318,6 +318,13 @@ Git signs/commands, editing helpers, status line, and Vim LSP/completion.
 [lexima.vim](https://github.com/cohama/lexima.vim) closes brackets and quotes
 without adding language-specific `end`/`fi` blocks;
 [Undotree](https://github.com/mbbill/undotree) loads on demand for undo-history browsing.
+[vim-sensible](https://github.com/tpope/vim-sensible) supplies common editing
+defaults, [vim-unimpaired](https://github.com/tpope/vim-unimpaired) owns bracket
+navigation, and [Bbye](https://github.com/moll/vim-bbye) handles buffer deletion.
+The existing vim-airline tabline shows buffers even with multiple tab pages;
+buffer selection continues to use fzf.vim. Small adapters select cleanup targets
+and protect splits in other tabs rather than reimplementing buffer deletion.
+Cross-tab buffer operations require Vim's `win_execute()`.
 The sign column stays reserved for Git and diagnostic icons without a separate
 background; this override is reapplied after colorscheme changes.
 Launching Vim without a file shows the shared Neovim dashboard ASCII artwork,
@@ -367,10 +374,20 @@ Additional LazyVim-style bindings in this profile:
 - `<C-/>` (normally encoded as `<C-_>`) toggles a dedicated floating shell,
   separate from Lazygit, in normal and terminal mode. It needs `+terminal` and `+popupwin`.
 - `<Space>-` / `<Space>|` split below/right; `<Space>wd` closes the current window.
-- `<Space>bb` switches to the previously used buffer.
+- `<Space>bb` switches to the previously used buffer; `<Space>bj` picks one with fzf.
+- `<Space>bd` deletes the current buffer while preserving every tab and split;
+  `<Space>bD` uses native buffer deletion, which can also close its windows.
+  Neither shortcut force-discards unsaved changes.
+- `<Space>bo` deletes other clean file buffers; `<Space>bi` deletes only clean file
+  buffers invisible in every tab. Both preserve unsaved buffers, terminal jobs,
+  and other special buffers, and keep the current buffer and window layout.
+- `[b` / `]b` and `<S-h>` / `<S-l>` switch buffers through vim-unimpaired.
 - `[q` / `]q` navigate quickfix entries; `<Space>xq` toggles the quickfix window.
 - Uncounted `j` / `k` follow wrapped display lines; explicit counts retain normal
   line movement. Visual `<` / `>` keep the selection for repeated indentation.
+
+`hidden` is enabled so switching buffers does not require saving first. Buffer
+pinning and manual tabline ordering from LazyVim's Neovim bufferline are not emulated.
 
 With an active LSP server: `gd` definition,
 `gr` references, `K` hover, `<Space>cr` rename, `<Space>ca` code action,
