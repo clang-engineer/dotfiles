@@ -1,5 +1,5 @@
 {{- if ne .chezmoi.os "windows" -}}
-{{- $root := joinPath (.chezmoi.sourceDir | dir) "assets/dashboard" -}}
+{{- $root := joinPath (.chezmoi.sourceDir | dir) "assets/dashboard/remote" -}}
 {{- range glob (joinPath $root "*.txt") }}
 [{{ base . | quote }}]
     type = "file"

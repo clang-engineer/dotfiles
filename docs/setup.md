@@ -482,10 +482,11 @@ Cross-tab buffer operations require Vim's `win_execute()`.
 letter marks (`ma` / `mA`) beside line numbers.
 The sign column stays reserved for marks, Git, and diagnostics without a separate
 background; this override is reapplied after colorscheme changes.
-Launching Vim without a file shows shared dashboard ASCII artwork,
+Launching Vim without a file shows dashboard ASCII artwork (shared locally,
+remote-themed in xxh),
 actions for file/text search, the explorer, a new file, and quit, plus recent
 files. Opening a file skips the welcome screen. The Vim artwork is uncolored
-and centered when it fits; narrow windows show `Vim` instead of wrapping art.
+and centered when it fits; narrow windows show `Vim` or `Remote Vim` instead of wrapping art.
 It is **not** LazyVim: Neovim-only Lua plugins and Treesitter do not run in Vim.
 
 Syntax highlighting uses [java-syntax.vim](https://github.com/uiiaoo/java-syntax.vim)
@@ -499,12 +500,16 @@ On Vim builds with `+textprop`, vim-lsp also enables semantic highlighting when 
 configured language server supports semantic tokens. Without such a server,
 grammar-based highlighting remains available; this does not add Treesitter to Vim.
 
-Vim and Neovim share plain-text artwork in [`assets/dashboard/`](../assets/dashboard/).
-Chezmoi links it locally at `~/.local/share/dotfiles/dashboard`; xxh copies
-only the `.txt` assets to staged `fish/vim/dashboard/` via a native local-file
-external manifest. Each editor retains independent rendering and layout logic.
-The Vim loader uses `readfile()` and the Neovim loader uses `vim.fn.readfile()`;
-missing assets fall back to a plain Vim header or an empty Neovim art section.
+Local Vim and Neovim share five plain-text artworks in
+[`assets/dashboard/`](../assets/dashboard/), linked by chezmoi at
+`~/.local/share/dotfiles/dashboard`. xxh stages only the two remote-themed
+artworks from `assets/dashboard/remote/` in `fish/vim/dashboard/` via native
+local-file externals. The Vim loader recognizes xxh through `XXH_VIMRC`,
+chooses a fitting remote artwork based on the current time, and falls back to
+`Remote Vim` when neither fits or the assets are unavailable. Local Vim
+retains its original artwork selection and `Vim` fallback. Neovim's artwork
+and color renderers are unchanged. Each editor retains independent rendering
+and layout logic.
 Neovim renderers depend on exact line/column positions, so preserve whitespace
 when editing the text. Original attributions are recorded alongside the assets.
 
