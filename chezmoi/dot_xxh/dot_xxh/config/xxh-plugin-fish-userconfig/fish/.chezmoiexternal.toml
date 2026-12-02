@@ -1,19 +1,5 @@
 # Match xxh-shell-fish's Linux x86_64 target, not the local machine's OS or CPU.
 
-# Best-effort LuaJIT build for glibc 2.17+, not the newer-glibc standard release.
-[nvim]
-    type = "archive"
-    url = "https://github.com/neovim/neovim-releases/releases/download/v0.12.5/nvim-linux-x86_64.tar.gz"
-    exact = true
-    stripComponents = 1
-    checksum.sha256 = "9e4a0e9c2aebbcf1eb5f6cdf645b460c9249f517650d0191170f9f152ecfd721"
-
-[lazyvim]
-    type = "archive"
-    url = "https://codeload.github.com/LazyVim/starter/tar.gz/803bc181d7c0d6d5eeba9274d9be49b287294d99"
-    stripComponents = 1
-    checksum.sha256 = "b580d0bdb1654342dcf9f24fa1d4584bb91046a06dc1b6c866cbd06719b9dc7a"
-
 ["bin/jq"]
     type = "file"
     url = "https://github.com/jqlang/jq/releases/download/jq-1.8.2/jq-linux-amd64"

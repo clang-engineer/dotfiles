@@ -264,8 +264,7 @@ the vim-plug version and checksum live in
 [`chezmoi/dot_vim/autoload/.chezmoiexternal.toml`](../chezmoi/dot_vim/autoload/.chezmoiexternal.toml),
 included by xxh's manifest. These manifests use native chezmoi external fields,
 including relative target paths, `type`, and checksums.
-The userconfig plugin packages the tools, Neovim distribution, LazyVim starter,
-and Fish/Vim settings.
+The userconfig plugin packages the tools and Fish/Vim settings.
 
 `sshpass` is declared in the Brewfile for xxh password authentication. SSH keys
 are preferred and do not require it. Never put a password in the xxh config.
