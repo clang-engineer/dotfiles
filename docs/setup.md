@@ -367,6 +367,11 @@ The Fish userconfig plugin packages that directory and copies its contents to
 the remote xxh environment's `$XDG_CONFIG_HOME/fish` (normally
 `~/.xxh/.config/fish` under the real remote account).
 
+The remote-only `functions/fish_greeting.fish` displays a cat, the Portable
+Remote Shell label, and the current hostname on interactive Fish startup.
+Local Fish's default greeting is unchanged; non-interactive sessions do not
+print the greeting.
+
 The staged config adds its `fish/bin` directory and `$HOME/.local/bin` to PATH
 and initializes fzf, Atuin, zoxide, and Starship when available. Ctrl+T shares
 the local fd-based search, hidden/ignored toggles, and bat preview; its options
