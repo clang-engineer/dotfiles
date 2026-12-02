@@ -564,9 +564,12 @@ the xxh upload does not reinstall them. For LSP, use Vim 8+ with `+job` and
 needed. Java no longer has a bundled JDT LS launcher or downloaded server.
 Editing, search, and Git plugins still work without language servers.
 
-Inside xxh, Ctrl+H/J/K/L navigates local tmux panes even while Vim is open;
-use Ctrl+W then H/J/K/L to navigate splits in remote Vim. The local tmux
-process check sees SSH/sshpass, not the program running on the server.
+Inside xxh, Ctrl+H/J/K/L navigates remote Vim splits. With NERDTree on the
+left, Ctrl+H focuses the tree and Ctrl+L returns to the editor. Local tmux
+forwards these keys through SSH/sshpass for the entire connection, even at
+the remote shell prompt; use `prefix + arrow` to move between local tmux panes.
+After applying the updated tmux config locally, reload it with `prefix + r`;
+the xxh package does not need rebuilding for this change.
 
 Press `<Space>` and pause 500 ms to show the which-key guide. It labels buffer,
 code, find/search, Git/hunk, window, quickfix, and quit mappings; LSP action

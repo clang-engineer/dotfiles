@@ -624,17 +624,28 @@ escalation is used, so other users' listeners may be invisible. This requires
 `lsof` (included with macOS; install it separately on Linux). Signal options
 and `%` job references retain Fish's normal completion candidates.
 
-Inside tmux, Ctrl+H/J/K/L moves between local panes even while a shell fzf
-picker or an SSH/xxh session is open. The navigator pattern excludes fzf,
-SSH, and sshpass from local Vim detection. Use arrow keys inside fzf.
-Local Vim/Neovim retains integrated split navigation. Since local tmux cannot
-see which program is running inside SSH, these keys also move local panes
-while remote Vim is open. Use Vim's Ctrl+W then H/J/K/L for remote splits;
-remote Vim cannot select panes through the local tmux socket.
+Inside tmux, Ctrl+H/J/K/L moves between local panes, including while a local
+shell fzf picker is open. Use arrow keys inside fzf.
+Local Vim/Neovim retains integrated split navigation. SSH/sshpass forwards these
+keys through SSH/xxh so remote Vim can navigate splits, including NERDTree:
+Ctrl+H moves left into the tree, and Ctrl+L returns to the editor.
+Local tmux cannot see which program is running inside SSH, so the keys are
+forwarded throughout the SSH session, including at the remote shell prompt.
+Use `prefix + arrow` to select local tmux panes while connected; remote Vim
+cannot select panes through the local tmux socket.
 The tmux wrapper reapplies vim-tmux-navigator after Oh My Tmux on each reload:
 Oh My Tmux's root Ctrl+L clear-screen binding would otherwise replace right
 navigation when Tinty reloads the config. If an existing session is still using
 the old binding, apply the chezmoi config and reload tmux (`prefix + r`).
+
+The isolated key-forwarding regression uses native terminal receivers named
+`ssh`/`sshpass` and `fzf`; it does not connect to a remote host:
+
+```sh
+sh tests/tmux-navigation.sh
+```
+
+It requires tmux, Python 3, a C compiler, and the installed tmux navigator plugin.
 
 Startup logic stays explicit in each shell file: Homebrew/secrets loading, tool
 initialization, tmux, Zsh completion/plugins, Fish key bindings, and Git Bash's
