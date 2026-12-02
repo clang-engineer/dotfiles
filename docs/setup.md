@@ -299,8 +299,12 @@ The vim-plug manager uses the pinned external manifest
 included by xxh's own autoload manifest. The old `~/.local/share/vim/autoload/plug.vim`
 from the temporary whole-directory layout is no longer used and can be
 removed manually if present.
-The userconfig plugin packages the tools, Neovim distribution, LazyVim starter,
-and Fish/Vim settings.
+The userconfig plugin packages the tools and Fish/Vim settings only. xxh uses
+the server's installed Vim; Neovim and LazyVim are not downloaded or bundled.
+The root `.chezmoiremove.tmpl` removes the former `fish/nvim/` and `fish/lazyvim/`
+directories from local staging on apply. This does not touch local Neovim
+configuration or installations, and does not remove old remote copies.
+Rebuild the xxh userconfig package before uploading again.
 
 The staging tree's `exact_bin/` directory declares strict ownership of the
 local `fish/bin/` directory. Its `.keep` file retains the directory in Git;
