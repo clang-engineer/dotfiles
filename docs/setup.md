@@ -540,8 +540,10 @@ horizontal split. Explicit `i` / `s` still request horizontal / vertical splits.
 Snacks Explorer. `Y` opens a menu for the absolute path, path relative to the
 tree root, or filename; choose with `j` / `k` and `<CR>`, or cancel with `<Esc>`.
 On local Vim the default register also copies to the system clipboard; in SSH
-it stays in Vim's register. `d` opens a confirmation popup for a selected
-directory, showing its path and warning that all contents will be removed.
+it stays in Vim's register. Successful copies show a two-second toast (or a
+command-line message on Vim builds without popup timers). `d` opens a
+confirmation popup showing the selected directory's path and warning that
+all its contents will be removed.
 Press `y` to delete or `n` / `<Esc>` to cancel; the explorer root cannot be deleted.
 `/` focuses the search input immediately. It filters filenames after a brief
 typing pause instead of redrawing the whole tree for every key; `<CR>` and

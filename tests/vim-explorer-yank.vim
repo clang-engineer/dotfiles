@@ -16,6 +16,10 @@ function! s:copy(choice, ...) abort
   call assert_equal(1, len(l:menus), 'Y opens a menu of path formats')
   call feedkeys(repeat('j', a:choice - 1) . "\<CR>", 'xt')
 endfunction
+function! s:notice_visible(text) abort
+  return !empty(filter(popup_list(),
+        \ {_, id -> join(getbufline(winbufnr(id), 1, '$'), ' ') =~# a:text}))
+endfunction
 
 try
   execute 'NERDTreeToggle ' . fnameescape(s:root)
@@ -30,6 +34,8 @@ try
   set clipboard=
   execute 'normal ""y'
   call assert_equal([s:file], getreg('"', 1, 1), 'y copies the absolute file path immediately')
+  call assert_true(s:notice_visible('Copied absolute path to register'),
+        \ 'y shows a temporary copy notification')
   call s:copy('1')
   call assert_equal([s:file], getreg('"', 1, 1), 'Choice 1 copies the absolute file path')
   call assert_equal('V', getregtype('"'), 'The copied path pastes as its own line')
@@ -38,6 +44,8 @@ try
   call assert_equal(['nested/한글 file.txt'], getreg('"', 1, 1), 'Choice 2 uses the tree root, not process cwd')
   call s:copy('3')
   call assert_equal(['한글 file.txt'], getreg('"', 1, 1), 'Choice 3 copies only the filename')
+  call assert_true(s:notice_visible('Copied filename to register'),
+        \ 'Menu selections also show a copy notification')
   execute 'normal ""Y'
   call feedkeys("\<Esc>", 'xt')
   call assert_equal(['한글 file.txt'], getreg('"', 1, 1), 'Cancelling the menu keeps the previous register')

@@ -91,7 +91,15 @@ function! s:CopyPathChoice(path, root, register, popup, choice) abort
   if a:register ==# '"' && &clipboard =~# 'unnamedplus'
     call setreg('+', l:path, 'V')
   endif
-  call nerdtree#echo('Copied path to register ' . a:register)
+  let l:kind = ['absolute path', 'tree-relative path', 'filename'][a:choice - 1]
+  let l:target = a:register ==# '+' || (a:register ==# '"' && &clipboard =~# 'unnamedplus')
+        \ ? 'clipboard' : 'register ' . a:register
+  let l:message = 'Copied ' . l:kind . ' to ' . l:target
+  if exists('*popup_notification') && exists('*timer_start')
+    call popup_notification(l:message, {'time': 2000, 'highlight': 'MoreMsg'})
+  else
+    call nerdtree#echo(l:message)
+  endif
 endfunction
 
 function! NERDTreeSnacksYankAbsolute(node) abort
