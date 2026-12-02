@@ -1,4 +1,0 @@
-format = '[REMOTE](bold yellow) $all'
-
-[hostname]
-ssh_only = false

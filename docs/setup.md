@@ -321,11 +321,10 @@ separate copies.
 
 The search bindings use the bundled fzf, fd, ripgrep, and bat from `fish/bin`;
 Bash remains a server prerequisite for `rg.fzf`. Zoxide and Starship initialize
-in interactive Fish sessions; xxh sets a dedicated Starship config so its prompt
-starts with `REMOTE` and always includes the server hostname, even if SSH
-environment variables are absent. The local prompt is unchanged. Zoxide's
-directory history stays under the remote xxh HOME, not on the client. Atuin
-initializes only when available on the server.
+in interactive Fish sessions; Starship uses its default prompt unless the remote
+environment provides its own configuration. Zoxide's directory history stays
+under the remote xxh HOME, not on the client. Atuin initializes only when
+available on the server.
 
 This staging tree does not copy the full local Fish config, load secrets,
 attach tmux, or transfer history or universal variables. The Tinty Shift+Tab
