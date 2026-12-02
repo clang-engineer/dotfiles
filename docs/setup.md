@@ -538,6 +538,17 @@ reconnect so Fish loads the copied config, then in the xxh session run:
 :PlugInstall
 ```
 
+Fresh profiles defer which-key registration until its autoload file is installed,
+so an empty plugin directory does not interrupt Vim startup before `:PlugInstall`.
+Restart Vim after installation to load the newly installed plugins and their setup.
+
+The isolated bootstrap regression uses the real vim-plug and a local Git fixture
+to verify startup and `:PlugInstall` without network access:
+
+```sh
+VIM_PLUG="$HOME/.vim/autoload/plug.vim" vim -N -u NONE -i NONE -n -es -S tests/vim-bootstrap.vim
+```
+
 This clones the plugins into the remote xxh HOME under
 `~/.xxh/.local/share/xxh-tools/vim/plugged`; it needs network access from the server to
 GitHub. Plugin updates are explicit (`:PlugUpdate`) and remain on that server;

@@ -62,7 +62,10 @@ if has('patch-8.2.3591')
   let g:which_key_map.f.p = 'projects'
   nnoremap <silent> <leader>fp :call <SID>pick('call s:project_picker()')<CR>
 endif
-call which_key#register('<Space>', 'g:which_key_map')
+" Fresh profiles must reach :PlugInstall before which-key is available.
+if !empty(globpath(&runtimepath, 'autoload/which_key.vim'))
+  call which_key#register('<Space>', 'g:which_key_map')
+endif
 
 function! s:delete_buffer() abort
   if &modified
