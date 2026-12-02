@@ -219,7 +219,11 @@ template syntax. Local `~/.vim/` is a real directory: its `vimrc` and `config/`
 are symlinks to the repository's matching paths. The pinned vim-plug manager
 is downloaded into `~/.vim/autoload/plug.vim` using a native chezmoi external
 with a SHA256 checksum. Downloaded plugins, undo history, and Tinty output
-remain in the local directory, outside Git. To update the manager, change its
+remain in the local directory, outside Git. The Vim entry point resolves its
+own symlink and adds the project runtime root and its `after/` directory to
+`runtimepath`, so new standard runtime directories load locally without extra
+symlinks. The actual profile remains first, and plugin installations keep their
+existing location. To update the manager, change its
 external manifest rather than using `:PlugUpgrade`; `:PlugUpdate` remains
 available for plugins. Chezmoi copies the entry point into staged xxh `fish/vim/` with `include`,
 and recursively copies configuration subdirectories using one native local-file
@@ -378,7 +382,7 @@ The staged `fish/vim/vimrc` and `fish/vim/config/` files are copied from
 configuration symlinks, xxh uses real copies. The entry point sources its
 sibling config files directly.
 
-The [Vim staging external manifest](../chezmoi/dot_xxh/dot_xxh/config/xxh-plugin-fish-userconfig/fish/vim/.chezmoiexternal.toml.tmpl)
+The [Vim staging external manifest](../chezmoi/dot_xxh/dot_xxh/config/xxh-plugin-fish-userconfig/fish/exact_vim/.chezmoiexternal.toml.tmpl)
 uses `glob` to discover the project's top-level Vim configuration directories
 and their nested regular files, preserving relative paths with local
 `file://` URLs. The single `vimrc` is copied by `vimrc.tmpl` using `include`.
@@ -388,14 +392,21 @@ managed `autoload/plug.vim`, and generated Tinty colorscheme are excluded.
 Only the project Vim tree is scanned, not the user's home or plugin data.
 Empty directories are not copied.
 
-The existing `exact_config/` cleanup policy is retained for the staged
-configuration directory; newly discovered sibling directories are not marked
-exact automatically and removed files there may remain. The remote plugin
-copies files rather than mirroring deletions, so local cleanup does not
-guarantee removal of obsolete remote files. Local Vim still links only
-`vimrc` and `config/`; adding other runtime directories to the project does
-not automatically link them into local Vim.
+The staging-only source directory `exact_vim/` marks `fish/vim/` as exact.
+Its `exact_config/` and `exact_autoload/` subdirectories retain strict ownership
+of the immediate entries in those directories, including the pinned external
+vim-plug. Do not place manually managed files or installed plugins in this
+local staging tree. The manifest aborts if no `config/*.vim` files are found.
+Chezmoi exact directories remove undeclared direct children; this is not a
+recursive mirror of every dynamically discovered subdirectory. Stale files
+inside a still-managed non-exact nested directory may remain. The remote
+plugin copies files rather than mirroring deletions, so local cleanup does not
+guarantee removal of obsolete remote files. Neither the local `~/.vim/` data
+nor remote plugin and undo data are targeted by this exact policy.
 
+An isolated Vim 9.1 fixture with a stub plugin manager verified local symlink
+and staged-file startup, runtime and after plugins, filetype loading, plugin
+installation paths, and a source path containing spaces and a comma.
 Actual chezmoi apply and xxh remote execution still need verification.
 Preview with the documented
 `chezmoi diff --recursive --exclude=scripts ~/.config/xxh ~/.xxh` before applying.

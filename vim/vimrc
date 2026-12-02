@@ -2,8 +2,15 @@
 scriptencoding utf-8
 set nocompatible
 
+" Keep installed plugins in the actual profile; discover config in its source.
 let s:vim_root = expand('<sfile>:p:h')
-execute 'set runtimepath^=' . fnameescape(s:vim_root)
+let s:source_root = fnamemodify(resolve(expand('<sfile>:p')), ':h')
+let s:runtime = escape(s:vim_root, ',\')
+let s:source = escape(s:source_root, ',\')
+let s:after = escape(s:source_root . '/after', ',\')
+let s:paths = split(&runtimepath, '\\\@<!,')
+call filter(s:paths, 'v:val !=# s:runtime && v:val !=# s:source && v:val !=# s:after')
+let &runtimepath = join([s:runtime] + (s:runtime ==# s:source ? [] : [s:source]) + s:paths + [s:after], ',')
 execute 'source ' . fnameescape(s:vim_root . '/config/options.vim')
 
 call plug#begin(s:vim_root . '/plugged')

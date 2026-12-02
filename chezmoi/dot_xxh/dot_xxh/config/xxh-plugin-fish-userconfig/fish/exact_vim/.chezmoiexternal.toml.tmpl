@@ -1,6 +1,6 @@
 {{- if ne .chezmoi.os "windows" -}}
 {{- $root := joinPath (.chezmoi.sourceDir | dir) "vim" -}}
-{{- if not (stat (joinPath $root "config")) }}{{ fail "xxh: Vim config directory missing" }}{{ end -}}
+{{- if not (glob (joinPath $root "config/*.vim")) }}{{ fail "xxh: no Vim configuration files found" }}{{ end -}}
 {{- $generated := list "plugged" "undo" "backup" "swap" "view" "sessions" "pack" -}}
 {{- range glob (joinPath $root "*") -}}
 {{- $dir := . -}}
