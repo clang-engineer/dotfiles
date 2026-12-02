@@ -27,12 +27,7 @@ endif
 if exists('s:staged_config_files')
   let s:files = copy(s:staged_config_files)
 else
-  let s:files = glob(escape(s:vim_root, '*?[]{}" Load remaining config once, in filename order. xxh supplies the staged list
-" so files deleted from the project cannot be loaded from old remote copies.
-if exists('s:staged_config_files')
-  let s:files = copy(s:staged_config_files)
-else
-  let s:files = glob(escape(s:vim_root, '\') . '/config/*.vim', 1, 1)
+  let s:files = glob(escape(s:vim_root, '*?[]{}$`\') . '/config/*.vim', 1, 1)
   call filter(s:files, 'getftype(v:val) ==# "file"')
   call map(s:files, 'fnamemodify(v:val, ":t")')
 endif
