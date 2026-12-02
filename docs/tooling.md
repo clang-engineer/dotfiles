@@ -622,15 +622,13 @@ escalation is used, so other users' listeners may be invisible. This requires
 `lsof` (included with macOS; install it separately on Linux). Signal options
 and `%` job references retain Fish's normal completion candidates.
 
-Inside tmux, Ctrl+H/J/K/L moves between panes even while a shell fzf picker is
-open. `@vim_navigator_pattern` excludes fzf from Vim detection; Vim/Neovim
-retain their integrated split navigation. Use arrow keys to navigate fzf results.
-The pattern includes `ssh` and `sshpass`, so local tmux forwards these keys to
-remote Vim/Neovim and nested tmux, including xxh connections. Password-based
-xxh uses sshpass, which runs SSH on a separate TTY; the pane's process check
-must therefore recognize the wrapper itself. Remote Vim still needs
-vim-tmux-navigator installed. While SSH is active, use local `prefix + arrow`
-to leave that pane; remote Vim cannot select panes through the local tmux socket.
+Inside tmux, Ctrl+H/J/K/L moves between local panes even while a shell fzf
+picker or an SSH/xxh session is open. The navigator pattern excludes fzf,
+SSH, and sshpass from local Vim detection. Use arrow keys inside fzf.
+Local Vim/Neovim retains integrated split navigation. Since local tmux cannot
+see which program is running inside SSH, these keys also move local panes
+while remote Vim is open. Use Vim's Ctrl+W then H/J/K/L for remote splits;
+remote Vim cannot select panes through the local tmux socket.
 The tmux wrapper reapplies vim-tmux-navigator after Oh My Tmux on each reload:
 Oh My Tmux's root Ctrl+L clear-screen binding would otherwise replace right
 navigation when Tinty reloads the config. If an existing session is still using
