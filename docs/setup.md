@@ -393,10 +393,10 @@ Only the project Vim tree is scanned, not the user's home or plugin data.
 Empty directories are not copied.
 
 The staging-only source directory `exact_vim/` marks `fish/vim/` as exact.
-Its `exact_config/` and `exact_autoload/` subdirectories retain strict ownership
-of the immediate entries in those directories, including the pinned external
-vim-plug. Do not place manually managed files or installed plugins in this
-local staging tree. The manifest aborts if no `config/*.vim` files are found.
+Its `exact_config/` subdirectory retains strict ownership of the immediate
+configuration entries. The regular `autoload/` directory contains the pinned
+vim-plug external manifest; its contents are not independently marked exact.
+Do not place manually managed files or installed plugins in this local staging tree. The manifest aborts if no `config/*.vim` files are found.
 Chezmoi exact directories remove undeclared direct children; this is not a
 recursive mirror of every dynamically discovered subdirectory. Stale files
 inside a still-managed non-exact nested directory may remain. The remote
