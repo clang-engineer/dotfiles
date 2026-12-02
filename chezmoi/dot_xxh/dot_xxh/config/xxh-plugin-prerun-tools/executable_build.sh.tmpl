@@ -9,4 +9,9 @@ cp -R -- "$root/bin" "$source_dir/vim" "$root/build/"
 mkdir -p -- "$root/build/vim/autoload" "$root/build/vim/dashboard"
 cp -- "$root/autoload/plug.vim" "$root/build/vim/autoload/plug.vim"
 cp -R -- "$source_dir/assets/dashboard/remote/." "$root/build/vim/dashboard/"
+# Tinty generates this outside the repository; ship the current local theme.
+if [ -f "$HOME/.vim/colors/tinted-theming.vim" ]; then
+  mkdir -p -- "$root/build/vim/colors"
+  cp -- "$HOME/.vim/colors/tinted-theming.vim" "$root/build/vim/colors/tinted-theming.vim"
+fi
 cp -- "$root/prerun.sh" "$root/build/prerun.sh"

@@ -413,6 +413,25 @@ Vim configuration staging tree, generated file manifest, or rewritten vimrc.
 The repository must remain available when xxh builds or rebuilds the plugin.
 Keep generated files out of the repository's `vim/` tree: the build copies it as-is.
 
+The build also snapshots the client's `~/.vim/colors/tinted-theming.vim`
+into the package when present. This carries the current Tinty colorscheme
+without installing Tinty on the server. If the file is missing, reapply the
+local scheme with `tinty apply "$(tinty current)"` before building; otherwise
+the package has no Tinty theme. Theme changes require another local rebuild
+and remote upload, not just a reconnect:
+
+```sh
+chezmoi diff --exclude=scripts ~/.xxh/.xxh/config/xxh-plugin-prerun-tools/build.sh
+chezmoi apply --exclude=scripts ~/.xxh/.xxh/config/xxh-plugin-prerun-tools/build.sh
+xxh +RI 'xxh-plugin-prerun-tools+path+~/.xxh/.xxh/config/xxh-plugin-prerun-tools'
+xxh my-server +if
+```
+
+`+if` replaces the remote xxh package while retaining its isolated HOME;
+do not use `+iff`, which deletes that HOME and its persistent data.
+The isolated regression `bash tests/xxh-vim-theme.sh` checks theme loading,
+updated colors after redeployment, and builds without local Tinty output.
+
 On apply, `.chezmoiremove.tmpl` removes the former local Prerun `vim/` staging
 directory. It does not remove the repository's original files or remote data.
 
