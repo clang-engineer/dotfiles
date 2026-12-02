@@ -96,7 +96,8 @@ function! s:CopyPathChoice(path, root, register, popup, choice) abort
         \ ? 'clipboard' : 'register ' . a:register
   let l:message = 'Copied ' . l:kind . ' to ' . l:target
   if exists('*popup_notification') && exists('*timer_start')
-    call popup_notification(l:message, {'time': 2000, 'highlight': 'MoreMsg'})
+    call popup_notification(l:message, {'pos': 'topright', 'line': 1, 'col': &columns - 1,
+          \ 'time': 2000, 'highlight': 'MoreMsg'})
   else
     call nerdtree#echo(l:message)
   endif

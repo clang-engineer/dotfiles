@@ -16,9 +16,10 @@ function! s:copy(choice, ...) abort
   call assert_equal(1, len(l:menus), 'Y opens a menu of path formats')
   call feedkeys(repeat('j', a:choice - 1) . "\<CR>", 'xt')
 endfunction
-function! s:notice_visible(text) abort
-  return !empty(filter(popup_list(),
-        \ {_, id -> join(getbufline(winbufnr(id), 1, '$'), ' ') =~# a:text}))
+function! s:notice_id(text) abort
+  let l:popups = filter(popup_list(),
+        \ {_, id -> join(getbufline(winbufnr(id), 1, '$'), ' ') =~# a:text})
+  return empty(l:popups) ? 0 : l:popups[-1]
 endfunction
 
 try
@@ -34,8 +35,14 @@ try
   set clipboard=
   execute 'normal ""y'
   call assert_equal([s:file], getreg('"', 1, 1), 'y copies the absolute file path immediately')
-  call assert_true(s:notice_visible('Copied absolute path to register'),
-        \ 'y shows a temporary copy notification')
+  let s:toast = s:notice_id('Copied absolute path to register')
+  call assert_notequal(0, s:toast, 'y shows a temporary copy notification')
+  if s:toast
+    let s:position = popup_getpos(s:toast)
+    call assert_equal(&columns - 1, s:position.col + s:position.width - 1,
+          \ 'The copy notification is aligned to the top-right edge')
+    call assert_equal(1, s:position.line, 'The notification appears at the top')
+  endif
   call s:copy('1')
   call assert_equal([s:file], getreg('"', 1, 1), 'Choice 1 copies the absolute file path')
   call assert_equal('V', getregtype('"'), 'The copied path pastes as its own line')
@@ -44,7 +51,7 @@ try
   call assert_equal(['nested/한글 file.txt'], getreg('"', 1, 1), 'Choice 2 uses the tree root, not process cwd')
   call s:copy('3')
   call assert_equal(['한글 file.txt'], getreg('"', 1, 1), 'Choice 3 copies only the filename')
-  call assert_true(s:notice_visible('Copied filename to register'),
+  call assert_notequal(0, s:notice_id('Copied filename to register'),
         \ 'Menu selections also show a copy notification')
   execute 'normal ""Y'
   call feedkeys("\<Esc>", 'xt')
