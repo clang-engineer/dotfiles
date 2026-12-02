@@ -4,10 +4,10 @@ set nocompatible
 
 let s:vim_root = expand('<sfile>:p:h')
 execute 'set runtimepath^=' . fnameescape(s:vim_root)
-{{ include "../vim/config/options.vim" }}
+execute 'source ' . fnameescape(s:vim_root . '/config/options.vim')
 
 call plug#begin(s:vim_root . '/plugged')
-{{ include "../vim/config/plugins.vim" }}
+execute 'source ' . fnameescape(s:vim_root . '/config/plugins.vim')
 call plug#end()
 
 " Tinty supplies a self-contained colorscheme; no theme plugin is needed.
@@ -15,12 +15,12 @@ if !empty(globpath(&runtimepath, 'colors/tinted-theming.vim'))
   colorscheme tinted-theming
 endif
 
-{{ include "../vim/config/dashboard.vim" }}
-{{ include "../vim/config/appearance.vim" }}
+execute 'source ' . fnameescape(s:vim_root . '/config/dashboard.vim')
+execute 'source ' . fnameescape(s:vim_root . '/config/appearance.vim')
 " NERDTree's mapping/filter APIs exist only after its plugin script is loaded.
 runtime plugin/NERD_tree.vim
 if exists('*NERDTreeAddKeyMap')
-{{ include "../vim/config/explorer.vim" }}
+  execute 'source ' . fnameescape(s:vim_root . '/config/explorer.vim')
 endif
-{{ include "../vim/config/mappings.vim" }}
-{{ include "../vim/config/lsp.vim" }}
+execute 'source ' . fnameescape(s:vim_root . '/config/mappings.vim')
+execute 'source ' . fnameescape(s:vim_root . '/config/lsp.vim')

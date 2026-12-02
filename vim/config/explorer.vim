@@ -1,3 +1,5 @@
+scriptencoding utf-8
+
 " Preserve Snacks Explorer's navigation and visibility keys in Vim's NERDTree.
 " Hide path decoration only; NERDTree still parses its original root line.
 if has('conceal')

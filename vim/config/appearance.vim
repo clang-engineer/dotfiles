@@ -1,3 +1,5 @@
+scriptencoding utf-8
+
 " Keep buffer tabs theme-derived, with a bold editor-colored active tab.
 function! s:tabline_theme(palette) abort
   let inactive = airline#highlighter#get_highlight2(['Comment', 'fg'], ['TabLineFill', 'bg'])

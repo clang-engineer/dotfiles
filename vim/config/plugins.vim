@@ -1,3 +1,5 @@
+scriptencoding utf-8
+
 " Search and navigation (fzf, rg, fd and bat are provided by the host or xxh).
 Plug 'junegunn/fzf'
 Plug 'junegunn/fzf.vim'

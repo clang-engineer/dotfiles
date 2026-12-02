@@ -196,15 +196,18 @@ require Git and access to GitHub. `:PlugUpdate` updates them later. Vim reads
 `~/.vim/vimrc` when there is no `~/.vimrc`; if you already have a `~/.vimrc`,
 review it before opting into this profile. The mappings are listed in
 [Vim in xxh](#vim-in-xxh). Edit the shared [`vim/vimrc`](../vim/vimrc)
-assembly and its [`vim/config/`](../vim/config/) fragments by responsibility:
+entry point and its [`vim/config/`](../vim/config/) files by responsibility:
 `options.vim` for editor defaults, `plugins.vim` for vim-plug declarations
 and pre-load settings, `appearance.vim` for the tabline and dashboard,
 `dashboard.vim` for independent dashboard artwork,
 `explorer.vim` for NERDTree navigation, `mappings.vim` for commands/pickers/keymaps,
 and `lsp.vim` for LSP buffer bindings. Keep plugin declarations inside the
 `plug#begin()`/`plug#end()` interval and mappings with their script-local
-helpers. Chezmoi inlines the fragments into one `~/.vim/vimrc` and one staged
-xxh `fish/vim/vimrc`; the fragments are not deployed separately. Local Vim
+helpers. The Vim entry point sources these files natively, without chezmoi
+template syntax. Chezmoi copies `vimrc` and the individual `config/*.vim` files
+to both `~/.vim/` and the staged xxh `fish/vim/` directory using plain `include`
+templates. When adding a new config file, add its source line and both placement
+templates. No symlink or rsync is required. Local Vim
 needs its own `fzf`, `rg`, `fd`, and `bat` binaries for the corresponding
 features.
 `$EDITOR` remains Neovim locally.
@@ -351,8 +354,9 @@ separately and checked against the bundled Fish version.
 
 #### Vim in xxh
 
-The staged `fish/vim/vimrc` is rendered from [`vim/vimrc`](../vim/vimrc)
-and the shared [`vim/config/`](../vim/config/) fragments, just like local Vim.
+The staged `fish/vim/vimrc` and `fish/vim/config/` files are copied from
+[`vim/vimrc`](../vim/vimrc) and [`vim/config/`](../vim/config/), just like local
+Vim. The entry point sources its sibling config files directly.
 Fish exports `EDITOR=vim`, `VISUAL=vim`, and `VIMINIT` so Vim launched
 inside xxh (including Git's editor) loads this profile without changing
 ordinary SSH.
@@ -427,10 +431,9 @@ On Vim builds with `+textprop`, vim-lsp also enables semantic highlighting when 
 configured language server supports semantic tokens. Without such a server,
 grammar-based highlighting remains available; this does not add Treesitter to Vim.
 
-Both local and xxh Vimrc files inline the standalone Vimscript artwork in
-[`vim/config/dashboard.vim`](../vim/config/dashboard.vim). Vim no longer
-parses Neovim Lua files; each editor owns its dashboard independently.
-There is no separate deployed header file.
+Both local and xxh Vim source the standalone Vimscript artwork in
+`config/dashboard.vim`, copied from [`vim/config/dashboard.vim`](../vim/config/dashboard.vim).
+Vim does not parse Neovim Lua files; each editor owns its dashboard independently.
 
 The server must already have Vim 8.1+ and Git. After the first upload, exit and
 reconnect so Fish loads the copied config, then in the xxh session run:
