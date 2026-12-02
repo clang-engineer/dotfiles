@@ -5,3 +5,19 @@ hosts:
     +I:
       - xxh-shell-fish
       - xxh-plugin-fish-userconfig
+
+  # Optional host-specific environment: uncomment and adapt to your SSH aliases.
+  # Patterns match the hostname supplied to xxh, not the resolved SSH HostName.
+  # All matching rules accumulate arguments; keep the common Fish profile above.
+  # "^dev-":
+  #   +e:
+  #     - SERVER_ROLE=development
+  # "^prod-":
+  #   +e:
+  #     - SERVER_ROLE=production
+  # '^192\.168\.10\.':
+  #   +e:
+  #     - SERVER_ROLE=internal
+  # IP patterns apply only when connecting with a literal IP (not CIDR).
+  # SERVER_ROLE is a custom variable; a prompt or other program must read it.
+  # Do not put credentials or tokens in +e.
