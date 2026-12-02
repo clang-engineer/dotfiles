@@ -1,6 +1,8 @@
 #!/usr/bin/env bash
 set -eu
+# Example (local installed package): ~/.xxh/.xxh/plugins/xxh-plugin-prerun-tools
 root="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)"
+# Example (repository root): ~/dotfiles (chezmoi sourceDir: ~/dotfiles/chezmoi)
 source_dir='{{ .chezmoi.sourceDir | dir | replace "'" "'\\''" }}'
 # Package shell-independent tools and Vim locally for reuse across shells.
 # Fish settings are packaged separately by the official fish-userconfig plugin.

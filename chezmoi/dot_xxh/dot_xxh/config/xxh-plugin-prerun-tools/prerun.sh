@@ -1,5 +1,6 @@
 # Sourced by the xxh entrypoint before starting the selected shell.
 # Shared environment only; shell-specific integrations belong to shell plugins.
+# Example (remote default deployment): /home/user/.xxh/.xxh/plugins/xxh-plugin-prerun-tools/build
 _xxh_tools_dir="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)"
 export PATH="$_xxh_tools_dir/bin:$HOME/.local/bin:$PATH"
 export EDITOR=vim VISUAL=vim
