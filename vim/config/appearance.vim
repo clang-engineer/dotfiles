@@ -43,7 +43,7 @@ augroup portable_vim_layout
   autocmd FileType nerdtree setlocal fillchars=vert:│
 augroup END
 
-" Show the independent Vim dashboard artwork in an empty Vim launch.
+" Show the shared dashboard artwork in an empty Vim launch.
 let g:startify_custom_header = 'startify#center(VimDashboardHeader())'
 let g:startify_enable_special = 0
 let g:startify_change_to_dir = 0

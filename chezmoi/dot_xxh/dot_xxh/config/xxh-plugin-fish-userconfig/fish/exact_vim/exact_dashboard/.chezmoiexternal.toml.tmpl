@@ -1,0 +1,8 @@
+{{- if ne .chezmoi.os "windows" -}}
+{{- $root := joinPath (.chezmoi.sourceDir | dir) "assets/dashboard" -}}
+{{- range glob (joinPath $root "*.txt") }}
+[{{ base . | quote }}]
+    type = "file"
+    url = {{ urlJoin (dict "scheme" "file" "path" .) | quote }}
+{{ end -}}
+{{ end -}}

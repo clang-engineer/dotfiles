@@ -24,7 +24,7 @@ local function available_headers(dashboard)
   local layout = size.width < size.height * 2 and "portrait" or "landscape"
 
   return vim.tbl_filter(function(header)
-    return header.layout == layout
+    return header.layout == layout and header.text ~= ""
   end, headers)
 end
 

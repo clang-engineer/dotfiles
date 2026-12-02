@@ -416,6 +416,8 @@ the next Delta invocation reads the updated settings without a shell restart.
 Lazygit's standard and side-by-side renderers run Delta with `--paging=never`
 but without `--dark` or `--light`, so they do not override this selection.
 
+The dashboard uses the shared [`assets/dashboard/`](../assets/dashboard/) text files;
+only the Neovim renderer defines its colored accents.
 The dashboard ASCII art derives its colors from Neovim highlight groups on
 `ColorScheme` instead of using fixed hex colors; its bold and italic accents
 remain unchanged.
