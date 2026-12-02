@@ -66,6 +66,28 @@ endfor
 
 let s:git_roots = {}
 let s:ignored_by_repo = {}
+let s:copy_toasts = []
+
+function! s:ShowCopyToast(message) abort
+  call add(s:copy_toasts, popup_notification(a:message, {'pos': 'topright', 'line': 1,
+        \ 'col': &columns - 1, 'time': 2000, 'highlight': 'MoreMsg'}))
+  let s:copy_toasts = filter(s:copy_toasts, {_, id -> !empty(popup_getpos(id))})
+  let l:height = 0
+  for l:id in s:copy_toasts
+    let l:height += popup_getpos(l:id).height
+  endfor
+  while l:height > &lines - &cmdheight && len(s:copy_toasts) > 1
+    let l:id = remove(s:copy_toasts, 0)
+    let l:height -= popup_getpos(l:id).height
+    call popup_close(l:id)
+  endwhile
+  let l:line = 1
+  for l:id in s:copy_toasts
+    call popup_move(l:id, {'pos': 'topright', 'line': l:line, 'col': &columns - 1})
+    let l:line += popup_getpos(l:id).height
+  endfor
+endfunction
+
 
 highlight default link NERDTreeSnacksMatch Special
 if has('textprop') && empty(prop_type_get('NERDTreeSnacksPrompt'))
@@ -96,8 +118,7 @@ function! s:CopyPathChoice(path, root, register, popup, choice) abort
         \ ? 'clipboard' : 'register ' . a:register
   let l:message = 'Copied ' . l:kind . ' to ' . l:target
   if exists('*popup_notification') && exists('*timer_start')
-    call popup_notification(l:message, {'pos': 'topright', 'line': 1, 'col': &columns - 1,
-          \ 'time': 2000, 'highlight': 'MoreMsg'})
+    call s:ShowCopyToast(l:message)
   else
     call nerdtree#echo(l:message)
   endif

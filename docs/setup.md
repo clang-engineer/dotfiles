@@ -259,8 +259,10 @@ chezmoi's native externals download **fzf, rg, fd, bat, jq, zoxide, Starship,
 and Lazygit** into the Fish staging tree's `fish/bin`, plus a pinned vim-plug
 manager under `fish/vim/autoload`. Tool versions and SHA256 checksums live in
 [the Fish staging root's `.chezmoiexternal.toml`](../chezmoi/dot_xxh/dot_xxh/config/xxh-plugin-fish-userconfig/fish/.chezmoiexternal.toml);
-the vim-plug checksum lives beside its external definition. These static manifests
-use native chezmoi external fields, including relative target paths, `type`, and checksums.
+the vim-plug version and checksum live in
+[`chezmoi/dot_vim/autoload/.chezmoiexternal.toml`](../chezmoi/dot_vim/autoload/.chezmoiexternal.toml),
+included by xxh's manifest. These manifests use native chezmoi external fields,
+including relative target paths, `type`, and checksums.
 The userconfig plugin packages the tools, Neovim distribution, LazyVim starter,
 and Fish/Vim settings.
 
@@ -540,10 +542,11 @@ horizontal split. Explicit `i` / `s` still request horizontal / vertical splits.
 Snacks Explorer. `Y` opens a menu for the absolute path, path relative to the
 tree root, or filename; choose with `j` / `k` and `<CR>`, or cancel with `<Esc>`.
 On local Vim the default register also copies to the system clipboard; in SSH
-it stays in Vim's register. Successful copies show a two-second toast in the
-upper-right corner (or a command-line message on Vim builds without popup
-timers). `d` opens a confirmation popup showing the selected directory's
-path and warning that all its contents will be removed.
+it stays in Vim's register. Successful copies show two-second toasts that stack
+downward from the upper-right corner; when space runs out, the oldest is
+removed. Vim builds without popup timers use a command-line message instead.
+`d` opens a confirmation popup showing the selected directory's path and
+warning that all its contents will be removed.
 Press `y` to delete or `n` / `<Esc>` to cancel; the explorer root cannot be deleted.
 `/` focuses the search input immediately. It filters filenames after a brief
 typing pause instead of redrawing the whole tree for every key; `<CR>` and
@@ -560,9 +563,10 @@ substrings (case-insensitive), not Snacks' fuzzy ranking.
 by Git's ignore rules (including nested `.gitignore` files), even while
 filtering. The ignored-path list is cached per Git repository; toggle `I` off
 and on after editing ignore rules to refresh it. These bindings come from
-`vim/nerdtree_plugin/snacks-navigation.vim`; `?` shows the tree's full
-key help. `<C-h/j/k/l>` move between Vim splits and, when Vim is
-running **inside a remote tmux session**, forward at the edge to a tmux pane.
+[`vim/nerdtree_plugin/snacks-navigation.vim`](../vim/nerdtree_plugin/snacks-navigation.vim);
+`?` shows the tree's full key help. `<C-h/j/k/l>` move between Vim splits and,
+when Vim is running **inside a remote tmux session**, forward at the edge to a
+tmux pane.
 For navigation from a remote shell pane back into Vim, tmux also needs the
 vim-tmux-navigator bindings on that server. An SSH session inside a *local*
 tmux pane cannot directly select a local pane using the remote `$TMUX` socket.

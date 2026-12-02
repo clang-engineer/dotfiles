@@ -43,6 +43,14 @@ try
           \ 'The copy notification is aligned to the top-right edge')
     call assert_equal(1, s:position.line, 'The notification appears at the top')
   endif
+  execute 'normal ""y'
+  let s:next_toast = s:notice_id('Copied absolute path to register')
+  call assert_notequal(s:toast, s:next_toast, 'A second copy creates a new notification')
+  if s:toast && s:next_toast
+    let s:next_position = popup_getpos(s:next_toast)
+    call assert_equal(s:position.line + s:position.height, s:next_position.line,
+          \ 'Successive notifications stack downward without overlapping')
+  endif
   call s:copy('1')
   call assert_equal([s:file], getreg('"', 1, 1), 'Choice 1 copies the absolute file path')
   call assert_equal('V', getregtype('"'), 'The copied path pastes as its own line')
