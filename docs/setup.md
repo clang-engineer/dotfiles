@@ -182,21 +182,23 @@ intentional upstream defaults.
 ### Local Vim trial
 
 The Vim profile is shared by local Vim and optional xxh sessions;
-`vim` and `nvim` remain separate commands. Preview and apply only the managed Vim
-files, then install plugins from inside Vim:
+`vim` and `nvim` remain separate commands.
+
+**Before migrating an existing real `~/.vim` directory:** close Vim and move
+that directory to a unique backup path before applying the new symlink (for
+example, `mv ~/.vim ~/.vim.backup-$(date +%Y%m%d-%H%M%S)` in a POSIX shell).
+Do not move an existing symlink. Keep the backup until verified.
+
+Preview and apply only the managed Vim targets:
 
 ```sh
 chezmoi diff ~/.vim ~/.local/share/vim
 chezmoi apply ~/.vim ~/.local/share/vim
-vim
 ```
 
-If migrating from a real `~/.vim` directory, close Vim first. Move that directory
-to a unique backup path before applying the new symlink (for example,
-`mv ~/.vim ~/.vim.backup-$(date +%Y%m%d-%H%M%S)` in a POSIX shell).
 After applying, restore only the desired runtime directories such as `undo/`
- and `plugged/` from the backup into the new `~/.vim/`; do not restore the old
- `vimrc` or `config/` over the linked source. Keep the backup until verified.
+and `plugged/` from the backup into the new `~/.vim/`; do not restore the old
+`vimrc` or `config/` over the linked source. Then start Vim.
 
 In Vim, run `:PlugInstall` once. Plugins live under `~/.vim/plugged` and
 require Git and access to GitHub. `:PlugUpdate` updates them later. Vim reads
