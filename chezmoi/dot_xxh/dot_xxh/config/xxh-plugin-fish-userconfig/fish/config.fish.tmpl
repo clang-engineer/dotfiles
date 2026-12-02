@@ -3,12 +3,15 @@ set -l config_home "$HOME/.config"
 if test -n "$XDG_CONFIG_HOME"
     set config_home "$XDG_CONFIG_HOME"
 end
-fish_add_path "$config_home/fish/bin" "$HOME/.local/bin"
-# Configure only Vim launched inside xxh; ordinary SSH and local Vim stay unchanged.
-set --global --export EDITOR vim
-set --global --export VISUAL vim
-set --global --export XXH_VIMRC "$config_home/fish/vim/vimrc"
-set --global --export VIMINIT 'execute "source" fnameescape(expand("$XXH_VIMRC"))'
+# Common tools and Vim are provided by xxh-plugin-prerun-tools.
+# Drop the old Fish-only path from fish_user_paths in isolated xxh HOME.
+if test "$HOME" = "$XXH_HOME"; and set -q fish_user_paths
+    set -l old_bin "$config_home/fish/bin"
+    while contains -- "$old_bin" $fish_user_paths
+        set -l index (contains -i -- "$old_bin" $fish_user_paths)
+        set -e fish_user_paths[$index]
+    end
+end
 
 if not status is-interactive
     return

@@ -230,7 +230,7 @@ own symlink and adds the project runtime root and its `after/` directory to
 symlinks. The actual profile remains first, and plugin installations keep their
 existing location. To update the manager, change its
 external manifest rather than using `:PlugUpgrade`; `:PlugUpdate` remains
-available for plugins. Chezmoi copies the entry point into staged xxh `fish/vim/` with `include`,
+available for plugins. Chezmoi copies the entry point into staged xxh prerun `vim/` with `include`,
 and recursively copies configuration subdirectories using one native local-file
 external manifest. Both environments use the same pinned vim-plug manifest.
 New files need no additional staging template. The staged Vimrc embeds the
@@ -281,33 +281,34 @@ xxh my-server +i
 ```
 
 The managed xxh configuration applies to all **xxh** destinations, selects Fish,
-and declares two upstream packages. xxh installs missing packages locally when
+and declares two upstream packages plus one local Prerun plugin. xxh installs missing packages locally when
 connecting; a separate `xxh +I ...` is unnecessary:
 
 - Upstream [xxh-shell-fish](https://github.com/xxh/xxh-shell-fish).
 - Upstream [xxh-plugin-fish-userconfig](https://github.com/xxh/xxh-plugin-fish-userconfig).
+- Local `xxh-plugin-prerun-tools` via a chezmoi-rendered absolute `+path+` source.
 
-`+I` lists xxh packages, not each tool or configuration file. The Fish
-userconfig package carries the staged `fish/` tree, including Vim settings
-under `fish/vim/`; Vim therefore has no separate `+I` entry or bundled binary.
+`+I` lists xxh packages, not each tool or configuration file. Fish userconfig carries only shell-specific settings. The local Prerun plugin
+packages the common tools and Vim profile; Vim uses the server's executable.
 
 chezmoi's native externals download **fzf, rg, fd, bat, jq, zoxide, Starship,
-and Lazygit** into the Fish staging tree's `fish/bin`. Tool versions and SHA256
-checksums live in [the Fish staging root's `.chezmoiexternal.toml`](../chezmoi/dot_xxh/dot_xxh/config/xxh-plugin-fish-userconfig/fish/.chezmoiexternal.toml).
+and Lazygit** into the Prerun staging tree's `bin/`. Tool versions and SHA256
+checksums live in [the Prerun staging root's `.chezmoiexternal.toml`](../chezmoi/dot_xxh/dot_xxh/config/xxh-plugin-prerun-tools/.chezmoiexternal.toml).
 The vim-plug manager uses the pinned external manifest
 [`chezmoi/dot_vim/autoload/.chezmoiexternal.toml`](../chezmoi/dot_vim/autoload/.chezmoiexternal.toml),
 included by xxh's own autoload manifest. The old `~/.local/share/vim/autoload/plug.vim`
 from the temporary whole-directory layout is no longer used and can be
 removed manually if present.
-The userconfig plugin packages the tools and Fish/Vim settings only. xxh uses
+The Prerun plugin packages common tools and Vim; userconfig packages Fish settings only. xxh uses
 the server's installed Vim; Neovim and LazyVim are not downloaded or bundled.
 The root `.chezmoiremove.tmpl` removes the former `fish/nvim/` and `fish/lazyvim/`
 directories from local staging on apply. This does not touch local Neovim
 configuration or installations, and does not remove old remote copies.
-Rebuild the xxh userconfig package before uploading again.
+Rebuild both xxh plugins before uploading again. The migration removes old local
+Fish bin/Vim staging directories but leaves previous remote copies untouched.
 
 The staging tree's `exact_bin/` directory declares strict ownership of the
-local `fish/bin/` directory. Its `.keep` file retains the directory in Git;
+local Prerun `bin/` directory. Its `.keep` file retains the directory in Git;
 the external manifest still uses `bin/...` target paths. On apply, chezmoi
 can remove undeclared files from this directory, including binaries removed
 from the manifest. Do not put manually managed tools there; use a separate
@@ -359,6 +360,16 @@ credentials and Git identity are not copied. This is **not a security sandbox**:
 the account retains its normal filesystem permissions, and initial SSH startup
 may source existing remote startup files before xxh takes over.
 
+#### Common Prerun plugin
+
+The local source at `~/.xxh/.xxh/config/xxh-plugin-prerun-tools/` uses standard
+xxh `build.sh` and `prerun.sh` hooks. Chezmoi prepares the pinned files; build
+copies `bin/` and `vim/` into the package; the remote hook establishes common
+PATH and Vim settings. It does not download anything. The package is reusable
+with other shell entrypoints that support Prerun. Bash and Zsh userconfig
+plugins are not implemented yet. xxh's upstream local-path copy command is
+not quoted; a source path containing spaces is not supported by this setup.
+
 #### Fish configuration and updates
 
 chezmoi manages the local userconfig staging tree at
@@ -372,15 +383,15 @@ The remote `functions/fish_greeting.fish` reads the staged
 the hostname and Fish/xxh label. Non-interactive sessions do not print it.
 Ordinary managed Fish, Zsh and Bash use the separate local artwork.
 
-The staged config adds its `fish/bin` directory and `$HOME/.local/bin` to PATH
-and initializes fzf, Atuin, zoxide, and Starship when available. Ctrl+T shares
+Before Fish starts, Prerun adds its deployed `build/bin/` and `$HOME/.local/bin`
+to PATH. Fish config initializes fzf, Atuin, zoxide, and Starship when available. Ctrl+T shares
 the local fd-based search, hidden/ignored toggles, and bat preview; its options
 are rendered for **Linux**, without macOS clipboard bindings. Ctrl+F uses the
 same `rg.fzf` script and Fish path-insertion widget as the local shell.
 chezmoi renders both from their existing sources rather than maintaining
 separate copies.
 
-The search bindings use the bundled fzf, fd, ripgrep, and bat from `fish/bin`;
+The search bindings use the bundled fzf, fd, ripgrep, and bat from Prerun `build/bin/`;
 Bash remains a server prerequisite for `rg.fzf`. Zoxide and Starship initialize
 in interactive Fish sessions; Starship uses its default prompt unless the remote
 environment provides its own configuration. Zoxide's directory history stays
@@ -394,12 +405,12 @@ separately and checked against the bundled Fish version.
 
 #### Vim in xxh
 
-The staged `fish/vim/vimrc` and `fish/vim/config/` files are copied from
+The staged Prerun `vim/vimrc` and `vim/config/` files are copied from
 [`vim/vimrc`](../vim/vimrc) and [`vim/config/`](../vim/config/). Unlike the local
 configuration symlinks, xxh uses real copies. The entry point sources its
 sibling config files directly.
 
-The [Vim staging external manifest](../chezmoi/dot_xxh/dot_xxh/config/xxh-plugin-fish-userconfig/fish/exact_vim/.chezmoiexternal.toml.tmpl)
+The [Vim staging external manifest](../chezmoi/dot_xxh/dot_xxh/config/xxh-plugin-prerun-tools/exact_vim/.chezmoiexternal.toml.tmpl)
 uses `glob` to discover the project's top-level Vim configuration directories
 and their nested regular files, preserving relative paths with local
 `file://` URLs. `vimrc.tmpl` includes the project Vimrc and prepends the current config filename list.
@@ -409,7 +420,7 @@ managed `autoload/plug.vim`, and generated Tinty colorscheme are excluded.
 Only the project Vim tree is scanned, not the user's home or plugin data.
 Empty directories are not copied.
 
-The staging-only source directory `exact_vim/` marks `fish/vim/` as exact.
+The staging-only source directory `exact_vim/` marks Prerun `vim/` as exact.
 Its `exact_config/` subdirectory retains strict ownership of the immediate
 configuration entries. The regular `autoload/` directory contains the pinned
 vim-plug external manifest; its contents are not independently marked exact.
@@ -430,9 +441,11 @@ remote config copies. Actual chezmoi apply and xxh remote execution still
 need verification.
 Preview with the documented
 `chezmoi diff --recursive --exclude=scripts ~/.config/xxh ~/.xxh` before applying.
-Fish exports `EDITOR=vim`, `VISUAL=vim`, and `VIMINIT` so Vim launched
-inside xxh (including Git's editor) loads this profile without changing
-ordinary SSH.
+Prerun copies the managed Vim profile into `$XXH_HOME/.local/share/xxh-tools/vim/`
+and exports `EDITOR`, `VISUAL`, `XXH_VIMRC` and `VIMINIT` before the selected shell
+starts. The mutable Vim plugin data survives package replacement. Existing plugins
+in the old remote Fish profile are not migrated or deleted; run `:PlugInstall`
+once for the new profile. Ordinary SSH and local Vim are unchanged.
 The profile uses vim-plug for a Startify welcome screen, file tree, fzf search,
 Git signs/commands, editing helpers, status line, and Vim LSP/completion.
 [lexima.vim](https://github.com/cohama/lexima.vim) closes brackets and quotes
@@ -508,7 +521,7 @@ grammar-based highlighting remains available; this does not add Treesitter to Vi
 Local Vim and Neovim share five plain-text artworks in
 [`assets/dashboard/`](../assets/dashboard/), linked by chezmoi at
 `~/.local/share/dotfiles/dashboard`. xxh stages only the two remote-themed
-artworks from `assets/dashboard/remote/` in `fish/vim/dashboard/` via native
+artworks from `assets/dashboard/remote/` in Prerun `vim/dashboard/` via native
 local-file externals. The Vim loader recognizes xxh through `XXH_VIMRC`,
 chooses a fitting remote artwork based on the current time, and falls back to
 `Remote Vim` when neither fits or the assets are unavailable. Local Vim
@@ -526,7 +539,7 @@ reconnect so Fish loads the copied config, then in the xxh session run:
 ```
 
 This clones the plugins into the remote xxh HOME under
-`~/.xxh/.config/fish/vim/plugged`; it needs network access from the server to
+`~/.xxh/.local/share/xxh-tools/vim/plugged`; it needs network access from the server to
 GitHub. Plugin updates are explicit (`:PlugUpdate`) and remain on that server;
 the xxh upload does not reinstall them. For LSP, use Vim 8+ with `+job` and
 `+channel`; install a language server separately with `:LspInstallServer` if
@@ -685,6 +698,8 @@ not an already-built plugin or any remote host. After changing settings or
 tool version pins, rebuild and upload explicitly:
 
 ```sh
+chezmoi apply --exclude=scripts ~/.config/xxh ~/.xxh
+xxh +RI "xxh-plugin-prerun-tools+path+$HOME/.xxh/.xxh/config/xxh-plugin-prerun-tools"
 xxh +RI xxh-plugin-fish-userconfig
 xxh my-server +s fish +if
 ```
@@ -943,6 +958,7 @@ turns it into your home directory:
 | `dot_config/fish/` | `~/.config/fish/` | managed fish startup, functions, and completions |
 | `dot_config/xxh/` | `~/.config/xxh/` | managed xxh package declarations |
 | `dot_xxh/dot_xxh/config/xxh-plugin-fish-userconfig/fish/` | `~/.xxh/.xxh/config/xxh-plugin-fish-userconfig/fish/` | managed Fish upload staging |
+| `dot_xxh/dot_xxh/config/xxh-plugin-prerun-tools/` | `~/.xxh/.xxh/config/xxh-plugin-prerun-tools/` | common tools and Vim source |
 | `.chezmoiexternal.toml` OMB entry | `~/.oh-my-bash` | exact upstream archive; pinned revision, no self-update |
 | `.chezmoiexternal.toml` Bash Tab entry | `~/.config/bash/fzf-bash-completion.sh` | external file; pinned revision |
 | `private_dot_ssh/` | `~/.ssh/` (0700) | managed files; keys stay per-machine |

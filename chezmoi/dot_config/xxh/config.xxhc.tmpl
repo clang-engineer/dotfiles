@@ -5,6 +5,7 @@ hosts:
     +I:
       - xxh-shell-fish
       - xxh-plugin-fish-userconfig
+      - {{ printf "xxh-plugin-prerun-tools+path+%s/.xxh/.xxh/config/xxh-plugin-prerun-tools" .chezmoi.homeDir | quote }}
 
   # Optional host-specific environment: uncomment and adapt to your SSH aliases.
   # Patterns match the hostname supplied to xxh, not the resolved SSH HostName.
