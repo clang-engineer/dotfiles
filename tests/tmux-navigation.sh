@@ -1,15 +1,15 @@
 #!/bin/sh
 # Requires tmux, Python 3, a C compiler, and the installed vim-tmux-navigator tmux plugin.
 set -eu
-root=$(CDPATH= cd -- "$(dirname "$0")/.." && pwd)
+root=$(CDPATH='' cd -- "$(dirname "$0")/.." && pwd)
 plugin=${TMUX_NAVIGATOR_PLUGIN:-"$HOME/.tmux/plugins/vim-tmux-navigator/vim-tmux-navigator.tmux"}
 test -x "$plugin"
 tmp=$(mktemp -d /tmp/tmux-navigation.XXXXXX)
 socket="$tmp/socket"
 trap 'tmux -S "$socket" kill-server 2>/dev/null || :; rm -rf "$tmp"' EXIT
 unset TMUX
-awk '/^set -g @vim_navigator_/' "$root/chezmoi/dot_tmux.conf.local.tmpl" > "$tmp/tmux.conf"
-printf 'set -g default-shell /bin/sh\n' >> "$tmp/tmux.conf"
+awk '/^set -g @vim_navigator_/' "$root/chezmoi/dot_tmux.conf.local.tmpl" >"$tmp/tmux.conf"
+printf 'set -g default-shell /bin/sh\n' >>"$tmp/tmux.conf"
 # Native input receivers exercise the real upstream ps check and terminal input.
 # macOS kills relocated platform binaries, so build rather than copy /bin/cat.
 ${CC:-cc} -x c -o "$tmp/ssh" - <<'C'
@@ -26,6 +26,7 @@ int main(void) {
 C
 cp "$tmp/ssh" "$tmp/sshpass"
 cp "$tmp/ssh" "$tmp/fzf"
+cp "$tmp/ssh" "$tmp/vim"
 tmux -S "$socket" -f "$tmp/tmux.conf" new-session -d -s navigation -x 100 -y 30 'sleep 60'
 tmux -S "$socket" run-shell "$plugin"
 python3 - "$socket" "$tmp" <<'PY'
@@ -66,7 +67,7 @@ if client == 0:
 
 try:
     wait_for(lambda: tmux("list-clients") != "", "tmux client did not attach")
-    for name in ("ssh", "sshpass", "fzf"):
+    for name in ("ssh", "sshpass", "fzf", "vim"):
         command = "stty raw -echo; exec " + shlex.quote(directory + "/" + name) + " -v"
         tmux("respawn-pane", "-k", "-t", middle, command)
         tmux("select-pane", "-t", middle)
@@ -74,22 +75,25 @@ try:
             lambda: tmux("display-message", "-p", "-t", middle, "#{pane_current_command}") == name,
             name + " terminal consumer did not start",
         )
-        if name == "fzf":
+        if name == "vim":
+            os.write(terminal, b"\x08\x0c")
+            wait_for(
+                lambda: "^H^L" in tmux("capture-pane", "-p", "-t", middle),
+                "Ctrl+h/l did not reach local vim",
+            )
+            assert tmux("display-message", "-p", "#{pane_id}") == middle, "vim lost pane focus"
+            print("vim: Ctrl+h/l reaches editor")
+        else:
             for key in (b"\x08", b"\x0c"):
                 tmux("select-pane", "-t", middle)
                 os.write(terminal, key)
                 wait_for(
                     lambda: tmux("display-message", "-p", "#{pane_id}") != middle,
-                    "local fzf must retain local pane navigation",
+                    name + " must permit local pane navigation",
                 )
-        else:
-            os.write(terminal, b"\x08\x0c")
-            wait_for(
-                lambda: "^H^L" in tmux("capture-pane", "-p", "-t", middle),
-                "Ctrl+h/l did not reach " + name,
-            )
-            assert tmux("display-message", "-p", "#{pane_id}") == middle, name + " lost pane focus"
-        print(name + ": Ctrl+h/l " + ("selects local panes" if name == "fzf" else "reaches terminal"))
+            assert "^H" not in tmux("capture-pane", "-p", "-t", middle), name + " received Ctrl+h"
+            assert "^L" not in tmux("capture-pane", "-p", "-t", middle), name + " received Ctrl+l"
+            print(name + ": Ctrl+h/l selects local panes")
 finally:
     tmux("kill-server")
     os.close(terminal)

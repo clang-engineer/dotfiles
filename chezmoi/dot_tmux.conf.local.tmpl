@@ -479,8 +479,8 @@ tmux_conf_uninstall_plugins_on_reload=false
 #set -g @plugin 'tmux-plugins/tmux-cpu'
 # Preserve OMT's prefix+C-l next-window binding.
 set -g @vim_navigator_prefix_mapping_clear_screen ''
-# Forward navigation through SSH/xxh so remote Vim can move between splits.
-set -g @vim_navigator_pattern '(\S+/)?g?\.?(view|l?n?vim?x?|ssh|sshpass)(diff)?(-wrapped)?'
+# Keep Ctrl+H/J/K/L on the local tmux while SSH/xxh is active; local Vim still receives them.
+set -g @vim_navigator_pattern '(\S+/)?g?\.?(view|l?n?vim?x?)(diff)?(-wrapped)?'
 set -g @plugin 'christoomey/vim-tmux-navigator'
 set -g @plugin 'tmux-plugins/tmux-resurrect'
 set -g @plugin 'tmux-plugins/tmux-continuum'
