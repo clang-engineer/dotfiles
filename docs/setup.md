@@ -286,7 +286,7 @@ connecting; a separate `xxh +I ...` is unnecessary:
 
 - Upstream [xxh-shell-fish](https://github.com/xxh/xxh-shell-fish).
 - Upstream [xxh-plugin-fish-userconfig](https://github.com/xxh/xxh-plugin-fish-userconfig).
-- Local `xxh-plugin-prerun-tools` via a chezmoi-rendered absolute `+path+` source.
+- Local `xxh-plugin-prerun-tools` via a `+path+~/.xxh/.xxh/config/xxh-plugin-prerun-tools` source; xxh expands `~` to the local home directory.
 
 `+I` lists xxh packages, not each tool or configuration file. Fish userconfig carries only shell-specific settings. The local Prerun plugin
 packages the common tools and Vim profile; Vim uses the server's executable.
