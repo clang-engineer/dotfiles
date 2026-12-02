@@ -1,13 +1,19 @@
 {{- if ne .chezmoi.os "windows" -}}
 {{- $root := joinPath (.chezmoi.sourceDir | dir) "vim" -}}
-{{- $files := glob (joinPath $root "config/*.vim") -}}
-{{- if not $files }}{{ fail "xxh: no Vim configuration files found" }}{{ end -}}
-["vimrc"]
+{{- if not (stat (joinPath $root "config")) }}{{ fail "xxh: Vim config directory missing" }}{{ end -}}
+{{- $generated := list "plugged" "undo" "backup" "swap" "view" "sessions" "pack" -}}
+{{- range glob (joinPath $root "*") -}}
+{{- $dir := . -}}
+{{- if and (lstat $dir).isDir (not (has (base $dir) $generated)) (not (hasPrefix "." (base $dir))) -}}
+{{- range glob (joinPath $dir "**/*") -}}
+{{- $path := . -}}
+{{- $rel := trimPrefix (printf "%s/" $root) $path -}}
+{{- if and (eq (lstat $path).type "file") (not (regexMatch "(^|/)\\." $rel)) (not (regexMatch "\\.(sw[a-p]|un~)$|~$" $rel)) (ne $rel "autoload/plug.vim") (ne $rel "colors/tinted-theming.vim") }}
+[{{ $rel | quote }}]
     type = "file"
-    url = {{ urlJoin (dict "scheme" "file" "path" (joinPath $root "vimrc")) | quote }}
-{{ range $files }}
-[{{ printf "config/%s" (base .) | quote }}]
-    type = "file"
-    url = {{ urlJoin (dict "scheme" "file" "path" .) | quote }}
+    url = {{ urlJoin (dict "scheme" "file" "path" $path) | quote }}
+{{ end -}}
+{{ end -}}
+{{ end -}}
 {{ end -}}
 {{ end -}}
