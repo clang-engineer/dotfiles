@@ -3,8 +3,11 @@ hosts:
   ".*":
     +s: fish
     +I:
+      # Shell runtime: replace Fish when experimenting with another shell.
       - xxh-shell-fish
+      # Fish-only settings, functions, bindings and greeting (official plugin).
       - xxh-plugin-fish-userconfig
+      # Shell-independent CLI tools and Vim: reuse with Bash, Zsh or Fish.
       - "xxh-plugin-prerun-tools+path+~/.xxh/.xxh/config/xxh-plugin-prerun-tools"
 
   # Optional host-specific environment: uncomment and adapt to your SSH aliases.

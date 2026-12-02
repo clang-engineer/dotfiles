@@ -4,6 +4,7 @@ if test -n "$XDG_CONFIG_HOME"
     set config_home "$XDG_CONFIG_HOME"
 end
 # Common tools and Vim are provided by xxh-plugin-prerun-tools.
+# This plugin owns only Fish-specific initialization, bindings and greeting.
 
 if not status is-interactive
     return

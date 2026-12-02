@@ -2,7 +2,9 @@
 set -eu
 root="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)"
 source_dir='{{ .chezmoi.sourceDir | dir | replace "'" "'\\''" }}'
-# xxh builds locally; copy the original Vim profile without a staging template.
+# Package shell-independent tools and Vim locally for reuse across shells.
+# Fish settings are packaged separately by the official fish-userconfig plugin.
+# Copy the original Vim profile without a staging template.
 rm -rf -- "$root/build"
 mkdir -p -- "$root/build"
 cp -R -- "$root/bin" "$source_dir/vim" "$root/build/"

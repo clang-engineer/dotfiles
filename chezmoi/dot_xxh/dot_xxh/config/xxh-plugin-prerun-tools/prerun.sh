@@ -1,4 +1,5 @@
 # Sourced by the xxh entrypoint before starting the selected shell.
+# Shared environment only; shell-specific integrations belong to shell plugins.
 _xxh_tools_dir="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)"
 export PATH="$_xxh_tools_dir/bin:$HOME/.local/bin:$PATH"
 export EDITOR=vim VISUAL=vim
