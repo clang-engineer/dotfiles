@@ -405,8 +405,9 @@ On Vim builds with `+textprop`, vim-lsp also enables semantic highlighting when 
 configured language server supports semantic tokens. Without such a server,
 grammar-based highlighting remains available; this does not add Treesitter to Vim.
 
-Both local and xxh headers are generated from
-[`chezmoi/.chezmoitemplates/vim-startify-header`](../chezmoi/.chezmoitemplates/vim-startify-header).
+Both local and xxh Vimrc files inline the dashboard artwork generated from
+[`chezmoi/.chezmoitemplates/vim-startify-header`](../chezmoi/.chezmoitemplates/vim-startify-header);
+there is no separate deployed header file.
 
 The server must already have Vim 8.1+ and Git. After the first upload, exit and
 reconnect so Fish loads the copied config, then in the xxh session run:
@@ -535,6 +536,13 @@ Opening a file with `<CR>`, `o`, or `l` reuses a file-backed archive browser
 horizontal split. Explicit `i` / `s` still request horizontal / vertical splits.
 `<BS>` moves the tree root up one directory;
 `.` focuses the selected directory (or a file's parent) as the tree root.
+`y` immediately copies the selected file or directory's absolute path, as in
+Snacks Explorer. `Y` opens a menu for the absolute path, path relative to the
+tree root, or filename; choose with `j` / `k` and `<CR>`, or cancel with `<Esc>`.
+On local Vim the default register also copies to the system clipboard; in SSH
+it stays in Vim's register. `d` opens a confirmation popup for a selected
+directory, showing its path and warning that all contents will be removed.
+Press `y` to delete or `n` / `<Esc>` to cancel; the explorer root cannot be deleted.
 `/` focuses the search input immediately. It filters filenames after a brief
 typing pause instead of redrawing the whole tree for every key; `<CR>` and
 `<Esc>` apply any pending query immediately. The cursor stays on the same

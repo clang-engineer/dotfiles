@@ -47,9 +47,15 @@ call NERDTreeAddKeyMap({ 'key': '<BS>', 'scope': 'all', 'callback': 'NERDTreeSna
 call NERDTreeAddKeyMap({ 'key': '.', 'scope': 'Node', 'callback': 'NERDTreeSnacksFocus', 'quickhelpText': 'focus selected directory' })
 call NERDTreeAddKeyMap({ 'key': 'I', 'scope': 'all', 'callback': 'NERDTreeSnacksToggleIgnored', 'quickhelpText': 'toggle Git-ignored files', 'override': 1 })
 call NERDTreeAddKeyMap({ 'key': '/', 'scope': 'all', 'callback': 'NERDTreeSnacksSearch', 'quickhelpText': 'filter files by name' })
-call NERDTreeAddKeyMap({ 'key': 'y', 'scope': 'Node', 'callback': 'NERDTreeSnacksYankAbsolute', 'quickhelpText': 'copy absolute path' })
-call NERDTreeAddKeyMap({ 'key': 'Y', 'scope': 'Node', 'callback': 'NERDTreeSnacksYankRelative', 'quickhelpText': 'copy path relative to tree root' })
-call NERDTreeAddKeyMap({ 'key': 'gy', 'scope': 'Node', 'callback': 'NERDTreeSnacksYankName', 'quickhelpText': 'copy filename' })
+call NERDTreeAddKeyMap({ 'key': 'y', 'scope': 'Node', 'callback': 'NERDTreeSnacksYankAbsolute', 'quickhelpText': 'copy absolute path', 'override': 1 })
+call NERDTreeAddKeyMap({ 'key': 'Y', 'scope': 'Node', 'callback': 'NERDTreeSnacksChoosePath', 'quickhelpText': 'choose path to copy', 'override': 1 })
+call NERDTreeAddKeyMap({ 'key': 'd', 'scope': 'DirNode', 'callback': 'NERDTreeSnacksDeleteDir', 'quickhelpText': 'delete directory (confirm)', 'override': 1 })
+" Vim's operator/multikey mappings otherwise delay a lone y or d until timeoutlen.
+augroup portable_vim_explorer_actions
+  autocmd!
+  autocmd FileType nerdtree nnoremap <buffer> <silent> <nowait> y :call nerdtree#ui_glue#invokeKeyMap('y')<CR>
+  autocmd FileType nerdtree nnoremap <buffer> <silent> <nowait> d :call nerdtree#ui_glue#invokeKeyMap('d')<CR>
+augroup END
 call NERDTreeAddPathFilter('NERDTreeSnacksSearchFilter')
 call NERDTreeAddPathFilter('NERDTreeSnacksGitIgnored')
 for s:key in [g:NERDTreeMapActivateNode, g:NERDTreeMapCustomOpen, '<2-LeftMouse>']
@@ -70,25 +76,77 @@ augroup portable_vim_explorer_colors
   autocmd ColorScheme * highlight default link NERDTreeSnacksMatch Special
 augroup END
 
-function! s:YankPath(path, description) abort
-  call setreg(v:register, a:path, 'V')
-  call nerdtree#echo('Copied ' . a:description . ' to register ' . v:register)
+function! s:CopyPathChoice(path, root, register, popup, choice) abort
+  if a:choice < 1 || a:choice > 3
+    return
+  endif
+  let l:path = a:path
+  if a:choice == 2
+    let l:prefix = substitute(a:root, '/$', '', '') . '/'
+    let l:path = l:path ==# a:root ? '.' : strpart(l:path, strlen(l:prefix))
+  elseif a:choice == 3
+    let l:path = fnamemodify(l:path, ':t')
+  endif
+  call setreg(a:register, l:path, 'V')
+  if a:register ==# '"' && &clipboard =~# 'unnamedplus'
+    call setreg('+', l:path, 'V')
+  endif
+  call nerdtree#echo('Copied path to register ' . a:register)
 endfunction
 
 function! NERDTreeSnacksYankAbsolute(node) abort
-  call s:YankPath(a:node.path.str(), 'absolute path')
+  call s:CopyPathChoice(a:node.path.str(), '', v:register, 0, 1)
 endfunction
 
-function! NERDTreeSnacksYankRelative(node) abort
-  let l:root = b:NERDTree.root.path.str()
+function! NERDTreeSnacksChoosePath(node) abort
+  let l:choices = ['Absolute path', 'Relative to tree root', 'Filename']
+  let l:Callback = function('s:CopyPathChoice',
+        \ [a:node.path.str(), b:NERDTree.root.path.str(), v:register])
+  if exists('*popup_menu')
+    call popup_menu(l:choices, {'callback': l:Callback, 'title': 'Copy path'})
+  else
+    call l:Callback(0, inputlist(['Copy path:'] + map(copy(l:choices),
+          \ {i, label -> (i + 1) . '. ' . label})))
+  endif
+endfunction
+function! s:DeleteDirConfirmed(node, tree, popup, choice) abort
+  if a:choice != 1 || !win_id2win(a:tree) || !win_gotoid(a:tree)
+    return
+  endif
   let l:path = a:node.path.str()
-  let l:prefix = substitute(l:root, '/$', '', '') . '/'
-  call s:YankPath(l:path ==# l:root ? '.' : strpart(l:path, strlen(l:prefix)), 'tree-relative path')
+  if a:node.isRoot() || !isdirectory(l:path)
+    return
+  endif
+  let l:parent = a:node.parent
+  try
+    call a:node.delete()
+  catch /^NERDTree/
+    call nerdtree#echoWarning('Could not delete directory')
+    return
+  endtry
+  call b:NERDTree.render()
+  call l:parent.putCursorHere(0, 0)
+  if !empty(get(b:, 'snacks_search_query', '')) && s:SearchPaths()
+    call s:FilterTree()
+  endif
 endfunction
 
-function! NERDTreeSnacksYankName(node) abort
-  call s:YankPath(fnamemodify(a:node.path.str(), ':t'), 'filename')
+function! NERDTreeSnacksDeleteDir(node) abort
+  if a:node.isRoot()
+    call nerdtree#echoWarning('Cannot delete the explorer root')
+    return
+  endif
+  let l:message = ['Delete directory and all contents?', a:node.path.str(),
+        \ 'y: delete   n/Esc: cancel']
+  let l:Callback = function('s:DeleteDirConfirmed', [a:node, win_getid()])
+  if exists('*popup_dialog')
+    call popup_dialog(l:message, {'title': 'Confirm delete', 'filter': 'popup_filter_yesno',
+          \ 'callback': l:Callback})
+  else
+    call l:Callback(0, confirm(join(l:message, "\n"), "&Cancel\n&Delete", 1) == 2)
+  endif
 endfunction
+
 
 function! NERDTreeSnacksOpen() abort
   call nerdtree#ui_glue#invokeKeyMap(g:NERDTreeMapActivateNode)

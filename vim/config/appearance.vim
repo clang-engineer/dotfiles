@@ -42,7 +42,6 @@ augroup portable_vim_layout
 augroup END
 
 " Reuse the ASCII art from the Neovim dashboard in an empty Vim launch.
-execute 'source' fnameescape(s:vim_root . '/startify-header.vim')
 let g:startify_custom_header = 'startify#center(VimDashboardHeader())'
 let g:startify_enable_special = 0
 let g:startify_change_to_dir = 0

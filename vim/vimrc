@@ -15,6 +15,7 @@ if !empty(globpath(&runtimepath, 'colors/tinted-theming.vim'))
   colorscheme tinted-theming
 endif
 
+{{ includeTemplate ".chezmoitemplates/vim-startify-header" . }}
 {{ include "../vim/config/appearance.vim" }}
 {{ include "../vim/config/mappings.vim" }}
 {{ include "../vim/config/lsp.vim" }}
