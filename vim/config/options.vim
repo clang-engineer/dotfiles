@@ -31,7 +31,7 @@ if has('clipboard') && !exists('$SSH_CONNECTION')
   set clipboard=unnamedplus
 endif
 
-" Keep undo history across restarts, inside the local or xxh HOME.
+" Keep undo history across restarts, inside the current HOME.
 if has('persistent_undo')
   let s:undo_dir = expand('~/.vim/undo')
   if !isdirectory(s:undo_dir)

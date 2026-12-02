@@ -1,6 +1,6 @@
 scriptencoding utf-8
 
-" Search and navigation (fzf, rg, fd and bat are provided by the host or xxh).
+" Search and navigation (fzf, rg, fd and bat must be available on PATH).
 Plug 'junegunn/fzf'
 Plug 'junegunn/fzf.vim'
 if has('patch-8.2.3591')
