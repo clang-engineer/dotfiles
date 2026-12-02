@@ -17,5 +17,10 @@ endif
 
 {{ includeTemplate ".chezmoitemplates/vim-startify-header" . }}
 {{ include "../vim/config/appearance.vim" }}
+" NERDTree's mapping/filter APIs exist only after its plugin script is loaded.
+runtime plugin/NERD_tree.vim
+if exists('*NERDTreeAddKeyMap')
+{{ include "../vim/config/explorer.vim" }}
+endif
 {{ include "../vim/config/mappings.vim" }}
 {{ include "../vim/config/lsp.vim" }}

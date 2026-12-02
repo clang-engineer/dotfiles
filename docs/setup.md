@@ -199,12 +199,13 @@ review it before opting into this profile. The mappings are listed in
 assembly and its [`vim/config/`](../vim/config/) fragments by responsibility:
 `options.vim` for editor defaults, `plugins.vim` for vim-plug declarations
 and pre-load settings, `appearance.vim` for the tabline and dashboard,
-`mappings.vim` for commands/pickers/keymaps, and `lsp.vim` for LSP buffer
-bindings. Keep plugin declarations inside the `plug#begin()`/`plug#end()`
-interval and mappings with their script-local helpers. Chezmoi inlines the
-fragments into one `~/.vim/vimrc` and one staged xxh `fish/vim/vimrc`;
-the fragments are not deployed separately. Local Vim needs its own
-`fzf`, `rg`, `fd`, and `bat` binaries for the corresponding features.
+`explorer.vim` for NERDTree navigation, `mappings.vim` for commands/pickers/keymaps,
+and `lsp.vim` for LSP buffer bindings. Keep plugin declarations inside the
+`plug#begin()`/`plug#end()` interval and mappings with their script-local
+helpers. Chezmoi inlines the fragments into one `~/.vim/vimrc` and one staged
+xxh `fish/vim/vimrc`; the fragments are not deployed separately. Local Vim
+needs its own `fzf`, `rg`, `fd`, and `bat` binaries for the corresponding
+features.
 `$EDITOR` remains Neovim locally.
 
 Vim highlights the cursor line like LazyVim. In xterm-compatible terminals
@@ -367,7 +368,9 @@ NERDTree use [vim-devicons](https://github.com/ryanoasis/vim-devicons) and
 require a Nerd Font in the local terminal, including for xxh; run `:PlugInstall`
 after updating an existing installation. Folder icons indicate open/closed state
 without separate NERDTree arrows. NERDTree indents descendants but does not
-draw LazyVim's connector lines. Airline's Base16 theme derives its status-line
+draw LazyVim's connector lines. NERDTree loads once at Vim startup so its
+navigation hooks can be configured from the shared vimrc; the explorer window
+still opens only on demand. Airline's Base16 theme derives its status-line
 colors from the active Vim highlight groups rather than fixed
 palette values. The status line shows mode, file, Git and position above Vim's
 command row; unlike Neovim's global status line, Vim uses a line per split.
@@ -563,7 +566,7 @@ substrings (case-insensitive), not Snacks' fuzzy ranking.
 by Git's ignore rules (including nested `.gitignore` files), even while
 filtering. The ignored-path list is cached per Git repository; toggle `I` off
 and on after editing ignore rules to refresh it. These bindings come from
-[`vim/nerdtree_plugin/snacks-navigation.vim`](../vim/nerdtree_plugin/snacks-navigation.vim);
+[`vim/config/explorer.vim`](../vim/config/explorer.vim);
 `?` shows the tree's full key help. `<C-h/j/k/l>` move between Vim splits and,
 when Vim is running **inside a remote tmux session**, forward at the edge to a
 tmux pane.

@@ -15,7 +15,7 @@ if has('patch-8.2.1978') && has('timers') && has('float')
   let g:smoothie_speed_linear_factor = 40
   let g:smoothie_speed_exponentiation_factor = 1.0
 endif
-Plug 'preservim/nerdtree', { 'on': 'NERDTreeToggle' }
+Plug 'preservim/nerdtree'
 Plug 'Xuyuanp/nerdtree-git-plugin'
 " Use Snacks Explorer's Git glyphs; NERDTree keeps its own left-side flag column.
 let g:NERDTreeGitStatusIndicatorMapCustom = {
