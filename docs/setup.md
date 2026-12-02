@@ -433,6 +433,8 @@ The isolated regression `bash tests/xxh-vim-theme.sh` checks that `vi` and `vim`
 both run Vim in interactive Fish with the client theme, including updated colors
 after redeployment and builds without local Tinty output.
 
+`options.vim` supplies missing RGB terminal codes for older Vim builds, preserving existing codes.
+
 On apply, `.chezmoiremove.tmpl` removes the former local Prerun `vim/` staging
 directory. It does not remove the repository's original files or remote data.
 

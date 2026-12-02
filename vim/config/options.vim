@@ -24,6 +24,13 @@ set foldmethod=indent foldlevel=99
 set signcolumn=yes
 set updatetime=300
 if has('termguicolors')
+  " Older Vim/terminfo combinations can omit RGB output codes (notably tmux).
+  if empty(&t_8f)
+    let &t_8f = "\<Esc>[38;2;%lu;%lu;%lum"
+  endif
+  if empty(&t_8b)
+    let &t_8b = "\<Esc>[48;2;%lu;%lu;%lum"
+  endif
   set termguicolors
 endif
 " Like LazyVim, use the local OS clipboard; keep SSH yanks in Vim registers.
