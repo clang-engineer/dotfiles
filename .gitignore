@@ -40,7 +40,8 @@ claude/*
 /nvim/lazy/lua/plugins/zz-colorscheme-local.lua
 /nvim/lazy/lua/plugins/.colorscheme.*
 
-# Generated Vim data (local ~/.vim is a symlink to vim/).
+# Legacy generated Vim data from the previous whole-directory symlink layout.
+/vim/autoload/plug.vim
 /vim/plugged/
 /vim/undo/
 /vim/colors/tinted-theming.vim
