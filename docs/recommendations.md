@@ -218,8 +218,8 @@ learning path. Skip any candidate without a recurring need.
 
 - xxh: verify remote Linux architecture, executable dependencies, first deployment,
   redeployment, and isolation; do not assume local Fish version compatibility.
-  - Planned: [optional Neovim installation](xxh-optional-neovim-plan.md);
-    one `xxhUseNeovim` flag, default `false`; not implemented.
+  - Editor policy: use server-installed Vim only; no bundled Neovim/LazyVim
+    or editor-selection flag.
 - Tinty: reconcile the Harlequin integration description in tooling.md with the
   existing native-theme-selection hook (native theme or Textual light/dark
   fallback, not exact palette generation).

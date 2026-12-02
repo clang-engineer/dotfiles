@@ -1,3 +1,5 @@
+scriptencoding utf-8
+
 " Keep buffer tabs theme-derived, with a bold editor-colored active tab.
 function! s:tabline_theme(palette) abort
   let inactive = airline#highlighter#get_highlight2(['Comment', 'fg'], ['TabLineFill', 'bg'])
@@ -12,7 +14,7 @@ function! s:tabline_theme(palette) abort
         \ 'airline_tablabel': airline#highlighter#get_highlight2(['Directory', 'fg'], ['TabLineFill', 'bg']),
         \ }
 endfunction
-let g:airline_theme_patch_func = expand('<SID>') . 'tabline_theme'
+let g:airline_theme_patch_func = get(function('s:tabline_theme'), 'name')
 
 " Use Airline's label as a sidebar offset so overflow still fits the editor.
 function! s:tabline() abort
@@ -27,11 +29,12 @@ function! s:tabline() abort
   endif
   return airline#extensions#tabline#get()
 endfunction
+let s:tabline_expression = '%!' . get(function('s:tabline'), 'name') . '()'
 
 function! s:setup_tabline() abort
-  let &tabline = '%!' . expand('<SID>') . 'tabline()'
+  let &tabline = s:tabline_expression
   " Register after Airline's own toggle handler, which restores its tabline.
-  autocmd portable_vim_layout User AirlineToggledOn let &tabline = '%!' . expand('<SID>') . 'tabline()'
+  autocmd portable_vim_layout User AirlineToggledOn let &tabline = s:tabline_expression
 endfunction
 
 augroup portable_vim_layout
@@ -41,7 +44,7 @@ augroup portable_vim_layout
   autocmd FileType nerdtree setlocal fillchars=vert:│
 augroup END
 
-" Reuse the ASCII art from the Neovim dashboard in an empty Vim launch.
+" Show the shared dashboard artwork in an empty Vim launch.
 let g:startify_custom_header = 'startify#center(VimDashboardHeader())'
 let g:startify_enable_special = 0
 let g:startify_change_to_dir = 0

@@ -53,8 +53,12 @@ Prefer built-in behavior, then official or widely adopted integrations, then min
 
 Use `.tmpl` only for chezmoi files that contain template actions; keep static configuration files untemplated.
 
-The managed Vim profile is assembled from `vim/vimrc` and purpose-specific
-`vim/config/` fragments into one local or xxh `vimrc`. Neovim remains separate.
+The Vim profile uses native Vimscript: `vim/vimrc` sources purpose-specific
+`vim/config/` files. Chezmoi links local `~/.vim/vimrc`, `~/.vim/config/`, and
+`~/.vim/dashboard/` to repository configuration and artwork, and installs vim-plug
+from a shared pinned external manifest. xxh's local build copies the original
+`vim/` tree and selects its own artwork at the same runtime path.
+Neovim remains separate.
 
 ## Documentation
 

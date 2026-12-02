@@ -79,7 +79,7 @@ of truth. This section lists only the scripts that run:
 > unchanged scripts do not rerun. TPM installs also track changes to the tmux config.
 
 > Edit managed configs with `chezmoi edit --apply <target>` (edit source + apply
-> immediately). Only nvim and hammerspoon are whole-directory symlinks; Claude's
+> immediately). nvim and hammerspoon are whole-directory symlinks; Vim links only its configuration. Claude's
 > `keybindings.json` and `statusline.sh` are managed files.
 
 ## 3. Packages and runtimes
@@ -181,14 +181,25 @@ intentional upstream defaults.
 
 ### Local Vim trial
 
-The restored Vim profile is shared by local Vim and optional xxh sessions;
-`vim` and `nvim` remain separate commands. Preview and apply only the managed Vim
-files, then install plugins from inside Vim:
+The Vim profile is shared by local Vim and optional xxh sessions;
+`vim` and `nvim` remain separate commands.
+
+**Before switching from the previous whole-directory Vim symlink:** close Vim.
+If `~/.vim` is a symlink to this repository's `vim/`, verify its destination
+with `readlink ~/.vim`, then unlink only the symlink with `unlink ~/.vim`.
+Do not delete the repository or its runtime data. After applying, copy any
+desired old `plugged/`, `undo/` and generated colors from the repository into
+the new real `~/.vim/` directory, without overwriting newer data.
+
+If `~/.vim` is already a real directory, keep it. Back up any existing
+`vimrc` and `config/` before replacing them with links; leave the remaining
+runtime directories in place.
+
+Preview and apply only the managed Vim targets:
 
 ```sh
-chezmoi diff --recursive ~/.vim
-chezmoi apply --recursive ~/.vim
-vim
+chezmoi diff --recursive ~/.vim ~/.local/share/dotfiles/dashboard
+chezmoi apply --recursive ~/.vim ~/.local/share/dotfiles/dashboard
 ```
 
 In Vim, run `:PlugInstall` once. Plugins live under `~/.vim/plugged` and
@@ -196,14 +207,36 @@ require Git and access to GitHub. `:PlugUpdate` updates them later. Vim reads
 `~/.vim/vimrc` when there is no `~/.vimrc`; if you already have a `~/.vimrc`,
 review it before opting into this profile. The mappings are listed in
 [Vim in xxh](#vim-in-xxh). Edit the shared [`vim/vimrc`](../vim/vimrc)
-assembly and its [`vim/config/`](../vim/config/) fragments by responsibility:
+entry point and its [`vim/config/`](../vim/config/) files by responsibility:
 `options.vim` for editor defaults, `plugins.vim` for vim-plug declarations
 and pre-load settings, `appearance.vim` for the tabline and dashboard,
+`dashboard.vim` for reading and selecting shared dashboard artwork,
 `explorer.vim` for NERDTree navigation, `mappings.vim` for commands/pickers/keymaps,
 and `lsp.vim` for LSP buffer bindings. Keep plugin declarations inside the
 `plug#begin()`/`plug#end()` interval and mappings with their script-local
-helpers. Chezmoi inlines the fragments into one `~/.vim/vimrc` and one staged
-xxh `fish/vim/vimrc`; the fragments are not deployed separately. Local Vim
+helpers. The Vim entry point sources `options.vim` first and `plugins.vim`
+inside `plug#begin()`/`plug#end()`, then loads the remaining direct `config/*.vim`
+files in filename order after theme setup. New ordinary config files need no
+explicit source line. NERDTree-specific initialization is guarded inside
+`explorer.vim`. Vim's own `plugin/`, `ftplugin/`, `syntax/` and `after/` loading
+remains separate; do not source all plugin scripts manually. The project Vimrc
+contains no chezmoi template syntax or xxh detection. Local `~/.vim/` is a real
+directory: `vimrc` and `config/` link to the repository's matching paths, while
+`dashboard/` links to `assets/dashboard/` to select the local artwork collection.
+The pinned vim-plug manager is downloaded into `~/.vim/autoload/plug.vim` using a native chezmoi external
+with a SHA256 checksum. Downloaded plugins, undo history, and Tinty output
+remain in the local directory, outside Git. The Vim entry point resolves its
+own symlink and adds the project runtime root and its `after/` directory to
+`runtimepath`, so new standard runtime directories load locally without extra
+symlinks. The actual profile remains first, and plugin installations keep their
+existing location. To update the manager, change its
+external manifest rather than using `:PlugUpgrade`; `:PlugUpdate` remains
+available for plugins. xxh's local build copies the original `vim/` tree and the
+same pinned vim-plug manager into its package, selecting its artwork during
+packaging rather than through Vim configuration. Both deployments use native
+`~/.vim/vimrc` discovery and the same runtime-based artwork loader. Native runtime
+directories follow Vim's own loading rules. No rsync or custom install script is
+required. Local Vim
 needs its own `fzf`, `rg`, `fd`, and `bat` binaries for the corresponding
 features.
 `$EDITOR` remains Neovim locally.
@@ -246,21 +279,20 @@ xxh my-server +i
 ```
 
 The managed xxh configuration applies to all **xxh** destinations, selects Fish,
-and declares two upstream packages. xxh installs missing packages locally when
+and declares two upstream packages plus one local Prerun plugin. xxh installs missing packages locally when
 connecting; a separate `xxh +I ...` is unnecessary:
 
 - Upstream [xxh-shell-fish](https://github.com/xxh/xxh-shell-fish).
 - Upstream [xxh-plugin-fish-userconfig](https://github.com/xxh/xxh-plugin-fish-userconfig).
+- Local `xxh-plugin-prerun-tools` via a `+path+~/.xxh/.xxh/config/xxh-plugin-prerun-tools` source; xxh expands `~` to the local home directory.
 
-`+I` lists xxh packages, not each tool or configuration file. The Fish
-userconfig package carries the staged `fish/` tree, including Vim settings
-under `fish/vim/`; Vim therefore has no separate `+I` entry or bundled binary.
+`+I` lists xxh packages, not each tool or configuration file. Fish userconfig carries only shell-specific settings. The local Prerun plugin
+packages the common tools and Vim profile; Vim uses the server's executable.
 
 chezmoi's native externals download **fzf, rg, fd, bat, jq, zoxide, Starship,
-and Lazygit** into the Fish staging tree's `fish/bin`, plus a pinned vim-plug
-manager under `fish/vim/autoload`. Tool versions and SHA256 checksums live in
-[the Fish staging root's `.chezmoiexternal.toml`](../chezmoi/dot_xxh/dot_xxh/config/xxh-plugin-fish-userconfig/fish/.chezmoiexternal.toml);
-the vim-plug version and checksum live in
+and Lazygit** into the Prerun staging tree's `bin/`. Tool versions and SHA256
+checksums live in [the Prerun staging root's `.chezmoiexternal.toml`](../chezmoi/dot_xxh/dot_xxh/config/xxh-plugin-prerun-tools/.chezmoiexternal.toml).
+The vim-plug manager uses the pinned external manifest
 [`chezmoi/dot_vim/autoload/.chezmoiexternal.toml`](../chezmoi/dot_vim/autoload/.chezmoiexternal.toml),
 included by xxh's manifest. These manifests use native chezmoi external fields,
 including relative target paths, `type`, and checksums.
@@ -302,6 +334,17 @@ credentials and Git identity are not copied. This is **not a security sandbox**:
 the account retains its normal filesystem permissions, and initial SSH startup
 may source existing remote startup files before xxh takes over.
 
+#### Common Prerun plugin
+
+The local source at `~/.xxh/.xxh/config/xxh-plugin-prerun-tools/` uses standard
+xxh `build.sh` and `prerun.sh` hooks. Chezmoi prepares the pinned binaries and
+vim-plug; the local build copies these and the repository's original Vim profile
+into the package. The remote hook establishes common PATH and Vim settings
+without downloading anything. The package is reusable with other shell
+entrypoints that support Prerun. Bash and Zsh userconfig plugins are not
+implemented yet. xxh's upstream local-path copy command is not quoted;
+a `+path+` staging path containing spaces is not supported by this setup.
+
 #### Fish configuration and updates
 
 chezmoi manages the local userconfig staging tree at
@@ -310,15 +353,20 @@ The Fish userconfig plugin packages that directory and copies its contents to
 the remote xxh environment's `$XDG_CONFIG_HOME/fish` (normally
 `~/.xxh/.config/fish` under the real remote account).
 
-The staged config adds its `fish/bin` directory and `$HOME/.local/bin` to PATH
-and initializes fzf, Atuin, zoxide, and Starship when available. Ctrl+T shares
+The remote `functions/fish_greeting.fish` reads the staged
+`fish/greeting/remote.txt` (from `assets/greeting/remote.txt`) and displays
+the hostname and Fish/xxh label. Non-interactive sessions do not print it.
+Ordinary managed Fish, Zsh and Bash use the separate local artwork.
+
+Before Fish starts, Prerun adds its deployed `build/bin/` and `$HOME/.local/bin`
+to PATH. Fish config initializes fzf, Atuin, zoxide, and Starship when available. Ctrl+T shares
 the local fd-based search, hidden/ignored toggles, and bat preview; its options
 are rendered for **Linux**, without macOS clipboard bindings. Ctrl+F uses the
 same `rg.fzf` script and Fish path-insertion widget as the local shell.
 chezmoi renders both from their existing sources rather than maintaining
 separate copies.
 
-The search bindings use the bundled fzf, fd, ripgrep, and bat from `fish/bin`;
+The search bindings use the bundled fzf, fd, ripgrep, and bat from Prerun `build/bin/`;
 Bash remains a server prerequisite for `rg.fzf`. Zoxide and Starship initialize
 in interactive Fish sessions; Starship uses its default prompt unless the remote
 environment provides its own configuration. Zoxide's directory history stays
@@ -332,11 +380,73 @@ separately and checked against the bundled Fish version.
 
 #### Vim in xxh
 
-The staged `fish/vim/vimrc` is rendered from [`vim/vimrc`](../vim/vimrc)
-and the shared [`vim/config/`](../vim/config/) fragments, just like local Vim.
-Fish exports `EDITOR=vim`, `VISUAL=vim`, and `VIMINIT` so Vim launched
-inside xxh (including Git's editor) loads this profile without changing
-ordinary SSH.
+The local [build hook](../chezmoi/dot_xxh/dot_xxh/config/xxh-plugin-prerun-tools/executable_build.sh.tmpl)
+copies the repository's original [`vim/`](../vim/) tree directly into
+`build/vim/`, then adds the pinned vim-plug manager and
+[`assets/dashboard/remote/`](../assets/dashboard/remote/) artwork.
+Chezmoi templates only the repository path in `build.sh`; there is no intermediate
+Vim configuration staging tree, generated file manifest, or rewritten vimrc.
+The repository must remain available when xxh builds or rebuilds the plugin.
+Keep generated files out of the repository's `vim/` tree: the build copies it as-is.
+
+The build also snapshots the client's `~/.vim/colors/tinted-theming.vim`
+into the package when present. This carries the current Tinty colorscheme
+without installing Tinty on the server. If the file is missing, reapply the
+local scheme with `tinty apply "$(tinty current)"` before building; otherwise
+the package has no Tinty theme. Theme changes require another local rebuild
+and remote upload, not just a reconnect:
+
+```sh
+chezmoi diff --exclude=scripts ~/.xxh/.xxh/config/xxh-plugin-prerun-tools/build.sh
+chezmoi apply --exclude=scripts ~/.xxh/.xxh/config/xxh-plugin-prerun-tools/build.sh
+xxh +RI 'xxh-plugin-prerun-tools+path+~/.xxh/.xxh/config/xxh-plugin-prerun-tools'
+xxh my-server +if
+```
+
+`+if` replaces the remote xxh package while retaining its isolated HOME;
+do not use `+iff`, which deletes that HOME and its persistent data.
+The isolated regression `bash tests/xxh-vim-theme.sh` checks that `vi` and `vim`
+both run Vim in interactive Fish with the client theme, including updated colors
+after redeployment and builds without local Tinty output.
+
+`options.vim` supplies missing RGB terminal codes for older Vim builds, preserving existing codes.
+
+On apply, `.chezmoiremove.tmpl` removes the former local Prerun `vim/` staging
+directory. It does not remove the repository's original files or remote data.
+
+Prerun sets PATH, EDITOR and VISUAL, and uses VIMINIT to read the packaged
+`build/vim/vimrc` directly in an isolated xxh HOME. It does not delete, create,
+or copy profile files on connection. HOME overrides and symlinked `~/.vim`
+profiles still receive common tools but do not get a forced Vim profile.
+Vim's installed plugins and undo data remain under `~/.vim/plugged` and
+`~/.vim/undo`, outside the replaceable package. The runtime path excludes
+the old copied `~/.vim` configuration and artwork when loading the packaged
+profile, so stale settings are not used or deleted. The remote Fish alias
+`vi` still invokes Vim. Local Vim and ordinary SSH are unchanged.
+
+The regressions [`tests/xxh-prerun.sh`](../tests/xxh-prerun.sh) and
+`tests/xxh-vim-theme.sh` cover the environment-only hook and direct startup.
+Live SSH upload and full real-plugin validation are separate checks.
+
+If migrating from the original Fish-only bin path, remove the obsolete
+`$XDG_CONFIG_HOME/fish/bin` entry from Fish's universal `fish_user_paths`
+once on affected hosts; startup no longer contains a migration loop.
+In an isolated xxh Fish session only:
+
+```fish
+set -l old_bin "$XDG_CONFIG_HOME/fish/bin"
+while contains -- "$old_bin" $fish_user_paths
+    set -l index (contains -i -- "$old_bin" $fish_user_paths)
+    set -e fish_user_paths[$index]
+end
+```
+
+Preview local changes with
+`chezmoi diff --recursive --exclude=scripts ~/.config/xxh ~/.xxh`
+before applying. Existing plugins in older nonstandard profiles are not
+migrated or deleted; run `:PlugInstall` if the current persistent plugin
+directory is not populated.
+
 The profile uses vim-plug for a Startify welcome screen, file tree, fzf search,
 Git signs/commands, editing helpers, status line, and Vim LSP/completion.
 [lexima.vim](https://github.com/cohama/lexima.vim) closes brackets and quotes
@@ -380,9 +490,20 @@ inside Git repositories; unchanged paths have no marker. Its status glyphs
 match Snacks Explorer (`○` modified, `●` staged, `?` untracked). Both the
 marker and filename use the corresponding theme highlight (warning for modified,
 hint for staged, muted for untracked); colors follow theme changes. NERDTree
-places the marker in a left-side flag column rather than Snacks' right-aligned
-column. It refreshes after writes and on idle. Install it with `:PlugInstall`
-locally and in xxh's Vim after applying the updated config.
+right-aligns the marker with a trailing space, like Snacks. Long labels are
+visually concealed at the edge without changing the full path used for opening,
+copying, or directory navigation. The position follows explorer resizing.
+On older Vim themes, native warning/directory colors replace missing Neovim
+diagnostic groups. Git status classification and write/idle refreshes remain
+owned by the NERDTree Git plugin. Install it with `:PlugInstall` locally and in
+xxh's Vim; rebuild/upload the Prerun package and reconnect for remote changes.
+
+The terminal regression covers right alignment, long ASCII/Hangul names, theme
+reloads, resize handling, and opening the original file:
+
+```sh
+vim -N -u ~/.vim/vimrc -i NONE -n -S tests/vim-explorer-git.vim
+```
 
 Buffer selection continues to use fzf.vim. Small adapters select cleanup targets
 and protect splits in other tabs rather than reimplementing buffer deletion.
@@ -391,10 +512,11 @@ Cross-tab buffer operations require Vim's `win_execute()`.
 letter marks (`ma` / `mA`) beside line numbers.
 The sign column stays reserved for marks, Git, and diagnostics without a separate
 background; this override is reapplied after colorscheme changes.
-Launching Vim without a file shows the shared Neovim dashboard ASCII artwork,
+Launching Vim without a file shows dashboard ASCII artwork (shared locally,
+remote-themed in xxh),
 actions for file/text search, the explorer, a new file, and quit, plus recent
 files. Opening a file skips the welcome screen. The Vim artwork is uncolored
-and centered when it fits; narrow windows show `Vim` instead of wrapping art.
+and centered when it fits; narrow windows show `Vim` or `Remote Vim` instead of wrapping art.
 It is **not** LazyVim: Neovim-only Lua plugins and Treesitter do not run in Vim.
 
 Syntax highlighting uses [java-syntax.vim](https://github.com/uiiaoo/java-syntax.vim)
@@ -408,9 +530,19 @@ On Vim builds with `+textprop`, vim-lsp also enables semantic highlighting when 
 configured language server supports semantic tokens. Without such a server,
 grammar-based highlighting remains available; this does not add Treesitter to Vim.
 
-Both local and xxh Vimrc files inline the dashboard artwork generated from
-[`chezmoi/.chezmoitemplates/vim-startify-header`](../chezmoi/.chezmoitemplates/vim-startify-header);
-there is no separate deployed header file.
+Local Vim and Neovim share five plain-text artworks in
+[`assets/dashboard/`](../assets/dashboard/). Chezmoi links this collection at
+`~/.vim/dashboard/` for Vim and `~/.local/share/dotfiles/dashboard` for Neovim.
+xxh's build instead copies only the two remote-themed artworks from
+`assets/dashboard/remote/` into the package's `vim/dashboard/`; Prerun deploys
+them to `~/.vim/dashboard/` inside the isolated HOME. The shared Vim loader reads
+`dashboard/*.txt` from `runtimepath`, preserves internal blank rows, and chooses
+a fitting artwork based on the current time. It uses `Vim` when no artwork fits
+or is available, without inspecting deployment-specific environment variables.
+Neovim's artwork and color renderers are unchanged. Each editor retains
+independent rendering and layout logic.
+Neovim renderers depend on exact line/column positions, so preserve whitespace
+when editing the text. Original attributions are recorded alongside the assets.
 
 The server must already have Vim 8.1+ and Git. After the first upload, exit and
 reconnect so Fish loads the copied config, then in the xxh session run:
@@ -419,17 +551,44 @@ reconnect so Fish loads the copied config, then in the xxh session run:
 :PlugInstall
 ```
 
+Fresh profiles defer which-key registration until its autoload file is installed,
+so an empty plugin directory does not interrupt Vim startup before `:PlugInstall`.
+Restart Vim after installation to load the newly installed plugins and their setup.
+
+The profile's Airline `base16` palette comes from `vim-airline-themes` and
+derives its colors from the active Vim colorscheme. Existing profiles need
+`:PlugInstall vim-airline-themes` and a restart when adding that dependency.
+In xxh, source changes also require rebuilding and uploading the Prerun package;
+reconnect afterward so the shell and Vim use the new deployment.
+
+The installed-plugin appearance regression checks rendered buffer tabs,
+active-tab colors, colorscheme reloads, and Airline toggles in a terminal:
+
+```sh
+vim -N -u ~/.vim/vimrc -i NONE -n -S tests/vim-appearance.vim
+```
+
+The isolated bootstrap regression uses the real vim-plug and a local Git fixture
+to verify startup and `:PlugInstall` without network access:
+
+```sh
+VIM_PLUG="$HOME/.vim/autoload/plug.vim" vim -N -u NONE -i NONE -n -es -S tests/vim-bootstrap.vim
+```
+
 This clones the plugins into the remote xxh HOME under
-`~/.xxh/.config/fish/vim/plugged`; it needs network access from the server to
+`~/.xxh/.vim/plugged`; it needs network access from the server to
 GitHub. Plugin updates are explicit (`:PlugUpdate`) and remain on that server;
 the xxh upload does not reinstall them. For LSP, use Vim 8+ with `+job` and
 `+channel`; install a language server separately with `:LspInstallServer` if
 needed. Java no longer has a bundled JDT LS launcher or downloaded server.
 Editing, search, and Git plugins still work without language servers.
 
-Inside xxh, Ctrl+H/J/K/L navigates local tmux panes even while Vim is open;
-use Ctrl+W then H/J/K/L to navigate splits in remote Vim. The local tmux
-process check sees SSH/sshpass, not the program running on the server.
+Inside xxh, Ctrl+H/J/K/L navigates remote Vim splits. With NERDTree on the
+left, Ctrl+H focuses the tree and Ctrl+L returns to the editor. Local tmux
+forwards these keys through SSH/sshpass for the entire connection, even at
+the remote shell prompt; use `prefix + arrow` to move between local tmux panes.
+After applying the updated tmux config locally, reload it with `prefix + r`;
+the xxh package does not need rebuilding for this change.
 
 Press `<Space>` and pause 500 ms to show the which-key guide. It labels buffer,
 code, find/search, Git/hunk, window, quickfix, and quit mappings; LSP action
@@ -579,6 +738,8 @@ not an already-built plugin or any remote host. After changing settings or
 tool version pins, rebuild and upload explicitly:
 
 ```sh
+chezmoi apply --exclude=scripts ~/.config/xxh ~/.xxh
+xxh +RI "xxh-plugin-prerun-tools+path+$HOME/.xxh/.xxh/config/xxh-plugin-prerun-tools"
 xxh +RI xxh-plugin-fish-userconfig
 xxh my-server +s fish +if
 ```
@@ -613,8 +774,13 @@ Fish has built-in suggestions and syntax highlighting; it does not load zsh
 plugins. Shell histories are separate; Atuin retains its own shared history.
 
 On macOS, the Brewfile installs fastfetch for manual use (`fastfetch`).
-Fish uses its built-in greeting; zsh prints a matching two-line greeting on
-interactive startup. Fastfetch does not run automatically in either shell.
+Fish, Zsh and Bash share the local ASCII greeting in
+[`assets/greeting/local.txt`](../assets/greeting/local.txt), linked at
+`~/.local/share/dotfiles/greeting/`. Fish uses its native `fish_greeting`
+function; Zsh and Bash use their interactive startup files. The current host
+and shell name are printed dynamically/by the active shell respectively.
+The xxh Fish profile stages only `remote.txt` instead. Fastfetch remains manual.
+No common executable or additional package is required.
 
 Run `tinty sync` once to download schemes. In Fish, type `tinty apply ` and press
 Tab to complete a scheme ID. With `tinty`, `fzf`, and `jq` installed, Shift+Tab
@@ -832,9 +998,12 @@ turns it into your home directory:
 | `dot_config/fish/` | `~/.config/fish/` | managed fish startup, functions, and completions |
 | `dot_config/xxh/` | `~/.config/xxh/` | managed xxh package declarations |
 | `dot_xxh/dot_xxh/config/xxh-plugin-fish-userconfig/fish/` | `~/.xxh/.xxh/config/xxh-plugin-fish-userconfig/fish/` | managed Fish upload staging |
+| `dot_xxh/dot_xxh/config/xxh-plugin-prerun-tools/` | `~/.xxh/.xxh/config/xxh-plugin-prerun-tools/` | common tools and Vim source |
 | `.chezmoiexternal.toml` OMB entry | `~/.oh-my-bash` | exact upstream archive; pinned revision, no self-update |
 | `.chezmoiexternal.toml` Bash Tab entry | `~/.config/bash/fzf-bash-completion.sh` | external file; pinned revision |
 | `private_dot_ssh/` | `~/.ssh/` (0700) | managed files; keys stay per-machine |
+| `dot_vim/symlink_vimrc.tmpl`, `dot_vim/symlink_config.tmpl` | `~/.vim/vimrc`, `~/.vim/config/` → `vim/` sources | **symlinks** |
+| `dot_vim/symlink_dashboard.tmpl` | `~/.vim/dashboard/` → `assets/dashboard/` | **symlink**; local Vim artwork |
 | `dot_config/symlink_nvim.tmpl` | `~/.config/nvim` → `nvim/lazy` | **symlink** |
 | `symlink_dot_hammerspoon.tmpl` | `~/.hammerspoon` → `hammerspoon/` | symlink |
 | `symlink_dot_sops.yaml.tmpl` | `~/.sops.yaml` → `sops/.sops.yaml` | symlink; public age recipient rules, private identity stays outside Git |

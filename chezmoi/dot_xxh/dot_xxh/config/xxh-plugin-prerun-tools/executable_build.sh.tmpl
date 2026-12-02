@@ -1,0 +1,21 @@
+#!/usr/bin/env bash
+set -eu
+# Example (local installed package): ~/.xxh/.xxh/plugins/xxh-plugin-prerun-tools
+root="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)"
+# Example (repository root): ~/dotfiles (chezmoi sourceDir: ~/dotfiles/chezmoi)
+source_dir='{{ .chezmoi.sourceDir | dir | replace "'" "'\\''" }}'
+# Package shell-independent tools and Vim locally for reuse across shells.
+# Fish settings are packaged separately by the official fish-userconfig plugin.
+# Copy the original Vim profile without a staging template.
+rm -rf -- "$root/build"
+mkdir -p -- "$root/build"
+cp -R -- "$root/bin" "$source_dir/vim" "$root/build/"
+mkdir -p -- "$root/build/vim/autoload" "$root/build/vim/dashboard"
+cp -- "$root/autoload/plug.vim" "$root/build/vim/autoload/plug.vim"
+cp -R -- "$source_dir/assets/dashboard/remote/." "$root/build/vim/dashboard/"
+# Tinty generates this outside the repository; ship the current local theme.
+if [ -f "$HOME/.vim/colors/tinted-theming.vim" ]; then
+  mkdir -p -- "$root/build/vim/colors"
+  cp -- "$HOME/.vim/colors/tinted-theming.vim" "$root/build/vim/colors/tinted-theming.vim"
+fi
+cp -- "$root/prerun.sh" "$root/build/prerun.sh"

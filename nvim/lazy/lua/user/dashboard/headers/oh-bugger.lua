@@ -1,37 +1,5 @@
 -- ASCII art from https://asciiart.website/art/7701
-local text = [[
-        ,
-       /|
-      / |
-     /  /
-    |   |
-   /    |
-   |    \_
-   |      \__
-   \       __\_______
-    \                 \_
-    | /                 \
-    \/                   \
-     |                    |
-     \                   \|
-     |                    \
-     \                     |
-     /\    \_               \
-    / |      \__ (   )       \
-   /  \      / |\\  /       __\____
-snd|  ,     |  /\ \ \__    |       \_
-   \_/|\___/   \   \}}}\__|  (@)     )
-    \)\)\)      \_\---\   \|       \ \
-                  \>\>\>   \   /\__o_o)
-                            | /  VVVVV
-                            \ \    \
-                             \ \MMMMM                  oh bugger!
-                              \______/         _____ /
-                                              |  O O|
-                                             /___|_|/\_
-                                        ==( |          |
-                                             (o)====(o)
-]]
+local text = require("user.dashboard.art")("oh-bugger")
 
 local common = require("user.dashboard.renderers.common")
 local hl = common.hl

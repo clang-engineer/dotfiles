@@ -1,13 +1,25 @@
-" Shared Vim profile for local use and xxh's isolated HOME.
+" Vim profile for the current HOME.
 scriptencoding utf-8
 set nocompatible
 
+" Discover runtime configuration independently of persistent plugin data.
 let s:vim_root = expand('<sfile>:p:h')
-execute 'set runtimepath^=' . fnameescape(s:vim_root)
-{{ include "../vim/config/options.vim" }}
+let s:source_root = fnamemodify(resolve(expand('<sfile>:p')), ':h')
+let s:runtime = escape(s:vim_root, ',\')
+let s:source = escape(s:source_root, ',\')
+let s:after = escape(s:source_root . '/after', ',\')
+let s:paths = split(&runtimepath, '\\\@<!,')
+call filter(s:paths, 'v:val !=# s:runtime && v:val !=# s:source && v:val !=# s:after')
+" Ignore settings copied by earlier xxh deployments, without deleting them.
+if !empty($XXH_VIMRC) && s:vim_root !=# expand('~/.vim')
+  let s:old_runtime = escape(expand('~/.vim'), ',\')
+  call filter(s:paths, 'v:val !=# s:old_runtime && v:val !=# s:old_runtime . "/after"')
+endif
+let &runtimepath = join([s:runtime] + (s:runtime ==# s:source ? [] : [s:source]) + s:paths + [s:after], ',')
+execute 'source ' . fnameescape(s:vim_root . '/config/options.vim')
 
-call plug#begin(s:vim_root . '/plugged')
-{{ include "../vim/config/plugins.vim" }}
+call plug#begin(expand('~/.vim/plugged'))
+execute 'source ' . fnameescape(s:vim_root . '/config/plugins.vim')
 call plug#end()
 
 " Tinty supplies a self-contained colorscheme; no theme plugin is needed.
@@ -15,12 +27,12 @@ if !empty(globpath(&runtimepath, 'colors/tinted-theming.vim'))
   colorscheme tinted-theming
 endif
 
-{{ includeTemplate ".chezmoitemplates/vim-startify-header" . }}
-{{ include "../vim/config/appearance.vim" }}
-" NERDTree's mapping/filter APIs exist only after its plugin script is loaded.
-runtime plugin/NERD_tree.vim
-if exists('*NERDTreeAddKeyMap')
-{{ include "../vim/config/explorer.vim" }}
-endif
-{{ include "../vim/config/mappings.vim" }}
-{{ include "../vim/config/lsp.vim" }}
+" Load remaining config once, in filename order.
+let s:files = glob(escape(s:vim_root, '*?[]{}$`\') . '/config/*.vim', 1, 1)
+call filter(s:files, 'getftype(v:val) ==# "file"')
+call map(s:files, 'fnamemodify(v:val, ":t")')
+for s:file in sort(s:files)
+  if index(['options.vim', 'plugins.vim'], s:file) == -1
+    execute 'source ' . fnameescape(s:vim_root . '/config/' . s:file)
+  endif
+endfor

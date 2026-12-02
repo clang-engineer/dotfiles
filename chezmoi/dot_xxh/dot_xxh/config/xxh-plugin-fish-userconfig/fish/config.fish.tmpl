@@ -3,16 +3,14 @@ set -l config_home "$HOME/.config"
 if test -n "$XDG_CONFIG_HOME"
     set config_home "$XDG_CONFIG_HOME"
 end
-fish_add_path "$config_home/fish/bin" "$HOME/.local/bin"
-# Configure only Vim launched inside xxh; ordinary SSH and local Vim stay unchanged.
-set --global --export EDITOR vim
-set --global --export VISUAL vim
-set --global --export XXH_VIMRC "$config_home/fish/vim/vimrc"
-set --global --export VIMINIT 'execute "source" fnameescape(expand("$XXH_VIMRC"))'
+# Common tools and Vim are provided by xxh-plugin-prerun-tools.
+# This plugin owns only Fish-specific initialization, bindings and greeting.
 
 if not status is-interactive
     return
 end
+
+alias vi vim
 
 set --global fish_key_bindings fish_default_key_bindings
 {{ template "fish-fzf" (dict "fzf" .fzf "os" "linux") }}

@@ -1,26 +1,5 @@
 -- Joan Stark (jgs), asciiart.website/art/7598
-local text = [[
-           *     ,MMM8&&&.            *
-                MMMM88&&&&&    .
-               MMMM88&&&&&&&           C
-   *           MMM88&&&&&&&&
-               MMM88&&&&&&&&        .
-               'MMM88&&&&&&'
-                 'MMM8&&&'      *    _
-        |\___/|                      \\
-       =) ^Y^ (=   |\_/|              ||    '
-        \  ^  /    )a a '._.-""""-.  //
-         )=*=(    =\T_= /    ~  ~  \//
-        /     \     `"`\   ~   / ~  /
-        |     |         |~   \ |  ~/
-       /| | | |\         \  ~/- \ ~\
-       \| | |_|/|        || |  // /`
-_/\_//_// __//\_/\_/\_((_|\((_//\_/\_/\_
-|  |  |  | \_) |  |  |  |  |  |  |  |  |  |
-|  |  |  |  |  |  |  |  |  |  |  |  |  |  |
-|  |  |  |  |  |  |  |  |  |  |  |  |  |  |
-|  |  |  |  |  |  |  |  |  |  |  |  |  |  |
-clang.engineer |  |  |  |  |  |  |  |  |  |]]
+local text = require("user.dashboard.art")("duo-cats")
 
 local common = require("user.dashboard.renderers.common")
 local hl = common.hl
