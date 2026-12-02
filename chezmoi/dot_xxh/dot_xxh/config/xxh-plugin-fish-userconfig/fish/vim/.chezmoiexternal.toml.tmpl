@@ -1,0 +1,13 @@
+{{- if ne .chezmoi.os "windows" -}}
+{{- $root := joinPath (.chezmoi.sourceDir | dir) "vim" -}}
+{{- $files := glob (joinPath $root "config/*.vim") -}}
+{{- if not $files }}{{ fail "xxh: no Vim configuration files found" }}{{ end -}}
+["vimrc"]
+    type = "file"
+    url = {{ urlJoin (dict "scheme" "file" "path" (joinPath $root "vimrc")) | quote }}
+{{ range $files }}
+[{{ printf "config/%s" (base .) | quote }}]
+    type = "file"
+    url = {{ urlJoin (dict "scheme" "file" "path" .) | quote }}
+{{ end -}}
+{{ end -}}

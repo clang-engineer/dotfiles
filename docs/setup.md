@@ -221,10 +221,11 @@ is downloaded into `~/.vim/autoload/plug.vim` using a native chezmoi external
 with a SHA256 checksum. Downloaded plugins, undo history, and Tinty output
 remain in the local directory, outside Git. To update the manager, change its
 external manifest rather than using `:PlugUpgrade`; `:PlugUpdate` remains
-available for plugins. Chezmoi copies the entry point and config files into
-staged xxh `fish/vim/` using the existing include templates; both environments
-use the same vim-plug manifest. New config files need only a source line and
-an xxh placement template. No rsync or custom install script is required. Local Vim
+available for plugins. Chezmoi copies the entry point and flat `config/*.vim` files into staged xxh
+`fish/vim/` using a single native local-file external manifest; both environments
+use the same vim-plug manifest. New config files need only a source line in
+`vimrc` (no additional placement template). No rsync or custom install script is
+required. Local Vim
 needs its own `fzf`, `rg`, `fd`, and `bat` binaries for the corresponding
 features.
 `$EDITOR` remains Neovim locally.
@@ -373,7 +374,25 @@ separately and checked against the bundled Fish version.
 
 The staged `fish/vim/vimrc` and `fish/vim/config/` files are copied from
 [`vim/vimrc`](../vim/vimrc) and [`vim/config/`](../vim/config/). Unlike the local
-configuration symlinks, xxh uses real copies. The entry point sources its sibling config files directly.
+configuration symlinks, xxh uses real copies. The entry point sources its
+sibling config files directly.
+
+The [Vim staging external manifest](../chezmoi/dot_xxh/dot_xxh/config/xxh-plugin-fish-userconfig/fish/vim/.chezmoiexternal.toml.tmpl)
+uses `glob` for the flat `config/*.vim` files, and `file://` URLs constructed
+with `urlJoin` to read the project files directly rather than using HTTP cache
+entries. Nested config directories are not included by this manifest. An empty
+glob aborts instead of silently removing the staged configuration.
+The `exact_config/` directory marks only the staged `fish/vim/config/` as
+strictly managed, so removed configuration files can be cleaned up without
+touching vim-plug or other directories. The local symlinks, pinned vim-plug
+manifest, and xxh build/upload procedure remain unchanged. The remote plugin
+copies files rather than mirroring deletions; this local cleanup does not
+guarantee removal of obsolete files on remote hosts.
+
+The manifest's rendering was checked in an isolated Go template harness
+(TOML keys, URL escaping, and changing file lists); actual chezmoi apply and
+xxh remote execution still need verification. Preview with the documented
+`chezmoi diff --recursive --exclude=scripts ~/.config/xxh ~/.xxh` before applying.
 Fish exports `EDITOR=vim`, `VISUAL=vim`, and `VIMINIT` so Vim launched
 inside xxh (including Git's editor) loads this profile without changing
 ordinary SSH.
