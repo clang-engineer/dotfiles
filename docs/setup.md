@@ -220,9 +220,10 @@ files in filename order after theme setup. New ordinary config files need no
 explicit source line. NERDTree-specific initialization is guarded inside
 `explorer.vim`. Vim's own `plugin/`, `ftplugin/`, `syntax/` and `after/` loading
 remains separate; do not source all plugin scripts manually. The project Vimrc
-contains no chezmoi template syntax. Local `~/.vim/` is a real directory: its `vimrc` and `config/`
-are symlinks to the repository's matching paths. The pinned vim-plug manager
-is downloaded into `~/.vim/autoload/plug.vim` using a native chezmoi external
+contains no chezmoi template syntax or xxh detection. Local `~/.vim/` is a real
+directory: `vimrc` and `config/` link to the repository's matching paths, while
+`dashboard/` links to `assets/dashboard/` to select the local artwork collection.
+The pinned vim-plug manager is downloaded into `~/.vim/autoload/plug.vim` using a native chezmoi external
 with a SHA256 checksum. Downloaded plugins, undo history, and Tinty output
 remain in the local directory, outside Git. The Vim entry point resolves its
 own symlink and adds the project runtime root and its `after/` directory to
@@ -230,14 +231,11 @@ own symlink and adds the project runtime root and its `after/` directory to
 symlinks. The actual profile remains first, and plugin installations keep their
 existing location. To update the manager, change its
 external manifest rather than using `:PlugUpgrade`; `:PlugUpdate` remains
-available for plugins. Chezmoi copies the entry point into staged xxh prerun `vim/` with `include`,
-and recursively copies configuration subdirectories using one native local-file
-external manifest. Both environments use the same pinned vim-plug manifest.
-New files need no additional staging template. The staged Vimrc embeds the
-current direct `config/*.vim` filename list before including the project Vimrc,
-so stale files left by xxh's remote copy cannot be auto-sourced from that list.
-Local Vim discovers its files directly. Native runtime directories still follow
-Vim's own loading rules. No rsync or custom install script is
+available for plugins. xxh's local build copies the original `vim/` tree and the
+same pinned vim-plug manager into its package, selecting its artwork during
+packaging rather than through Vim configuration. Both deployments use native
+`~/.vim/vimrc` discovery and the same runtime-based artwork loader. Native runtime
+directories follow Vim's own loading rules. No rsync or custom install script is
 required. Local Vim
 needs its own `fzf`, `rg`, `fd`, and `bat` binaries for the corresponding
 features.
@@ -296,7 +294,7 @@ and Lazygit** into the Prerun staging tree's `bin/`. Tool versions and SHA256
 checksums live in [the Prerun staging root's `.chezmoiexternal.toml`](../chezmoi/dot_xxh/dot_xxh/config/xxh-plugin-prerun-tools/.chezmoiexternal.toml).
 The vim-plug manager uses the pinned external manifest
 [`chezmoi/dot_vim/autoload/.chezmoiexternal.toml`](../chezmoi/dot_vim/autoload/.chezmoiexternal.toml),
-included by xxh's own autoload manifest. The old `~/.local/share/vim/autoload/plug.vim`
+included by the Prerun staging root's `autoload/` manifest. The old `~/.local/share/vim/autoload/plug.vim`
 from the temporary whole-directory layout is no longer used and can be
 removed manually if present.
 The Prerun plugin packages common tools and Vim; userconfig packages Fish settings only. xxh uses
@@ -363,12 +361,13 @@ may source existing remote startup files before xxh takes over.
 #### Common Prerun plugin
 
 The local source at `~/.xxh/.xxh/config/xxh-plugin-prerun-tools/` uses standard
-xxh `build.sh` and `prerun.sh` hooks. Chezmoi prepares the pinned files; build
-copies `bin/` and `vim/` into the package; the remote hook establishes common
-PATH and Vim settings. It does not download anything. The package is reusable
-with other shell entrypoints that support Prerun. Bash and Zsh userconfig
-plugins are not implemented yet. xxh's upstream local-path copy command is
-not quoted; a source path containing spaces is not supported by this setup.
+xxh `build.sh` and `prerun.sh` hooks. Chezmoi prepares the pinned binaries and
+vim-plug; the local build copies these and the repository's original Vim profile
+into the package. The remote hook establishes common PATH and Vim settings
+without downloading anything. The package is reusable with other shell
+entrypoints that support Prerun. Bash and Zsh userconfig plugins are not
+implemented yet. xxh's upstream local-path copy command is not quoted;
+a `+path+` staging path containing spaces is not supported by this setup.
 
 #### Fish configuration and updates
 
@@ -405,47 +404,45 @@ separately and checked against the bundled Fish version.
 
 #### Vim in xxh
 
-The staged Prerun `vim/vimrc` and `vim/config/` files are copied from
-[`vim/vimrc`](../vim/vimrc) and [`vim/config/`](../vim/config/). Unlike the local
-configuration symlinks, xxh uses real copies. The entry point sources its
-sibling config files directly.
+The local [build hook](../chezmoi/dot_xxh/dot_xxh/config/xxh-plugin-prerun-tools/executable_build.sh.tmpl)
+copies the repository's original [`vim/`](../vim/) tree directly into
+`build/vim/`, then adds the pinned vim-plug manager and
+[`assets/dashboard/remote/`](../assets/dashboard/remote/) artwork.
+Chezmoi templates only the repository path in `build.sh`; there is no intermediate
+Vim configuration staging tree, generated file manifest, or rewritten vimrc.
+The repository must remain available when xxh builds or rebuilds the plugin.
+Keep generated files out of the repository's `vim/` tree: the build copies it as-is.
 
-The [Vim staging external manifest](../chezmoi/dot_xxh/dot_xxh/config/xxh-plugin-prerun-tools/exact_vim/.chezmoiexternal.toml.tmpl)
-uses `glob` to discover the project's top-level Vim configuration directories
-and their nested regular files, preserving relative paths with local
-`file://` URLs. `vimrc.tmpl` includes the project Vimrc and prepends the current config filename list.
-Hidden paths, symlinks, swap/backup files, the generated runtime directories
-`plugged`, `undo`, `backup`, `swap`, `view`, `sessions` and `pack`, the separately
-managed `autoload/plug.vim`, and generated Tinty colorscheme are excluded.
-Only the project Vim tree is scanned, not the user's home or plugin data.
-Empty directories are not copied.
+On apply, `.chezmoiremove.tmpl` removes the former local Prerun `vim/` staging
+directory. It does not remove the repository's original files or remote data.
 
-The staging-only source directory `exact_vim/` marks Prerun `vim/` as exact.
-Its `exact_config/` subdirectory retains strict ownership of the immediate
-configuration entries. The regular `autoload/` directory contains the pinned
-vim-plug external manifest; its contents are not independently marked exact.
-Do not place manually managed files or installed plugins in this local staging tree. The manifest aborts if no `config/*.vim` files are found.
-Chezmoi exact directories remove undeclared direct children; this is not a
-recursive mirror of every dynamically discovered subdirectory. Stale files
-inside a still-managed non-exact nested directory may remain. The remote
-plugin copies files rather than mirroring deletions, so local cleanup does not
-guarantee removal of obsolete remote files. Neither the local `~/.vim/` data
-nor remote plugin and undo data are targeted by this exact policy.
+Prerun copies the packaged profile into `$HOME/.vim/` inside xxh's default
+isolated HOME (normally the account's `~/.xxh`). Vim discovers `~/.vim/vimrc`
+through its normal startup rules; no forced vimrc or custom initialization
+environment variable is needed. Prerun still sets PATH, `EDITOR` and `VISUAL`.
+Before changing files, Prerun requires `HOME` to equal the nonempty `XXH_HOME`
+and rejects a symlinked `~/.vim`. HOME overrides therefore cannot replace the
+account's Vim configuration, even through a profile link.
+It replaces the managed `config/`, `autoload/`, and `dashboard/` directories
+first, so deleted settings and artwork do not survive a deployment.
+Installed `plugged/` data, sessions, and `~/.vim/undo/` are preserved.
+On the first connection, `plugged/` and `sessions/` from the former
+`$XXH_HOME/.local/share/xxh-tools/vim/` profile move to the default profile only
+when the destination does not exist. Existing destinations, including symlinks,
+win; conflicting old data is left untouched.
 
-An isolated Vim 9.1 fixture with a stub plugin manager verified local symlink
-and staged-file startup, runtime and after plugins, filetype loading, plugin
-installation paths, and a source path containing spaces and a comma.
-A separate Vim 9.1 loader fixture with stub plugins verified initialization
-order, local discovery, a path with spaces and a comma, and ignoring stale
-remote config copies. Actual chezmoi apply and xxh remote execution still
-need verification.
-Preview with the documented
-`chezmoi diff --recursive --exclude=scripts ~/.config/xxh ~/.xxh` before applying.
-Prerun copies the managed Vim profile into `$XXH_HOME/.local/share/xxh-tools/vim/`
-and exports `EDITOR`, `VISUAL`, `XXH_VIMRC` and `VIMINIT` before the selected shell
-starts. The mutable Vim plugin data survives package replacement. Existing plugins
-in the old remote Fish profile are not migrated or deleted; run `:PlugInstall`
-once for the new profile. Ordinary SSH and local Vim are unchanged.
+An isolated package fixture verified native Vim startup, remote artwork,
+stale-setting cleanup, one-time plugin/session migration, repeated deployment,
+and preservation of existing data and symlinks. The prepared build and startup
+ran without chezmoi on PATH. The safety regression in
+[`tests/xxh-prerun.sh`](../tests/xxh-prerun.sh) verified that HOME overrides,
+missing or empty `XXH_HOME`, and profile symlinks leave account configuration
+untouched. The real vim-plug bootstrap and `:PlugInstall` scenario also passed.
+Live SSH upload was not exercised.
+Preview with `chezmoi diff --recursive --exclude=scripts ~/.config/xxh ~/.xxh`
+before applying. Existing plugins in the old remote Fish profile are not
+migrated or deleted; run `:PlugInstall` once for the new profile.
+Ordinary SSH and local Vim are unchanged.
 The profile uses vim-plug for a Startify welcome screen, file tree, fzf search,
 Git signs/commands, editing helpers, status line, and Vim LSP/completion.
 [lexima.vim](https://github.com/cohama/lexima.vim) closes brackets and quotes
@@ -519,15 +516,16 @@ configured language server supports semantic tokens. Without such a server,
 grammar-based highlighting remains available; this does not add Treesitter to Vim.
 
 Local Vim and Neovim share five plain-text artworks in
-[`assets/dashboard/`](../assets/dashboard/), linked by chezmoi at
-`~/.local/share/dotfiles/dashboard`. xxh stages only the two remote-themed
-artworks from `assets/dashboard/remote/` in Prerun `vim/dashboard/` via native
-local-file externals. The Vim loader recognizes xxh through `XXH_VIMRC`,
-chooses a fitting remote artwork based on the current time, and falls back to
-`Remote Vim` when neither fits or the assets are unavailable. Local Vim
-retains its original artwork selection and `Vim` fallback. Neovim's artwork
-and color renderers are unchanged. Each editor retains independent rendering
-and layout logic.
+[`assets/dashboard/`](../assets/dashboard/). Chezmoi links this collection at
+`~/.vim/dashboard/` for Vim and `~/.local/share/dotfiles/dashboard` for Neovim.
+xxh's build instead copies only the two remote-themed artworks from
+`assets/dashboard/remote/` into the package's `vim/dashboard/`; Prerun deploys
+them to `~/.vim/dashboard/` inside the isolated HOME. The shared Vim loader reads
+`dashboard/*.txt` from `runtimepath`, preserves internal blank rows, and chooses
+a fitting artwork based on the current time. It uses `Vim` when no artwork fits
+or is available, without inspecting deployment-specific environment variables.
+Neovim's artwork and color renderers are unchanged. Each editor retains
+independent rendering and layout logic.
 Neovim renderers depend on exact line/column positions, so preserve whitespace
 when editing the text. Original attributions are recorded alongside the assets.
 
@@ -550,7 +548,7 @@ VIM_PLUG="$HOME/.vim/autoload/plug.vim" vim -N -u NONE -i NONE -n -es -S tests/v
 ```
 
 This clones the plugins into the remote xxh HOME under
-`~/.xxh/.local/share/xxh-tools/vim/plugged`; it needs network access from the server to
+`~/.xxh/.vim/plugged`; it needs network access from the server to
 GitHub. Plugin updates are explicit (`:PlugUpdate`) and remain on that server;
 the xxh upload does not reinstall them. For LSP, use Vim 8+ with `+job` and
 `+channel`; install a language server separately with `:LspInstallServer` if
@@ -974,6 +972,7 @@ turns it into your home directory:
 | `.chezmoiexternal.toml` Bash Tab entry | `~/.config/bash/fzf-bash-completion.sh` | external file; pinned revision |
 | `private_dot_ssh/` | `~/.ssh/` (0700) | managed files; keys stay per-machine |
 | `dot_vim/symlink_vimrc.tmpl`, `dot_vim/symlink_config.tmpl` | `~/.vim/vimrc`, `~/.vim/config/` → `vim/` sources | **symlinks** |
+| `dot_vim/symlink_dashboard.tmpl` | `~/.vim/dashboard/` → `assets/dashboard/` | **symlink**; local Vim artwork |
 | `dot_config/symlink_nvim.tmpl` | `~/.config/nvim` → `nvim/lazy` | **symlink** |
 | `symlink_dot_hammerspoon.tmpl` | `~/.hammerspoon` → `hammerspoon/` | symlink |
 | `symlink_dot_sops.yaml.tmpl` | `~/.sops.yaml` → `sops/.sops.yaml` | symlink; public age recipient rules, private identity stays outside Git |

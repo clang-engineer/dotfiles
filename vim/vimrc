@@ -22,15 +22,10 @@ if !empty(globpath(&runtimepath, 'colors/tinted-theming.vim'))
   colorscheme tinted-theming
 endif
 
-" Load remaining config once, in filename order. xxh supplies the staged list
-" so files deleted from the project cannot be loaded from old remote copies.
-if exists('s:staged_config_files')
-  let s:files = copy(s:staged_config_files)
-else
-  let s:files = glob(escape(s:vim_root, '*?[]{}$`\') . '/config/*.vim', 1, 1)
-  call filter(s:files, 'getftype(v:val) ==# "file"')
-  call map(s:files, 'fnamemodify(v:val, ":t")')
-endif
+" Load remaining config once, in filename order.
+let s:files = glob(escape(s:vim_root, '*?[]{}$`\') . '/config/*.vim', 1, 1)
+call filter(s:files, 'getftype(v:val) ==# "file"')
+call map(s:files, 'fnamemodify(v:val, ":t")')
 for s:file in sort(s:files)
   if index(['options.vim', 'plugins.vim'], s:file) == -1
     execute 'source ' . fnameescape(s:vim_root . '/config/' . s:file)

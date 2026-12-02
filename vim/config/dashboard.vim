@@ -1,23 +1,14 @@
-" Plain-text artwork; xxh has its own remote-only collection.
-let s:is_xxh = exists('$XXH_VIMRC') && !empty($XXH_VIMRC)
-if s:is_xxh
-  let s:asset_root = fnamemodify($XXH_VIMRC, ':p:h') . '/dashboard'
-  let s:names = ['terminal-cat', 'space-cat']
-else
-  let s:asset_root = expand('~/.local/share/dotfiles/dashboard')
-  let s:names = ['duo-cats', 'magic-cat', 'oh-bugger', 'mozz', 'longcat']
-endif
+" Load plain-text artwork from the active Vim runtime.
 let s:landscape = []
 let s:portrait = []
-for s:name in s:names
-  let s:path = s:asset_root . '/' . s:name . '.txt'
+for s:path in globpath(&runtimepath, 'dashboard/*.txt', 0, 1)
   if filereadable(s:path)
     let s:art = readfile(s:path)
-    if !s:is_xxh
-      call filter(s:art, '!empty(v:val)')
-    endif
+    while !empty(s:art) && empty(s:art[-1])
+      call remove(s:art, -1)
+    endwhile
     if !empty(s:art)
-      if s:name ==# 'longcat'
+      if fnamemodify(s:path, ':t:r') ==# 'longcat'
         call add(s:portrait, s:art)
       else
         call add(s:landscape, s:art)
@@ -34,5 +25,5 @@ function! VimDashboardHeader() abort
       call add(l:fits, l:art)
     endif
   endfor
-  return empty(l:fits) ? [s:is_xxh ? 'Remote Vim' : 'Vim'] : l:fits[localtime() % len(l:fits)]
+  return empty(l:fits) ? ['Vim'] : l:fits[localtime() % len(l:fits)]
 endfunction
