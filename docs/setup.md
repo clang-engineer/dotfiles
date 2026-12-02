@@ -214,8 +214,13 @@ and pre-load settings, `appearance.vim` for the tabline and dashboard,
 `explorer.vim` for NERDTree navigation, `mappings.vim` for commands/pickers/keymaps,
 and `lsp.vim` for LSP buffer bindings. Keep plugin declarations inside the
 `plug#begin()`/`plug#end()` interval and mappings with their script-local
-helpers. The Vim entry point sources these files natively, without chezmoi
-template syntax. Local `~/.vim/` is a real directory: its `vimrc` and `config/`
+helpers. The Vim entry point sources `options.vim` first and `plugins.vim`
+inside `plug#begin()`/`plug#end()`, then loads the remaining direct `config/*.vim`
+files in filename order after theme setup. New ordinary config files need no
+explicit source line. NERDTree-specific initialization is guarded inside
+`explorer.vim`. Vim's own `plugin/`, `ftplugin/`, `syntax/` and `after/` loading
+remains separate; do not source all plugin scripts manually. The project Vimrc
+contains no chezmoi template syntax. Local `~/.vim/` is a real directory: its `vimrc` and `config/`
 are symlinks to the repository's matching paths. The pinned vim-plug manager
 is downloaded into `~/.vim/autoload/plug.vim` using a native chezmoi external
 with a SHA256 checksum. Downloaded plugins, undo history, and Tinty output
@@ -228,8 +233,11 @@ external manifest rather than using `:PlugUpgrade`; `:PlugUpdate` remains
 available for plugins. Chezmoi copies the entry point into staged xxh `fish/vim/` with `include`,
 and recursively copies configuration subdirectories using one native local-file
 external manifest. Both environments use the same pinned vim-plug manifest.
-New files need no additional staging template; Vim loads them according to its
-runtime rules or explicit source lines. No rsync or custom install script is
+New files need no additional staging template. The staged Vimrc embeds the
+current direct `config/*.vim` filename list before including the project Vimrc,
+so stale files left by xxh's remote copy cannot be auto-sourced from that list.
+Local Vim discovers its files directly. Native runtime directories still follow
+Vim's own loading rules. No rsync or custom install script is
 required. Local Vim
 needs its own `fzf`, `rg`, `fd`, and `bat` binaries for the corresponding
 features.
@@ -385,7 +393,7 @@ sibling config files directly.
 The [Vim staging external manifest](../chezmoi/dot_xxh/dot_xxh/config/xxh-plugin-fish-userconfig/fish/exact_vim/.chezmoiexternal.toml.tmpl)
 uses `glob` to discover the project's top-level Vim configuration directories
 and their nested regular files, preserving relative paths with local
-`file://` URLs. The single `vimrc` is copied by `vimrc.tmpl` using `include`.
+`file://` URLs. `vimrc.tmpl` includes the project Vimrc and prepends the current config filename list.
 Hidden paths, symlinks, swap/backup files, the generated runtime directories
 `plugged`, `undo`, `backup`, `swap`, `view`, `sessions` and `pack`, the separately
 managed `autoload/plug.vim`, and generated Tinty colorscheme are excluded.
@@ -407,7 +415,10 @@ nor remote plugin and undo data are targeted by this exact policy.
 An isolated Vim 9.1 fixture with a stub plugin manager verified local symlink
 and staged-file startup, runtime and after plugins, filetype loading, plugin
 installation paths, and a source path containing spaces and a comma.
-Actual chezmoi apply and xxh remote execution still need verification.
+A separate Vim 9.1 loader fixture with stub plugins verified initialization
+order, local discovery, a path with spaces and a comma, and ignoring stale
+remote config copies. Actual chezmoi apply and xxh remote execution still
+need verification.
 Preview with the documented
 `chezmoi diff --recursive --exclude=scripts ~/.config/xxh ~/.xxh` before applying.
 Fish exports `EDITOR=vim`, `VISUAL=vim`, and `VIMINIT` so Vim launched

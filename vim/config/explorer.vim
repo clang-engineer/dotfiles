@@ -1,5 +1,13 @@
 scriptencoding utf-8
 
+" NERDTree's mapping/filter APIs need its plugin script first.
+if !exists('*NERDTreeAddKeyMap')
+  runtime plugin/NERD_tree.vim
+endif
+if !exists('*NERDTreeAddKeyMap')
+  finish
+endif
+
 " Preserve Snacks Explorer's navigation and visibility keys in Vim's NERDTree.
 " Hide path decoration only; NERDTree still parses its original root line.
 if has('conceal')
