@@ -507,9 +507,20 @@ inside Git repositories; unchanged paths have no marker. Its status glyphs
 match Snacks Explorer (`○` modified, `●` staged, `?` untracked). Both the
 marker and filename use the corresponding theme highlight (warning for modified,
 hint for staged, muted for untracked); colors follow theme changes. NERDTree
-places the marker in a left-side flag column rather than Snacks' right-aligned
-column. It refreshes after writes and on idle. Install it with `:PlugInstall`
-locally and in xxh's Vim after applying the updated config.
+right-aligns the marker with a trailing space, like Snacks. Long labels are
+visually concealed at the edge without changing the full path used for opening,
+copying, or directory navigation. The position follows explorer resizing.
+On older Vim themes, native warning/directory colors replace missing Neovim
+diagnostic groups. Git status classification and write/idle refreshes remain
+owned by the NERDTree Git plugin. Install it with `:PlugInstall` locally and in
+xxh's Vim; rebuild/upload the Prerun package and reconnect for remote changes.
+
+The terminal regression covers right alignment, long ASCII/Hangul names, theme
+reloads, resize handling, and opening the original file:
+
+```sh
+vim -N -u ~/.vim/vimrc -i NONE -n -S tests/vim-explorer-git.vim
+```
 
 Buffer selection continues to use fzf.vim. Small adapters select cleanup targets
 and protect splits in other tabs rather than reimplementing buffer deletion.
@@ -564,6 +575,8 @@ Restart Vim after installation to load the newly installed plugins and their set
 The profile's Airline `base16` palette comes from `vim-airline-themes` and
 derives its colors from the active Vim colorscheme. Existing profiles need
 `:PlugInstall vim-airline-themes` and a restart when adding that dependency.
+In xxh, source changes also require rebuilding and uploading the Prerun package;
+reconnect afterward so the shell and Vim use the new deployment.
 
 The installed-plugin appearance regression checks rendered buffer tabs,
 active-tab colors, colorscheme reloads, and Airline toggles in a terminal:

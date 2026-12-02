@@ -19,7 +19,7 @@ if has('patch-8.2.1978') && has('timers') && has('float')
 endif
 Plug 'preservim/nerdtree'
 Plug 'Xuyuanp/nerdtree-git-plugin'
-" Use Snacks Explorer's Git glyphs; NERDTree keeps its own left-side flag column.
+" Match Snacks' glyphs; explorer.vim moves Git flags to the right edge.
 let g:NERDTreeGitStatusIndicatorMapCustom = {
       \ 'Modified': '○',
       \ 'Staged': '●',
@@ -30,6 +30,8 @@ let g:NERDTreeGitStatusIndicatorMapCustom = {
       \ 'Dirty': '○',
       \ 'Ignored': '',
       \ }
+let g:NERDTreeGitStatusConcealBrackets = 1
+let g:NERDTreeGitStatusAlignIfConceal = 0
 let g:NERDTreeWinPos = 'left'
 let g:NERDTreeWinSize = 30
 let g:NERDTreeMinimalUI = 1
@@ -80,6 +82,8 @@ let g:airline#extensions#tabline#left_alt_sep = ' '
 let g:webdevicons_enable_startify = 0
 let g:WebDevIconsUnicodeDecorateFolderNodes = 1
 let g:DevIconsEnableFoldersOpenClose = 1
+let g:WebDevIconsNerdTreeBeforeGlyphPadding = ''
+let g:WebDevIconsNerdTreeGitPluginForceVAlign = 0
 if has('terminal') && exists('*popup_create')
   Plug 'voldikss/vim-floaterm'
   nnoremap <silent> <C-_> :FloatermToggle shell<CR>

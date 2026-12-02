@@ -5,7 +5,7 @@ let s:startup_error = v:errmsg
 
 function! s:assert_tabs() abort
   redraw!
-  let rendered = join(map(range(1, &columns), 'screenstring(1, v:val)'), '')
+  let rendered = join(map(range(1, &columns), 'nr2char(screenchar(1, v:val))'), '')
   call assert_match('airline-first\.txt', rendered, 'The current buffer appears in the tabline')
   call assert_match('airline-second\.txt', rendered, 'The other buffer appears in the tabline')
   let selected = hlID('airline_tabsel')
@@ -16,6 +16,9 @@ endfunction
 
 try
   call assert_equal('', s:startup_error, 'Installed plugins must initialize without startup errors')
+  " Use explicit editor colors even when the profile has no copied theme yet.
+  highlight Normal guifg=#cdd6f4 guibg=#1e1e2e
+  doautocmd ColorScheme
   enew
   setlocal noswapfile
   file airline-first.txt
