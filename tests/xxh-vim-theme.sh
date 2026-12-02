@@ -4,7 +4,7 @@ set -eu
 repo="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")/.." && pwd)"
 source="$repo/chezmoi/dot_xxh/dot_xxh/config/xxh-plugin-prerun-tools"
 manager="${VIM_PLUG:-$HOME/.vim/autoload/plug.vim}"
-vim="$(command -v vim)"
+fish="$(command -v fish)"
 fixture="$(mktemp -d "${TMPDIR:-/tmp}/xxh-vim-theme.XXXXXX")"
 trap 'rm -rf -- "$fixture"' EXIT
 client="$fixture/client"
@@ -14,8 +14,12 @@ mkdir -p -- "$client/.vim/colors" "$remote" "$stage/bin" "$stage/autoload"
 cp -- "$manager" "$stage/autoload/plug.vim"
 cp -- "$source/prerun.sh" "$stage/prerun.sh"
 chezmoi --source "$repo/chezmoi" execute-template < "$source/executable_build.sh.tmpl" > "$stage/build.sh"
+chezmoi --source "$repo/chezmoi" execute-template \
+  < "$repo/chezmoi/dot_xxh/dot_xxh/config/xxh-plugin-fish-userconfig/fish/config.fish.tmpl" \
+  > "$fixture/config.fish"
 
 cat > "$fixture/assert-theme.vim" <<'VIM'
+call assert_equal('vim', v:progname, 'Both entrypoints run Vim rather than the server vi')
 call assert_equal('tinted-theming', get(g:, 'colors_name', ''), 'The packaged profile loads its scheme')
 call assert_true(&termguicolors, 'Use RGB highlights in the remote terminal')
 call assert_equal($EXPECTED_COMMENT, synIDattr(hlID('Comment'), 'fg#', 'gui'), 'Use the client theme colors')
@@ -36,9 +40,14 @@ highlight Normal guifg=#cdd6f4 guibg=#1e1e2e
 highlight Comment guifg=$color
 VIM
   HOME="$client" "$BASH" "$stage/build.sh"
-  env -u VIMINIT -u EXINIT HOME="$remote" XXH_HOME="$remote" EXPECTED_COMMENT="$color" \
-    "$BASH" -eu -c 'source "$1"; "$2" -N -u "$HOME/.vim/vimrc" -i NONE -n -es -S "$3"' \
-    prerun "$stage/build/prerun.sh" "$vim" "$fixture/assert-theme.vim"
+  for editor in vim vi; do
+    env -u VIMINIT -u EXINIT HOME="$remote" XXH_HOME="$remote" \
+      XDG_CONFIG_HOME="$remote/.config" TERM=xterm-256color EXPECTED_COMMENT="$color" \
+      "$BASH" -eu -c 'source "$1"; exec "$2" --no-config --interactive --command "$3" "$4" "$5" "$6"' \
+      prerun "$stage/build/prerun.sh" "$fish" \
+      'source "$argv[1]"; or exit $status; "$argv[2]" -N -u "$HOME/.vim/vimrc" -i NONE -n -es -S "$argv[3]"' \
+      "$fixture/config.fish" "$editor" "$fixture/assert-theme.vim"
+  done
 done
 
 # A client without Tinty can still build; no previous build's theme may leak in.
@@ -49,4 +58,4 @@ if [ -e "$stage/build/vim/colors/tinted-theming.vim" ]; then
   exit 1
 fi
 
-printf '%s\n' 'xxh Vim loads client colors, updates them on redeploy, and builds without Tinty output'
+printf '%s\n' 'xxh vi and vim load client colors, update them on redeploy, and build without Tinty output'

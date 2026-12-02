@@ -429,8 +429,9 @@ xxh my-server +if
 
 `+if` replaces the remote xxh package while retaining its isolated HOME;
 do not use `+iff`, which deletes that HOME and its persistent data.
-The isolated regression `bash tests/xxh-vim-theme.sh` checks theme loading,
-updated colors after redeployment, and builds without local Tinty output.
+The isolated regression `bash tests/xxh-vim-theme.sh` checks that `vi` and `vim`
+both run Vim in interactive Fish with the client theme, including updated colors
+after redeployment and builds without local Tinty output.
 
 On apply, `.chezmoiremove.tmpl` removes the former local Prerun `vim/` staging
 directory. It does not remove the repository's original files or remote data.
@@ -439,6 +440,9 @@ Prerun copies the packaged profile into `$HOME/.vim/` inside xxh's default
 isolated HOME (normally the account's `~/.xxh`). Vim discovers `~/.vim/vimrc`
 through its normal startup rules; no forced vimrc or custom initialization
 environment variable is needed. Prerun still sets PATH, `EDITOR` and `VISUAL`.
+The interactive Fish config defines `alias vi vim`, so both commands use the
+server's Vim and the same profile. Other shells, scripts, ordinary SSH, and
+local editor configuration are unchanged.
 Before changing files, Prerun requires `HOME` to equal the nonempty `XXH_HOME`
 and rejects a symlinked `~/.vim`. HOME overrides therefore cannot replace the
 account's Vim configuration, even through a profile link.

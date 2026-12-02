@@ -17,6 +17,8 @@ if not status is-interactive
     return
 end
 
+alias vi vim
+
 set --global fish_key_bindings fish_default_key_bindings
 {{ template "fish-fzf" (dict "fzf" .fzf "os" "linux") }}
 if command --query atuin
