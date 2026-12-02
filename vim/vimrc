@@ -15,7 +15,7 @@ if !empty(globpath(&runtimepath, 'colors/tinted-theming.vim'))
   colorscheme tinted-theming
 endif
 
-{{ includeTemplate ".chezmoitemplates/vim-startify-header" . }}
+{{ include "../vim/config/dashboard.vim" }}
 {{ include "../vim/config/appearance.vim" }}
 " NERDTree's mapping/filter APIs exist only after its plugin script is loaded.
 runtime plugin/NERD_tree.vim

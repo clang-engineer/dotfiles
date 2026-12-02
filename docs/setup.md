@@ -199,6 +199,7 @@ review it before opting into this profile. The mappings are listed in
 assembly and its [`vim/config/`](../vim/config/) fragments by responsibility:
 `options.vim` for editor defaults, `plugins.vim` for vim-plug declarations
 and pre-load settings, `appearance.vim` for the tabline and dashboard,
+`dashboard.vim` for independent dashboard artwork,
 `explorer.vim` for NERDTree navigation, `mappings.vim` for commands/pickers/keymaps,
 and `lsp.vim` for LSP buffer bindings. Keep plugin declarations inside the
 `plug#begin()`/`plug#end()` interval and mappings with their script-local
@@ -409,7 +410,7 @@ Cross-tab buffer operations require Vim's `win_execute()`.
 letter marks (`ma` / `mA`) beside line numbers.
 The sign column stays reserved for marks, Git, and diagnostics without a separate
 background; this override is reapplied after colorscheme changes.
-Launching Vim without a file shows the shared Neovim dashboard ASCII artwork,
+Launching Vim without a file shows its own dashboard ASCII artwork,
 actions for file/text search, the explorer, a new file, and quit, plus recent
 files. Opening a file skips the welcome screen. The Vim artwork is uncolored
 and centered when it fits; narrow windows show `Vim` instead of wrapping art.
@@ -426,9 +427,10 @@ On Vim builds with `+textprop`, vim-lsp also enables semantic highlighting when 
 configured language server supports semantic tokens. Without such a server,
 grammar-based highlighting remains available; this does not add Treesitter to Vim.
 
-Both local and xxh Vimrc files inline the dashboard artwork generated from
-[`chezmoi/.chezmoitemplates/vim-startify-header`](../chezmoi/.chezmoitemplates/vim-startify-header);
-there is no separate deployed header file.
+Both local and xxh Vimrc files inline the standalone Vimscript artwork in
+[`vim/config/dashboard.vim`](../vim/config/dashboard.vim). Vim no longer
+parses Neovim Lua files; each editor owns its dashboard independently.
+There is no separate deployed header file.
 
 The server must already have Vim 8.1+ and Git. After the first upload, exit and
 reconnect so Fish loads the copied config, then in the xxh session run:
