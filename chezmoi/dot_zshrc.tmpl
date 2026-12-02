@@ -134,5 +134,12 @@ if [[ -n "$BREW_PREFIX" ]]; then
     && source "$BREW_PREFIX/share/zsh-syntax-highlighting/zsh-syntax-highlighting.zsh"
 fi
 
-print -r -- 'Welcome to zsh, the friendly interactive shell'
-print -r -- 'Type man zsh for instructions on how to use zsh'
+if [[ -o interactive ]]; then
+  # Interactive shell greeting; ASCII artwork is shared across shells.
+  if [ -r "$HOME/.local/share/dotfiles/greeting/local.txt" ]; then
+    command cat "$HOME/.local/share/dotfiles/greeting/local.txt"
+  else
+    printf '%s\n' 'Personal Development Shell'
+  fi
+  printf '\n Host  : %s\n Shell : zsh\n\n' "$(command hostname 2>/dev/null || command uname -n)"
+fi

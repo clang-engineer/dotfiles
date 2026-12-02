@@ -176,3 +176,11 @@ fi
 if command -v starship >/dev/null 2>&1; then
   eval "$(starship init bash)"
 fi
+
+# Interactive shell greeting; ASCII artwork is shared across shells.
+if [ -r "$HOME/.local/share/dotfiles/greeting/local.txt" ]; then
+  command cat "$HOME/.local/share/dotfiles/greeting/local.txt"
+else
+  printf '%s\n' 'Personal Development Shell'
+fi
+printf '\n Host  : %s\n Shell : bash\n\n' "$(command hostname 2>/dev/null || command uname -n)"
