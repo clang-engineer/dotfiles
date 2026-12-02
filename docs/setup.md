@@ -267,6 +267,23 @@ including relative target paths, `type`, and checksums.
 The userconfig plugin packages the tools, Neovim distribution, LazyVim starter,
 and Fish/Vim settings.
 
+The staging tree's `exact_bin/` directory declares strict ownership of the
+local `fish/bin/` directory. Its `.keep` file retains the directory in Git;
+the external manifest still uses `bin/...` target paths. On apply, chezmoi
+can remove undeclared files from this directory, including binaries removed
+from the manifest. Do not put manually managed tools there; use a separate
+location instead. Preview changes with:
+
+```sh
+chezmoi diff --recursive --exclude=scripts ~/.config/xxh ~/.xxh
+```
+
+This policy only covers the local staging directory. It does not invalidate
+xxh's built packages or remove stale files from remote hosts. Those are separate
+xxh lifecycle concerns. The cleanup behavior has not yet been verified in a
+live local apply.
+
+
 `sshpass` is declared in the Brewfile for xxh password authentication. SSH keys
 are preferred and do not require it. Never put a password in the xxh config.
 
