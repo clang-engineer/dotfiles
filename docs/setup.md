@@ -540,6 +540,17 @@ Fresh profiles defer which-key registration until its autoload file is installed
 so an empty plugin directory does not interrupt Vim startup before `:PlugInstall`.
 Restart Vim after installation to load the newly installed plugins and their setup.
 
+The profile's Airline `base16` palette comes from `vim-airline-themes` and
+derives its colors from the active Vim colorscheme. Existing profiles need
+`:PlugInstall vim-airline-themes` and a restart when adding that dependency.
+
+The installed-plugin appearance regression checks rendered buffer tabs,
+active-tab colors, colorscheme reloads, and Airline toggles in a terminal:
+
+```sh
+vim -N -u ~/.vim/vimrc -i NONE -n -S tests/vim-appearance.vim
+```
+
 The isolated bootstrap regression uses the real vim-plug and a local Git fixture
 to verify startup and `:PlugInstall` without network access:
 
