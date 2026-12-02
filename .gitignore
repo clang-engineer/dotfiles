@@ -43,6 +43,5 @@ claude/*
 # Generated Vim data (local ~/.vim is a symlink to vim/).
 /vim/plugged/
 /vim/undo/
-/vim/autoload/plug.vim
 /vim/colors/tinted-theming.vim
 /vim/colors/.tinted-theming.*

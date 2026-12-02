@@ -192,8 +192,8 @@ Do not move an existing symlink. Keep the backup until verified.
 Preview and apply only the managed Vim targets:
 
 ```sh
-chezmoi diff ~/.vim ~/.local/share/vim
-chezmoi apply ~/.vim ~/.local/share/vim
+chezmoi diff ~/.vim
+chezmoi apply ~/.vim
 ```
 
 After applying, restore only the desired runtime directories such as `undo/`
@@ -217,9 +217,13 @@ template syntax. Local `~/.vim` is a symlink to the repository's `vim/` director
 Chezmoi copies the entry point and `config/*.vim` files to staged xxh `fish/vim/`
 using plain `include` templates. New config files need a source line and an xxh
 placement template only. Generated plugin files, undo history and Tinty output
-are ignored by Git. The pinned local vim-plug manager is installed under
-`~/.local/share/vim/autoload/` rather than under the symlink; xxh keeps its own
-bundled manager. No rsync is required. Local Vim
+are ignored by Git. The vim-plug manager itself is vendored unmodified at
+[`vim/autoload/plug.vim`](../vim/autoload/plug.vim), with its upstream MIT
+license notice intact. Local Vim and xxh use the same source. To update the
+manager, replace that file with a reviewed upstream revision and update the
+provenance below; do not use `:PlugUpgrade` on the linked profile, because it
+would modify the tracked file. `:PlugUpdate` remains available for plugins.
+No rsync is required. Local Vim
 needs its own `fzf`, `rg`, `fd`, and `bat` binaries for the corresponding
 features.
 `$EDITOR` remains Neovim locally.
@@ -273,13 +277,16 @@ userconfig package carries the staged `fish/` tree, including Vim settings
 under `fish/vim/`; Vim therefore has no separate `+I` entry or bundled binary.
 
 chezmoi's native externals download **fzf, rg, fd, bat, jq, zoxide, Starship,
-and Lazygit** into the Fish staging tree's `fish/bin`, plus a pinned vim-plug
-manager under `fish/vim/autoload`. Tool versions and SHA256 checksums live in
-[the Fish staging root's `.chezmoiexternal.toml`](../chezmoi/dot_xxh/dot_xxh/config/xxh-plugin-fish-userconfig/fish/.chezmoiexternal.toml);
-the vim-plug version and checksum live in
-[`chezmoi/dot_local/share/vim/autoload/.chezmoiexternal.toml`](../chezmoi/dot_local/share/vim/autoload/.chezmoiexternal.toml),
-included by xxh's manifest. These manifests use native chezmoi external fields,
-including relative target paths, `type`, and checksums.
+and Lazygit** into the Fish staging tree's `fish/bin`. Tool versions and SHA256
+checksums live in [the Fish staging root's `.chezmoiexternal.toml`](../chezmoi/dot_xxh/dot_xxh/config/xxh-plugin-fish-userconfig/fish/.chezmoiexternal.toml).
+The vim-plug manager is copied from the same vendored source as local Vim to
+`fish/vim/autoload/plug.vim` using a plain chezmoi include, not an external download.
+
+Vendored vim-plug provenance: [junegunn/vim-plug at `d80f495`](https://github.com/junegunn/vim-plug/blob/d80f495fabff8446972b8695ba251ca636a047b0/plug.vim)
+(MIT; the upstream license is embedded in `plug.vim`). The original external
+manifest recorded SHA256 `20b4c895f98d13848204698068c4dd031730d4e7c9c4b630d6273b9b9afcdcdb`.
+The previous local `~/.local/share/vim/autoload/plug.vim` is no longer used;
+it can be removed manually if present.
 The userconfig plugin packages the tools, Neovim distribution, LazyVim starter,
 and Fish/Vim settings.
 
