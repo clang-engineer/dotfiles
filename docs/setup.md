@@ -438,34 +438,39 @@ after redeployment and builds without local Tinty output.
 On apply, `.chezmoiremove.tmpl` removes the former local Prerun `vim/` staging
 directory. It does not remove the repository's original files or remote data.
 
-Prerun copies the packaged profile into `$HOME/.vim/` inside xxh's default
-isolated HOME (normally the account's `~/.xxh`). Vim discovers `~/.vim/vimrc`
-through its normal startup rules; no forced vimrc or custom initialization
-environment variable is needed. Prerun still sets PATH, `EDITOR` and `VISUAL`.
-The interactive Fish config defines `alias vi vim`, so both commands use the
-server's Vim and the same profile. Other shells, scripts, ordinary SSH, and
-local editor configuration are unchanged.
-Before changing files, Prerun requires `HOME` to equal the nonempty `XXH_HOME`
-and rejects a symlinked `~/.vim`. HOME overrides therefore cannot replace the
-account's Vim configuration, even through a profile link.
-It replaces the managed `config/`, `autoload/`, and `dashboard/` directories
-first, so deleted settings and artwork do not survive a deployment.
-Installed `plugged/` data, sessions, and `~/.vim/undo/` are preserved.
-Data in the former `$XXH_HOME/.local/share/xxh-tools/vim/` profile is left
-untouched; Prerun no longer migrates it automatically.
+Prerun sets PATH, EDITOR and VISUAL, and uses VIMINIT to read the packaged
+`build/vim/vimrc` directly in an isolated xxh HOME. It does not delete, create,
+or copy profile files on connection. HOME overrides and symlinked `~/.vim`
+profiles still receive common tools but do not get a forced Vim profile.
+Vim's installed plugins and undo data remain under `~/.vim/plugged` and
+`~/.vim/undo`, outside the replaceable package. The runtime path excludes
+the old copied `~/.vim` configuration and artwork when loading the packaged
+profile, so stale settings are not used or deleted. The remote Fish alias
+`vi` still invokes Vim. Local Vim and ordinary SSH are unchanged.
 
-An isolated package fixture verified native Vim startup, remote artwork,
-stale-setting cleanup, repeated deployment, preservation of current data, and
-leaving legacy profiles untouched without migration. The prepared build and startup
-ran without chezmoi on PATH. The safety regression in
-[`tests/xxh-prerun.sh`](../tests/xxh-prerun.sh) verified that HOME overrides,
-missing or empty `XXH_HOME`, and profile symlinks leave account configuration
-untouched. The real vim-plug bootstrap and `:PlugInstall` scenario also passed.
-Live SSH upload was not exercised.
-Preview with `chezmoi diff --recursive --exclude=scripts ~/.config/xxh ~/.xxh`
-before applying. Existing plugins in the old remote Fish profile are not
-migrated or deleted; run `:PlugInstall` once for the new profile.
-Ordinary SSH and local Vim are unchanged.
+The regressions [`tests/xxh-prerun.sh`](../tests/xxh-prerun.sh) and
+`tests/xxh-vim-theme.sh` cover the environment-only hook and direct startup.
+Live SSH upload and full real-plugin validation are separate checks.
+
+If migrating from the original Fish-only bin path, remove the obsolete
+`$XDG_CONFIG_HOME/fish/bin` entry from Fish's universal `fish_user_paths`
+once on affected hosts; startup no longer contains a migration loop.
+In an isolated xxh Fish session only:
+
+```fish
+set -l old_bin "$XDG_CONFIG_HOME/fish/bin"
+while contains -- "$old_bin" $fish_user_paths
+    set -l index (contains -i -- "$old_bin" $fish_user_paths)
+    set -e fish_user_paths[$index]
+end
+```
+
+Preview local changes with
+`chezmoi diff --recursive --exclude=scripts ~/.config/xxh ~/.xxh`
+before applying. Existing plugins in older nonstandard profiles are not
+migrated or deleted; run `:PlugInstall` if the current persistent plugin
+directory is not populated.
+
 The profile uses vim-plug for a Startify welcome screen, file tree, fzf search,
 Git signs/commands, editing helpers, status line, and Vim LSP/completion.
 [lexima.vim](https://github.com/cohama/lexima.vim) closes brackets and quotes

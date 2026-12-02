@@ -22,6 +22,8 @@ cat > "$fixture/assert-theme.vim" <<'VIM'
 call assert_equal('vim', v:progname, 'Both entrypoints run Vim rather than the server vi')
 call assert_equal('tinted-theming', get(g:, 'colors_name', ''), 'The packaged profile loads its scheme')
 call assert_true(&termguicolors, 'Use RGB highlights in the remote terminal')
+call assert_equal(expand('~/.vim/plugged'), g:plug_home, 'Keep plugins outside the package')
+call assert_equal([], globpath(&runtimepath, 'dashboard/legacy.txt', 0, 1), 'Ignore stale copied dashboard assets')
 call assert_equal($EXPECTED_COMMENT, synIDattr(hlID('Comment'), 'fg#', 'gui'), 'Use the client theme colors')
 if !empty(v:errors)
   call writefile(v:errors, '/dev/stderr')
@@ -30,6 +32,9 @@ endif
 qa!
 VIM
 
+mkdir -p -- "$remote/.vim/dashboard" "$remote/.vim/plugged"
+printf '%s\n' 'legacy' > "$remote/.vim/dashboard/legacy.txt"
+printf '%s\n' 'persistent' > "$remote/.vim/plugged/keep"
 # Build and deploy twice: a theme change must reach an existing remote profile.
 for color in '#a6e3a1' '#89b4fa'; do
   cat > "$client/.vim/colors/tinted-theming.vim" <<VIM
@@ -45,11 +50,13 @@ VIM
       XDG_CONFIG_HOME="$remote/.config" TERM=xterm-256color EXPECTED_COMMENT="$color" \
       "$BASH" -eu -c 'source "$1"; exec "$2" --no-config --interactive --command "$3" "$4" "$5" "$6"' \
       prerun "$stage/build/prerun.sh" "$fish" \
-      'source "$argv[1]"; or exit $status; "$argv[2]" -N -u "$HOME/.vim/vimrc" -i NONE -n -es -S "$argv[3]"' \
+      'source "$argv[1]"; or exit $status; "$argv[2]" -N -i NONE -n -X -S "$argv[3]" </dev/null >/dev/null' \
       "$fixture/config.fish" "$editor" "$fixture/assert-theme.vim"
   done
 done
 
+test "$(cat "$remote/.vim/plugged/keep")" = persistent
+test "$(cat "$remote/.vim/dashboard/legacy.txt")" = legacy
 # A client without Tinty can still build; no previous build's theme may leak in.
 rm -- "$client/.vim/colors/tinted-theming.vim"
 HOME="$client" "$BASH" "$stage/build.sh"

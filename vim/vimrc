@@ -2,7 +2,7 @@
 scriptencoding utf-8
 set nocompatible
 
-" Keep installed plugins in the actual profile; discover config in its source.
+" Discover runtime configuration independently of persistent plugin data.
 let s:vim_root = expand('<sfile>:p:h')
 let s:source_root = fnamemodify(resolve(expand('<sfile>:p')), ':h')
 let s:runtime = escape(s:vim_root, ',\')
@@ -10,10 +10,15 @@ let s:source = escape(s:source_root, ',\')
 let s:after = escape(s:source_root . '/after', ',\')
 let s:paths = split(&runtimepath, '\\\@<!,')
 call filter(s:paths, 'v:val !=# s:runtime && v:val !=# s:source && v:val !=# s:after')
+" Ignore settings copied by earlier xxh deployments, without deleting them.
+if !empty($XXH_VIMRC) && s:vim_root !=# expand('~/.vim')
+  let s:old_runtime = escape(expand('~/.vim'), ',\')
+  call filter(s:paths, 'v:val !=# s:old_runtime && v:val !=# s:old_runtime . "/after"')
+endif
 let &runtimepath = join([s:runtime] + (s:runtime ==# s:source ? [] : [s:source]) + s:paths + [s:after], ',')
 execute 'source ' . fnameescape(s:vim_root . '/config/options.vim')
 
-call plug#begin(s:vim_root . '/plugged')
+call plug#begin(expand('~/.vim/plugged'))
 execute 'source ' . fnameescape(s:vim_root . '/config/plugins.vim')
 call plug#end()
 
