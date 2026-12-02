@@ -426,14 +426,12 @@ account's Vim configuration, even through a profile link.
 It replaces the managed `config/`, `autoload/`, and `dashboard/` directories
 first, so deleted settings and artwork do not survive a deployment.
 Installed `plugged/` data, sessions, and `~/.vim/undo/` are preserved.
-On the first connection, `plugged/` and `sessions/` from the former
-`$XXH_HOME/.local/share/xxh-tools/vim/` profile move to the default profile only
-when the destination does not exist. Existing destinations, including symlinks,
-win; conflicting old data is left untouched.
+Data in the former `$XXH_HOME/.local/share/xxh-tools/vim/` profile is left
+untouched; Prerun no longer migrates it automatically.
 
 An isolated package fixture verified native Vim startup, remote artwork,
-stale-setting cleanup, one-time plugin/session migration, repeated deployment,
-and preservation of existing data and symlinks. The prepared build and startup
+stale-setting cleanup, repeated deployment, preservation of current data, and
+leaving legacy profiles untouched without migration. The prepared build and startup
 ran without chezmoi on PATH. The safety regression in
 [`tests/xxh-prerun.sh`](../tests/xxh-prerun.sh) verified that HOME overrides,
 missing or empty `XXH_HOME`, and profile symlinks leave account configuration
