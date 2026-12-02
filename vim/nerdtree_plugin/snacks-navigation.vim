@@ -9,6 +9,37 @@ if has('conceal')
           \ #.\zs/$# contained conceal containedin=NERDTreeCWD
   augroup END
 endif
+" Color the filename as Snacks does, not just NERDTree's Git flag.
+" Git flags precede the (concealed) node delimiter and filename in tree lines.
+let s:git_colors = [
+      \ ['Modified', '○', 'DiagnosticWarn'],
+      \ ['Staged', '●', 'DiagnosticHint'],
+      \ ['Untracked', '?', 'NonText'],
+      \ ['Deleted', '', 'Removed'],
+      \ ['Renamed', '', 'Special'],
+      \ ['Unmerged', '', 'DiagnosticError'],
+      \ ['Ignored', '', 'NonText'],
+      \ ]
+function! s:GitColorLinks() abort
+  for [l:status, l:glyph, l:color] in s:git_colors
+    let l:group = 'NERDTreeSnacksGit' . l:status
+    execute 'highlight! link ' . l:group . ' ' . l:color
+    execute 'highlight! link NERDTreeGitStatus' . l:status . ' ' . l:color
+  endfor
+  highlight! link NERDTreeGitStatusDirty DiagnosticWarn
+endfunction
+function! NERDTreeSnacksGitColors() abort
+  for [l:status, l:glyph, l:color] in s:git_colors
+    execute 'syntax match NERDTreeSnacksGit' . l:status
+          \ . ' #\%(^\s*\[' . l:glyph . '[^]]*\].\)\@<=.*$#'
+  endfor
+  call s:GitColorLinks()
+endfunction
+augroup portable_vim_explorer_git_colors
+  autocmd!
+  autocmd Syntax nerdtree call NERDTreeSnacksGitColors()
+  autocmd ColorScheme * call s:GitColorLinks()
+augroup END
 
 call NERDTreeAddKeyMap({ 'key': 'l', 'scope': 'all', 'callback': 'NERDTreeSnacksOpen', 'quickhelpText': 'open file / toggle directory' })
 call NERDTreeAddKeyMap({ 'key': 'h', 'scope': 'Node', 'callback': 'NERDTreeSnacksClose', 'quickhelpText': 'close directory' })
@@ -16,6 +47,9 @@ call NERDTreeAddKeyMap({ 'key': '<BS>', 'scope': 'all', 'callback': 'NERDTreeSna
 call NERDTreeAddKeyMap({ 'key': '.', 'scope': 'Node', 'callback': 'NERDTreeSnacksFocus', 'quickhelpText': 'focus selected directory' })
 call NERDTreeAddKeyMap({ 'key': 'I', 'scope': 'all', 'callback': 'NERDTreeSnacksToggleIgnored', 'quickhelpText': 'toggle Git-ignored files', 'override': 1 })
 call NERDTreeAddKeyMap({ 'key': '/', 'scope': 'all', 'callback': 'NERDTreeSnacksSearch', 'quickhelpText': 'filter files by name' })
+call NERDTreeAddKeyMap({ 'key': 'y', 'scope': 'Node', 'callback': 'NERDTreeSnacksYankAbsolute', 'quickhelpText': 'copy absolute path' })
+call NERDTreeAddKeyMap({ 'key': 'Y', 'scope': 'Node', 'callback': 'NERDTreeSnacksYankRelative', 'quickhelpText': 'copy path relative to tree root' })
+call NERDTreeAddKeyMap({ 'key': 'gy', 'scope': 'Node', 'callback': 'NERDTreeSnacksYankName', 'quickhelpText': 'copy filename' })
 call NERDTreeAddPathFilter('NERDTreeSnacksSearchFilter')
 call NERDTreeAddPathFilter('NERDTreeSnacksGitIgnored')
 for s:key in [g:NERDTreeMapActivateNode, g:NERDTreeMapCustomOpen, '<2-LeftMouse>']
@@ -35,6 +69,26 @@ augroup portable_vim_explorer_colors
   autocmd!
   autocmd ColorScheme * highlight default link NERDTreeSnacksMatch Special
 augroup END
+
+function! s:YankPath(path, description) abort
+  call setreg(v:register, a:path, 'V')
+  call nerdtree#echo('Copied ' . a:description . ' to register ' . v:register)
+endfunction
+
+function! NERDTreeSnacksYankAbsolute(node) abort
+  call s:YankPath(a:node.path.str(), 'absolute path')
+endfunction
+
+function! NERDTreeSnacksYankRelative(node) abort
+  let l:root = b:NERDTree.root.path.str()
+  let l:path = a:node.path.str()
+  let l:prefix = substitute(l:root, '/$', '', '') . '/'
+  call s:YankPath(l:path ==# l:root ? '.' : strpart(l:path, strlen(l:prefix)), 'tree-relative path')
+endfunction
+
+function! NERDTreeSnacksYankName(node) abort
+  call s:YankPath(fnamemodify(a:node.path.str(), ':t'), 'filename')
+endfunction
 
 function! NERDTreeSnacksOpen() abort
   call nerdtree#ui_glue#invokeKeyMap(g:NERDTreeMapActivateNode)
@@ -239,9 +293,6 @@ function! s:CloseSearchBar() abort
   endif
 endfunction
 
-function! NERDTreeSnacksSearchBar() abort
-  call s:ShowSearchBar()
-endfunction
 
 function! s:FilterTree() abort
   let l:query = tolower(get(b:, 'snacks_search_query', ''))
@@ -270,27 +321,23 @@ function! s:FilterTree() abort
   call b:NERDTree.render()
   " NERDTree.render() restores a numeric line, not the selected path. Filtered
   " lines move; keep a matching node or select the first visible match.
+  let l:focus = b:NERDTree.root
   if l:selected !=# {} && !l:selected.isRoot()
         \ && (empty(l:query) || stridx(tolower(fnamemodify(l:selected.path.str(), ':t')), l:query) >= 0)
         \ && b:NERDTree.ui.getLineNum(l:selected) != -1
-    call l:selected.putCursorHere(0, 0)
+    let l:focus = l:selected
   elseif !empty(l:query)
     for l:line in range(1, line('$'))
       call cursor(l:line, 1)
       let l:node = g:NERDTreeFileNode.GetSelected()
       if l:node !=# {} && !l:node.isRoot()
             \ && stridx(tolower(fnamemodify(l:node.path.str(), ':t')), l:query) >= 0
-        call l:node.putCursorHere(0, 0)
+        let l:focus = l:node
         break
       endif
     endfor
-    if l:line == line('$') && (l:node ==# {} || l:node.isRoot()
-          \ || stridx(tolower(fnamemodify(l:node.path.str(), ':t')), l:query) < 0)
-      call b:NERDTree.root.putCursorHere(0, 0)
-    endif
-  else
-    call b:NERDTree.root.putCursorHere(0, 0)
   endif
+  call l:focus.putCursorHere(0, 0)
   let b:snacks_search_dirty = 0
   call s:HighlightMatches()
   call s:ShowSearchBar()
@@ -315,6 +362,7 @@ augroup portable_vim_explorer_search
     autocmd VimResized * if &filetype ==# 'nerdtree' | call s:ShowSearchBar() | endif
   endif
   autocmd TextChangedI * if &buftype ==# 'prompt' && exists('b:snacks_tree_win') | call NERDTreeSnacksSearchChanged() | endif
+  autocmd InsertLeave * if &buftype ==# 'prompt' && exists('b:snacks_tree_win') | call NERDTreeSnacksSearchFinish() | endif
 augroup END
 
 " NERDTree expands and redraws the filtered tree; coalesce rapid keystrokes.
@@ -347,22 +395,27 @@ function! NERDTreeSnacksSearchUpdate() abort
   call s:FilterTree()
 endfunction
 
+function! s:PromptQuery() abort
+  return strpart(getline(1), strlen(prompt_getprompt(bufnr('%'))))
+endfunction
+
 function! NERDTreeSnacksSearchChanged() abort
   let l:tree = b:snacks_tree_win
   if !win_id2win(l:tree)
     return
   endif
   let l:buffer = winbufnr(l:tree)
-  call setbufvar(l:buffer, 'snacks_search_query', getline(1))
+  call setbufvar(l:buffer, 'snacks_search_query', s:PromptQuery())
   call setbufvar(l:buffer, 'snacks_search_dirty', 1)
   call s:ScheduleSearch(l:tree)
 endfunction
 
 function! NERDTreeSnacksSearchFinish(...) abort
   let l:tree = b:snacks_tree_win
+  unlet b:snacks_tree_win
   if win_id2win(l:tree)
     let l:buffer = winbufnr(l:tree)
-    call setbufvar(l:buffer, 'snacks_search_query', getline(1))
+    call setbufvar(l:buffer, 'snacks_search_query', s:PromptQuery())
     let l:pending = getbufvar(l:buffer, 'snacks_search_timer', 0)
     if l:pending
       call timer_stop(l:pending)
@@ -399,8 +452,7 @@ function! NERDTreeSnacksSearch() abort
   let b:snacks_tree_win = l:tree
   call prompt_setprompt(bufnr('%'), ' Explorer   ')
   call prompt_setcallback(bufnr('%'), function('NERDTreeSnacksSearchFinish'))
-  call setline(1, l:query)
-  inoremap <buffer> <Esc> <Esc>:call NERDTreeSnacksSearchFinish()<CR>
-  inoremap <buffer> <C-c> <Esc>:call NERDTreeSnacksSearchFinish()<CR>
+  call setline(1, prompt_getprompt(bufnr('%')) . l:query)
+  inoremap <buffer> <C-c> <Esc>
   startinsert!
 endfunction

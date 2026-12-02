@@ -195,15 +195,16 @@ In Vim, run `:PlugInstall` once. Plugins live under `~/.vim/plugged` and
 require Git and access to GitHub. `:PlugUpdate` updates them later. Vim reads
 `~/.vim/vimrc` when there is no `~/.vimrc`; if you already have a `~/.vimrc`,
 review it before opting into this profile. The mappings are listed in
-[Vim in xxh](#vim-in-xxh). Edit the shared [`vim/vimrc`](../vim/vimrc) entrypoint
-or its `vim/config/` modules by responsibility: `options.vim` for editor defaults,
-`plugins.vim` for vim-plug declarations and pre-load settings, `appearance.vim`
-for the tabline and dashboard, `mappings.vim` for commands/pickers/keymaps, and
-`lsp.vim` for LSP buffer bindings. Keep plugin declarations inside the
-`plug#begin()`/`plug#end()` interval and mappings with their script-local helpers.
-Chezmoi renders these same files into local `~/.vim/` and xxh's `fish/vim/`
-staging directory. Local Vim needs its own `fzf`, `rg`, `fd`, and `bat` binaries
-for the corresponding features.
+[Vim in xxh](#vim-in-xxh). Edit the shared [`vim/vimrc`](../vim/vimrc)
+assembly and its [`vim/config/`](../vim/config/) fragments by responsibility:
+`options.vim` for editor defaults, `plugins.vim` for vim-plug declarations
+and pre-load settings, `appearance.vim` for the tabline and dashboard,
+`mappings.vim` for commands/pickers/keymaps, and `lsp.vim` for LSP buffer
+bindings. Keep plugin declarations inside the `plug#begin()`/`plug#end()`
+interval and mappings with their script-local helpers. Chezmoi inlines the
+fragments into one `~/.vim/vimrc` and one staged xxh `fish/vim/vimrc`;
+the fragments are not deployed separately. Local Vim needs its own
+`fzf`, `rg`, `fd`, and `bat` binaries for the corresponding features.
 `$EDITOR` remains Neovim locally.
 
 Vim highlights the cursor line like LazyVim. In xterm-compatible terminals
@@ -330,8 +331,8 @@ separately and checked against the bundled Fish version.
 
 #### Vim in xxh
 
-The staged `fish/vim/vimrc` and `fish/vim/config/` modules come from
-[`vim/vimrc`](../vim/vimrc) and [`vim/config/`](../vim/config/), respectively.
+The staged `fish/vim/vimrc` is rendered from [`vim/vimrc`](../vim/vimrc)
+and the shared [`vim/config/`](../vim/config/) fragments, just like local Vim.
 Fish exports `EDITOR=vim`, `VISUAL=vim`, and `VIMINIT` so Vim launched
 inside xxh (including Git's editor) loads this profile without changing
 ordinary SSH.
@@ -372,9 +373,13 @@ Spaced separators keep the tabline compact. Tabs do not add Neovim
 bufferline's clickable close buttons.
 
 The NERDTree Git plugin marks modified, staged, deleted, and untracked paths
-inside Git repositories; unchanged paths have no marker. It refreshes after
-writes and on idle. Install it with `:PlugInstall` locally and in xxh's Vim
-after applying the updated config.
+inside Git repositories; unchanged paths have no marker. Its status glyphs
+match Snacks Explorer (`○` modified, `●` staged, `?` untracked). Both the
+marker and filename use the corresponding theme highlight (warning for modified,
+hint for staged, muted for untracked); colors follow theme changes. NERDTree
+places the marker in a left-side flag column rather than Snacks' right-aligned
+column. It refreshes after writes and on idle. Install it with `:PlugInstall`
+locally and in xxh's Vim after applying the updated config.
 
 Buffer selection continues to use fzf.vim. Small adapters select cleanup targets
 and protect splits in other tabs rather than reimplementing buffer deletion.
@@ -414,20 +419,9 @@ This clones the plugins into the remote xxh HOME under
 `~/.xxh/.config/fish/vim/plugged`; it needs network access from the server to
 GitHub. Plugin updates are explicit (`:PlugUpdate`) and remain on that server;
 the xxh upload does not reinstall them. For LSP, use Vim 8+ with `+job` and
-`+channel`. For languages other than Java, open a supported filetype and run
-`:LspInstallServer` if its server is not already available. Installation may need
-language-specific runtimes and network access. Without them, editing, search,
-and Git plugins still work after `:PlugInstall`.
-
-For both local Vim and xxh, chezmoi supplies checksum-pinned
-[JDT LS 1.60.0](https://github.com/eclipse-jdtls/eclipse.jdt.ls/tree/v1.60.0)
-and Lombok under the shared Vim directory's `jdtls/`. This stable release runs
-on an existing Java 21; do not use `:LspInstallServer` to update Java's server,
-since its upstream installer tracks development snapshots. The launcher uses
-`JDTLS_JAVA_HOME` when set, otherwise an installed mise `java@temurin-21`, then
-`java` on PATH. It never installs a JDK or changes `JAVA_HOME` for project builds.
-Server state stays outside the managed archive, under
-`${XDG_CACHE_HOME:-$HOME/.cache}/vim-jdtls/{config,data}`.
+`+channel`; install a language server separately with `:LspInstallServer` if
+needed. Java no longer has a bundled JDT LS launcher or downloaded server.
+Editing, search, and Git plugins still work without language servers.
 
 Press `<Space>` and pause 500 ms to show the which-key guide. It labels buffer,
 code, find/search, Git/hunk, window, quickfix, and quit mappings; LSP action
@@ -520,9 +514,11 @@ With an active LSP server: `gd` definition,
 `<Space>cf` document formatting, and `[d` / `]d` diagnostics. Language-server
 capabilities determine which actions are available.
 
-The Explorer shows an `Explorer  ` search field in the left tabline area,
-above the root folder name, on Vim builds with popup support. The field remains
-visible after leaving search input; its colors follow the current Vim theme.
+The Explorer shows an `Explorer  ` search field above the root folder name
+on Vim builds with popup and prompt support. Pressing `/` opens a one-line
+input window there so the real cursor moves into the query; `<CR>` or `<Esc>`
+closes it and returns the cursor to the tree. The saved query stays visible
+above the tree, and its colors follow the current Vim theme.
 Vim's syntax conceal hides the root's parent path and trailing slash without
 changing NERDTree's internal path or navigation; builds without `+conceal`
 retain the native path display.
@@ -535,15 +531,17 @@ Opening a file with `<CR>`, `o`, or `l` reuses a file-backed archive browser
 horizontal split. Explicit `i` / `s` still request horizontal / vertical splits.
 `<BS>` moves the tree root up one directory;
 `.` focuses the selected directory (or a file's parent) as the tree root.
-`/` focuses the search field immediately. It filters filenames after a brief
+`/` focuses the search input immediately. It filters filenames after a brief
 typing pause instead of redrawing the whole tree for every key; `<CR>` and
-`<Esc>` apply any pending query immediately. Matches inside nested directories
-are shown and matching text is highlighted. The file list is read with `fd`
-when filtering starts, not when `/` opens. `<CR>` or `<Esc>` returns to the
-filtered tree while keeping the query visible; `/` resumes that query,
-`<BS>` deletes a character, and `<C-u>` clears it. Older Vim builds without
-popup support use a command-line prompt and filter after `<CR>`. Search matches
-filename substrings (case-insensitive), not Snacks' fuzzy ranking.
+`<Esc>` apply any pending query immediately. The cursor stays on the same
+matching node across redraws, or moves to the first visible match if that
+node disappears. Matches inside nested directories are shown and matching
+text is highlighted. The file list is read with `fd` when filtering starts,
+not when `/` opens. `<CR>` or `<Esc>` returns to the filtered tree while keeping
+the query visible; `/` resumes that query, `<BS>` deletes a character, and
+`<C-u>` clears it. Older Vim builds without popup or prompt support use a
+command-line prompt and filter after `<CR>`. Search matches filename
+substrings (case-insensitive), not Snacks' fuzzy ranking.
 `H` toggles dotfiles; `I` toggles files excluded
 by Git's ignore rules (including nested `.gitignore` files), even while
 filtering. The ignored-path list is cached per Git repository; toggle `I` off

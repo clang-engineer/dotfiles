@@ -17,6 +17,17 @@ if has('patch-8.2.1978') && has('timers') && has('float')
 endif
 Plug 'preservim/nerdtree', { 'on': 'NERDTreeToggle' }
 Plug 'Xuyuanp/nerdtree-git-plugin'
+" Use Snacks Explorer's Git glyphs; NERDTree keeps its own left-side flag column.
+let g:NERDTreeGitStatusIndicatorMapCustom = {
+      \ 'Modified': '○',
+      \ 'Staged': '●',
+      \ 'Untracked': '?',
+      \ 'Renamed': '',
+      \ 'Unmerged': '',
+      \ 'Deleted': '',
+      \ 'Dirty': '○',
+      \ 'Ignored': '',
+      \ }
 let g:NERDTreeWinPos = 'left'
 let g:NERDTreeWinSize = 30
 let g:NERDTreeMinimalUI = 1
@@ -84,14 +95,5 @@ if has('job') && has('channel')
   Plug 'mattn/vim-lsp-settings'
   Plug 'prabirshrestha/asyncomplete.vim'
   Plug 'prabirshrestha/asyncomplete-lsp.vim'
-  " Prefer chezmoi's Java 21-compatible JDT LS over the snapshot installer.
-  if executable(s:vim_root . '/eclipse-jdt-ls')
-    let s:lsp_paths = get(g:, 'lsp_settings_extra_paths', [])
-    let g:lsp_settings_extra_paths = [s:vim_root]
-          \ + (type(s:lsp_paths) == v:t_list ? s:lsp_paths : split(s:lsp_paths, ','))
-    let g:lsp_settings = get(g:, 'lsp_settings', {})
-    let g:lsp_settings['eclipse-jdt-ls'] = extend(get(g:lsp_settings, 'eclipse-jdt-ls', {}),
-          \ {'cmd': [s:vim_root . '/eclipse-jdt-ls']})
-  endif
 endif
 Plug 'ryanoasis/vim-devicons'

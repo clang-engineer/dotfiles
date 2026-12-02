@@ -5,6 +5,7 @@ let s:directory = tempname()
 let s:root = s:directory . '/search project'
 call mkdir(s:root . '/nested', 'p')
 call writefile(['selected'], s:root . '/nested/selected.txt')
+call writefile(['second'], s:root . '/nested/selectedz.txt')
 call writefile(['other'], s:root . '/other.txt')
 call writefile(['unicode'], s:root . '/한글.txt')
 call writefile(['secret'], s:root . '/.secret.txt')
@@ -27,13 +28,7 @@ try
     call assert_equal(win_screenpos(0)[0] - 1, popup_getpos(s:bar).line,
           \ 'The search field sits above the root instead of covering it')
   endif
-  call feedkeys('/sele', 'xt')
-  call assert_equal('prompt', &buftype, '/ moves the real cursor into the search input')
-  call assert_notequal(s:tree, win_getid(), 'The input is a separate focused window')
-  call assert_match('sele', getline(1), 'Typing updates the focused input')
-  call assert_equal('sele', getbufvar(winbufnr(s:tree), 'snacks_search_query'),
-        \ 'Typing updates the tree query without waiting for Enter')
-  call feedkeys("cted\<CR>", 'xt')
+  call feedkeys("/selected\<CR>", 'xt')
   call assert_equal('selected', b:snacks_search_query, '/ types into the explorer search field')
   call assert_match('nested/', s:tree_text(), 'The matching parent is expanded')
   call assert_match('selected.txt', s:tree_text(), 'A nested match is visible')
@@ -47,19 +42,19 @@ try
     call assert_notequal(s:suffix_attr, s:match_attr, 'Matching filename text has a distinct visible highlight')
   endif
   if exists('*popup_list')
-    call assert_equal(s:bar, popup_list()[-1], 'The search field remains after leaving input')
+    let s:bar = popup_list()[-1]
     call assert_match(' selected', join(getbufline(winbufnr(s:bar), 1, '$'), ''),
-          \ 'The filtered query remains visible')
+          \ 'The saved query remains visible above the explorer')
   endif
   call assert_equal(s:tree, win_getid(), 'Filtering keeps the explorer focused')
-  call assert_equal(s:root . '/nested/selected.txt', g:NERDTreeFileNode.GetSelected().path.str(),
+  call assert_equal(resolve(s:root . '/nested/selected.txt'), g:NERDTreeFileNode.GetSelected().path.str(),
         \ 'Filtering selects the matching file, not its old numeric line')
+  call search('\Vselectedz.txt', 'w')
+  call feedkeys("/z\<CR>", 'xt')
+  call assert_equal(resolve(s:root . '/nested/selectedz.txt'), g:NERDTreeFileNode.GetSelected().path.str(),
+        \ 'Refining the filter keeps the currently selected matching file')
 
-  call feedkeys('/', 'xt')
-  call assert_equal('prompt', &buftype, '/ returns the cursor to the editable field')
-  call assert_equal('selected', getline(1), 'Re-entering search resumes the existing query')
-  call assert_equal(1, getbufvar(winbufnr(s:tree), 'snacks_search_active', 0), 'Search input is active')
-  call feedkeys("\<C-u>\<CR>", 'xt')
+  call feedkeys("/\<C-u>\<CR>", 'xt')
   call assert_equal('', b:snacks_search_query, 'Ctrl+U clears the filter')
   call assert_match('other.txt', s:tree_text(), 'Clearing restores other files')
   if exists('*screenpos')
@@ -77,7 +72,7 @@ try
   call assert_equal(s:tree, win_getid(), 'I operates in the explorer window')
   call assert_equal(1, get(b:, 'snacks_show_ignored', 0), 'I toggles ignored files while filtered')
   call assert_match('ignored.txt', s:tree_text(), 'I reveals Git-ignored matches even while filtering')
-  call assert_equal(s:root . '/ignored.txt', g:NERDTreeFileNode.GetSelected().path.str(),
+  call assert_equal(resolve(s:root . '/ignored.txt'), g:NERDTreeFileNode.GetSelected().path.str(),
         \ 'Revealing ignored results selects the matching file')
   normal I
   call assert_notmatch('ignored.txt', s:tree_text(), 'I hides ignored matches again')

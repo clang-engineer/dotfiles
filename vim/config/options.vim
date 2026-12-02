@@ -1,6 +1,10 @@
 let mapleader = ' '
 set number norelativenumber
 set hidden
+" Signal remote Vim activity to the local tmux navigator through the terminal title.
+if exists('$XXH_VIMRC') && has('title')
+  set title titlestring=xxh-vim
+endif
 set splitbelow splitright
 " Let Airline own the bottom status line as well as the buffer tabs.
 set laststatus=2 showtabline=2 noshowmode noruler
