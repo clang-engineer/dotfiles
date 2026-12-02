@@ -79,7 +79,7 @@ of truth. This section lists only the scripts that run:
 > unchanged scripts do not rerun. TPM installs also track changes to the tmux config.
 
 > Edit managed configs with `chezmoi edit --apply <target>` (edit source + apply
-> immediately). Only nvim and hammerspoon are whole-directory symlinks; Claude's
+> immediately). Vim, nvim and hammerspoon are whole-directory symlinks; Claude's
 > `keybindings.json` and `statusline.sh` are managed files.
 
 ## 3. Packages and runtimes
@@ -181,15 +181,22 @@ intentional upstream defaults.
 
 ### Local Vim trial
 
-The restored Vim profile is shared by local Vim and optional xxh sessions;
+The Vim profile is shared by local Vim and optional xxh sessions;
 `vim` and `nvim` remain separate commands. Preview and apply only the managed Vim
 files, then install plugins from inside Vim:
 
 ```sh
-chezmoi diff --recursive ~/.vim
-chezmoi apply --recursive ~/.vim
+chezmoi diff ~/.vim ~/.local/share/vim
+chezmoi apply ~/.vim ~/.local/share/vim
 vim
 ```
+
+If migrating from a real `~/.vim` directory, close Vim first. Move that directory
+to a unique backup path before applying the new symlink (for example,
+`mv ~/.vim ~/.vim.backup-$(date +%Y%m%d-%H%M%S)` in a POSIX shell).
+After applying, restore only the desired runtime directories such as `undo/`
+ and `plugged/` from the backup into the new `~/.vim/`; do not restore the old
+ `vimrc` or `config/` over the linked source. Keep the backup until verified.
 
 In Vim, run `:PlugInstall` once. Plugins live under `~/.vim/plugged` and
 require Git and access to GitHub. `:PlugUpdate` updates them later. Vim reads
@@ -204,10 +211,13 @@ and pre-load settings, `appearance.vim` for the tabline and dashboard,
 and `lsp.vim` for LSP buffer bindings. Keep plugin declarations inside the
 `plug#begin()`/`plug#end()` interval and mappings with their script-local
 helpers. The Vim entry point sources these files natively, without chezmoi
-template syntax. Chezmoi copies `vimrc` and the individual `config/*.vim` files
-to both `~/.vim/` and the staged xxh `fish/vim/` directory using plain `include`
-templates. When adding a new config file, add its source line and both placement
-templates. No symlink or rsync is required. Local Vim
+template syntax. Local `~/.vim` is a symlink to the repository's `vim/` directory.
+Chezmoi copies the entry point and `config/*.vim` files to staged xxh `fish/vim/`
+using plain `include` templates. New config files need a source line and an xxh
+placement template only. Generated plugin files, undo history and Tinty output
+are ignored by Git. The pinned local vim-plug manager is installed under
+`~/.local/share/vim/autoload/` rather than under the symlink; xxh keeps its own
+bundled manager. No rsync is required. Local Vim
 needs its own `fzf`, `rg`, `fd`, and `bat` binaries for the corresponding
 features.
 `$EDITOR` remains Neovim locally.
@@ -265,7 +275,7 @@ and Lazygit** into the Fish staging tree's `fish/bin`, plus a pinned vim-plug
 manager under `fish/vim/autoload`. Tool versions and SHA256 checksums live in
 [the Fish staging root's `.chezmoiexternal.toml`](../chezmoi/dot_xxh/dot_xxh/config/xxh-plugin-fish-userconfig/fish/.chezmoiexternal.toml);
 the vim-plug version and checksum live in
-[`chezmoi/dot_vim/autoload/.chezmoiexternal.toml`](../chezmoi/dot_vim/autoload/.chezmoiexternal.toml),
+[`chezmoi/dot_local/share/vim/autoload/.chezmoiexternal.toml`](../chezmoi/dot_local/share/vim/autoload/.chezmoiexternal.toml),
 included by xxh's manifest. These manifests use native chezmoi external fields,
 including relative target paths, `type`, and checksums.
 The userconfig plugin packages the tools, Neovim distribution, LazyVim starter,
@@ -355,8 +365,8 @@ separately and checked against the bundled Fish version.
 #### Vim in xxh
 
 The staged `fish/vim/vimrc` and `fish/vim/config/` files are copied from
-[`vim/vimrc`](../vim/vimrc) and [`vim/config/`](../vim/config/), just like local
-Vim. The entry point sources its sibling config files directly.
+[`vim/vimrc`](../vim/vimrc) and [`vim/config/`](../vim/config/). Unlike the local
+symlink, xxh uses real copies. The entry point sources its sibling config files directly.
 Fish exports `EDITOR=vim`, `VISUAL=vim`, and `VIMINIT` so Vim launched
 inside xxh (including Git's editor) loads this profile without changing
 ordinary SSH.
@@ -858,13 +868,14 @@ turns it into your home directory:
 | `.chezmoiexternal.toml` OMB entry | `~/.oh-my-bash` | exact upstream archive; pinned revision, no self-update |
 | `.chezmoiexternal.toml` Bash Tab entry | `~/.config/bash/fzf-bash-completion.sh` | external file; pinned revision |
 | `private_dot_ssh/` | `~/.ssh/` (0700) | managed files; keys stay per-machine |
+| `symlink_dot_vim.tmpl` | `~/.vim` → `vim/` | **symlink** |
 | `dot_config/symlink_nvim.tmpl` | `~/.config/nvim` → `nvim/lazy` | **symlink** |
 | `symlink_dot_hammerspoon.tmpl` | `~/.hammerspoon` → `hammerspoon/` | symlink |
 | `symlink_dot_sops.yaml.tmpl` | `~/.sops.yaml` → `sops/.sops.yaml` | symlink; public age recipient rules, private identity stays outside Git |
 | `dot_claude/` | selected files in `~/.claude/` | managed files |
 | `run_once_*` / `run_onchange_*` | packages, TPM plugins, and mise runtimes | scripts |
 
-**Managed vs symlink:** big, live-edited config directories (`nvim/`,
+**Managed vs symlink:** big, live-edited config directories (`vim/`, `nvim/`,
 `hammerspoon/`) stay as their own folders and are symlinked. Claude's runtime
 directory stays local while chezmoi manages only its public config files. Everything
 else is a managed file; edit with `chezmoi edit --apply ~/.zshrc`.

@@ -6,6 +6,12 @@ let s:vim_root = expand('<sfile>:p:h')
 execute 'set runtimepath^=' . fnameescape(s:vim_root)
 execute 'source ' . fnameescape(s:vim_root . '/config/options.vim')
 
+" Local vim-plug is managed outside the linked config directory.
+" xxh carries its own autoload/plug.vim alongside the staged vimrc.
+if !filereadable(s:vim_root . '/autoload/plug.vim')
+  let s:plug_runtime = expand('~/.local/share/vim')
+  execute 'set runtimepath^=' . fnameescape(s:plug_runtime)
+endif
 call plug#begin(s:vim_root . '/plugged')
 execute 'source ' . fnameescape(s:vim_root . '/config/plugins.vim')
 call plug#end()

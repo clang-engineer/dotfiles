@@ -39,3 +39,10 @@ claude/*
 # Generated LazyVim theme selection (not part of the base config).
 /nvim/lazy/lua/plugins/zz-colorscheme-local.lua
 /nvim/lazy/lua/plugins/.colorscheme.*
+
+# Generated Vim data (local ~/.vim is a symlink to vim/).
+/vim/plugged/
+/vim/undo/
+/vim/autoload/plug.vim
+/vim/colors/tinted-theming.vim
+/vim/colors/.tinted-theming.*
