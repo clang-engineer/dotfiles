@@ -4,6 +4,7 @@ on:
     paths:
       - 'chezmoi/dot_config/tinted-theming/tinty/**'
       - 'tests/tinty-*.sh'
+      - 'chezmoi/.chezmoiexternals/tmux-themes.toml.tmpl'
       - 'tests/fzf-colors.sh'
       - 'tests/delta-config.sh'
       - 'chezmoi/dot_gitconfig.tmpl'
@@ -17,6 +18,7 @@ on:
     paths:
       - 'chezmoi/dot_config/tinted-theming/tinty/**'
       - 'tests/tinty-*.sh'
+      - 'chezmoi/.chezmoiexternals/tmux-themes.toml.tmpl'
       - 'tests/fzf-colors.sh'
       - 'tests/delta-config.sh'
       - 'chezmoi/dot_gitconfig.tmpl'
@@ -33,6 +35,13 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - run: sudo apt-get update && sudo apt-get install -y jq tmux fish vim
+      - name: Install pinned chezmoi for external integration tests
+        run: |
+          curl -fsSL https://github.com/twpayne/chezmoi/releases/download/v2.74.2/chezmoi_2.74.2_linux_amd64.tar.gz -o "$RUNNER_TEMP/chezmoi.tar.gz"
+          echo "5f2024119a1860f18f2243b892dd43a79f0fefe2ebef9786ee143f4d5fd69ccb  $RUNNER_TEMP/chezmoi.tar.gz" | sha256sum -c -
+          mkdir -p "$RUNNER_TEMP/chezmoi-bin"
+          tar -xzf "$RUNNER_TEMP/chezmoi.tar.gz" -C "$RUNNER_TEMP/chezmoi-bin" chezmoi
+          echo "$RUNNER_TEMP/chezmoi-bin" >> "$GITHUB_PATH"
       - run: sh tests/tinty-tmux.sh
       - run: sh tests/tinty-picker.sh
       - name: Install pinned Tinty for native write tests

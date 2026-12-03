@@ -194,51 +194,21 @@
     {
       "schemes": [
         "tokyo-night-dark",
-        "tokyo-night-terminal-dark"
-      ],
-      "entrypoint": "janoamaral/tokyo-night-tmux/tokyo-night.tmux",
-      "option": "@tokyo-night-tmux_theme",
-      "variants": {
-        "tokyo-night-dark": "night",
-        "tokyo-night-terminal-dark": "night"
-      },
-      "requiresBash": "4.2",
-      "repository": "janoamaral/tokyo-night-tmux"
-    },
-    {
-      "schemes": [
+        "tokyo-night-terminal-dark",
         "tokyo-night-light",
-        "tokyo-night-terminal-light"
-      ],
-      "entrypoint": "janoamaral/tokyo-night-tmux/tokyo-night.tmux",
-      "option": "@tokyo-night-tmux_theme",
-      "variants": {
-        "tokyo-night-light": "day",
-        "tokyo-night-terminal-light": "day"
-      },
-      "requiresBash": "4.2",
-      "repository": "janoamaral/tokyo-night-tmux"
-    },
-    {
-      "schemes": [
-        "tokyo-night-moon"
-      ],
-      "entrypoint": "janoamaral/tokyo-night-tmux/tokyo-night.tmux",
-      "option": "@tokyo-night-tmux_theme",
-      "variants": {
-        "tokyo-night-moon": "moon"
-      },
-      "requiresBash": "4.2",
-      "repository": "janoamaral/tokyo-night-tmux"
-    },
-    {
-      "schemes": [
+        "tokyo-night-terminal-light",
+        "tokyo-night-moon",
         "tokyo-night-storm",
         "tokyo-night-terminal-storm"
       ],
       "entrypoint": "janoamaral/tokyo-night-tmux/tokyo-night.tmux",
       "option": "@tokyo-night-tmux_theme",
       "variants": {
+        "tokyo-night-dark": "night",
+        "tokyo-night-terminal-dark": "night",
+        "tokyo-night-light": "day",
+        "tokyo-night-terminal-light": "day",
+        "tokyo-night-moon": "moon",
         "tokyo-night-storm": "storm",
         "tokyo-night-terminal-storm": "storm"
       },
@@ -247,56 +217,20 @@
     },
     {
       "schemes": [
-        "kanagawa"
-      ],
-      "entrypoint": "Nybkox/tmux-ukiyo/ukiyo.tmux",
-      "option": "@ukiyo-theme",
-      "variants": {
-        "kanagawa": "kanagawa/wave"
-      },
-      "repository": "Nybkox/tmux-ukiyo"
-    },
-    {
-      "schemes": [
-        "kanagawa-dragon"
-      ],
-      "entrypoint": "Nybkox/tmux-ukiyo/ukiyo.tmux",
-      "option": "@ukiyo-theme",
-      "variants": {
-        "kanagawa-dragon": "kanagawa/dragon"
-      },
-      "repository": "Nybkox/tmux-ukiyo"
-    },
-    {
-      "schemes": [
-        "solarized-dark"
-      ],
-      "entrypoint": "Nybkox/tmux-ukiyo/ukiyo.tmux",
-      "option": "@ukiyo-theme",
-      "variants": {
-        "solarized-dark": "solarized/dark"
-      },
-      "repository": "Nybkox/tmux-ukiyo"
-    },
-    {
-      "schemes": [
-        "solarized-light"
-      ],
-      "entrypoint": "Nybkox/tmux-ukiyo/ukiyo.tmux",
-      "option": "@ukiyo-theme",
-      "variants": {
-        "solarized-light": "solarized/light"
-      },
-      "repository": "Nybkox/tmux-ukiyo"
-    },
-    {
-      "schemes": [
+        "kanagawa",
+        "kanagawa-dragon",
+        "solarized-dark",
+        "solarized-light",
         "onedark",
         "one-dark"
       ],
       "entrypoint": "Nybkox/tmux-ukiyo/ukiyo.tmux",
       "option": "@ukiyo-theme",
       "variants": {
+        "kanagawa": "kanagawa/wave",
+        "kanagawa-dragon": "kanagawa/dragon",
+        "solarized-dark": "solarized/dark",
+        "solarized-light": "solarized/light",
         "onedark": "onedark/dark",
         "one-dark": "onedark/dark"
       },

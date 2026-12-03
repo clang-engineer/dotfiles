@@ -1,0 +1,18 @@
+{{- if ne .chezmoi.os "windows" -}}
+{{- $registry := include "dot_config/tinted-theming/tinty/hooks/tmux/native-themes.json" | fromJson -}}
+{{- range $registry.repositories }}
+[".local/share/tmux/themes/{{ .path }}"]
+{{- $repo := . }}
+{{- with get $repo "revision" }}
+    type = "archive"
+    url = "{{ trimSuffix ".git" $repo.url }}/archive/refs/tags/{{ . }}.tar.gz"
+    stripComponents = 1
+    exact = true
+{{- else }}
+    type = "git-repo"
+    url = "{{ .url }}"
+    refreshPeriod = "168h"
+    pull.args = ["--ff-only"]
+{{- end }}
+{{- end }}
+{{- end }}

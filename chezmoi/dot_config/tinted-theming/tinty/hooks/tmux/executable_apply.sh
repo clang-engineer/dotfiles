@@ -3,7 +3,10 @@ set -eu
 : "${TINTY_SCHEME_ID:?Tinty scheme is required}"
 : "${TINTY_THEME_FILE_PATH:?Tinty tmux theme is required}"
 hook_dir=$(CDPATH= cd -- "$(dirname "$0")" && pwd)
-. "$hook_dir/common.sh"
+registry="$hook_dir/native-themes.json"
+# Chezmoi owns installation and refresh; the hook never downloads repositories.
+plugins="$HOME/.local/share/tmux/themes"
+warn() { printf 'Tinty tmux: %s\n' "$*" >&2; }
 dir="${XDG_CONFIG_HOME:-$HOME/.config}/tinted-theming/tinty/generated"
 mkdir -p "$dir"
 palette=$(mktemp "$dir/tmux.conf.XXXXXX")
@@ -35,7 +38,7 @@ render_native() (
     "$bash_path" -c '(( BASH_VERSINFO[0] > 4 || (BASH_VERSINFO[0] == 4 && BASH_VERSINFO[1] >= 2) ))' || exit 1
   fi
   keys=$(field '.repository, .dependencies[]?') || exit 1
-  for key in $keys; do ensure_repo "$key" install || exit 1; done
+  for key in $keys; do [ -d "$plugins/$key" ] || exit 1; done
   entry=$(field '.entrypoint') || exit 1
   case "$entry" in *%s*) entry=$(printf "$entry" "$scheme" "$scheme") ;; esac
   plugin="$plugins/$entry"

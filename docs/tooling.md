@@ -444,11 +444,12 @@ running server to OMT, then applies Tinty colors and any matching native
 statusbar. The same order runs on tmux startup/reload, so a previous statusbar
 cannot leak into the next theme.
 
-Native tmux ports installed on first matching `tinty apply`: Catppuccin (four flavors),
+Native tmux ports installed by `chezmoi apply`: Catppuccin (four flavors),
 Rosé Pine (main, moon, dawn), Dracula, Nord, Gruvbox (dark/light), Everforest
 (dark/light hard, medium, soft; unqualified Everforest uses dark-medium),
 Tomorrow (default/night/eighties), and the first-party Nightfox variants
-(Nightfox, Carbonfox, Dawnfox, Dayfox, Duskfox, Nordfox, Terafox).
+(Nightfox, Carbonfox, Dawnfox, Dayfox, Duskfox, Nordfox, Terafox), Tokyo Night
+(night/day/moon/storm), and Ukiyo (Kanagawa, Solarized and OneDark variants).
 These trusted upstream tmux configs may execute shell code; Catppuccin is pinned
 to v2.3.2. Matching Base16 and Base24 IDs use the same native tmux port.
 Catppuccin's status modules are explicitly placed by `native-themes.json`:
@@ -458,15 +459,19 @@ Other schemes retain OMT's status layout, with Tinty colors from Ghostty and
 `tinted-tmux`. Native plugin palettes may differ from Tinted renditions in
 other apps.
 
-The native registry, apply and sync hooks are kept together under `hooks/tmux/`.
-The registry is the single source of theme-to-repository mappings, entrypoints,
-and dependencies. Repositories are cached under
-`${XDG_DATA_HOME:-$HOME/.local/share}/tinted-theming/tinty/native-repos`.
-Applying a cached theme does not perform a network update; missing or failed
-native dependencies fall back to the official palette and OMT layout.
-Run `~/.config/tinted-theming/tinty/hooks/tmux/sync.sh` to update installed
-repositories, or add `--all` to install/update all registered repositories.
-Dirty repositories are skipped with an error; pinned revisions are checked.
+The native registry and apply hook live under `hooks/tmux/`. The registry is
+the single source of theme-to-repository mappings, entrypoints and dependencies.
+Chezmoi's `.chezmoiexternals/tmux-themes.toml.tmpl` reads that JSON directly:
+all registered repositories install to `~/.local/share/tmux/themes/`.
+Catppuccin uses the v2.3.2 archive; other repositories use Git externals with
+a weekly refresh and fast-forward-only pulls. Use `chezmoi -R apply ~/.local/share/tmux/themes`
+to refresh them explicitly. Unlike the old lazy installer, the first
+`chezmoi apply` downloads all registered themes. The old
+`tinted-theming/tinty/native-repos` cache under the XDG data directory remains
+untouched and can be removed manually once the new layout works.
+The apply hook performs no Git operations; missing native dependencies fall
+back to the official palette and OMT layout. Run `tinty apply <scheme-id>`
+after migration to regenerate native config with the new paths.
 TPM continues to manage ordinary tmux plugins; it does not load every native
 statusbar at startup. Tinty items require scheme-named theme files, whereas
 native tmux plugins have different executable entrypoints and dependencies.
@@ -474,8 +479,8 @@ Keeping this small selective loader preserves the original layouts without
 registering every theme as an active TPM plugin.
 
 The GitHub Stars ranking measures scheme popularity, not native tmux support.
-For example, Solarized's dedicated tmux port only changes colors, so it
-uses OMT's status layout instead of masquerading as a native statusbar.
+For example, the color-only dedicated Solarized port is not registered;
+Solarized uses Ukiyo's native layout instead.
 
 Choosing a Base24 scheme does not update the Base16-only Yazi and lazygit targets.
 For a consistent theme across these integrations, select a `base16-…` scheme.

@@ -9,9 +9,7 @@ export HOME="$tmp/home user's" XDG_CONFIG_HOME="$tmp/config dir's" XDG_DATA_HOME
 export TMUX_TMPDIR="$socket_dir"
 unset TMUX
 mkdir -p "$HOME" "$tmp/hooks" "$tmp/origin" "$tmp/unused"
-cp "$src/common.sh" "$tmp/hooks/"
 cp "$src/executable_apply.sh" "$tmp/hooks/apply.sh"
-cp "$src/executable_sync.sh" "$tmp/hooks/sync.sh"
 for f in "$tmp/hooks/"*.sh; do sh -n "$f"; done
 git init -q "$tmp/origin"
 printf 'set -g status-left fixture\n' > "$tmp/origin/theme.conf"
@@ -25,7 +23,7 @@ printf 'unrelated\n' > "$tmp/unused/README"
 git -C "$tmp/unused" add .
 git -C "$tmp/unused" -c user.name=Test -c user.email=test@example.invalid commit -qm fixture
 jq -n --arg url "file://$tmp/origin" --arg unused "file://$tmp/unused" '{
-  repositories:[{path:"fixture/theme",url:$url,revision:"v1"},{path:"fixture/unused",url:$unused}],
+  repositories:[{path:"fixture/theme",url:$url},{path:"fixture/unused",url:$unused}],
   themes:[
     {schemes:["fixture","fixture-alt"],repository:"fixture/theme",entrypoint:"fixture/theme/theme.conf",
      mode:"source",option:"@fixture_variant",variants:{"fixture":"first","fixture-alt":"second"}},
@@ -35,26 +33,53 @@ jq -n --arg url "file://$tmp/origin" --arg unused "file://$tmp/unused" '{
 }' > "$tmp/hooks/native-themes.json"
 export TINTY_THEME_FILE_PATH="$tmp/palette" TINTY_SCHEME_ID=base16-fixture
 printf 'set -g status-right palette\n' > "$TINTY_THEME_FILE_PATH"
-sh "$tmp/hooks/apply.sh"
-cache="$XDG_DATA_HOME/tinted-theming/tinty/native-repos/fixture/theme"
+cache="$HOME/.local/share/tmux/themes/fixture/theme"
 out="$XDG_CONFIG_HOME/tinted-theming/tinty/generated"
+# Missing installation falls back without cloning anything.
+sh "$tmp/hooks/apply.sh"
+test ! -e "$cache"
+test ! -s "$out/tmux-native.conf"
+
+# Exercise the real chezmoi external template with a local fixture registry.
+source="$tmp/source"
+mkdir -p "$source/chezmoi/.chezmoiexternals" "$source/chezmoi/dot_config/tinted-theming/tinty/hooks/tmux"
+printf 'chezmoi\n' > "$source/.chezmoiroot"
+cp "$root/chezmoi/.chezmoiexternals/tmux-themes.toml.tmpl" "$source/chezmoi/.chezmoiexternals/"
+cp "$tmp/hooks/native-themes.json" "$source/chezmoi/dot_config/tinted-theming/tinty/hooks/tmux/"
+touch "$tmp/chezmoi.toml"
+chezmoi --source "$source" --destination "$HOME" --config "$tmp/chezmoi.toml" apply
 test -f "$cache/theme.conf"
-grep -F "$cache/theme.conf" "$out/tmux-native.conf"
-cmp "$TINTY_THEME_FILE_PATH" "$out/tmux.conf"
-test ! -e "$XDG_DATA_HOME/tinted-theming/tinty/native-repos/fixture/unused"
-# Cached pinned repositories must work without the origin or an update.
+test -f "$HOME/.local/share/tmux/themes/fixture/unused/README"
+
+# Apply is offline and must not touch the git origins.
 mv "$tmp/origin" "$tmp/offline"
 sh "$tmp/hooks/apply.sh"
 mv "$tmp/offline" "$tmp/origin"
+grep -F "$cache/theme.conf" "$out/tmux-native.conf"
 grep -F 'set -g @fixture_variant first' "$out/tmux-native.conf"
-sh "$tmp/hooks/apply.sh"
-sh "$tmp/hooks/sync.sh"
-test ! -e "$XDG_DATA_HOME/tinted-theming/tinty/native-repos/fixture/unused"
-printf dirty >> "$cache/theme.conf"
-if sh "$tmp/hooks/sync.sh"; then echo 'dirty update unexpectedly succeeded' >&2; exit 1; fi
-git -C "$cache" checkout -- theme.conf
-sh "$tmp/hooks/sync.sh" --all
-test -f "$XDG_DATA_HOME/tinted-theming/tinty/native-repos/fixture/unused/README"
+cmp "$TINTY_THEME_FILE_PATH" "$out/tmux.conf"
+
+# Validate the production template/registry including the pinned archive.
+cp "$src/native-themes.json" "$source/chezmoi/dot_config/tinted-theming/tinty/hooks/tmux/"
+chezmoi --source "$source" --destination "$HOME" --config "$tmp/chezmoi.toml" execute-template < "$source/chezmoi/.chezmoiexternals/tmux-themes.toml.tmpl" > "$tmp/externals.toml"
+python3 - "$src/native-themes.json" "$tmp/externals.toml" <<'PY'
+import json, sys, tomllib
+from pathlib import Path
+registry = json.loads(Path(sys.argv[1]).read_text())
+externals = tomllib.loads(Path(sys.argv[2]).read_text())
+assert len(registry['themes']) == 10
+schemes = [scheme for row in registry['themes'] for scheme in row['schemes']]
+assert len(schemes) == len(set(schemes))
+assert len(externals) == len(registry['repositories'])
+for repo in registry['repositories']:
+    entry = externals['.local/share/tmux/themes/' + repo['path']]
+    if 'revision' in repo:
+        assert entry['type'] == 'archive' and entry['exact']
+        assert entry['url'] == repo['url'].removesuffix('.git') + '/archive/refs/tags/' + repo['revision'] + '.tar.gz'
+    else:
+        assert entry['type'] == 'git-repo' and entry['url'] == repo['url']
+        assert entry['pull']['args'] == ['--ff-only']
+PY
 # Switch from native to the official palette and back without another clone.
 TINTY_SCHEME_ID=base16-unsupported sh "$tmp/hooks/apply.sh"
 test ! -s "$out/tmux-native.conf"
