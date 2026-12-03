@@ -365,8 +365,8 @@ The managed configuration is
 `chezmoi/dot_config/tinted-theming/tinty/config.toml`. Edit that source to change
 targets. Use Tinty v0.35.0 or newer: native `write-to-file` deploys Neovim,
 Vim, Ghostty, Yazi and lazygit themes without hooks.
-Delta's Git configuration stays inline. fzf
-uses its native ANSI palette without a Tinty item or hook. Only Harlequin theme matching
+Delta and fzf use their native ANSI palettes without Tinty items or hooks.
+Only Harlequin theme matching
 and native tmux layout management live under `hooks/`. The Harlequin script
 is flat; tmux keeps its own directory because it has multiple cooperating files.
 Start with **Base16**: it is the common supported system
@@ -383,13 +383,13 @@ Dracula/Catppuccin palettes; native tmux ports are the exception.
 | tmux | `tinted-tmux` colors plus theme-author statusbars where available; otherwise OMT layout with Tinty-driven ANSI colors |
 | fzf | Native `--color=base16`, inheriting the terminal's 16 ANSI colors; no Tinty hook |
 | Yazi | Native `tinted-scheme` flavor; other theme settings, layout and keymaps are preserved |
-| delta | Global hook updates ANSI syntax theme and light/dark mode for Base16/Base24/Tinted8 in `~/.config/delta/theme.gitconfig`, included by Git |
+| delta | Native `syntax-theme = ansi` in Git config; Delta detects terminal brightness |
 | lazygit | Official theme merged after native config through `LG_CONFIG_FILE`; explicit user overrides win |
 | Harlequin | Matching installed native theme; otherwise `textual-light`/`textual-dark` according to the Tinty variant |
 
 After the first apply, open a new shell so the lazygit merge environment and
 fzf's managed options file are loaded. Later fzf invocations inherit the active
-terminal palette; Delta reads its generated Git configuration. Reopen lazygit,
+terminal palette; Delta inherits ANSI syntax colors and detects brightness. Reopen lazygit,
 Yazi, and Neovim. Tinty's `write-to-file` deploys
 the selected `tinted-nvim` loader to `colors/tinted-theming.vim`; the
 `tinted-nvim` plugin provides the palette and highlights for Base16, Base24,
@@ -411,17 +411,14 @@ Bufferline derives tab colors from the active theme. Its local configuration
 clears LazyVim's native Catppuccin overrides, whose name match also catches
 Tinted IDs such as `tinted8-catppuccin-latte` and otherwise applies dark tab colors.
 
-Delta follows every `tinty apply` through a short inline global hook in
-`config.toml`, using `git config --file`.
-This replaces the Base16/Base24-only `tinted-delta` item. Base16/Base24 retain `base16-256`;
-Tinted8 uses `ansi`, so syntax colors inherit the terminal's standard palette.
-The hook also updates `light` from the scheme variant, preventing a previous
-dark theme from persisting after switching to a light Tinted8 scheme.
-Diff backgrounds remain Delta's built-in light/dark styles, not exact Tinted8
-palette colors. Existing Git navigation, line numbers, and layout are unchanged;
-the next Delta invocation reads the updated settings without a shell restart.
-Lazygit's standard and side-by-side renderers run Delta with `--paging=never`
-but without `--dark` or `--light`, so they do not override this selection.
+Delta uses `syntax-theme = ansi` in the chezmoi-managed `.gitconfig`.
+Syntax colors inherit the terminal palette across all scheme systems; Delta
+chooses its built-in light/dark diff styles using terminal detection. Extended
+Base16/Base24 syntax colors are no longer selected separately. Lazygit's
+renderers do not force brightness; detection may differ inside a pager or
+embedded terminal. If needed, use Delta's native `--light` or `--dark` options.
+Git navigation, line numbers and layout are unchanged. The previous generated
+`delta/theme.gitconfig` is no longer included; it can be removed manually.
 
 The dashboard uses the shared [`assets/dashboard/`](../assets/dashboard/) text files;
 only the Neovim renderer defines its colored accents.
@@ -508,8 +505,8 @@ The former themeset runtime is not used. The native tmux provider mapping
 is managed under `chezmoi/dot_config/tinted-theming/tinty/hooks/tmux/`; native repositories
 use the data cache described above. Existing themeset files are left
 untouched but are no longer loaded.
-Delta uses Tinty's generated Git configuration; fzf inherits the terminal
-palette. There are no separate bundled fzf themes. Windows remains
+Delta and fzf inherit the terminal palette. There are no separate bundled
+fzf or Delta themes. Windows remains
 independently configured. Shell syntax highlighting, OpenCode, Claude Code,
 JankyBorders and desktop GUI application themes remain independently managed.
 

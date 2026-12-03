@@ -18,7 +18,6 @@
 	navigate = true
 	line-numbers = true
 	side-by-side = false
+	syntax-theme = ansi
 [merge]
 	conflictStyle = zdiff3
-[include]
-	path = "{{ env "XDG_CONFIG_HOME" | default (joinPath .chezmoi.homeDir ".config") }}/delta/theme.gitconfig"

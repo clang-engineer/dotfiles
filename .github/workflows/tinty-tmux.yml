@@ -5,6 +5,8 @@ on:
       - 'chezmoi/dot_config/tinted-theming/tinty/**'
       - 'tests/tinty-*.sh'
       - 'tests/fzf-colors.sh'
+      - 'tests/delta-config.sh'
+      - 'chezmoi/dot_gitconfig.tmpl'
       - 'chezmoi/dot_config/fzf/**'
       - 'chezmoi/.chezmoitemplates/fish-fzf'
       - 'chezmoi/dot_bashrc.tmpl'
@@ -16,6 +18,8 @@ on:
       - 'chezmoi/dot_config/tinted-theming/tinty/**'
       - 'tests/tinty-*.sh'
       - 'tests/fzf-colors.sh'
+      - 'tests/delta-config.sh'
+      - 'chezmoi/dot_gitconfig.tmpl'
       - 'chezmoi/dot_config/fzf/**'
       - 'chezmoi/.chezmoitemplates/fish-fzf'
       - 'chezmoi/dot_bashrc.tmpl'
@@ -49,7 +53,7 @@ jobs:
             curl -fsSL "https://raw.githubusercontent.com/tinted-theming/tinted-vim/17e8761922179d73bf0756b5eada76882564c051/colors/base16-$scheme.vim" -o "$fixtures/base16-$scheme.vim"
           done
           TINTY_VIM_FIXTURES="$fixtures" sh tests/tinty-install-theme.sh
-      - run: sh tests/tinty-delta.sh
+      - run: sh tests/delta-config.sh
       # fzf's options-file support requires a newer release than some distro packages.
       - uses: actions/setup-go@v5
         with:
