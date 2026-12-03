@@ -365,6 +365,8 @@ The managed configuration is
 `chezmoi/dot_config/tinted-theming/tinty/config.toml`. Edit that source to change
 targets. Use Tinty v0.35.0 or newer: native `write-to-file` deploys Neovim,
 Vim, Ghostty, Yazi and lazygit themes without hooks.
+Chezmoi pre-creates Neovim's `colors/` directory so older Tinty installations
+can also write the generated colorscheme.
 Delta and fzf use their native ANSI palettes without Tinty items or hooks.
 Only Harlequin theme matching
 and native tmux layout management live under `hooks/`. The Harlequin script
