@@ -10,9 +10,16 @@ hosts:
       # Shell-independent CLI tools and Vim: reuse with Bash, Zsh or Fish.
       - "xxh-plugin-prerun-tools+path+~/.xxh/.xxh/config/xxh-plugin-prerun-tools"
 
+  # To use Bash on one SSH alias, add a matching rule (see docs/setup.md).
+  # "^bash-host$":
+  #   +s: bash
+  #   +I:
+  #     - xxh-shell-bash
+  #     - "xxh-plugin-bash-userconfig+path+~/.xxh/.xxh/config/xxh-plugin-bash-userconfig"
+  #
   # Optional host-specific environment: uncomment and adapt to your SSH aliases.
   # Patterns match the hostname supplied to xxh, not the resolved SSH HostName.
-  # All matching rules accumulate arguments; keep the common Fish profile above.
+  # All matching rules accumulate arguments; the common Fish packages above remain installed.
   # "^dev-":
   #   +e:
   #     - SERVER_ROLE=development

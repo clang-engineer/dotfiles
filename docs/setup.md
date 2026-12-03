@@ -278,16 +278,18 @@ Keep ordinary SSH connection settings, keys, and aliases in your personal
 xxh my-server +i
 ```
 
-The managed xxh configuration applies to all **xxh** destinations, selects Fish,
-and declares two upstream packages plus one local Prerun plugin. xxh installs missing packages locally when
-connecting; a separate `xxh +I ...` is unnecessary:
+The managed xxh configuration applies to all **xxh** destinations and selects
+Fish by default. It declares two upstream packages plus one local Prerun plugin;
+xxh installs missing packages locally when connecting, so a separate `xxh +I`
+is unnecessary:
 
 - Upstream [xxh-shell-fish](https://github.com/xxh/xxh-shell-fish).
 - Upstream [xxh-plugin-fish-userconfig](https://github.com/xxh/xxh-plugin-fish-userconfig).
 - Local `xxh-plugin-prerun-tools` via a `+path+~/.xxh/.xxh/config/xxh-plugin-prerun-tools` source; xxh expands `~` to the local home directory.
 
-`+I` lists xxh packages, not each tool or configuration file. Fish userconfig carries only shell-specific settings. The local Prerun plugin
-packages the common tools and Vim profile; Vim uses the server's executable.
+`+I` lists xxh packages, not each tool or configuration file. Fish userconfig
+carries only Fish-specific settings. The local Prerun plugin packages the
+common tools and Vim profile; Vim uses the server's executable.
 
 chezmoi's native externals download **fzf, rg, fd, bat, jq, zoxide, Starship,
 and Lazygit** into the Prerun staging tree's `bin/`. Tool versions and SHA256
@@ -341,9 +343,39 @@ xxh `build.sh` and `prerun.sh` hooks. Chezmoi prepares the pinned binaries and
 vim-plug; the local build copies these and the repository's original Vim profile
 into the package. The remote hook establishes common PATH and Vim settings
 without downloading anything. The package is reusable with other shell
-entrypoints that support Prerun. Bash and Zsh userconfig plugins are not
-implemented yet. xxh's upstream local-path copy command is not quoted;
-a `+path+` staging path containing spaces is not supported by this setup.
+entrypoints that support Prerun. xxh's upstream local-path copy command is not
+quoted; a `+path+` staging path containing spaces is not supported by this setup.
+
+#### Optional Bash on a selected host
+
+Keep Fish as the default. For a Bash SSH alias, uncomment and customize the
+`^bash-host$` example in `~/.config/xxh/config.xxhc`. It selects upstream
+`xxh-shell-bash` and the local
+`xxh-plugin-bash-userconfig+path+~/.xxh/.xxh/config/xxh-plugin-bash-userconfig`.
+The all-host Fish packages are still listed for that host because xxh accumulates
+matching rules; Bash is the selected shell and does not load Fish configuration.
+The common Prerun tools and Vim profile work with either shell.
+
+The Bash plugin stages only Bash initialization: Emacs editing, `vi`, and
+available fzf, Atuin, zoxide, and Starship integrations. It does not source the
+local `.bashrc`, load Oh My Bash, copy secrets, or auto-attach tmux. The remote
+host must provide Bash 4.3+ for xxh bootstrap; unlike Fish's bundled binary,
+the upstream Bash shell uses the host's `/bin/bash`. The bundled CLI tools
+remain Linux x86_64 builds.
+
+After applying chezmoi, refresh the Bash packages and connect to the chosen
+alias (replace `my-server`):
+
+```sh
+chezmoi apply --exclude=scripts ~/.config/xxh ~/.xxh
+xxh +RI xxh-shell-bash
+xxh +RI "xxh-plugin-bash-userconfig+path+$HOME/.xxh/.xxh/config/xxh-plugin-bash-userconfig"
+xxh my-server +s bash +if
+```
+
+Exit and reconnect after the first upload to load the updated startup config.
+`+if` preserves the remote xxh HOME and its history; avoid `+iff` or deleting
+that HOME for routine updates.
 
 #### Fish configuration and updates
 
@@ -549,6 +581,15 @@ preserves the yank. New
 `*posts/*.md` files receive the Jekyll frontmatter template, and saving a
 modified post refreshes its `updated:` field when present in the first ten lines.
 Run `:PlugInstall` to enable vim-visual-multi in existing local or xxh profiles.
+
+On Vim 8.1+ with `+job` and `+channel`, Markdown buffers offer
+`<leader>mp` to toggle browser preview. It uses the same rendering and sync
+options as Neovim and keeps the preview open when changing buffers. Run
+`:PlugInstall` to install the plugin and its prebuilt server; supported binary
+targets are macOS (Intel/Apple Silicon) and Linux x86. The server listens on
+localhost by default: xxh/SSH Vim does not automatically open a local browser
+or forward the preview port. On hosts without a supported binary or browser,
+ordinary Markdown editing remains available without preview.
 
 Local Vim and Neovim share five plain-text artworks in
 [`assets/dashboard/`](../assets/dashboard/). Chezmoi links this collection at
@@ -770,9 +811,10 @@ Then exit and reconnect with `xxh my-server +s fish`.
 placed `~/.xxh/.local/bin` executables and history. Do not use `+iff`, `+hhr`,
 or delete the remote `~/.xxh` for routine updates: that HOME contains your data.
 
-When migrating from the old Bash/OMB setup, its unused local xxh packages can
-be removed with `xxh +R xxh-shell-bash +R xxh-plugin-bash-ohmybash`.
-The normal local Bash/Oh My Bash configuration is independent and unchanged.
+An old `xxh-plugin-bash-ohmybash` package is not used by this Bash profile;
+remove it with `xxh +R xxh-plugin-bash-ohmybash` if previously installed, since
+xxh-shell-bash loads every installed Bash plugin. Keep `xxh-shell-bash` for the
+new profile. The normal local Bash/Oh My Bash configuration is unchanged.
 
 ### Fish interactive shell
 
@@ -1017,6 +1059,7 @@ turns it into your home directory:
 | `dot_config/fish/` | `~/.config/fish/` | managed fish startup, functions, and completions |
 | `dot_config/xxh/` | `~/.config/xxh/` | managed xxh package declarations |
 | `dot_xxh/dot_xxh/config/xxh-plugin-fish-userconfig/fish/` | `~/.xxh/.xxh/config/xxh-plugin-fish-userconfig/fish/` | managed Fish upload staging |
+| `dot_xxh/dot_xxh/config/xxh-plugin-bash-userconfig/` | `~/.xxh/.xxh/config/xxh-plugin-bash-userconfig/` | managed Bash upload staging |
 | `dot_xxh/dot_xxh/config/xxh-plugin-prerun-tools/` | `~/.xxh/.xxh/config/xxh-plugin-prerun-tools/` | common tools and Vim source |
 | `.chezmoiexternal.toml` OMB entry | `~/.oh-my-bash` | exact upstream archive; pinned revision, no self-update |
 | `.chezmoiexternal.toml` Bash Tab entry | `~/.config/bash/fzf-bash-completion.sh` | external file; pinned revision |
