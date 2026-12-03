@@ -1,3 +1,5 @@
-  /\_/\
- ( ^.^ )   Personal Development Shell
-  > ^ <
+    _________________________
+   |  LOCAL WORKSTATION    |
+   |  > development_       |
+   |_______________________|
+       /_____________\

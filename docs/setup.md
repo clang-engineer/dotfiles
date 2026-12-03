@@ -779,7 +779,8 @@ Fish, Zsh and Bash share the local ASCII greeting in
 `~/.local/share/dotfiles/greeting/`. Fish uses its native `fish_greeting`
 function; Zsh and Bash use their interactive startup files. The current host
 and shell name are printed dynamically/by the active shell respectively.
-The xxh Fish profile stages only `remote.txt` instead. Fastfetch remains manual.
+The xxh Fish profile stages only `remote.txt` instead: local shows a workstation,
+while the remote greeting retains its cat. Fastfetch remains manual.
 No common executable or additional package is required.
 
 Run `tinty sync` once to download schemes. In Fish, type `tinty apply ` and press
