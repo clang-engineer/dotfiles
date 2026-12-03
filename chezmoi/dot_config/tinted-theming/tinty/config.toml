@@ -1,9 +1,16 @@
 # Official Tinted integrations; run tinty sync before the first tinty apply.
 default-scheme = "base16-dracula"
 hooks = [
-  '"${XDG_CONFIG_HOME:-$HOME/.config}/tinted-theming/tinty/hooks/harlequin/apply.py"',
-  '"${XDG_CONFIG_HOME:-$HOME/.config}/tinted-theming/tinty/hooks/delta/apply.sh"',
-  '"${XDG_CONFIG_HOME:-$HOME/.config}/tinted-theming/tinty/hooks/install-theme.sh" vim-fallback',
+  '"${XDG_CONFIG_HOME:-$HOME/.config}/tinted-theming/tinty/hooks/harlequin.py"',
+  '''
+dir="${XDG_CONFIG_HOME:-$HOME/.config}/delta"
+mkdir -p "$dir" || exit 1
+syntax=base16-256; [ "$TINTY_SCHEME_SYSTEM" != tinted8 ] || syntax=ansi
+light=false; [ "$TINTY_SCHEME_VARIANT" != light ] || light=true
+git config --file "$dir/theme.gitconfig" delta.syntax-theme "$syntax" &&
+git config --file "$dir/theme.gitconfig" delta.light "$light"
+''',
+  '"${XDG_CONFIG_HOME:-$HOME/.config}/tinted-theming/tinty/hooks/vim.sh" --fallback',
 ]
 
 # Indirect integrations: terminal palette inheritance (no hooks).
@@ -16,21 +23,35 @@ name = "tinted-nvim"
 path = "https://github.com/tinted-theming/tinted-nvim"
 themes-dir = "colors"
 supported-systems = ["base16", "base24", "tinted8"]
-hook = '"${XDG_CONFIG_HOME:-$HOME/.config}/tinted-theming/tinty/hooks/install-theme.sh" copy "${XDG_CONFIG_HOME:-$HOME/.config}/${NVIM_APPNAME:-nvim}/colors/tinted-theming.vim"'
+hook = '''
+dir="${XDG_CONFIG_HOME:-$HOME/.config}/${NVIM_APPNAME:-nvim}/colors"
+mkdir -p "$dir" || exit 1
+tmp=$(mktemp "$dir/.tinted-theming.vim.XXXXXX") || exit 1
+cp "$TINTY_THEME_FILE_PATH" "$tmp" && mv -f "$tmp" "$dir/tinted-theming.vim" || { rm -f "$tmp"; exit 1; }
+'''
 
 [[items]]
 name = "tinted-vim"
 path = "https://github.com/tinted-theming/tinted-vim"
 themes-dir = "colors"
 supported-systems = ["base16", "base24"]
-hook = '"${XDG_CONFIG_HOME:-$HOME/.config}/tinted-theming/tinty/hooks/install-theme.sh" vim'
+hook = '"${XDG_CONFIG_HOME:-$HOME/.config}/tinted-theming/tinty/hooks/vim.sh"'
 
 [[items]]
 name = "tinted-terminal"
 path = "https://github.com/tinted-theming/tinted-terminal"
 themes-dir = "themes/ghostty"
 supported-systems = ["base16", "base24", "tinted8"]
-hook = '"${XDG_CONFIG_HOME:-$HOME/.config}/tinted-theming/tinty/hooks/ghostty/apply.sh"'
+hook = '''
+dir="${XDG_CONFIG_HOME:-$HOME/.config}/ghostty/themes"
+mkdir -p "$dir" || exit 1
+tmp=$(mktemp "$dir/.tinted-theming.XXXXXX") || exit 1
+cp "$TINTY_THEME_FILE_PATH" "$tmp" && mv -f "$tmp" "$dir/tinted-theming" || { rm -f "$tmp"; exit 1; }
+# Ghostty reloads its live surfaces on SIGUSR2 (official Tinted integration).
+if pgrep -u "$(id -u)" -x ghostty >/dev/null; then
+    pkill -USR2 -u "$(id -u)" -x ghostty
+fi
+'''
 
 [[items]]
 name = "tinted-tmux"
@@ -44,16 +65,26 @@ name = "tinted-fzf"
 path = "https://github.com/tinted-theming/tinted-fzf"
 themes-dir = "sh"
 supported-systems = ["base16", "base24", "tinted8"]
-hook = '"${XDG_CONFIG_HOME:-$HOME/.config}/tinted-theming/tinty/hooks/fzf/apply.sh"'
+hook = '"${XDG_CONFIG_HOME:-$HOME/.config}/tinted-theming/tinty/hooks/fzf.sh"'
 
 [[items]]
 name = "tinted-yazi"
 path = "https://github.com/tinted-theming/tinted-yazi"
 themes-dir = "flavors"
-hook = '"${XDG_CONFIG_HOME:-$HOME/.config}/tinted-theming/tinty/hooks/install-theme.sh" copy "${YAZI_CONFIG_HOME:-${XDG_CONFIG_HOME:-$HOME/.config}/yazi}/flavors/tinted-scheme.yazi/flavor.toml"'
+hook = '''
+dir="${YAZI_CONFIG_HOME:-${XDG_CONFIG_HOME:-$HOME/.config}/yazi}/flavors/tinted-scheme.yazi"
+mkdir -p "$dir" || exit 1
+tmp=$(mktemp "$dir/.flavor.toml.XXXXXX") || exit 1
+cp "$TINTY_THEME_FILE_PATH" "$tmp" && mv -f "$tmp" "$dir/flavor.toml" || { rm -f "$tmp"; exit 1; }
+'''
 
 [[items]]
 name = "tinted-lazygit"
 path = "https://github.com/tinted-theming/tinted-lazygit"
 themes-dir = "themes"
-hook = '"${XDG_CONFIG_HOME:-$HOME/.config}/tinted-theming/tinty/hooks/install-theme.sh" copy "${XDG_CONFIG_HOME:-$HOME/.config}/tinted-theming/tinty/generated/lazygit.yml"'
+hook = '''
+dir="${XDG_CONFIG_HOME:-$HOME/.config}/tinted-theming/tinty/generated"
+mkdir -p "$dir" || exit 1
+tmp=$(mktemp "$dir/.lazygit.yml.XXXXXX") || exit 1
+cp "$TINTY_THEME_FILE_PATH" "$tmp" && mv -f "$tmp" "$dir/lazygit.yml" || { rm -f "$tmp"; exit 1; }
+'''

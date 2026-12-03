@@ -7,11 +7,8 @@ trap 'rm -rf "$tmp"' EXIT
 export HOME="$tmp/home user's" XDG_CONFIG_HOME="$tmp/config dir's"
 export NVIM_APPNAME=custom-nvim YAZI_CONFIG_HOME="$tmp/yazi custom"
 mkdir -p "$HOME" "$XDG_CONFIG_HOME/tinted-theming/tinty/hooks" "$tmp/bin" "$tmp/data/repos/tinted-vim/colors"
-cp "$src/hooks/executable_install-theme.sh" "$XDG_CONFIG_HOME/tinted-theming/tinty/hooks/install-theme.sh"
-chmod +x "$XDG_CONFIG_HOME/tinted-theming/tinty/hooks/install-theme.sh"
-mkdir -p "$XDG_CONFIG_HOME/tinted-theming/tinty/hooks/ghostty"
-cp "$src/hooks/ghostty/executable_apply.sh" "$XDG_CONFIG_HOME/tinted-theming/tinty/hooks/ghostty/apply.sh"
-chmod +x "$XDG_CONFIG_HOME/tinted-theming/tinty/hooks/ghostty/apply.sh"
+cp "$src/hooks/executable_vim.sh" "$XDG_CONFIG_HOME/tinted-theming/tinty/hooks/vim.sh"
+chmod +x "$XDG_CONFIG_HOME/tinted-theming/tinty/hooks/vim.sh"
 export TEST_DATA="$tmp/data" TINTY_THEME_FILE_PATH="$tmp/theme" TINTY_SCHEME_VARIANT=dark
 export PATH="$tmp/bin:$PATH"
 cat > "$tmp/bin/tinty" <<'EOF'
@@ -43,12 +40,11 @@ for name, output in [
 ]:
     run(items[name])
     assert output.read_text() == theme, output
-assert all('\n' not in h for h in config['hooks'])
-assert all('\n' not in h for h in items.values())
+assert all('install-theme.sh' not in h for h in [*config['hooks'], *items.values()])
 vim = home / '.vim/colors/tinted-theming.vim'
 run(items['tinted-vim'])
 assert vim.read_text() == 'set background=dark\n' + theme
-fallback = next(h for h in config['hooks'] if 'vim-fallback' in h)
+fallback = next(h for h in config['hooks'] if 'vim.sh' in h and '--fallback' in h)
 run(fallback, TINTY_SCHEME_SYSTEM='base16')
 assert vim.read_text() == 'set background=dark\n' + theme
 colors = data / 'repos/tinted-vim/colors'
@@ -63,5 +59,5 @@ assert vim.read_text() == 'set background=light\nbase16\n'
 (colors / 'base16-fixture.vim').unlink()
 run(fallback, **env)
 assert vim.read_text() == 'set background=light\nbase16\n'
-print('Shared theme install and Vim fallback tests passed')
+print('Inline theme copy and Vim fallback tests passed')
 PY
