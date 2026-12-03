@@ -95,6 +95,17 @@ endif
 Plug 'uiiaoo/java-syntax.vim'
 let g:polyglot_disabled = ['autoindent', 'sensible']
 Plug 'sheerun/vim-polyglot'
+" Prebuilt preview avoids a Node dependency on hosts that only run Vim.
+if v:version >= 801 && has('job') && has('channel')
+  Plug 'iamcco/markdown-preview.nvim', { 'do': { -> mkdp#util#install_sync() }, 'for': ['markdown', 'vim-plug'] }
+  let g:mkdp_auto_close = 0
+  let g:mkdp_preview_options = {
+        \ 'mkit': {}, 'katex': {}, 'uml': {}, 'maid': {'theme': 'neutral'},
+        \ 'disable_sync_scroll': 0, 'sync_scroll_type': 'middle',
+        \ 'hide_yaml_meta': 1, 'sequence_diagrams': {}, 'flowchart_diagrams': {},
+        \ 'content_editable': v:false, 'disable_filename': 0, 'toc': {},
+        \ }
+endif
 " LSP and completion need Vim 8 with +job/+channel and a language server.
 if has('job') && has('channel')
   " Add semantic token colors when both Vim and the language server support them.
