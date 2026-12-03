@@ -364,7 +364,7 @@ it takes no scheme argument.
 The managed configuration is
 `chezmoi/dot_config/tinted-theming/tinty/config.toml`. Edit that source to change
 targets. Use Tinty v0.35.0 or newer: native `write-to-file` deploys Neovim,
-Ghostty, Yazi and lazygit themes. Ghostty retains only its reload hook.
+Ghostty, Yazi and lazygit themes without hooks.
 Vim's background setting, Delta's Git configuration and fzf color validation
 stay inline. Only Harlequin theme matching
 and native tmux layout management live under `hooks/`. The Harlequin script
@@ -377,7 +377,7 @@ Dracula/Catppuccin palettes; native tmux ports are the exception.
 
 | Application | Tinty integration |
 | --- | --- |
-| Ghostty | Native `write-to-file` and reload hook; fonts and terminal behavior remain managed separately |
+| Ghostty | Native `write-to-file`; manually reload configuration to apply the theme |
 | Neovim | `tinted-nvim` for Base16/Base24/Tinted8; native `write-to-file` deploys the selected loader |
 | Vim (local) | Official `tinted-vim` for Base16/Base24; Tinted8 leaves the previous Vim theme unchanged |
 | tmux | `tinted-tmux` colors plus theme-author statusbars where available; otherwise OMT layout with Tinty-driven ANSI colors |
@@ -438,7 +438,8 @@ Without Harlequin or a profile file it does nothing: generate profiles first,
 then reapply the Tinty scheme. The profile generator preserves these selections;
 reapply after adding profiles, and restart Harlequin to see the new theme.
 
-Ghostty reloads automatically via SIGUSR2. For tmux, `tinty apply` resets the
+After `tinty apply`, reload Ghostty's configuration manually (default macOS
+shortcut: `Cmd+Shift+,`). For tmux, `tinty apply` resets the
 running server to OMT, then applies Tinty colors and any matching native
 statusbar. The same order runs on tmux startup/reload, so a previous statusbar
 cannot leak into the next theme.

@@ -8,12 +8,8 @@ export HOME="$tmp/home user's" XDG_CONFIG_HOME="$tmp/config dir's"
 unset NVIM_APPNAME YAZI_CONFIG_HOME
 # Test native deployment against the same default paths as chezmoi.
 export XDG_CONFIG_HOME="$HOME/.config"
-mkdir -p "$HOME" "$tmp/bin"
+mkdir -p "$HOME"
 export TINTY_THEME_FILE_PATH="$tmp/theme" TINTY_SCHEME_VARIANT=dark
-export PATH="$tmp/bin:$PATH"
-# Never signal an actual Ghostty process in a test.
-printf '#!/bin/sh\nexit 1\n' > "$tmp/bin/pgrep"
-chmod +x "$tmp/bin/pgrep"
 printf 'theme body\n' > "$TINTY_THEME_FILE_PATH"
 python3 - "$src/config.toml" <<'PY'
 import os, sys, tomllib, subprocess
@@ -45,10 +41,7 @@ selected = []
 for name, target in targets.items():
     item = items[name]
     assert item['write-to-file'] == [target], item
-    if name == 'tinted-terminal':
-        assert 'pkill' in item['hook'] and 'cp ' not in item['hook'], item
-    else:
-        assert 'hook' not in item, item
+    assert 'hook' not in item, item
     selected.append(next(block for block in blocks if f'name = "{name}"' in block))
     source = data / 'repos' / name / item['themes-dir'] / 'base16-fixture'
     source.parent.mkdir(parents=True)

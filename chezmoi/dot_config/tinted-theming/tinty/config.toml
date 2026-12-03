@@ -44,12 +44,6 @@ path = "https://github.com/tinted-theming/tinted-terminal"
 themes-dir = "themes/ghostty"
 supported-systems = ["base16", "base24", "tinted8"]
 write-to-file = ["~/.config/ghostty/themes/tinted-theming"]
-hook = '''
-# Ghostty reloads its live surfaces on SIGUSR2 (official Tinted integration).
-if pgrep -u "$(id -u)" -x ghostty >/dev/null; then
-    pkill -USR2 -u "$(id -u)" -x ghostty
-fi
-'''
 
 [[items]]
 name = "tinted-tmux"
