@@ -296,26 +296,33 @@ function! NERDTreeSnacksOpen() abort
 endfunction
 
 function! NERDTreeSnacksOpenFile(node) abort
-  let l:previous = winnr('#')
-  let l:buffer = winbufnr(l:previous)
-  " File-backed browsers (e.g. ZIP) are editor content, not extra sidebars.
-  if l:previous != winnr() && getbufvar(l:buffer, '&buftype') ==# 'nofile'
-        \ && filereadable(bufname(l:buffer))
-        \ && !getwinvar(l:previous, '&previewwindow')
-        \ && !getwinvar(l:previous, '&winfixwidth')
-        \ && !getwinvar(l:previous, '&winfixheight')
-        \ && empty(win_findbuf(bufnr(a:node.path.str())))
-    if get(b:, 'NERDTreeZoomed', 0)
-      call b:NERDTree.ui.toggleZoom()
+  let l:tree = win_getid()
+  let l:target = 0
+  for l:window in [winnr('#')] + range(1, winnr('$'))
+    if l:window > 0 && l:window != winnr()
+          \ && !getwinvar(l:window, '&previewwindow')
+          \ && !getwinvar(l:window, '&winfixwidth')
+          \ && !getwinvar(l:window, '&winfixheight')
+          \ && (getbufvar(winbufnr(l:window), '&buftype') ==# ''
+          \   || (getbufvar(winbufnr(l:window), '&buftype') ==# 'nofile'
+          \     && filereadable(bufname(winbufnr(l:window)))))
+      let l:target = l:window
+      break
     endif
-    execute l:previous . 'wincmd w'
-    call a:node.path.edit()
-    if nerdtree#closeTreeOnOpen()
-      call g:NERDTree.Close()
-    endif
-    return
+  endfor
+  if get(b:, 'NERDTreeZoomed', 0)
+    call b:NERDTree.ui.toggleZoom()
   endif
-  call a:node.activate({ 'reuse': 'all', 'where': 'p', 'keepopen': !nerdtree#closeTreeOnOpen() })
+  if l:target
+    execute l:target . 'wincmd w'
+  else
+    rightbelow vnew
+    call win_execute(l:tree, 'vertical resize ' . g:NERDTreeWinSize)
+  endif
+  call a:node.path.edit()
+  if nerdtree#closeTreeOnOpen()
+    call win_execute(l:tree, 'NERDTreeClose')
+  endif
 endfunction
 
 function! NERDTreeSnacksUp() abort
@@ -610,7 +617,7 @@ augroup portable_vim_explorer_search
     autocmd VimResized * if &filetype ==# 'nerdtree' | call s:ShowSearchBar() | endif
   endif
   autocmd TextChangedI * if &buftype ==# 'prompt' && exists('b:snacks_tree_win') | call NERDTreeSnacksSearchChanged() | endif
-  autocmd InsertLeave * if &buftype ==# 'prompt' && exists('b:snacks_tree_win') | call NERDTreeSnacksSearchFinish() | endif
+  autocmd InsertLeave * if &buftype ==# 'prompt' && exists('b:snacks_tree_win') | call NERDTreeSnacksSearchPause() | endif
 augroup END
 
 " NERDTree expands and redraws the filtered tree; coalesce rapid keystrokes.
@@ -658,6 +665,21 @@ function! NERDTreeSnacksSearchChanged() abort
   call s:ScheduleSearch(l:tree)
 endfunction
 
+function! NERDTreeSnacksSearchPause() abort
+  let l:tree = b:snacks_tree_win
+  if !win_id2win(l:tree)
+    return
+  endif
+  let l:buffer = winbufnr(l:tree)
+  call setbufvar(l:buffer, 'snacks_search_query', s:PromptQuery())
+  let l:pending = getbufvar(l:buffer, 'snacks_search_timer', 0)
+  if l:pending
+    call timer_stop(l:pending)
+    call setbufvar(l:buffer, 'snacks_search_timer', 0)
+  endif
+  call win_execute(l:tree, 'call NERDTreeSnacksSearchUpdate()')
+endfunction
+
 function! NERDTreeSnacksSearchFinish(...) abort
   let l:tree = b:snacks_tree_win
   unlet b:snacks_tree_win
@@ -702,5 +724,6 @@ function! NERDTreeSnacksSearch() abort
   call prompt_setcallback(bufnr('%'), function('NERDTreeSnacksSearchFinish'))
   call setline(1, prompt_getprompt(bufnr('%')) . l:query)
   inoremap <buffer> <C-c> <Esc>
+  nnoremap <buffer> <silent> <Esc> :call NERDTreeSnacksSearchFinish()<CR>
   startinsert!
 endfunction

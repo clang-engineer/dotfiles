@@ -539,6 +539,11 @@ uppercase terms match case. `H` and `I` independently control hidden and
 Git-ignored search results. Only directories containing matches are expanded,
 instead of recursively opening the entire tree for every query. Unlike Snacks'
 asynchronous finder, a broad NERDTree query still renders synchronously.
+In the `/` input, the first `Esc` leaves Insert mode but keeps the query
+window focused; a second `Esc` returns to the tree. `Enter` applies the
+query and returns to the tree directly.
+Pressing `o` on a file opens it in an editor window; if the tree is the only
+window, Vim creates an editor split instead of replacing the tree.
 
 The terminal regression covers right alignment, long ASCII/Hangul names, theme
 reloads, resize handling, and opening the original file:

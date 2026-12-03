@@ -101,11 +101,18 @@ try
   call assert_match('selected.txt', s:tree_text(), 'The filter follows root navigation')
   call assert_notmatch('other.txt', s:tree_text(), 'Unmatched files remain hidden after root navigation')
   call feedkeys("/\<C-u>missing\<Esc>", 'xt')
-  call assert_equal(s:tree, win_getid(), 'Escape returns focus to the tree')
-  call assert_notmatch('selected.txt', s:tree_text(), 'Escape applies the latest query without waiting for idle')
+  call assert_equal('prompt', &buftype, 'First Escape keeps the search input focused')
+  call assert_equal('n', mode(), 'First Escape leaves insert mode')
+  call assert_equal('missing', getbufvar(winbufnr(s:tree), 'snacks_search_query'),
+        \ 'First Escape applies the latest query')
+  call feedkeys("\<Esc>", 'xt')
+  call assert_equal(s:tree, win_getid(), 'Second Escape returns focus to the tree')
+  call assert_notmatch('selected.txt', s:tree_text(), 'The filtered result remains applied')
   call feedkeys("/\<C-u>\<Esc>", 'xt')
-  call assert_match('selected.txt', s:tree_text(), 'Escape also restores the tree after clearing the query')
-  call assert_equal(s:tree, win_getid(), 'Escape returns the real cursor to the explorer')
+  call assert_equal('prompt', &buftype, 'Clearing leaves the search input in Normal mode')
+  call feedkeys("\<Esc>", 'xt')
+  call assert_match('selected.txt', s:tree_text(), 'Clearing and leaving the query restores the tree')
+  call assert_equal(s:tree, win_getid(), 'Second Escape returns the real cursor to the explorer')
   if exists('*popup_list')
     let s:bar = b:snacks_search_popup
     NERDTreeClose

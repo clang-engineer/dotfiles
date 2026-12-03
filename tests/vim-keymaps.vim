@@ -30,6 +30,14 @@ try
   call assert_equal(0, b:NERDTree.ui.getShowFiles(), 'F toggles files')
   normal H
   call assert_equal(1, b:NERDTree.ui.getShowHidden(), 'H toggles hidden paths')
+  normal F
+  call assert_equal(1, b:NERDTree.ui.getShowFiles(), 'files are visible for open test')
+  call search('sample.txt', 'w')
+  let s:tree = win_getid()
+  normal o
+  call assert_equal('sample.txt', expand('%:t'), 'o opens a file in the editor')
+  call assert_notequal(s:tree, win_getid(), 'o never replaces the explorer window')
+  call assert_equal('nerdtree', getbufvar(winbufnr(s:tree), '&filetype'), 'the explorer stays open')
 catch
   call add(v:errors, v:exception . ' at ' . v:throwpoint)
 finally

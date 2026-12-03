@@ -19,12 +19,19 @@ function! s:finish() abort
   qa!
 endfunction
 
-function! s:check_escape(timer) abort
-  call assert_equal(s:tree, win_getid(), 'Escape returns the cursor to the explorer')
+function! s:check_escape_return(timer) abort
+  call assert_equal(s:tree, win_getid(), 'Second Escape returns the cursor to the explorer')
   call assert_equal('other', get(b:, 'snacks_search_query', ''), 'Escape applies the edited query')
   call assert_equal(resolve(s:root . '/other.txt'), g:NERDTreeFileNode.GetSelected().path.str(),
         \ 'Changing the query moves the cursor to the matching file')
   call s:finish()
+endfunction
+
+function! s:check_escape(timer) abort
+  call assert_equal('prompt', &buftype, 'First Escape stays in the search input')
+  call assert_equal('n', mode(), 'First Escape leaves insert mode')
+  call feedkeys("\<Esc>", 't')
+  call timer_start(100, function('s:check_escape_return'))
 endfunction
 
 function! s:check_tree(timer) abort
