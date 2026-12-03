@@ -10,8 +10,8 @@ corresponding workflow is needed. Actual integrations are documented in
 The configuration already has a strong, deliberately small foundation:
 
 - chezmoi manages copied files, machine-local generated files, OS branches, and
-  package installation; large live-edited trees such as Neovim and Hammerspoon
-  are symlinked.
+  package installation; ordinary Neovim and Hammerspoon settings are managed
+  files, with links reserved for shared assets and platform path aliases.
 - Zsh uses native initialization instead of a framework, with fzf, Atuin, Yazi,
   zoxide, autosuggestions, and syntax highlighting.
 - tmux uses Oh My Tmux, sesh, vim-tmux-navigator, resurrect, continuum,

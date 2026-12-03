@@ -1,37 +1,23 @@
 # Neovim Configuration Guide
 
-A single LazyVim-based configuration. Plugins and settings are modularized under `nvim/lazy/lua/`.
+A single LazyVim-based configuration. Plugins and settings are modularized under `chezmoi/dot_config/nvim/lua/`.
 
 
-## Installation
+## Installation and updates
 
-### macOS / Linux
+- macOS/Linux: `chezmoi apply ~/.config/nvim` deploys ordinary files.
+- Windows: apply the managed `~/.config/nvim` and the AppData path alias
+  (`%LOCALAPPDATA%\nvim` for the default AppData location).
+  Developer Mode or administrator privileges may still be required; not yet verified.
+- Existing installations: see the [migration guide](migrate-managed-configs.md) first.
 
-- `chezmoi apply` — symlinks `~/.config/nvim` to `nvim/lazy`.
-- If you need to link manually:
-
-  ```bash
-  mkdir -p ~/.config
-  ln -snf "$PWD/nvim/lazy" ~/.config/nvim
-  ```
-
-- Right after making changes, run `nvim --headless "+Lazy sync" +qa` to confirm the plugins are up to date.
-
-### Windows
-
-- `chezmoi apply` symlinks `%LOCALAPPDATA%\nvim` (`AppData/Local/nvim`) to `nvim/lazy` (⚠️ untested on Windows — symlinks require developer mode/administrator privileges).
-
-## Recommended Workflow
-
-- Declare the plugins you need in `nvim/lazy/init.lua`, and split their detailed configuration into `nvim/lazy/lua/plugins/`. Add per-feature documentation to the README in each module folder.
-
-## Checklist
-
-1. Remove the existing `~/.config/nvim` or `%LOCALAPPDATA%/nvim` link.
-2. Create the new link.
-3. Refresh plugin metadata with `nvim --headless "+Lazy! sync" +qa`.
-4. Reopen `nvim` in tmux/IDE and check the state with `:checkhealth`.
-5. For a project that needs Java or language-specific settings, create a `.nvim.lua` and refer to the Java Environment Setup section below.
+Edit the source with `chezmoi edit --apply ~/.config/nvim/init.lua`. Run
+`nvim --headless "+Lazy sync" +qa` to synchronize plugins and inspect `:checkhealth`.
+After intentional Lazy updates, review `chezmoi status` and
+`chezmoi diff ~/.config/nvim/lazy-lock.json`, then
+`chezmoi re-add ~/.config/nvim/lazy-lock.json` and review the Git diff.
+The same applies to an intentionally changed `lazyvim.json`.
+Private connection files and generated colors stay local; do not add them.
 
 ## Troubleshooting
 
@@ -43,13 +29,13 @@ A single LazyVim-based configuration. Plugins and settings are modularized under
   falls back to Neovim's native behavior (inserting a form-feed character), not
   navigation; press `<Esc>` first to move right. Use `<leader>ax` in normal mode
   when you intentionally want to clear the chat. Restart Neovim after changing
-  `lazy/lua/plugins/copilotchat.lua`.
+  `chezmoi/dot_config/nvim/lua/plugins/copilotchat.lua`.
 
 ## Database UI (vim-dadbod)
 
 `lang.sql` installs `vim-dadbod`, `vim-dadbod-ui`, and completion helpers automatically.
 
-1. Edit `vim.g.dbs` in `nvim/lazy/lua/config/options/dbui.lua`.
+1. Edit `vim.g.dbs` in `chezmoi/dot_config/nvim/lua/config/options/dbui.lua`.
 2. Open the UI with `:DBUIToggle`.
 3. Use `<CR>` to expand schema/table entries; `:DBUIFindBuffer` opens SQL buffers by connection.
 
@@ -77,13 +63,13 @@ Useful commands: `:DBUI`, `:DBUIAddConnection`, `:DBUIToggle`.
 
 # Java Environment Setup
 
-JDK environment variable injection is handled by the external plugin [clang-engineer/jvm-env.nvim](https://github.com/clang-engineer/jvm-env.nvim). Within dotfiles there is only the lazy spec (`lazy/lua/plugins/jvm-env.lua`); the plugin itself is fetched from GitHub.
+JDK environment variable injection is handled by the external plugin [clang-engineer/jvm-env.nvim](https://github.com/clang-engineer/jvm-env.nvim). Within dotfiles there is only the lazy spec (`chezmoi/dot_config/nvim/lua/plugins/jvm-env.lua`); the plugin itself is fetched from GitHub.
 
 ## Structure
 
 ```
-dotfiles/nvim/
-└── lazy/lua/plugins/
+dotfiles/chezmoi/dot_config/nvim/
+└── lua/plugins/
     ├── jvm-env.lua                   # external plugin spec (options: jdtls/gradle major version)
     └── java.lua                      # wires nvim-jdtls to jvm-env env vars
 ```
@@ -116,7 +102,7 @@ Auto-generate `.nvim.lua` with a Neovim command from the project root:
 :JvmEnvInit 21 17    " omit args to use the active config
 ```
 
-`.nvim.lua` is loaded per-directory via the Neovim 0.9+ `exrc` rule. Since `vim.o.exrc = true` is already enabled in `lazy/lua/config/options/default.lua`, you only need to run `:trust` the first time you open nvim in that directory.
+`.nvim.lua` is loaded per-directory via the Neovim 0.9+ `exrc` rule. Since `vim.o.exrc = true` is already enabled in `chezmoi/dot_config/nvim/lua/config/options/default.lua`, you only need to run `:trust` the first time you open nvim in that directory.
 
 ## Java Troubleshooting
 
@@ -223,6 +209,6 @@ sourceSets {
 ## Related Files
 
 - [`clang-engineer/jvm-env.nvim`](https://github.com/clang-engineer/jvm-env.nvim) — external plugin for JDK detection/environment variable injection (source · README · vimdoc)
-- `nvim/lazy/lua/plugins/jvm-env.lua` — lazy spec for the external plugin
-- `nvim/lazy/lua/plugins/java.lua` — connects nvim-jdtls with jvm-env environment variables
+- `chezmoi/dot_config/nvim/lua/plugins/jvm-env.lua` — lazy spec for the external plugin
+- `chezmoi/dot_config/nvim/lua/plugins/java.lua` — connects nvim-jdtls with jvm-env environment variables
 - `:JvmEnvInit [jdtls] [gradle]` — command to generate `.nvim.lua` in the project root (provided by jvm-env.nvim)

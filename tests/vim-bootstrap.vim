@@ -2,7 +2,7 @@
 " VIM_PLUG="$HOME/.vim/autoload/plug.vim" vim -N -u NONE -i NONE -n -es -S tests/vim-bootstrap.vim
 " Set VIM_PROFILE to a staged vim/ directory to exercise the xxh payload.
 set nomore
-let s:source = empty($VIM_PROFILE) ? expand('<sfile>:p:h:h') . '/vim' : $VIM_PROFILE
+let s:source = empty($VIM_PROFILE) ? expand('<sfile>:p:h:h') . '/chezmoi/dot_vim' : $VIM_PROFILE
 let s:manager = empty($VIM_PLUG) ? expand('~/.vim/autoload/plug.vim') : $VIM_PLUG
 let s:directory = tempname()
 let s:profile = s:directory . '/home/.vim'

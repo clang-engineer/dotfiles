@@ -1,0 +1,25 @@
+name: Managed configuration
+on:
+  pull_request:
+    paths:
+      - 'chezmoi/dot_config/nvim/**'
+      - 'chezmoi/dot_hammerspoon/**'
+      - 'chezmoi/dot_vim/**'
+      - 'chezmoi/dot_sops.yaml'
+      - 'chezmoi/.chezmoiignore.tmpl'
+      - 'tests/managed-configs.sh'
+      - '.github/workflows/managed-configs.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install chezmoi
+        run: |
+          mkdir -p "$RUNNER_TEMP/bin"
+          curl -fsSL https://get.chezmoi.io | sh -s -- -b "$RUNNER_TEMP/bin"
+          echo "$RUNNER_TEMP/bin" >> "$GITHUB_PATH"
+      - run: bash tests/managed-configs.sh

@@ -79,8 +79,9 @@ of truth. This section lists only the scripts that run:
 > unchanged scripts do not rerun. TPM installs also track changes to the tmux config.
 
 > Edit managed configs with `chezmoi edit --apply <target>` (edit source + apply
-> immediately). nvim and hammerspoon are whole-directory symlinks; Vim links only its configuration. Claude's
-> `keybindings.json` and `statusline.sh` are managed files.
+> immediately). Neovim, Hammerspoon, Vim and Claude configuration are managed
+> as real files. Existing symlink installations must follow the
+> [migration guide](migrate-managed-configs.md) before switching.
 
 ## 3. Packages and runtimes
 
@@ -192,8 +193,8 @@ desired old `plugged/`, `undo/` and generated colors from the repository into
 the new real `~/.vim/` directory, without overwriting newer data.
 
 If `~/.vim` is already a real directory, keep it. Back up any existing
-`vimrc` and `config/` before replacing them with links; leave the remaining
-runtime directories in place.
+`vimrc` and `config/` before replacing legacy links with managed files; leave the remaining
+runtime directories in place. See the [migration guide](migrate-managed-configs.md).
 
 Preview and apply only the managed Vim targets:
 
@@ -206,8 +207,8 @@ In Vim, run `:PlugInstall` once. Plugins live under `~/.vim/plugged` and
 require Git and access to GitHub. `:PlugUpdate` updates them later. Vim reads
 `~/.vim/vimrc` when there is no `~/.vimrc`; if you already have a `~/.vimrc`,
 review it before opting into this profile. The mappings are listed in
-[Vim in xxh](#vim-in-xxh). Edit the shared [`vim/vimrc`](../vim/vimrc)
-entry point and its [`vim/config/`](../vim/config/) files by responsibility:
+[Vim in xxh](#vim-in-xxh). Edit the shared [`chezmoi/dot_vim/vimrc`](../chezmoi/dot_vim/vimrc)
+entry point and its [`chezmoi/dot_vim/config/`](../chezmoi/dot_vim/config/) files by responsibility:
 `options.vim` for editor defaults, `plugins.vim` for vim-plug declarations
 and pre-load settings, `appearance.vim` for the tabline and dashboard,
 `dashboard.vim` for reading and selecting shared dashboard artwork,
@@ -221,17 +222,16 @@ explicit source line. NERDTree-specific initialization is guarded inside
 `explorer.vim`. Vim's own `plugin/`, `ftplugin/`, `syntax/` and `after/` loading
 remains separate; do not source all plugin scripts manually. The project Vimrc
 contains no chezmoi template syntax or xxh detection. Local `~/.vim/` is a real
-directory: `vimrc` and `config/` link to the repository's matching paths, while
+directory: `vimrc` and `config/` are managed files, while
 `dashboard/` links to `assets/dashboard/` to select the local artwork collection.
 The pinned vim-plug manager is downloaded into `~/.vim/autoload/plug.vim` using a native chezmoi external
 with a SHA256 checksum. Downloaded plugins, undo history, and Tinty output
-remain in the local directory, outside Git. The Vim entry point resolves its
-own symlink and adds the project runtime root and its `after/` directory to
-`runtimepath`, so new standard runtime directories load locally without extra
-symlinks. The actual profile remains first, and plugin installations keep their
+remain in the local directory, outside Git. The Vim entry point uses its
+runtime root and `after/` directory in `runtimepath`. The actual profile remains
+first, and plugin installations keep their
 existing location. To update the manager, change its
 external manifest rather than using `:PlugUpgrade`; `:PlugUpdate` remains
-available for plugins. xxh's local build copies the original `vim/` tree and the
+available for plugins. xxh's local build copies the managed Vim `vimrc` and `config/` and the
 same pinned vim-plug manager into its package, selecting its artwork during
 packaging rather than through Vim configuration. Both deployments use native
 `~/.vim/vimrc` discovery and the same runtime-based artwork loader. Native runtime
@@ -416,13 +416,13 @@ separately and checked against the bundled Fish version.
 #### Vim in xxh
 
 The local [build hook](../chezmoi/dot_xxh/dot_xxh/config/xxh-plugin-prerun-tools/executable_build.sh.tmpl)
-copies the repository's original [`vim/`](../vim/) tree directly into
+copies only `vimrc` and `config/` from [`chezmoi/dot_vim/`](../chezmoi/dot_vim/) into
 `build/vim/`, then adds the pinned vim-plug manager and
 [`assets/dashboard/remote/`](../assets/dashboard/remote/) artwork.
 Chezmoi templates only the repository path in `build.sh`; there is no intermediate
 Vim configuration staging tree, generated file manifest, or rewritten vimrc.
 The repository must remain available when xxh builds or rebuilds the plugin.
-Keep generated files out of the repository's `vim/` tree: the build copies it as-is.
+Generated files and chezmoi metadata are not copied with the profile.
 
 The build also snapshots the client's `~/.vim/colors/tinted-theming.vim`
 into the package when present. This carries the current Tinty colorscheme
@@ -615,8 +615,8 @@ Local Vim and Neovim share five plain-text artworks in
 `~/.vim/dashboard/` for Vim and `~/.local/share/dotfiles/assets/dashboard/`
 for Neovim, through the single shared assets directory link.
 xxh's build instead copies only the two remote-themed artworks from
-`assets/dashboard/remote/` into the package's `vim/dashboard/`; Prerun deploys
-them to `~/.vim/dashboard/` inside the isolated HOME. The shared Vim loader reads
+`assets/dashboard/remote/` into the package's `vim/dashboard/`; Prerun points
+Vim at the packaged runtime without rewriting the isolated HOME. The shared Vim loader reads
 `dashboard/*.txt` from `runtimepath`, preserves internal blank rows, and chooses
 a fitting artwork based on the current time. It uses `Vim` when no artwork fits
 or is available, without inspecting deployment-specific environment variables.
@@ -804,7 +804,7 @@ substrings (case-insensitive), not Snacks' fuzzy ranking.
 by Git's ignore rules (including nested `.gitignore` files), even while
 filtering. The ignored-path list is cached per Git repository; toggle `I` off
 and on after editing ignore rules to refresh it. These bindings come from
-[`vim/config/explorer.vim`](../vim/config/explorer.vim);
+[`chezmoi/dot_vim/config/explorer.vim`](../chezmoi/dot_vim/config/explorer.vim);
 `?` shows the tree's full key help. `<C-h/j/k/l>` move between Vim splits and,
 when Vim is running **inside a remote tmux session**, forward at the edge to a
 tmux pane.
@@ -1084,19 +1084,20 @@ turns it into your home directory:
 | `.chezmoiexternal.toml` OMB entry | `~/.oh-my-bash` | exact upstream archive; pinned revision, no self-update |
 | `.chezmoiexternal.toml` Bash Tab entry | `~/.config/bash/fzf-bash-completion.sh` | external file; pinned revision |
 | `private_dot_ssh/` | `~/.ssh/` (0700) | managed files; keys stay per-machine |
-| `dot_vim/symlink_vimrc.tmpl`, `dot_vim/symlink_config.tmpl` | `~/.vim/vimrc`, `~/.vim/config/` → `vim/` sources | **symlinks** |
+| `dot_vim/vimrc`, `dot_vim/config/` | `~/.vim/vimrc`, `~/.vim/config/` | **managed files**; xxh reuses the original profile |
 | `dot_vim/symlink_dashboard.tmpl` | `~/.vim/dashboard/` → `assets/dashboard/` | **symlink**; local Vim artwork |
 | `dot_local/share/dotfiles/symlink_assets.tmpl` | `~/.local/share/dotfiles/assets/` → repository `assets/` | **symlink**; all shared resources |
-| `dot_config/symlink_nvim.tmpl` | `~/.config/nvim` → `nvim/lazy` | **symlink** |
-| `symlink_dot_hammerspoon.tmpl` | `~/.hammerspoon` → `hammerspoon/` | symlink |
-| `symlink_dot_sops.yaml.tmpl` | `~/.sops.yaml` → `sops/.sops.yaml` | symlink; public age recipient rules, private identity stays outside Git |
+| `dot_config/nvim/` | `~/.config/nvim/` | managed files, including lockfiles |
+| `AppData/Local/symlink_nvim.tmpl` | Windows AppData `nvim` → `~/.config/nvim` | platform path alias only |
+| `dot_hammerspoon/` | `~/.hammerspoon/` | managed files |
+| `dot_sops.yaml` | `~/.sops.yaml` | managed file; public age recipient rules, private identity stays outside Git |
 | `dot_claude/` | selected files in `~/.claude/` | managed files |
 | `run_once_*` / `run_onchange_*` | packages, TPM plugins, and mise runtimes | scripts |
 
-**Managed vs symlink:** big, live-edited config directories (`nvim/`,
-`hammerspoon/`) stay as their own folders and are symlinked. Claude's runtime
-directory stays local while chezmoi manages only its public config files. Everything
-else is a managed file; edit with `chezmoi edit --apply ~/.zshrc`.
+**Managed vs symlink:** ordinary settings are managed files; use links for shared
+assets or a platform path alias. Runtime and private data stay local. Edit with
+`chezmoi edit --apply ~/.zshrc`; for app-written managed files review `chezmoi status`
+and `chezmoi diff`, then `chezmoi re-add` only the intended files.
 
 ### Shared assets
 
@@ -1129,22 +1130,22 @@ unrelated user data.
 | `chezmoi/` | chezmoi source — managed dotfiles, OS-branched via `.chezmoiignore.tmpl` |
 | `chezmoi/dot_local/bin/executable_repos` | `~/.local/bin/repos` — sync configured Git repositories or repositories directly under a chosen directory |
 | `assets/` | shared artwork and other resources; linked locally and selectively packaged by xxh |
-| `nvim/` | Neovim — `lazy/` LazyVim → `~/.config/nvim` |
-| `hammerspoon/` | macOS automation — symlinked to `~/.hammerspoon` |
+| `chezmoi/dot_config/nvim/` | Neovim — managed LazyVim config |
+| `chezmoi/dot_hammerspoon/` | macOS automation — managed config |
 | `packages/` | package manifests — Brewfile (macOS/Linux), casks (macOS), Scoop (Windows) |
 | `scripts/` | tooling: key generation, workspace identity, and Windows installers |
 | `tools/harlequin-config/` | [Go Harlequin configuration generator](../tools/harlequin-config/README.md) — use native `harlequin -P` profile completion |
 
 ### SOPS public recipient
 
-`sops/.sops.yaml` contains the public age recipient used for new SOPS files.
-`chezmoi apply ~/.sops.yaml` links it into the home directory; SOPS discovers
+`chezmoi/dot_sops.yaml` contains the public age recipient used for new SOPS files.
+`chezmoi apply ~/.sops.yaml` deploys it into the home directory; SOPS discovers
 it automatically from projects under `$HOME`. Keep age private keys outside Git.
 
 ### Cross-platform
 
 `chezmoi/.chezmoiignore.tmpl` branches by OS. Linux skips macOS-only AeroSpace,
-Hammerspoon, and casks. Windows uses AppData for Neovim, installs shared CLI tools
+Hammerspoon, and casks. Windows aliases AppData Neovim to the managed `.config/nvim`, installs shared CLI tools
 with Scoop, and manages Git Bash startup files alongside a PowerShell 7 all-hosts
 profile. The Harlequin config generator is macOS/Linux-only; its build hook and wrapper are
 excluded on Windows. Terminal appearance remains host-specific. **Windows is
