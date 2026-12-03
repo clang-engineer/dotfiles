@@ -369,8 +369,10 @@ Chezmoi pre-creates Neovim's `colors/` directory so older Tinty installations
 can also write the generated colorscheme.
 Delta and fzf use their native ANSI palettes without Tinty items or hooks.
 Only Harlequin theme matching
-and native tmux layout management live under `hooks/`. The Harlequin script
-is flat; tmux keeps its own directory because it has multiple cooperating files.
+and native tmux layout management live under `hooks/`. The flat `harlequin.py`
+hook excludes its own directory from Python imports to avoid shadowing the
+installed Harlequin package; tmux keeps its own directory because it has
+multiple cooperating files.
 Start with **Base16**: it is the common supported system
 across these integrations. Base24 and Tinted8 are different palette systems,
 not higher-quality versions, and not all configured targets support them.

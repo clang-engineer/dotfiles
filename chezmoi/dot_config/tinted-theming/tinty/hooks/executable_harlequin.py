@@ -23,6 +23,9 @@ def main():
             raise RuntimeError("cannot locate Harlequin's Python interpreter")
         os.execv(str(python), [str(python), str(Path(__file__).resolve()), "--runtime"])
 
+    # The deployed harlequin.py would otherwise shadow the installed package.
+    sys.path.pop(0)
+
     import tomlkit
     from harlequin.colors import VALID_THEMES
 
