@@ -364,9 +364,9 @@ it takes no scheme argument.
 The managed configuration is
 `chezmoi/dot_config/tinted-theming/tinty/config.toml`. Edit that source to change
 targets. Simple file deployment and Delta's Git configuration stay inline.
-Only application-specific logic (fzf color repair, Harlequin theme
-matching, and native tmux layouts) lives under `hooks/`. Single-script hooks are
-flat; tmux keeps its own directory because it has multiple cooperating files.
+Simple fzf color validation also stays inline. Only Harlequin theme matching
+and native tmux layout management live under `hooks/`. The Harlequin script
+is flat; tmux keeps its own directory because it has multiple cooperating files.
 The picker compatibility
 helper lives separately under `picker/`, not in the apply hooks. Start with **Base16**: it is the common supported system
 across these integrations. Base24 and Tinted8 are different palette systems,
@@ -623,9 +623,8 @@ Tinty writes fzf's theme-only `fzf.opts` to
 `rg.fzf`, without replacing picker key bindings, headers, previews, or layout.
 The file appears after the first `tinty apply`; until then fzf uses its defaults.
 Some upstream Tinted8 templates render border, prompt, pointer, and spinner
-colors as a bare `#`. The fzf hook fills missing borders with the theme's
-secondary foreground (`header`) and other missing roles with its search accent
-(`hl`), preserving valid upstream colors and explicit terminal defaults.
+colors as a bare `#`. The inline hook replaces only those invalid values with
+fzf's default color (`-1`), preserving valid upstream colors and explicit defaults.
 The tmux hook separately replaces missing colors with `default`.
 
 In Fish, Shift+Tab after `tinty apply ` or `tinty info ` opens the family → variant

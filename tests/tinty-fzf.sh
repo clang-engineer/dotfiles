@@ -3,7 +3,6 @@ set -eu
 root=$(CDPATH='' cd -- "$(dirname "$0")/.." && pwd)
 python3 - "$root" <<'PY'
 import os
-import shutil
 from pathlib import Path
 import subprocess
 import sys
@@ -18,10 +17,6 @@ with tempfile.TemporaryDirectory(prefix="tinty-fzf-") as temp:
     root = Path(temp)
     theme = root / "theme.sh"
     config_home = root / "config dir's"
-    installed = config_home / "tinted-theming/tinty/hooks/fzf.sh"
-    installed.parent.mkdir(parents=True)
-    shutil.copyfile(src / "hooks/executable_fzf.sh", installed)
-    installed.chmod(0o755)
     env = dict(os.environ, XDG_CONFIG_HOME=str(config_home), TINTY_THEME_FILE_PATH=str(theme))
     output = config_home / "tinted-theming/tinty/generated/fzf.opts"
 
@@ -38,12 +33,12 @@ with tempfile.TemporaryDirectory(prefix="tinty-fzf-") as temp:
         assert result.stdout == "alpha\n", result
         return dict(part.split(":", 1) for option in options.split() for part in option.removeprefix("--color=").split(","))
 
-    # Missing upstream roles must remain in the selected palette, including
-    # a missing final role (without a trailing comma).
-    colors = apply("bg:#dce0e8,fg:#4c4f69,hl:#df8e1d,header:#6c6f85,border:#,prompt:#,pointer:#,spinner:#")
-    assert colors["border"] == colors["header"] == "#6c6f85", colors
-    assert all(colors[role] == colors["hl"] == "#df8e1d" for role in ("prompt", "pointer", "spinner")), colors
-    assert all(value.startswith("#") and len(value) == 7 for value in colors.values()), colors
+    # Empty colors use fzf's default; valid colors remain unchanged.
+    # Exercise comma, whitespace and final-field boundaries, including adjacent empty values.
+    colors = apply("bg:#dce0e8,fg:#4c4f69,hl:#df8e1d,header:#6c6f85,border:#,prompt:# --color=pointer:#,spinner:#")
+    assert all(colors[role] == "-1" for role in ("border", "prompt", "pointer", "spinner")), colors
+    assert colors["header"] == "#6c6f85" and colors["hl"] == "#df8e1d", colors
+    assert colors["bg"] == "#dce0e8" and colors["fg"] == "#4c4f69", colors
 
     # Valid upstream colors and intentional terminal defaults win over the
     # repair, including after switching away from an incomplete theme.
