@@ -97,6 +97,9 @@ run_widget() {
 run_widget > "$tmp/widget"
 grep -qx 'SELECTED:base24-fixture' "$tmp/widget"
 test "$(wc -l < "$FZF_CALLS" | tr -d ' ')" = 2
+# Both previews use the native Tinty info command, with no Python helper.
+test "$(grep -Fc 'tinty info {2}' "$FZF_ARGS")" = 2
+if grep -F 'compatibility.py' "$FZF_ARGS"; then exit 1; fi
 grep -F -- '   1,234  ⁸ Fixture  (2 variants) · Backspace: families' "$FZF_ARGS"
 test "$(grep -Fc -- '--border-label=Current: Fixture · base24-fixture' "$FZF_ARGS")" = 2
 if grep -F -- '--prompt=Family>' "$FZF_ARGS" | grep -q -- '--header='; then exit 1; fi

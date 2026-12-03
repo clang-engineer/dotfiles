@@ -59,7 +59,7 @@ function __tinty_scheme_widget
         set -l selection (printf '%s\n' $rows | awk -F '\t' -v family="$fields[3]" '$1 == "V" && $3 == family' \
             | fzf $picker_args --with-shell='sh -c' --prompt='Variant> ' --header="$variant_header" \
                 --bind 'backspace:transform:if [ -z "$FZF_QUERY" ]; then echo "print(__tinty_back__)+accept"; else echo backward-delete-char; fi' \
-                --preview='printf "Scheme ID: %s\\n\\n" {2}; python3 "${XDG_CONFIG_HOME:-$HOME/.config}/tinted-theming/tinty/picker/compatibility.py" {2} 2>/dev/null || printf "Compatibility unavailable\\n"; CLICOLOR_FORCE=1 tinty info {2}')
+                --preview='printf "Scheme ID: %s\\n\\n" {2}; CLICOLOR_FORCE=1 tinty info {2}')
         if test $status -ne 0; or test (count $selection) -eq 0
             break
         end

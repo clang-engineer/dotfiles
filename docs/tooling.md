@@ -367,8 +367,7 @@ targets. Simple file deployment and Delta's Git configuration stay inline.
 Simple fzf color validation also stays inline. Only Harlequin theme matching
 and native tmux layout management live under `hooks/`. The Harlequin script
 is flat; tmux keeps its own directory because it has multiple cooperating files.
-The picker compatibility
-helper lives separately under `picker/`, not in the apply hooks. Start with **Base16**: it is the common supported system
+Start with **Base16**: it is the common supported system
 across these integrations. Base24 and Tinted8 are different palette systems,
 not higher-quality versions, and not all configured targets support them.
 Most targets use Tinted renditions, not the original app-specific
