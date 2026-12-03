@@ -22,6 +22,10 @@ Project-wide design rules remain in [README](../README.md).
   introducing a public API; use Vim's native autoload mechanism when a genuine
   shared or reusable interface is needed. Evaluate standalone plugin extraction
   separately, after removing unnecessary behavior.
+- Keep deliberate features, UX, and bindings intact during structural refactors.
+  Group plugin-specific extensions under the plugin's ownership; do not remove
+  behavior merely because upstream differs. Use a narrow shared entrypoint
+  only when existing consumers actually need it.
 - Use Tinty native file deployment or terminal palette inheritance where they
   satisfy the application's requirements.
 - Preserve native tmux statusbar layouts, exact scheme matching, and fallback

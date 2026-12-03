@@ -212,7 +212,9 @@ entry point and its [`chezmoi/dot_vim/config/`](../chezmoi/dot_vim/config/) file
 `options.vim` for editor defaults, `plugins.vim` for vim-plug declarations
 and pre-load settings, `appearance.vim` for the tabline and dashboard,
 `dashboard.vim` for shared dashboard artwork and Startify configuration,
-`explorer.vim` for NERDTree navigation, `appearance.vim` for Airline and sidebar
+`explorer.vim` for NERDTree initialization and bindings, `config/nerdtree/` for
+its settings and implementation (rendering, search, path copying, filesystem
+actions, navigation and ignored paths), `appearance.vim` for Airline and sidebar
 appearance, `mappings.vim` for WhichKey and common native mappings,
 `buffers.vim` for buffer lifecycle, `windows.vim` for split/tab navigation,
 `pickers.vim` for fzf and project/mark pickers, `git.vim` for Git integrations,
@@ -224,7 +226,9 @@ helpers. The Vim entry point sources `options.vim` first and `plugins.vim`
 inside `plug#begin()`/`plug#end()`, then loads the remaining direct `config/*.vim`
 files in filename order after theme setup. New ordinary config files need no
 explicit source line. NERDTree-specific initialization is guarded inside
-`explorer.vim`. Vim's own `plugin/`, `ftplugin/`, `syntax/` and `after/` loading
+`explorer.vim`, which explicitly sources the local extension modules after
+`plug#end()`. `plugins.vim` loads NERDTree's options before `plug#end()`.
+The nested modules are copied recursively by chezmoi and xxh. Vim's own `plugin/`, `ftplugin/`, `syntax/` and `after/` loading
 remains separate; do not source all plugin scripts manually. The project Vimrc
 contains no chezmoi template syntax or xxh detection. Local `~/.vim/` is a real
 directory: `vimrc` and `config/` are managed files. Local artwork is read from

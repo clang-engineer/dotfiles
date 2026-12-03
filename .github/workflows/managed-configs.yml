@@ -4,6 +4,7 @@ on:
     paths:
       - 'chezmoi/dot_vim/**'
       - 'tests/vim-modules.vim'
+      - 'tests/vim-nerdtree-modules.vim'
       - '.github/workflows/managed-configs.yml'
   pull_request:
     paths:
@@ -15,6 +16,7 @@ on:
       - 'tests/managed-configs.sh'
       - 'tests/vim-dashboard.vim'
       - 'tests/vim-modules.vim'
+      - 'tests/vim-nerdtree-modules.vim'
       - '.github/workflows/managed-configs.yml'
   workflow_dispatch:
 permissions:
@@ -32,3 +34,4 @@ jobs:
       - run: bash tests/managed-configs.sh
       - run: vim -Nu NONE -i NONE -n -es -S tests/vim-dashboard.vim
       - run: vim -Nu NONE -i NONE -n -es -S tests/vim-modules.vim
+      - run: vim -Nu NONE -i NONE -n -es -S tests/vim-nerdtree-modules.vim

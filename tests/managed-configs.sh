@@ -24,6 +24,10 @@ for file in .config/nvim/init.lua .config/nvim/lazy-lock.json .config/nvim/.neoc
 done
 test ! -L "$fixture/home/.config/nvim"
 test ! -L "$fixture/home/.vim/config"
+for file in settings render search clipboard actions navigation ignored; do
+  test -f "$fixture/home/.vim/config/nerdtree/$file.vim"
+  test ! -L "$fixture/home/.vim/config/nerdtree/$file.vim"
+done
 test ! -L "$fixture/home/.hammerspoon"
 test -x "$fixture/home/.hammerspoon/modules/aerospace-move-node.sh"
 lock="$fixture/home/.config/nvim/lazy-lock.json"
