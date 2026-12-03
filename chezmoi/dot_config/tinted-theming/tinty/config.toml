@@ -30,6 +30,8 @@ path = "https://github.com/tinted-theming/tinted-terminal"
 themes-dir = "themes/ghostty"
 supported-systems = ["base16", "base24", "tinted8"]
 write-to-file = ["~/.config/ghostty/themes/tinted-theming"]
+# Ghostty 1.2+ reloads its configuration on SIGUSR2; no running process is OK.
+hook = 'pkill -USR2 -u "$(id -u)" -x ghostty || [ "$?" -eq 1 ]'
 
 [[items]]
 name = "tinted-tmux"
