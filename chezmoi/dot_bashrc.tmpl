@@ -178,9 +178,14 @@ if command -v starship >/dev/null 2>&1; then
 fi
 
 # Interactive shell greeting; ASCII artwork is shared across shells.
-if [ -r "$HOME/.local/share/dotfiles/greeting/local.txt" ]; then
-  command cat "$HOME/.local/share/dotfiles/greeting/local.txt"
+_dotfiles_greeting="${XDG_DATA_HOME:-$HOME/.local/share}/dotfiles/assets/greeting/local.txt"
+if [ ! -r "$_dotfiles_greeting" ]; then
+  _dotfiles_greeting="$HOME/.local/share/dotfiles/assets/greeting/local.txt"
+fi
+if [ -r "$_dotfiles_greeting" ]; then
+  command cat "$_dotfiles_greeting"
 else
   printf '%s\n' 'Personal Development Shell'
 fi
+unset _dotfiles_greeting
 printf '\n Host  : %s\n Shell : bash\n\n' "$(command hostname 2>/dev/null || command uname -n)"

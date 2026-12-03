@@ -198,8 +198,8 @@ runtime directories in place.
 Preview and apply only the managed Vim targets:
 
 ```sh
-chezmoi diff --recursive ~/.vim ~/.local/share/dotfiles/dashboard
-chezmoi apply --recursive ~/.vim ~/.local/share/dotfiles/dashboard
+chezmoi diff --recursive ~/.vim
+chezmoi apply --recursive ~/.vim
 ```
 
 In Vim, run `:PlugInstall` once. Plugins live under `~/.vim/plugged` and
@@ -612,7 +612,8 @@ ordinary Markdown editing remains available without preview.
 
 Local Vim and Neovim share five plain-text artworks in
 [`assets/dashboard/`](../assets/dashboard/). Chezmoi links this collection at
-`~/.vim/dashboard/` for Vim and `~/.local/share/dotfiles/dashboard` for Neovim.
+`~/.vim/dashboard/` for Vim and `~/.local/share/dotfiles/assets/dashboard/`
+for Neovim, through the single shared assets directory link.
 xxh's build instead copies only the two remote-themed artworks from
 `assets/dashboard/remote/` into the package's `vim/dashboard/`; Prerun deploys
 them to `~/.vim/dashboard/` inside the isolated HOME. The shared Vim loader reads
@@ -857,7 +858,7 @@ plugins. Shell histories are separate; Atuin retains its own shared history.
 On macOS, the Brewfile installs fastfetch for manual use (`fastfetch`).
 Zsh and Bash share the local ASCII greeting in
 [`assets/greeting/local.txt`](../assets/greeting/local.txt), linked at
-`~/.local/share/dotfiles/greeting/`. Local Fish uses Fish's built-in welcome
+`~/.local/share/dotfiles/assets/greeting/`. Local Fish uses Fish's built-in welcome
 message; Zsh and Bash print the artwork and their current host and shell.
 The xxh Fish profile stages `remote.txt` instead and prints a distinct session
 banner with its hostname. Fastfetch remains manual. No additional package is required.
@@ -1085,6 +1086,7 @@ turns it into your home directory:
 | `private_dot_ssh/` | `~/.ssh/` (0700) | managed files; keys stay per-machine |
 | `dot_vim/symlink_vimrc.tmpl`, `dot_vim/symlink_config.tmpl` | `~/.vim/vimrc`, `~/.vim/config/` → `vim/` sources | **symlinks** |
 | `dot_vim/symlink_dashboard.tmpl` | `~/.vim/dashboard/` → `assets/dashboard/` | **symlink**; local Vim artwork |
+| `dot_local/share/dotfiles/symlink_assets.tmpl` | `~/.local/share/dotfiles/assets/` → repository `assets/` | **symlink**; all shared resources |
 | `dot_config/symlink_nvim.tmpl` | `~/.config/nvim` → `nvim/lazy` | **symlink** |
 | `symlink_dot_hammerspoon.tmpl` | `~/.hammerspoon` → `hammerspoon/` | symlink |
 | `symlink_dot_sops.yaml.tmpl` | `~/.sops.yaml` → `sops/.sops.yaml` | symlink; public age recipient rules, private identity stays outside Git |
@@ -1096,12 +1098,37 @@ turns it into your home directory:
 directory stays local while chezmoi manages only its public config files. Everything
 else is a managed file; edit with `chezmoi edit --apply ~/.zshrc`.
 
+### Shared assets
+
+Chezmoi links the entire repository `assets/` directory at
+`~/.local/share/dotfiles/assets/`. Add resources under `assets/` without adding
+more deployment templates. Neovim, Bash and Zsh look under a configured
+`$XDG_DATA_HOME/dotfiles/assets/` first if the requested file is readable,
+then fall back to the managed home-relative path. Chezmoi creates the link
+at the latter path only; it does not manage arbitrary XDG locations.
+Local Vim keeps its own runtime link, and xxh still packages selected resources.
+
+For existing installations, preview and apply the new link and updated configs:
+
+```sh
+chezmoi diff
+chezmoi apply
+ls -ld ~/.local/share/dotfiles/assets
+````
+
+The old `~/.local/share/dotfiles/dashboard` and `greeting` links are no longer
+managed. Inspect them with `ls -ld` and, only if they are the old links to the
+repository assets, remove the links with `unlink` (never recursively remove
+an assets directory). No automatic cleanup is performed to avoid deleting
+unrelated user data.
+
 ### Layout
 
 | Folder | What |
 |---|---|
 | `chezmoi/` | chezmoi source — managed dotfiles, OS-branched via `.chezmoiignore.tmpl` |
 | `chezmoi/dot_local/bin/executable_repos` | `~/.local/bin/repos` — sync configured Git repositories or repositories directly under a chosen directory |
+| `assets/` | shared artwork and other resources; linked locally and selectively packaged by xxh |
 | `nvim/` | Neovim — `lazy/` LazyVim → `~/.config/nvim` |
 | `hammerspoon/` | macOS automation — symlinked to `~/.hammerspoon` |
 | `packages/` | package manifests — Brewfile (macOS/Linux), casks (macOS), Scoop (Windows) |

@@ -60,6 +60,10 @@ from a shared pinned external manifest. xxh's local build copies the original
 `vim/` tree and selects its own artwork at the same runtime path.
 Neovim remains separate.
 
+Shared resources live in `assets/`, linked as a whole at
+`~/.local/share/dotfiles/assets/`. xxh packages only the remote resources it
+needs; local Vim uses its native runtime path.
+
 ## Documentation
 
 - [Setup and security](docs/setup.md) — installation, layout, identity, secrets, and recovery.
