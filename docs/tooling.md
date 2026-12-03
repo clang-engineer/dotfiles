@@ -363,7 +363,9 @@ it takes no scheme argument.
 
 The managed configuration is
 `chezmoi/dot_config/tinted-theming/tinty/config.toml`. Edit that source to change
-targets. Start with **Base16**: it is the common supported system
+targets. Common file installation and the Vim fallback share `hooks/install-theme.sh`;
+short Delta and fzf-specific hooks remain in the config. The picker compatibility
+helper lives separately under `picker/`, not in the apply hooks. Start with **Base16**: it is the common supported system
 across these integrations. Base24 and Tinted8 are different palette systems,
 not higher-quality versions, and not all configured targets support them.
 Most targets use Tinted renditions, not the original app-specific
@@ -439,7 +441,7 @@ running server to OMT, then applies Tinty colors and any matching native
 statusbar. The same order runs on tmux startup/reload, so a previous statusbar
 cannot leak into the next theme.
 
-Native tmux ports installed by `chezmoi apply`: Catppuccin (four flavors),
+Native tmux ports installed on first matching `tinty apply`: Catppuccin (four flavors),
 Rosé Pine (main, moon, dawn), Dracula, Nord, Gruvbox (dark/light), Everforest
 (dark/light hard, medium, soft; unqualified Everforest uses dark-medium),
 Tomorrow (default/night/eighties), and the first-party Nightfox variants
@@ -452,6 +454,21 @@ resolve from the current palette when switching between dark flavors and Latte.
 Other schemes retain OMT's status layout, with Tinty colors from Ghostty and
 `tinted-tmux`. Native plugin palettes may differ from Tinted renditions in
 other apps.
+
+The native registry, apply and sync hooks are kept together under `hooks/tmux/`.
+The registry is the single source of theme-to-repository mappings, entrypoints,
+and dependencies. Repositories are cached under
+`${XDG_DATA_HOME:-$HOME/.local/share}/tinted-theming/tinty/native-repos`.
+Applying a cached theme does not perform a network update; missing or failed
+native dependencies fall back to the official palette and OMT layout.
+Run `~/.config/tinted-theming/tinty/hooks/tmux/sync.sh` to update installed
+repositories, or add `--all` to install/update all registered repositories.
+Dirty repositories are skipped with an error; pinned revisions are checked.
+TPM continues to manage ordinary tmux plugins; it does not load every native
+statusbar at startup. Tinty items require scheme-named theme files, whereas
+native tmux plugins have different executable entrypoints and dependencies.
+Keeping this small selective loader preserves the original layouts without
+registering every theme as an active TPM plugin.
 
 The GitHub Stars ranking measures scheme popularity, not native tmux support.
 For example, Solarized's dedicated tmux port only changes colors, so it
@@ -478,8 +495,8 @@ automatically follow new Tinty selections. An explicit `BAT_THEME` export
 takes precedence over bat's native config.
 
 The former themeset runtime is not used. The native tmux provider mapping
-is managed under `chezmoi/dot_config/tinted-theming/tinty/hooks/tmux/`; managed upstream
-plugins live under `~/.config/tmux/plugins`. Existing themeset files are left
+is managed under `chezmoi/dot_config/tinted-theming/tinty/hooks/tmux/`; native repositories
+use the data cache described above. Existing themeset files are left
 untouched but are no longer loaded.
 Delta and fzf use Tinty's generated themes after `tinty sync` and `tinty apply`;
 there are no separate bundled themes or first-run seeds. Windows remains

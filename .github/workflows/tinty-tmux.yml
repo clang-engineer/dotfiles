@@ -2,14 +2,16 @@ name: Tinty tmux hooks
 on:
   push:
     paths:
-      - 'chezmoi/dot_config/tinted-theming/tinty/hooks/tmux/**'
+      - 'chezmoi/dot_config/tinted-theming/tinty/**'
+      - 'tests/tinty-install-theme.sh'
       - 'tests/tinty-tmux.sh'
       - 'tests/tinty-picker.sh'
       - 'chezmoi/dot_config/fish/functions/__tinty*.fish'
       - '.github/workflows/tinty-tmux.yml'
   pull_request:
     paths:
-      - 'chezmoi/dot_config/tinted-theming/tinty/hooks/tmux/**'
+      - 'chezmoi/dot_config/tinted-theming/tinty/**'
+      - 'tests/tinty-install-theme.sh'
       - 'tests/tinty-tmux.sh'
       - 'tests/tinty-picker.sh'
       - 'chezmoi/dot_config/fish/functions/__tinty*.fish'
@@ -23,3 +25,4 @@ jobs:
       - run: sudo apt-get update && sudo apt-get install -y jq tmux fish
       - run: sh tests/tinty-tmux.sh
       - run: sh tests/tinty-picker.sh
+      - run: sh tests/tinty-install-theme.sh
