@@ -9,21 +9,17 @@ unset NVIM_APPNAME YAZI_CONFIG_HOME
 # Test native deployment against the same default paths as chezmoi.
 export XDG_CONFIG_HOME="$HOME/.config"
 mkdir -p "$HOME"
-export TINTY_THEME_FILE_PATH="$tmp/theme" TINTY_SCHEME_VARIANT=dark
-printf 'theme body\n' > "$TINTY_THEME_FILE_PATH"
 python3 - "$src/config.toml" <<'PY'
 import os, sys, tomllib, subprocess
 from pathlib import Path
 config = tomllib.loads(Path(sys.argv[1]).read_text())
 items = {item['name']: item for item in config['items']}
 home = Path(os.environ['HOME'])
-theme = Path(os.environ['TINTY_THEME_FILE_PATH']).read_text()
-def run(hook, **values):
-    subprocess.run(['sh', '-c', hook], env=dict(os.environ, **values), check=True)
 
 # Exercise actual Tinty native writes with isolated local fixture repositories.
 targets = {
     'tinted-nvim': '~/.config/nvim/colors/tinted-theming.vim',
+    'tinted-vim': '~/.vim/colors/tinted-theming.vim',
     'tinted-terminal': '~/.config/ghostty/themes/tinted-theming',
     'tinted-yazi': '~/.config/yazi/flavors/tinted-scheme.yazi/flavor.toml',
     'tinted-lazygit': '~/.config/tinted-theming/tinty/generated/lazygit.yml',
@@ -58,14 +54,32 @@ for suffix in ('', ' updated'):
 
 items = {name: item['hook'] for name, item in items.items() if 'hook' in item}
 assert all('install-theme.sh' not in h for h in [*config['hooks'], *items.values()])
-vim = home / '.vim/colors/tinted-theming.vim'
-run(items['tinted-vim'])
-assert vim.read_text() == 'set background=dark\n' + theme
-run(items['tinted-vim'], TINTY_SCHEME_VARIANT='light', TINTY_SCHEME_SYSTEM='base24')
-assert vim.read_text() == 'set background=light\n' + theme
 vim_item = next(item for item in config['items'] if item['name'] == 'tinted-vim')
 assert vim_item['supported-systems'] == ['base16', 'base24']
 assert all('vim.sh' not in hook for hook in [*config['hooks'], *items.values()])
 assert all('--fallback' not in hook for hook in config['hooks'])
+# CI supplies unmodified upstream dark/light themes at a pinned revision.
+# Validate the RGB background in Vim even if its 'background' option differs.
+fixtures = os.environ.get('TINTY_VIM_FIXTURES')
+if fixtures:
+    source = data / 'repos/tinted-vim/colors/base16-fixture'
+    for slug, expected, initial in (
+        ('dracula', '#282a36', 'light'),
+        ('catppuccin-latte', '#eff1f5', 'dark'),
+    ):
+        content = (Path(fixtures) / f'base16-{slug}.vim').read_bytes()
+        source.write_bytes(content)
+        subprocess.run(cmd, check=True)
+        assert (home / '.vim/colors/tinted-theming.vim').read_bytes() == content
+        subprocess.run([
+            'vim', '-Nu', 'NONE', '-i', 'NONE', '-n', '-es',
+            '-c', 'set termguicolors background=' + initial,
+            '-c', "execute 'set runtimepath^=' . fnameescape(expand('~/.vim'))",
+            '-c', 'colorscheme tinted-theming',
+            '-c', f"call assert_equal('{expected}', tolower(synIDattr(hlID('Normal'), 'bg#', 'gui')))",
+            '-c', 'if !empty(v:errors) | cquit | endif',
+            '-c', 'qa!',
+        ], check=True)
+    print('Upstream Vim dark/light RGB tests passed')
 print('Native Tinty file deployment and Vim supported systems tests passed')
 PY

@@ -364,8 +364,8 @@ it takes no scheme argument.
 The managed configuration is
 `chezmoi/dot_config/tinted-theming/tinty/config.toml`. Edit that source to change
 targets. Use Tinty v0.35.0 or newer: native `write-to-file` deploys Neovim,
-Ghostty, Yazi and lazygit themes without hooks.
-Vim's background setting and Delta's Git configuration stay inline. fzf
+Vim, Ghostty, Yazi and lazygit themes without hooks.
+Delta's Git configuration stays inline. fzf
 uses its native ANSI palette without a Tinty item or hook. Only Harlequin theme matching
 and native tmux layout management live under `hooks/`. The Harlequin script
 is flat; tmux keeps its own directory because it has multiple cooperating files.
@@ -379,7 +379,7 @@ Dracula/Catppuccin palettes; native tmux ports are the exception.
 | --- | --- |
 | Ghostty | Native `write-to-file`; manually reload configuration to apply the theme |
 | Neovim | `tinted-nvim` for Base16/Base24/Tinted8; native `write-to-file` deploys the selected loader |
-| Vim (local) | Official `tinted-vim` for Base16/Base24; Tinted8 leaves the previous Vim theme unchanged |
+| Vim (local) | Native `write-to-file` with official `tinted-vim` for Base16/Base24; Tinted8 leaves the previous Vim theme unchanged |
 | tmux | `tinted-tmux` colors plus theme-author statusbars where available; otherwise OMT layout with Tinty-driven ANSI colors |
 | fzf | Native `--color=base16`, inheriting the terminal's 16 ANSI colors; no Tinty hook |
 | Yazi | Native `tinted-scheme` flavor; other theme settings, layout and keymaps are preserved |
@@ -397,8 +397,10 @@ and Tinted8. Existing Neovim sessions keep their theme. Run `chezmoi apply`,
 `tinty sync`, and `nvim --headless "+Lazy sync" +qa` on a new machine before
 `tinty apply tinted8-catppuccin-latte`.
 
-Local Vim enables truecolor and loads the copied theme on startup; no Vim
-colorscheme plugin is required. Its explorer uses a continuous `│` divider
+Local Vim enables truecolor and loads the unmodified upstream theme on startup;
+no Vim colorscheme plugin is required. The theme defines its own RGB colors;
+Vim's `background` option is no longer forced to Tinty's scheme variant. Plugins
+that rely on this option may follow Vim's terminal detection instead. Its explorer uses a continuous `│` divider
 rather than Vim's dotted `|`; split separators keep the editor background
 after changing colorschemes. Tinty skips Vim for unsupported Tinted8 schemes;
 Vim retains its previously applied theme (or its default colors on a fresh

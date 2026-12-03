@@ -28,7 +28,7 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - run: sudo apt-get update && sudo apt-get install -y jq tmux fish
+      - run: sudo apt-get update && sudo apt-get install -y jq tmux fish vim
       - run: sh tests/tinty-tmux.sh
       - run: sh tests/tinty-picker.sh
       - name: Install pinned Tinty for native write tests
@@ -41,7 +41,14 @@ jobs:
           test -n "$bin"
           chmod +x "$bin"
           echo "$(dirname "$bin")" >> "$GITHUB_PATH"
-      - run: sh tests/tinty-install-theme.sh
+      - name: Test native deployment and upstream Vim palettes
+        run: |
+          fixtures="$RUNNER_TEMP/tinty-vim-fixtures"
+          mkdir -p "$fixtures"
+          for scheme in dracula catppuccin-latte; do
+            curl -fsSL "https://raw.githubusercontent.com/tinted-theming/tinted-vim/17e8761922179d73bf0756b5eada76882564c051/colors/base16-$scheme.vim" -o "$fixtures/base16-$scheme.vim"
+          done
+          TINTY_VIM_FIXTURES="$fixtures" sh tests/tinty-install-theme.sh
       - run: sh tests/tinty-delta.sh
       # fzf's options-file support requires a newer release than some distro packages.
       - uses: actions/setup-go@v5
