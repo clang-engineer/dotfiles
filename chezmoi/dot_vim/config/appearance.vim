@@ -43,23 +43,3 @@ augroup portable_vim_layout
   " Use a continuous divider beside the explorer, like Neovim's split glyph.
   autocmd FileType nerdtree setlocal fillchars=vert:│
 augroup END
-
-" Show the shared dashboard artwork in an empty Vim launch.
-let g:startify_custom_header = 'startify#center(VimDashboardHeader())'
-let g:startify_enable_special = 0
-let g:startify_change_to_dir = 0
-let g:startify_commands = [
-      \ {'f': ['Find files', 'Files']},
-      \ {'g': ['Find text', 'Rg']},
-      \ {'t': ['File explorer', 'NERDTreeToggle']},
-      \ {'n': ['New file', 'enew']},
-      \ {'x': ['Quit', 'qa']},
-      \ ]
-let g:startify_lists = [
-      \ {'type': 'commands', 'header': ['   Actions']},
-      \ {'type': 'files', 'header': ['   Recent files']},
-      \ ]
-augroup portable_vim_startify
-  autocmd!
-  autocmd FileType startify setlocal nowrap
-augroup END

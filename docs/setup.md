@@ -211,9 +211,14 @@ review it before opting into this profile. The mappings are listed in
 entry point and its [`chezmoi/dot_vim/config/`](../chezmoi/dot_vim/config/) files by responsibility:
 `options.vim` for editor defaults, `plugins.vim` for vim-plug declarations
 and pre-load settings, `appearance.vim` for the tabline and dashboard,
-`dashboard.vim` for reading and selecting shared dashboard artwork,
-`explorer.vim` for NERDTree navigation, `mappings.vim` for commands/pickers/keymaps,
-and `lsp.vim` for LSP buffer bindings. Keep plugin declarations inside the
+`dashboard.vim` for shared dashboard artwork and Startify configuration,
+`explorer.vim` for NERDTree navigation, `appearance.vim` for Airline and sidebar
+appearance, `mappings.vim` for WhichKey and common native mappings,
+`buffers.vim` for buffer lifecycle, `windows.vim` for split/tab navigation,
+`pickers.vim` for fzf and project/mark pickers, `git.vim` for Git integrations,
+`editing.vim` for editing/register policy, and `lsp.vim` for LSP buffer bindings.
+Keep a feature's mappings with its script-local implementation; use an
+`autoload/` namespace only for an actual cross-module or reusable API. Keep plugin declarations inside the
 `plug#begin()`/`plug#end()` interval and mappings with their script-local
 helpers. The Vim entry point sources `options.vim` first and `plugins.vim`
 inside `plug#begin()`/`plug#end()`, then loads the remaining direct `config/*.vim`

@@ -1,5 +1,10 @@
 name: Managed configuration
 on:
+  push:
+    paths:
+      - 'chezmoi/dot_vim/**'
+      - 'tests/vim-modules.vim'
+      - '.github/workflows/managed-configs.yml'
   pull_request:
     paths:
       - 'chezmoi/dot_config/nvim/**'
@@ -9,6 +14,7 @@ on:
       - 'chezmoi/.chezmoiignore.tmpl'
       - 'tests/managed-configs.sh'
       - 'tests/vim-dashboard.vim'
+      - 'tests/vim-modules.vim'
       - '.github/workflows/managed-configs.yml'
   workflow_dispatch:
 permissions:
@@ -25,3 +31,4 @@ jobs:
           echo "$RUNNER_TEMP/bin" >> "$GITHUB_PATH"
       - run: bash tests/managed-configs.sh
       - run: vim -Nu NONE -i NONE -n -es -S tests/vim-dashboard.vim
+      - run: vim -Nu NONE -i NONE -n -es -S tests/vim-modules.vim

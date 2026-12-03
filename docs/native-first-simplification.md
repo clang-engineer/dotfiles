@@ -17,6 +17,11 @@ Project-wide design rules remain in [README](../README.md).
   behavior solely for uniformity. Review large custom layers feature by feature;
   preserve explicit user requirements and prefer native keymaps and options.
   Do not mistake preserving upstream defaults for unnecessary customization.
+- Encapsulate substantial local Vim features by responsibility, keeping keymaps
+  and private implementation together. Use script-local functions before
+  introducing a public API; use Vim's native autoload mechanism when a genuine
+  shared or reusable interface is needed. Evaluate standalone plugin extraction
+  separately, after removing unnecessary behavior.
 - Use Tinty native file deployment or terminal palette inheritance where they
   satisfy the application's requirements.
 - Preserve native tmux statusbar layouts, exact scheme matching, and fallback
