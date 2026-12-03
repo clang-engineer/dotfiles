@@ -9,7 +9,6 @@ Library
 .aerospace.toml
 .opencode_aliases
 .hammerspoon
-.config/nvim
 .config/tinted-theming
 .config/yazi
 .config/atuin
@@ -44,3 +43,11 @@ Library
 {{ end }}
 # SSH host configs overlaid by the private secrets repo (both OS)
 .ssh/config.d/[1-9]*
+
+# Local-only Neovim data: do not import generated themes or private connections.
+.config/nvim/colors/tinted-theming.vim
+.config/nvim/colors/.tinted-theming.*
+.config/nvim/lua/plugins/zz-colorscheme-local.lua
+.config/nvim/lua/plugins/.colorscheme.*
+.config/nvim/lua/user/vim-dadbod-connection-picker/connections/**
+.config/nvim/lua/user/db/**

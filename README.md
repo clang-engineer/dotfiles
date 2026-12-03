@@ -53,12 +53,16 @@ Prefer built-in behavior, then official or widely adopted integrations, then min
 
 Use `.tmpl` only for chezmoi files that contain template actions; keep static configuration files untemplated.
 
-The Vim profile uses native Vimscript: `vim/vimrc` sources purpose-specific
-`vim/config/` files. Chezmoi links local `~/.vim/vimrc`, `~/.vim/config/`, and
-`~/.vim/dashboard/` to repository configuration and artwork, and installs vim-plug
-from a shared pinned external manifest. xxh's local build copies the original
-`vim/` tree and selects its own artwork at the same runtime path.
-Neovim remains separate.
+Manage ordinary configuration as real files through chezmoi's home-mirror source.
+Neovim, Vim, Hammerspoon and SOPS live under `chezmoi/`; use `chezmoi edit --apply`
+to edit and deploy, and `chezmoi re-add` on a reviewed application-written file
+(e.g. `lazy-lock.json`) to capture changes. Keep runtime and private data outside Git.
+Use links only for shared resources or platform path aliases. Windows Neovim uses
+an AppData alias to the managed `~/.config/nvim` directory (still unverified).
+The Vim profile uses native Vimscript in `chezmoi/dot_vim/`; xxh packages its
+`vimrc` and `config/` with pinned vim-plug and its own dashboard artwork.
+Existing installations should follow the [migration guide](docs/migrate-managed-configs.md)
+before updating.
 
 Shared resources live in `assets/`, linked as a whole at
 `~/.local/share/dotfiles/assets/`. xxh packages only the remote resources it
@@ -69,7 +73,8 @@ needs; local Vim uses its native runtime path.
 - [Setup and security](docs/setup.md) — installation, layout, identity, secrets, and recovery.
 - [Optional portable remote shells](docs/setup.md#optional-portable-remote-shells-xxh) — opt-in xxh environment.
 - [Tool integrations](docs/tooling.md) — themes, shell bindings, tmux, and upstream comparison.
-- [Neovim configuration](nvim/README.md)
+- [Neovim configuration](docs/neovim.md)
+- [Hammerspoon configuration](docs/hammerspoon.md)
 - [Vim local trial and xxh setup](docs/setup.md#local-vim-trial)
 - [Terminal fonts](docs/terminal-fonts.md)
 - [Tool inventory](docs/tool-inventory.md) — categorized current stack and workflow ownership.

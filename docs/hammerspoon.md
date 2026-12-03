@@ -1,6 +1,6 @@
 # Hammerspoon
 
-This directory is symlinked to `~/.hammerspoon`. AeroSpace owns workspaces and
+Chezmoi deploys `chezmoi/dot_hammerspoon/` as ordinary files in `~/.hammerspoon`. AeroSpace owns workspaces and
 tiling, Raycast provides search-oriented commands, and Hammerspoon handles
 floating-window shortcuts and event-driven macOS automation.
 
@@ -28,9 +28,10 @@ If `Option+Shift+1–4` does nothing after a fresh macOS installation, but runni
 `modules/aerospace-move-node.sh` from Terminal works, check AeroSpace's folder
 access permissions—not just Accessibility.
 
-`~/.hammerspoon` is a symlink to this repository. If the repository is under
-Desktop, AeroSpace needs permission to access Desktop when its
-`exec-and-forget` binding launches the script. Terminal's permission does not
+In the previous symlink layout, `~/.hammerspoon` pointed into the repository.
+If the repository was under Desktop, AeroSpace needed permission to access Desktop
+when its `exec-and-forget` binding launched the script. The managed-file layout
+removes that repository-path dependency; this section records the legacy diagnosis. Terminal's permission does not
 grant the same access to AeroSpace.
 
 1. Open **System Settings → Privacy & Security → Files and Folders → AeroSpace**.
@@ -67,7 +68,7 @@ configurations commonly use small native Lua modules rather than many Spoons.
 
 Watch Lua files under `~/.hammerspoon` and call `hs.reload()` after changes. A
 filtered `hs.pathwatcher` is smaller than `ReloadConfiguration.spoon` and works
-well with this repository's live symlink. Keep `hs.ipc` as a manual fallback.
+after chezmoi applies configuration changes. Keep `hs.ipc` as a manual fallback.
 
 ### Input sources
 
@@ -142,8 +143,8 @@ Avoid adding these without a specific unmet need:
 - `ClipboardTool` or `TextClipboardHistory`: Raycast provides clipboard history.
 - `PaperWM`, `MiroWindowsManager`, `WinWin`, or `WindowGrid`: they overlap with
   AeroSpace and the existing Rectangle-compatible module.
-- `SpoonInstall` auto-update: runtime installation would mutate this symlinked
-  Git working tree. Pin any selected Spoon through the repository/chezmoi flow.
+- `SpoonInstall` auto-update: runtime installation should stay outside the
+  managed source. Pin any selected Spoon through the repository/chezmoi flow.
 - `HSKeybindings`, `ModalMgr`, or `RecursiveBinder` solely for a global shortcut
   sheet: they cannot automatically discover both AeroSpace and Hammerspoon
   bindings without duplicated metadata or rebinding.

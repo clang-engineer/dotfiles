@@ -46,3 +46,17 @@ claude/*
 /vim/undo/
 /vim/colors/tinted-theming.vim
 /vim/colors/.tinted-theming.*
+
+# Managed Neovim and Vim sources: never import local outputs or private overlays.
+/chezmoi/dot_config/nvim/colors/tinted-theming.vim
+/chezmoi/dot_config/nvim/colors/.tinted-theming.*
+/chezmoi/dot_config/nvim/lua/plugins/zz-colorscheme-local.lua
+/chezmoi/dot_config/nvim/lua/plugins/.colorscheme.*
+/chezmoi/dot_config/nvim/lua/user/db/*/
+/chezmoi/dot_config/nvim/lua/user/vim-dadbod-connection-picker/connections/*.lua
+/chezmoi/dot_config/nvim/lua/user/vim-dadbod-connection-picker/connections/*/
+/chezmoi/dot_vim/autoload/plug.vim
+/chezmoi/dot_vim/plugged/
+/chezmoi/dot_vim/undo/
+/chezmoi/dot_vim/colors/tinted-theming.vim
+/chezmoi/dot_vim/colors/.tinted-theming.*

@@ -1,0 +1,40 @@
+#!/usr/bin/env bash
+set -eu
+repo="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")/.." && pwd)"
+src="$repo/chezmoi"
+fixture="$(mktemp -d)"
+trap 'rm -rf -- "$fixture"' EXIT
+mkdir -p "$fixture/source/dot_config" "$fixture/source/dot_vim" "$fixture/home"
+cp -R "$src/dot_config/nvim" "$fixture/source/dot_config/"
+cp -R "$src/dot_hammerspoon" "$fixture/source/"
+cp "$src/dot_sops.yaml" "$fixture/source/"
+cp "$src/dot_vim/vimrc" "$fixture/source/dot_vim/"
+cp -R "$src/dot_vim/config" "$fixture/source/dot_vim/"
+# Isolated fixture: no package downloads, scripts, secrets or real home changes.
+: > "$fixture/config.toml"
+cm() {
+  chezmoi --source "$fixture/source" --destination "$fixture/home" \
+    --config "$fixture/config.toml" --persistent-state "$fixture/state.boltdb" \
+    --cache "$fixture/cache" --no-tty "$@"
+}
+cm apply
+for file in .config/nvim/init.lua .config/nvim/lazy-lock.json .config/nvim/.neoconf.json .vim/vimrc .hammerspoon/init.lua .sops.yaml; do
+  test -f "$fixture/home/$file"
+  test ! -L "$fixture/home/$file"
+done
+test ! -L "$fixture/home/.config/nvim"
+test ! -L "$fixture/home/.vim/config"
+test ! -L "$fixture/home/.hammerspoon"
+test -x "$fixture/home/.hammerspoon/modules/aerospace-move-node.sh"
+lock="$fixture/home/.config/nvim/lazy-lock.json"
+printf '\n' >> "$lock"
+cm status | grep -E '^MM[[:space:]]+.*lazy-lock.json$'
+cm diff "$lock" | grep -q 'lazy-lock.json'
+cm re-add "$lock"
+cmp "$lock" "$fixture/source/dot_config/nvim/lazy-lock.json"
+mkdir -p "$fixture/home/.vim/plugged" "$fixture/home/.config/nvim/colors"
+touch "$fixture/home/.vim/plugged/keep" "$fixture/home/.config/nvim/colors/keep"
+cm apply
+test -f "$fixture/home/.vim/plugged/keep"
+test -f "$fixture/home/.config/nvim/colors/keep"
+printf '%s\n' 'Managed config deployment and lockfile reconciliation passed'
