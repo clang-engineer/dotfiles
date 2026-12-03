@@ -6,17 +6,9 @@ tmp=$(mktemp -d)
 trap 'rm -rf "$tmp"' EXIT
 export HOME="$tmp/home user's" XDG_CONFIG_HOME="$tmp/config dir's"
 export NVIM_APPNAME=custom-nvim YAZI_CONFIG_HOME="$tmp/yazi custom"
-mkdir -p "$HOME" "$XDG_CONFIG_HOME/tinted-theming/tinty/hooks" "$tmp/bin" "$tmp/data/repos/tinted-vim/colors"
-cp "$src/hooks/executable_vim.sh" "$XDG_CONFIG_HOME/tinted-theming/tinty/hooks/vim.sh"
-chmod +x "$XDG_CONFIG_HOME/tinted-theming/tinty/hooks/vim.sh"
-export TEST_DATA="$tmp/data" TINTY_THEME_FILE_PATH="$tmp/theme" TINTY_SCHEME_VARIANT=dark
+mkdir -p "$HOME" "$tmp/bin"
+export TINTY_THEME_FILE_PATH="$tmp/theme" TINTY_SCHEME_VARIANT=dark
 export PATH="$tmp/bin:$PATH"
-cat > "$tmp/bin/tinty" <<'EOF'
-#!/bin/sh
-[ "$*" = 'config --data-dir-path' ] || exit 2
-printf '%s\n' "$TEST_DATA"
-EOF
-chmod +x "$tmp/bin/tinty"
 # Never signal an actual Ghostty process in a test.
 printf '#!/bin/sh\nexit 1\n' > "$tmp/bin/pgrep"
 chmod +x "$tmp/bin/pgrep"
@@ -28,7 +20,6 @@ config = tomllib.loads(Path(sys.argv[1]).read_text())
 items = {item['name']: item['hook'] for item in config['items']}
 home = Path(os.environ['HOME'])
 conf = Path(os.environ['XDG_CONFIG_HOME'])
-data = Path(os.environ['TEST_DATA'])
 theme = Path(os.environ['TINTY_THEME_FILE_PATH']).read_text()
 def run(hook, **values):
     subprocess.run(['sh', '-c', hook], env=dict(os.environ, **values), check=True)
@@ -44,20 +35,11 @@ assert all('install-theme.sh' not in h for h in [*config['hooks'], *items.values
 vim = home / '.vim/colors/tinted-theming.vim'
 run(items['tinted-vim'])
 assert vim.read_text() == 'set background=dark\n' + theme
-fallback = next(h for h in config['hooks'] if 'vim.sh' in h and '--fallback' in h)
-run(fallback, TINTY_SCHEME_SYSTEM='base16')
-assert vim.read_text() == 'set background=dark\n' + theme
-colors = data / 'repos/tinted-vim/colors'
-(colors / 'base16-fixture.vim').write_text('base16\n')
-(colors / 'base24-fixture.vim').write_text('base24\n')
-env = dict(TINTY_SCHEME_SYSTEM='tinted8', TINTY_SCHEME_ID='tinted8-fixture', TINTY_SCHEME_VARIANT='light')
-run(fallback, **env)
-assert vim.read_text() == 'set background=light\nbase24\n'
-(colors / 'base24-fixture.vim').unlink()
-run(fallback, **env)
-assert vim.read_text() == 'set background=light\nbase16\n'
-(colors / 'base16-fixture.vim').unlink()
-run(fallback, **env)
-assert vim.read_text() == 'set background=light\nbase16\n'
-print('Inline theme copy and Vim fallback tests passed')
+run(items['tinted-vim'], TINTY_SCHEME_VARIANT='light', TINTY_SCHEME_SYSTEM='base24')
+assert vim.read_text() == 'set background=light\n' + theme
+vim_item = next(item for item in config['items'] if item['name'] == 'tinted-vim')
+assert vim_item['supported-systems'] == ['base16', 'base24']
+assert all('vim.sh' not in hook for hook in [*config['hooks'], *items.values()])
+assert all('--fallback' not in hook for hook in config['hooks'])
+print('Inline theme copy and Vim supported systems tests passed')
 PY
