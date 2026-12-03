@@ -2,31 +2,8 @@
 default-scheme = "base16-dracula"
 hooks = [
   '"${XDG_CONFIG_HOME:-$HOME/.config}/tinted-theming/tinty/hooks/harlequin/apply.py"',
-  '''
-dir="${XDG_CONFIG_HOME:-$HOME/.config}/delta"
-mkdir -p "$dir" || exit 1
-syntax=base16-256; [ "$TINTY_SCHEME_SYSTEM" != tinted8 ] || syntax=ansi
-light=false; [ "$TINTY_SCHEME_VARIANT" != light ] || light=true
-git config --file "$dir/theme.gitconfig" delta.syntax-theme "$syntax" &&
-git config --file "$dir/theme.gitconfig" delta.light "$light"
-''',
-  '''
-# tinted-vim has no Tinted8 output; use the same scheme in Base24 (or Base16)
-# when available, without changing the selected Tinty scheme.
-if [ "$TINTY_SCHEME_SYSTEM" = tinted8 ]; then
-  scheme=${TINTY_SCHEME_ID#tinted8-}
-  themes="$(tinty config --data-dir-path)/repos/tinted-vim/colors"
-  theme="$themes/base24-$scheme.vim"
-  [ -f "$theme" ] || theme="$themes/base16-$scheme.vim"
-  if [ -f "$theme" ]; then
-    dir="$HOME/.vim/colors"
-    mkdir -p "$dir" || exit 1
-    tmp=$(mktemp "$dir/.tinted-theming.XXXXXX") || exit 1
-    { printf "set background=%s\n" "$TINTY_SCHEME_VARIANT"; cat "$theme"; } > "$tmp" &&
-      mv -f "$tmp" "$dir/tinted-theming.vim" || { rm -f "$tmp"; exit 1; }
-  fi
-fi
-''',
+  '"${XDG_CONFIG_HOME:-$HOME/.config}/tinted-theming/tinty/hooks/delta/apply.sh"',
+  '"${XDG_CONFIG_HOME:-$HOME/.config}/tinted-theming/tinty/hooks/install-theme.sh" vim-fallback',
 ]
 
 # Indirect integrations: terminal palette inheritance (no hooks).
@@ -39,92 +16,44 @@ name = "tinted-nvim"
 path = "https://github.com/tinted-theming/tinted-nvim"
 themes-dir = "colors"
 supported-systems = ["base16", "base24", "tinted8"]
-hook = '''
-root="${XDG_CONFIG_HOME:-$HOME/.config}/${NVIM_APPNAME:-nvim}"
-dir="$root/colors"
-mkdir -p "$dir" || exit 1
-tmp=$(mktemp "$dir/.tinted-theming.XXXXXX") || exit 1
-cp "$TINTY_THEME_FILE_PATH" "$tmp" && mv -f "$tmp" "$dir/tinted-theming.vim" || { rm -f "$tmp"; exit 1; }
-'''
+hook = '"${XDG_CONFIG_HOME:-$HOME/.config}/tinted-theming/tinty/hooks/install-theme.sh" copy "${XDG_CONFIG_HOME:-$HOME/.config}/${NVIM_APPNAME:-nvim}/colors/tinted-theming.vim"'
 
 [[items]]
 name = "tinted-vim"
 path = "https://github.com/tinted-theming/tinted-vim"
 themes-dir = "colors"
 supported-systems = ["base16", "base24"]
-hook = '''
-dir="$HOME/.vim/colors"
-mkdir -p "$dir" || exit 1
-tmp=$(mktemp "$dir/.tinted-theming.XXXXXX") || exit 1
-{ printf "set background=%s\n" "$TINTY_SCHEME_VARIANT"; cat "$TINTY_THEME_FILE_PATH"; } > "$tmp" &&
-  mv -f "$tmp" "$dir/tinted-theming.vim" || { rm -f "$tmp"; exit 1; }
-'''
+hook = '"${XDG_CONFIG_HOME:-$HOME/.config}/tinted-theming/tinty/hooks/install-theme.sh" vim'
 
 [[items]]
 name = "tinted-terminal"
 path = "https://github.com/tinted-theming/tinted-terminal"
 themes-dir = "themes/ghostty"
 supported-systems = ["base16", "base24", "tinted8"]
-hook = '''
-dir="${XDG_CONFIG_HOME:-$HOME/.config}/ghostty/themes"
-mkdir -p "$dir" || exit 1
-tmp=$(mktemp "$dir/.tinted-theming.XXXXXX") || exit 1
-cp "$TINTY_THEME_FILE_PATH" "$tmp" && mv -f "$tmp" "$dir/tinted-theming" || { rm -f "$tmp"; exit 1; }
-# Ghostty reloads its live surfaces on SIGUSR2 (official Tinted integration).
-if pgrep -u "$(id -u)" -x ghostty >/dev/null; then
-    pkill -USR2 -u "$(id -u)" -x ghostty
-fi
-'''
+hook = '"${XDG_CONFIG_HOME:-$HOME/.config}/tinted-theming/tinty/hooks/ghostty/apply.sh"'
 
 [[items]]
 name = "tinted-tmux"
 path = "https://github.com/tinted-theming/tinted-tmux"
 themes-dir = "colors"
 supported-systems = ["base16", "base24", "tinted8"]
-hook = '''
-"${XDG_CONFIG_HOME:-$HOME/.config}/tinted-theming/tinty/hooks/tmux/apply.sh"
-'''
+hook = '"${XDG_CONFIG_HOME:-$HOME/.config}/tinted-theming/tinty/hooks/tmux/apply.sh"'
 
 [[items]]
 name = "tinted-fzf"
 path = "https://github.com/tinted-theming/tinted-fzf"
 themes-dir = "sh"
 supported-systems = ["base16", "base24", "tinted8"]
-hook = '''
-dir="${XDG_CONFIG_HOME:-$HOME/.config}/tinted-theming/tinty/generated"
-mkdir -p "$dir" || exit
-# Evaluate the official POSIX template here, not in an interactive shell.
-FZF_DEFAULT_OPTS=
-. "$TINTY_THEME_FILE_PATH"
-tmp=$(mktemp "$dir/.fzf.opts.XXXXXX") || exit 1
-# Upstream Tinted8 templates leave some UI roles empty. Reuse the selected
-# search accent and secondary foreground, not unrelated terminal defaults.
-accent=$(printf "%s\n" "$FZF_DEFAULT_OPTS" | sed -n "s/.*[,=]hl:\(#[[:xdigit:]]\{6\}\).*/\1/p")
-border=$(printf "%s\n" "$FZF_DEFAULT_OPTS" | sed -n "s/.*[,=]header:\(#[[:xdigit:]]\{6\}\).*/\1/p")
-[ -n "$accent" ] && [ -n "$border" ] || { rm -f "$tmp"; exit 1; }
-for option in $FZF_DEFAULT_OPTS; do
-  printf "%s\n" "$option" | sed -E "s/(border):#(,|$)/\1:$border\2/g; s/:#(,|$)/:$accent\1/g"
-done > "$tmp" && mv -f "$tmp" "$dir/fzf.opts" || { rm -f "$tmp"; exit 1; }
-'''
+hook = '"${XDG_CONFIG_HOME:-$HOME/.config}/tinted-theming/tinty/hooks/fzf/apply.sh"'
 
 [[items]]
 name = "tinted-yazi"
 path = "https://github.com/tinted-theming/tinted-yazi"
 themes-dir = "flavors"
-hook = '''
-dir="${YAZI_CONFIG_HOME:-${XDG_CONFIG_HOME:-$HOME/.config}/yazi}/flavors/tinted-scheme.yazi"
-mkdir -p "$dir" || exit 1
-tmp=$(mktemp "$dir/.flavor.toml.XXXXXX") || exit 1
-cp "$TINTY_THEME_FILE_PATH" "$tmp" && mv -f "$tmp" "$dir/flavor.toml" || { rm -f "$tmp"; exit 1; }
-'''
+hook = '"${XDG_CONFIG_HOME:-$HOME/.config}/tinted-theming/tinty/hooks/install-theme.sh" copy "${YAZI_CONFIG_HOME:-${XDG_CONFIG_HOME:-$HOME/.config}/yazi}/flavors/tinted-scheme.yazi/flavor.toml"'
 
 [[items]]
 name = "tinted-lazygit"
 path = "https://github.com/tinted-theming/tinted-lazygit"
 themes-dir = "themes"
-hook = '''
-dir="${XDG_CONFIG_HOME:-$HOME/.config}/tinted-theming/tinty/generated"
-mkdir -p "$dir" || exit 1
-tmp=$(mktemp "$dir/.lazygit.yml.XXXXXX") || exit 1
-cp "$TINTY_THEME_FILE_PATH" "$tmp" && mv -f "$tmp" "$dir/lazygit.yml" || { rm -f "$tmp"; exit 1; }
-'''
+hook = '"${XDG_CONFIG_HOME:-$HOME/.config}/tinted-theming/tinty/hooks/install-theme.sh" copy "${XDG_CONFIG_HOME:-$HOME/.config}/tinted-theming/tinty/generated/lazygit.yml"'

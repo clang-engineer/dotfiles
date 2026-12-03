@@ -14,7 +14,9 @@ ensure_repo() (
     [ "$(git -C "$dest" remote get-url origin)" = "$url" ] || exit 1
     if [ "$action" = install ]; then
       if [ -n "$revision" ]; then
-        [ "$(git -C "$dest" rev-parse HEAD)" = "$(git -C "$dest" rev-parse "$revision^{commit}")" ] || exit 1
+        current=$(git -C "$dest" rev-parse HEAD) || exit 1
+        pinned=$(git -C "$dest" rev-parse --verify "$revision^{commit}") || exit 1
+        [ "$current" = "$pinned" ] || exit 1
       fi
       exit 0
     fi

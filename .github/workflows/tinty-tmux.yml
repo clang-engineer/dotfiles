@@ -2,16 +2,14 @@ name: Tinty tmux hooks
 on:
   push:
     paths:
-      - 'chezmoi/dot_config/tinted-theming/tinty/hooks/tmux/**'
-      - 'tests/tinty-tmux.sh'
-      - 'tests/tinty-picker.sh'
+      - 'chezmoi/dot_config/tinted-theming/tinty/**'
+      - 'tests/tinty-*.sh'
       - 'chezmoi/dot_config/fish/functions/__tinty*.fish'
       - '.github/workflows/tinty-tmux.yml'
   pull_request:
     paths:
-      - 'chezmoi/dot_config/tinted-theming/tinty/hooks/tmux/**'
-      - 'tests/tinty-tmux.sh'
-      - 'tests/tinty-picker.sh'
+      - 'chezmoi/dot_config/tinted-theming/tinty/**'
+      - 'tests/tinty-*.sh'
       - 'chezmoi/dot_config/fish/functions/__tinty*.fish'
       - '.github/workflows/tinty-tmux.yml'
   workflow_dispatch:
@@ -23,3 +21,12 @@ jobs:
       - run: sudo apt-get update && sudo apt-get install -y jq tmux fish
       - run: sh tests/tinty-tmux.sh
       - run: sh tests/tinty-picker.sh
+      - run: sh tests/tinty-install-theme.sh
+      - run: sh tests/tinty-delta.sh
+      # fzf's options-file support requires a newer release than some distro packages.
+      - uses: actions/setup-go@v5
+        with:
+          go-version: stable
+          cache: false
+      - run: go install github.com/junegunn/fzf@latest
+      - run: PATH="$(go env GOPATH)/bin:$PATH" sh tests/tinty-fzf.sh
