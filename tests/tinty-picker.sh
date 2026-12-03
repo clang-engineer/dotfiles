@@ -63,13 +63,17 @@ case "$*" in
     fi
     awk -F '\t' -v id="${FZF_SCHEME:-base24-fixture}" '$1 == "V" && $2 == id { print; exit }' ;;
   *Family*)
+    # fzf --print-query and the Enter transform emit query, position, then row.
     if [ -n "${FZF_RETURN_STATE:-}" ] && [ -e "$FZF_RETURN_STATE" ]; then
       case "$*" in
-        *'--bind load:pos(3)'*) awk 'NR == 3 { print; exit }' ;;
-        *) awk 'NR == 1 { print; exit }' ;;
+        *'--bind load:pos(3)'*'--query=other'*) printf '%s\n' other 3; awk 'NR == 3 { print; exit }' ;;
+        *) exit 1 ;;
       esac
     else
-      awk -F '\t' -v family="${FZF_FAMILY:-fixture}" '$1 == "F" && $3 == family { print; exit }'
+      family="${FZF_FAMILY:-fixture}"
+      if [ -n "${FZF_RETURN_STATE:-}" ]; then query="$family"; else query=; fi
+      printf '%s\n' "$query"
+      awk -F '\t' -v family="$family" '$1 == "F" && $3 == family { print NR; print; exit }'
     fi ;;
   *) exit 1 ;;
 esac
@@ -93,10 +97,10 @@ run_widget() {
 run_widget > "$tmp/widget"
 grep -qx 'SELECTED:base24-fixture' "$tmp/widget"
 test "$(wc -l < "$FZF_CALLS" | tr -d ' ')" = 2
-grep -F -- '   1,234  Fixture  (2 variants) · Backspace: families' "$FZF_ARGS"
+grep -F -- '   1,234  ⁸ Fixture  (2 variants) · Backspace: families' "$FZF_ARGS"
 test "$(grep -Fc -- '--border-label=Current: Fixture · base24-fixture' "$FZF_ARGS")" = 2
 if grep -F -- '--prompt=Family>' "$FZF_ARGS" | grep -q -- '--header='; then exit 1; fi
-grep -F -- '--header=*    1,234  Fixture  (2 variants) · Backspace: families' "$FZF_ARGS" >/dev/null
+grep -F -- '--header=*    1,234  ⁸ Fixture  (2 variants) · Backspace: families' "$FZF_ARGS" >/dev/null
 test "$(wc -l < "$TINTY_CURRENT_CALLS" | tr -d ' ')" = 1
 FZF_FAMILY=middle FZF_SCHEME=base16-middle run_widget > "$tmp/widget"
 grep -qx 'SELECTED:base16-middle' "$tmp/widget"
