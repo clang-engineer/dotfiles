@@ -468,7 +468,8 @@ remains native, without Smoothie's keyboard animation. Builds with
 disable animation for the session with `:let g:smoothie_enabled = 0`.
 In Normal mode, `Ctrl`+arrow moves a split boundary two cells in the arrow's
 direction, including beside NERDTree. The resize direction accounts for whether
-the current window is on the left/right or top/bottom of that boundary.
+the current window is on the left/right or top/bottom of that boundary. Without
+a split on that axis, the shortcut does nothing.
 The vim-airline tabline shows file buffers even with multiple tab pages, aligned
 above the editor beside a 30-column left explorer. The offset follows explorer
 resizing, toggling, and tab-page changes; duplicate filenames retain distinguishing
