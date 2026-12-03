@@ -10,18 +10,11 @@ import sys
 import tomllib
 
 config = tomllib.loads((Path(sys.argv[1]) / "chezmoi/dot_config/tinted-theming/tinty/config.toml").read_text())
-print(next(hook for hook in config["hooks"] if "/hooks/delta/apply.sh" in hook))
+print(next(hook for hook in config["hooks"] if "delta.syntax-theme" in hook))
 PY
 export HOME="$tmp/home user's" XDG_CONFIG_HOME="$tmp/config dir's"
 export GIT_CONFIG_GLOBAL="$HOME/.gitconfig" GIT_CONFIG_NOSYSTEM=1
 mkdir -p "$HOME"
-# Install the managed hook into both the configured and fallback paths.
-for conf in "$XDG_CONFIG_HOME" "$HOME/.config"; do
-  dir="$conf/tinted-theming/tinty/hooks/delta"
-  mkdir -p "$dir"
-  cp "$root/chezmoi/dot_config/tinted-theming/tinty/hooks/delta/executable_apply.sh" "$dir/apply.sh"
-  chmod +x "$dir/apply.sh"
-done
 cat >"$GIT_CONFIG_GLOBAL" <<EOF
 [delta]
     navigate = true

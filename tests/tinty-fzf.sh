@@ -18,9 +18,9 @@ with tempfile.TemporaryDirectory(prefix="tinty-fzf-") as temp:
     root = Path(temp)
     theme = root / "theme.sh"
     config_home = root / "config dir's"
-    installed = config_home / "tinted-theming/tinty/hooks/fzf/apply.sh"
+    installed = config_home / "tinted-theming/tinty/hooks/fzf.sh"
     installed.parent.mkdir(parents=True)
-    shutil.copyfile(src / "hooks/fzf/executable_apply.sh", installed)
+    shutil.copyfile(src / "hooks/executable_fzf.sh", installed)
     installed.chmod(0o755)
     env = dict(os.environ, XDG_CONFIG_HOME=str(config_home), TINTY_THEME_FILE_PATH=str(theme))
     output = config_home / "tinted-theming/tinty/generated/fzf.opts"
