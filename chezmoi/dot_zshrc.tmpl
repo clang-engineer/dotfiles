@@ -79,7 +79,7 @@ if command -v mise &>/dev/null; then
   eval "$(mise activate zsh)"
 fi
 if command -v fzf &>/dev/null; then
-  fzf_theme="${XDG_CONFIG_HOME:-$HOME/.config}/tinted-theming/tinty/generated/fzf.opts"
+  fzf_theme="$HOME/.config/fzf/options"
   if [[ -f "$fzf_theme" ]]; then
     export FZF_DEFAULT_OPTS_FILE="$fzf_theme"
   fi

@@ -4,12 +4,22 @@ on:
     paths:
       - 'chezmoi/dot_config/tinted-theming/tinty/**'
       - 'tests/tinty-*.sh'
+      - 'tests/fzf-colors.sh'
+      - 'chezmoi/dot_config/fzf/**'
+      - 'chezmoi/.chezmoitemplates/fish-fzf'
+      - 'chezmoi/dot_bashrc.tmpl'
+      - 'chezmoi/dot_zshrc.tmpl'
       - 'chezmoi/dot_config/fish/functions/__tinty*.fish'
       - '.github/workflows/tinty-tmux.yml'
   pull_request:
     paths:
       - 'chezmoi/dot_config/tinted-theming/tinty/**'
       - 'tests/tinty-*.sh'
+      - 'tests/fzf-colors.sh'
+      - 'chezmoi/dot_config/fzf/**'
+      - 'chezmoi/.chezmoitemplates/fish-fzf'
+      - 'chezmoi/dot_bashrc.tmpl'
+      - 'chezmoi/dot_zshrc.tmpl'
       - 'chezmoi/dot_config/fish/functions/__tinty*.fish'
       - '.github/workflows/tinty-tmux.yml'
   workflow_dispatch:
@@ -39,4 +49,4 @@ jobs:
           go-version: stable
           cache: false
       - run: go install github.com/junegunn/fzf@latest
-      - run: PATH="$(go env GOPATH)/bin:$PATH" sh tests/tinty-fzf.sh
+      - run: PATH="$(go env GOPATH)/bin:$PATH" sh tests/fzf-colors.sh

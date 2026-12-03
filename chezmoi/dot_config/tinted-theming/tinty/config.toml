@@ -15,7 +15,7 @@ git config --file "$dir/theme.gitconfig" delta.light "$light"
 
 # Indirect integrations: terminal palette inheritance (no hooks).
 # bat and OpenCode: native theme selection via chezmoi.
-# Atuin and eza: default ANSI colors.
+# Atuin, eza and fzf: terminal ANSI colors.
 # Pi: native system theme.
 
 [[items]]
@@ -51,22 +51,6 @@ path = "https://github.com/tinted-theming/tinted-tmux"
 themes-dir = "colors"
 supported-systems = ["base16", "base24", "tinted8"]
 hook = '"${XDG_CONFIG_HOME:-$HOME/.config}/tinted-theming/tinty/hooks/tmux/apply.sh"'
-
-[[items]]
-name = "tinted-fzf"
-path = "https://github.com/tinted-theming/tinted-fzf"
-themes-dir = "sh"
-supported-systems = ["base16", "base24", "tinted8"]
-hook = '''
-dir="${XDG_CONFIG_HOME:-$HOME/.config}/tinted-theming/tinty/generated"
-mkdir -p "$dir" || exit 1
-FZF_DEFAULT_OPTS=
-. "$TINTY_THEME_FILE_PATH" || exit 1
-tmp=$(mktemp "$dir/.fzf.opts.XXXXXX") || exit 1
-# Replace only invalid empty upstream colors with fzf's default color.
-printf '%s\n' "$FZF_DEFAULT_OPTS" | sed -E 's/:#(,|[[:space:]]|$)/:-1\1/g' > "$tmp" &&
-  mv -f "$tmp" "$dir/fzf.opts" || { rm -f "$tmp"; exit 1; }
-'''
 
 [[items]]
 name = "tinted-yazi"

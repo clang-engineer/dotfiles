@@ -365,8 +365,8 @@ The managed configuration is
 `chezmoi/dot_config/tinted-theming/tinty/config.toml`. Edit that source to change
 targets. Use Tinty v0.35.0 or newer: native `write-to-file` deploys Neovim,
 Ghostty, Yazi and lazygit themes without hooks.
-Vim's background setting, Delta's Git configuration and fzf color validation
-stay inline. Only Harlequin theme matching
+Vim's background setting and Delta's Git configuration stay inline. fzf
+uses its native ANSI palette without a Tinty item or hook. Only Harlequin theme matching
 and native tmux layout management live under `hooks/`. The Harlequin script
 is flat; tmux keeps its own directory because it has multiple cooperating files.
 Start with **Base16**: it is the common supported system
@@ -381,15 +381,16 @@ Dracula/Catppuccin palettes; native tmux ports are the exception.
 | Neovim | `tinted-nvim` for Base16/Base24/Tinted8; native `write-to-file` deploys the selected loader |
 | Vim (local) | Official `tinted-vim` for Base16/Base24; Tinted8 leaves the previous Vim theme unchanged |
 | tmux | `tinted-tmux` colors plus theme-author statusbars where available; otherwise OMT layout with Tinty-driven ANSI colors |
-| fzf | Generated `fzf.opts` read by Bash/Zsh/Fish through `FZF_DEFAULT_OPTS_FILE` |
+| fzf | Native `--color=base16`, inheriting the terminal's 16 ANSI colors; no Tinty hook |
 | Yazi | Native `tinted-scheme` flavor; other theme settings, layout and keymaps are preserved |
 | delta | Global hook updates ANSI syntax theme and light/dark mode for Base16/Base24/Tinted8 in `~/.config/delta/theme.gitconfig`, included by Git |
 | lazygit | Official theme merged after native config through `LG_CONFIG_FILE`; explicit user overrides win |
 | Harlequin | Matching installed native theme; otherwise `textual-light`/`textual-dark` according to the Tinty variant |
 
 After the first apply, open a new shell so the lazygit merge environment and
-`FZF_DEFAULT_OPTS_FILE` are refreshed. Later fzf/delta invocations read the new
-theme directly; reopen lazygit, Yazi, and Neovim. Tinty's `write-to-file` deploys
+fzf's managed options file are loaded. Later fzf invocations inherit the active
+terminal palette; Delta reads its generated Git configuration. Reopen lazygit,
+Yazi, and Neovim. Tinty's `write-to-file` deploys
 the selected `tinted-nvim` loader to `colors/tinted-theming.vim`; the
 `tinted-nvim` plugin provides the palette and highlights for Base16, Base24,
 and Tinted8. Existing Neovim sessions keep their theme. Run `chezmoi apply`,
@@ -505,8 +506,8 @@ The former themeset runtime is not used. The native tmux provider mapping
 is managed under `chezmoi/dot_config/tinted-theming/tinty/hooks/tmux/`; native repositories
 use the data cache described above. Existing themeset files are left
 untouched but are no longer loaded.
-Delta and fzf use Tinty's generated themes after `tinty sync` and `tinty apply`;
-there are no separate bundled themes or first-run seeds. Windows remains
+Delta uses Tinty's generated Git configuration; fzf inherits the terminal
+palette. There are no separate bundled fzf themes. Windows remains
 independently configured. Shell syntax highlighting, OpenCode, Claude Code,
 JankyBorders and desktop GUI application themes remain independently managed.
 
@@ -623,15 +624,17 @@ session. The Tab plugin uses Bash scripts only, with no `LD_PRELOAD`
 integration. Open a new modern Bash session after applying the configuration;
 see the [targeted setup instructions](setup.md#bash-interactive-shell-oh-my-bash).
 
-Tinty writes fzf's theme-only `fzf.opts` to
-`~/.config/tinted-theming/tinty/generated/`; Bash/Zsh/Fish read it through
-`FZF_DEFAULT_OPTS_FILE`. Its color flags apply to plain fzf, Ctrl+T, and
-`rg.fzf`, without replacing picker key bindings, headers, previews, or layout.
-The file appears after the first `tinty apply`; until then fzf uses its defaults.
-Some upstream Tinted8 templates render border, prompt, pointer, and spinner
-colors as a bare `#`. The inline hook replaces only those invalid values with
-fzf's default color (`-1`), preserving valid upstream colors and explicit defaults.
-The tmux hook separately replaces missing colors with `default`.
+Chezmoi manages `~/.config/fzf/options` with fzf's native `--color=base16`.
+Bash/Zsh/Fish use this file via `FZF_DEFAULT_OPTS_FILE`; fzf reads the terminal's
+16 ANSI colors instead of a separately generated theme. The same options file
+is inherited by the Harlequin picker even when it clears `FZF_DEFAULT_OPTS`.
+After `chezmoi apply`, open a new shell to stop using the previous generated
+`fzf.opts`. After `tinty apply`, reload Ghostty to update the terminal palette.
+Existing generated `fzf.opts` files are unused and can be removed once old
+shells have been closed. No custom color correction or fzf Tinty hook remains.
+Key bindings, previews, search and ranking behavior are unchanged. Remote xxh
+keeps its existing fallback when the managed options file is absent.
+The tmux hook still repairs invalid colors in upstream tmux themes.
 
 In Fish, Shift+Tab after `tinty apply ` or `tinty info ` opens the family → variant
 picker. In the variant list, Backspace deletes query text; with an empty query,

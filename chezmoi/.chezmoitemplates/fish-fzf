@@ -1,6 +1,6 @@
 if command --query fzf
-    if test -f "$config_home/tinted-theming/tinty/generated/fzf.opts"
-        set -gx FZF_DEFAULT_OPTS_FILE "$config_home/tinted-theming/tinty/generated/fzf.opts"
+    if test -f "$HOME/.config/fzf/options"
+        set -gx FZF_DEFAULT_OPTS_FILE "$HOME/.config/fzf/options"
     end
 {{ $header := printf "%s%s" .fzf.ctrlTHeader (get .fzf.ctrlTHeaderByOS .os | default "") | trim }}
 {{ $headerAction := printf "start:transform-header:printf '%%b' %s" (printf "%q" $header) }}

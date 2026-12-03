@@ -153,7 +153,7 @@ a second Enter launches Harlequin.
 Esc cancels without changing the command line. `--profile` and an explicit
 `--config-path` are supported too. Other completion positions keep fish's
 normal completion UI; without fzf, profile completion also uses that UI.
-The picker inherits the shared fzf color theme through `FZF_DEFAULT_OPTS_FILE`,
+The picker inherits fzf's managed ANSI options through `FZF_DEFAULT_OPTS_FILE`,
 but clears `FZF_DEFAULT_OPTS` to isolate global actions and output options.
 Single selection and Enter/Esc/Ctrl+C handling use fzf's native defaults.
 
