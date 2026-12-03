@@ -363,8 +363,10 @@ it takes no scheme argument.
 
 The managed configuration is
 `chezmoi/dot_config/tinted-theming/tinty/config.toml`. Edit that source to change
-targets. Simple file deployment and Delta's Git configuration stay inline.
-Simple fzf color validation also stays inline. Only Harlequin theme matching
+targets. Use Tinty v0.35.0 or newer: native `write-to-file` deploys Neovim,
+Ghostty, Yazi and lazygit themes. Ghostty retains only its reload hook.
+Vim's background setting, Delta's Git configuration and fzf color validation
+stay inline. Only Harlequin theme matching
 and native tmux layout management live under `hooks/`. The Harlequin script
 is flat; tmux keeps its own directory because it has multiple cooperating files.
 Start with **Base16**: it is the common supported system
@@ -375,8 +377,8 @@ Dracula/Catppuccin palettes; native tmux ports are the exception.
 
 | Application | Tinty integration |
 | --- | --- |
-| Ghostty | Native theme file; fonts and terminal behavior remain managed separately |
-| Neovim | `tinted-nvim` for Base16/Base24/Tinted8; Tinty copies the selected loader through its hook |
+| Ghostty | Native `write-to-file` and reload hook; fonts and terminal behavior remain managed separately |
+| Neovim | `tinted-nvim` for Base16/Base24/Tinted8; native `write-to-file` deploys the selected loader |
 | Vim (local) | Official `tinted-vim` for Base16/Base24; Tinted8 leaves the previous Vim theme unchanged |
 | tmux | `tinted-tmux` colors plus theme-author statusbars where available; otherwise OMT layout with Tinty-driven ANSI colors |
 | fzf | Generated `fzf.opts` read by Bash/Zsh/Fish through `FZF_DEFAULT_OPTS_FILE` |
@@ -387,7 +389,7 @@ Dracula/Catppuccin palettes; native tmux ports are the exception.
 
 After the first apply, open a new shell so the lazygit merge environment and
 `FZF_DEFAULT_OPTS_FILE` are refreshed. Later fzf/delta invocations read the new
-theme directly; reopen lazygit, Yazi, and Neovim. Tinty's Neovim hook copies
+theme directly; reopen lazygit, Yazi, and Neovim. Tinty's `write-to-file` deploys
 the selected `tinted-nvim` loader to `colors/tinted-theming.vim`; the
 `tinted-nvim` plugin provides the palette and highlights for Base16, Base24,
 and Tinted8. Existing Neovim sessions keep their theme. Run `chezmoi apply`,
@@ -479,11 +481,15 @@ For a consistent theme across these integrations, select a `base16-…` scheme.
 
 After changing Tinty items, run `tinty sync` and `tinty apply <scheme-id>`.
 
-Chezmoi places app configs under its usual home-directory targets. If you
-override `XDG_CONFIG_HOME` or `YAZI_CONFIG_HOME`, use the same location for Yazi's
-config. Tinty's Yazi hook selects the `tinted-scheme`
-flavor in `theme.toml` while preserving unrelated settings. Run `tinty apply`
-before opening Yazi on a fresh install to create its flavor file.
+Chezmoi places app configs under its usual home-directory targets. The native
+`write-to-file` paths deliberately match these targets: `~/.config/nvim`,
+`~/.config/ghostty`, `~/.config/yazi`, and `~/.config/tinted-theming/tinty/generated`.
+Tinty expands `~`, not shell environment variables. If you use a non-default
+`XDG_CONFIG_HOME`, `NVIM_APPNAME` or `YAZI_CONFIG_HOME`, adjust the corresponding
+`write-to-file` path explicitly. Tinty creates parent directories and writes the
+complete generated file directly (not via an atomic rename). These files are
+theme artifacts, not user configuration. Chezmoi's Yazi `theme.toml` selects
+`tinted-scheme`; run `tinty apply` before opening Yazi on a fresh installation.
 
 Other apps keep their own native settings, not a Tinty hook. Chezmoi selects
 bat's `base16-256` theme on new installs and replaces a previous Dracula selection

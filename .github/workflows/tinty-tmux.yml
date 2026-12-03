@@ -21,6 +21,16 @@ jobs:
       - run: sudo apt-get update && sudo apt-get install -y jq tmux fish
       - run: sh tests/tinty-tmux.sh
       - run: sh tests/tinty-picker.sh
+      - name: Install pinned Tinty for native write tests
+        run: |
+          curl -fsSL https://github.com/tinted-theming/tinty/releases/download/v0.35.0/tinty-x86_64-unknown-linux-gnu.tar.gz -o "$RUNNER_TEMP/tinty.tar.gz"
+          echo "88e51d3a8f6a4bf33b127b7d2647da55f414d8663129674e7fa48d4c03dce537  $RUNNER_TEMP/tinty.tar.gz" | sha256sum -c -
+          mkdir -p "$RUNNER_TEMP/tinty-bin"
+          tar -xzf "$RUNNER_TEMP/tinty.tar.gz" -C "$RUNNER_TEMP/tinty-bin"
+          bin=$(find "$RUNNER_TEMP/tinty-bin" -type f -name tinty -print -quit)
+          test -n "$bin"
+          chmod +x "$bin"
+          echo "$(dirname "$bin")" >> "$GITHUB_PATH"
       - run: sh tests/tinty-install-theme.sh
       - run: sh tests/tinty-delta.sh
       # fzf's options-file support requires a newer release than some distro packages.
