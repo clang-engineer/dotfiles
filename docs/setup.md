@@ -279,17 +279,19 @@ xxh my-server +i
 ```
 
 The managed xxh configuration applies to all **xxh** destinations and selects
-Fish by default. It declares two upstream packages plus one local Prerun plugin;
-xxh installs missing packages locally when connecting, so a separate `xxh +I`
-is unnecessary:
+Fish by default. Both shells and their settings are declared once in the common
+`+I` list, so either shell is ready on a host without a host-specific rule.
+Use `xxh my-server` for Fish or `xxh my-server +s bash` for Bash. xxh installs
+missing packages locally when connecting; `+I` is not a forced re-upload:
 
-- Upstream [xxh-shell-fish](https://github.com/xxh/xxh-shell-fish).
-- Upstream [xxh-plugin-fish-userconfig](https://github.com/xxh/xxh-plugin-fish-userconfig).
+- Upstream [xxh-shell-fish](https://github.com/xxh/xxh-shell-fish) and [xxh-plugin-fish-userconfig](https://github.com/xxh/xxh-plugin-fish-userconfig).
+- Upstream [xxh-shell-bash](https://github.com/xxh/xxh-shell-bash) and local `xxh-plugin-bash-userconfig`.
 - Local `xxh-plugin-prerun-tools` via a `+path+~/.xxh/.xxh/config/xxh-plugin-prerun-tools` source; xxh expands `~` to the local home directory.
 
-`+I` lists xxh packages, not each tool or configuration file. Fish userconfig
-carries only Fish-specific settings. The local Prerun plugin packages the
-common tools and Vim profile; Vim uses the server's executable.
+`+I` lists xxh packages, not each tool or configuration file. Both shell
+packages may be uploaded to a host, but only the selected shell runs. Shell
+settings are separate; the Prerun plugin packages the common tools and Vim
+profile once for both shells. Vim uses the server's executable.
 
 chezmoi's native externals download **fzf, rg, fd, bat, jq, zoxide, Starship,
 and Lazygit** into the Prerun staging tree's `bin/`. Tool versions and SHA256
@@ -346,15 +348,12 @@ without downloading anything. The package is reusable with other shell
 entrypoints that support Prerun. xxh's upstream local-path copy command is not
 quoted; a `+path+` staging path containing spaces is not supported by this setup.
 
-#### Optional Bash on a selected host
+#### Switching between Fish and Bash
 
-Keep Fish as the default. For a Bash SSH alias, uncomment and customize the
-`^bash-host$` example in `~/.config/xxh/config.xxhc`. It selects upstream
-`xxh-shell-bash` and the local
-`xxh-plugin-bash-userconfig+path+~/.xxh/.xxh/config/xxh-plugin-bash-userconfig`.
-The all-host Fish packages are still listed for that host because xxh accumulates
-matching rules; Bash is the selected shell and does not load Fish configuration.
-The common Prerun tools and Vim profile work with either shell.
+The common `+I` list prepares both shells and their settings on every xxh host.
+Fish remains the default; use `xxh my-server +s bash` to try Bash, and
+`xxh my-server +s fish` to switch back. No SSH alias or host-specific rule is
+needed. The common Prerun tools and Vim profile work with either shell.
 
 The Bash plugin stages only Bash initialization: Emacs editing, `vi`, and
 available fzf, Atuin, zoxide, and Starship integrations. It does not source the
@@ -364,7 +363,7 @@ the upstream Bash shell uses the host's `/bin/bash`. The bundled CLI tools
 remain Linux x86_64 builds.
 
 After applying chezmoi, refresh the Bash packages and connect to the chosen
-alias (replace `my-server`):
+host (replace `my-server`):
 
 ```sh
 chezmoi apply --exclude=scripts ~/.config/xxh ~/.xxh
@@ -533,6 +532,13 @@ On older Vim themes, native warning/directory colors replace missing Neovim
 diagnostic groups. Git status classification and write/idle refreshes remain
 owned by the NERDTree Git plugin. Install it with `:PlugInstall` locally and in
 xxh's Vim; rebuild/upload the Prerun package and reconnect for remote changes.
+
+The explorer `/` filter matches literal, space-separated terms in the path
+relative to the tree root (all terms required); lowercase terms ignore case,
+uppercase terms match case. `H` and `I` independently control hidden and
+Git-ignored search results. Only directories containing matches are expanded,
+instead of recursively opening the entire tree for every query. Unlike Snacks'
+asynchronous finder, a broad NERDTree query still renders synchronously.
 
 The terminal regression covers right alignment, long ASCII/Hangul names, theme
 reloads, resize handling, and opening the original file:

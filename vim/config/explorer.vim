@@ -158,6 +158,7 @@ call NERDTreeAddKeyMap({ 'key': 'h', 'scope': 'Node', 'callback': 'NERDTreeSnack
 call NERDTreeAddKeyMap({ 'key': '<BS>', 'scope': 'all', 'callback': 'NERDTreeSnacksUp', 'quickhelpText': 'move tree root up a directory' })
 call NERDTreeAddKeyMap({ 'key': '.', 'scope': 'Node', 'callback': 'NERDTreeSnacksFocus', 'quickhelpText': 'focus selected directory' })
 call NERDTreeAddKeyMap({ 'key': 'I', 'scope': 'all', 'callback': 'NERDTreeSnacksToggleIgnored', 'quickhelpText': 'toggle Git-ignored files', 'override': 1 })
+call NERDTreeAddKeyMap({ 'key': 'H', 'scope': 'all', 'callback': 'NERDTreeSnacksToggleHidden', 'quickhelpText': 'toggle hidden paths', 'override': 1 })
 call NERDTreeAddKeyMap({ 'key': '/', 'scope': 'all', 'callback': 'NERDTreeSnacksSearch', 'quickhelpText': 'filter files by name' })
 call NERDTreeAddKeyMap({ 'key': 'y', 'scope': 'Node', 'callback': 'NERDTreeSnacksYankAbsolute', 'quickhelpText': 'copy absolute path', 'override': 1 })
 call NERDTreeAddKeyMap({ 'key': 'Y', 'scope': 'Node', 'callback': 'NERDTreeSnacksChoosePath', 'quickhelpText': 'choose path to copy', 'override': 1 })
@@ -324,6 +325,13 @@ function! NERDTreeSnacksFocus(node) abort
   call b:NERDTree.changeRoot(a:node)
 endfunction
 
+function! NERDTreeSnacksToggleHidden() abort
+  call b:NERDTree.ui.toggleShowHidden()
+  if !empty(get(b:, 'snacks_search_query', '')) && s:SearchPaths()
+    call s:FilterTree()
+  endif
+endfunction
+
 function! NERDTreeSnacksToggleIgnored() abort
   let b:snacks_show_ignored = !get(b:, 'snacks_show_ignored', 0)
   let s:ignored_by_repo = {}
@@ -408,7 +416,8 @@ function! s:SearchPaths() abort
     return 0
   endif
   let l:root = b:NERDTree.root.path.str()
-  let l:command = 'fd --type file --type directory --hidden --absolute-path --print0 '
+  let l:command = 'fd --type file --type directory --absolute-path --print0 '
+        \ . (b:NERDTree.ui.getShowHidden() ? '--hidden ' : '')
         \ . (get(b:, 'snacks_show_ignored', 0) ? '--no-ignore ' : '')
         \ . '. ' . shellescape(l:root)
   let l:paths = system(l:command)
@@ -417,7 +426,9 @@ function! s:SearchPaths() abort
     return 0
   endif
   let b:snacks_search_root = l:root
-  let b:snacks_search_paths = split(l:paths, nr2char(1))
+  let b:snacks_search_hidden = b:NERDTree.ui.getShowHidden()
+  let b:snacks_search_paths = map(split(l:paths, nr2char(1)),
+        \ {_, path -> [path, strpart(path, strlen(l:root) + 1)]})
   let b:snacks_search_paths_ready = 1
   return 1
 endfunction
@@ -427,9 +438,11 @@ function! s:HighlightMatches() abort
     call matchdelete(w:snacks_search_match)
     unlet w:snacks_search_match
   endif
-  let l:query = get(b:, 'snacks_search_query', '')
-  if !empty(l:query)
-    let w:snacks_search_match = matchadd('NERDTreeSnacksMatch', '\c\V' . escape(l:query, '\'), 20)
+  let l:terms = split(get(b:, 'snacks_search_query', ''))
+  if !empty(l:terms)
+    let l:patterns = map(l:terms, {_, term -> (term ==# tolower(term) ? '\c' : '\C')
+          \ . '\V' . escape(term, '\')})
+    let w:snacks_search_match = matchadd('NERDTreeSnacksMatch', join(l:patterns, '\|'), 20)
   endif
 endfunction
 
@@ -494,44 +507,79 @@ function! s:CloseSearchBar() abort
 endfunction
 
 
+" Snacks Explorer matches literal, space-separated terms against the relative path.
+function! s:MatchesSearch(path, terms) abort
+  for l:term in a:terms
+    if stridx(l:term ==# tolower(l:term) ? tolower(a:path) : a:path, l:term) < 0
+      return 0
+    endif
+  endfor
+  return 1
+endfunction
+
 function! s:FilterTree() abort
-  let l:query = tolower(get(b:, 'snacks_search_query', ''))
+  let l:query = trim(get(b:, 'snacks_search_query', ''))
+  let l:terms = split(l:query)
   let l:root = b:NERDTree.root.path.str()
   let l:selected = g:NERDTreeFileNode.GetSelected()
   let l:visible = {}
-  if !empty(l:query)
-    if !get(b:, 'snacks_search_paths_ready', 0) && !s:SearchPaths()
+  let l:matches = {}
+  let l:directories = {}
+  if !empty(l:terms)
+    if (!get(b:, 'snacks_search_paths_ready', 0)
+          \ || get(b:, 'snacks_search_hidden', -1) != b:NERDTree.ui.getShowHidden())
+          \ && !s:SearchPaths()
       return
     endif
-    for l:path in get(b:, 'snacks_search_paths', [])
-      if stridx(tolower(fnamemodify(l:path, ':t')), l:query) < 0
+    for [l:path, l:relative] in get(b:, 'snacks_search_paths', [])
+      if !s:MatchesSearch(l:relative, l:terms)
         continue
       endif
-      let l:parent = l:path
+      let l:matches[l:path] = 1
+      let l:visible[l:path] = 1
+      let l:parent = fnamemodify(l:path, ':h')
       while stridx(l:parent, l:root . '/') == 0
         let l:visible[l:parent] = 1
+        let l:directories[l:parent] = 1
         let l:parent = fnamemodify(l:parent, ':h')
       endwhile
     endfor
   endif
   let b:snacks_search_visible = l:visible
-  if !empty(l:query)
-    call b:NERDTree.root.openRecursively()
+  " Cache directory nodes; repeated query updates need not traverse the tree.
+  if get(b:, 'snacks_search_nodes_root', '') !=# l:root
+    let b:snacks_search_nodes = {l:root: b:NERDTree.root}
+    let b:snacks_search_nodes_root = l:root
+  endif
+  if !empty(l:terms)
+    for l:path in sort(keys(l:directories), {a, b -> strlen(a) - strlen(b)})
+      if !has_key(b:snacks_search_nodes, l:path)
+        let l:parent = fnamemodify(l:path, ':h')
+        let l:node = b:snacks_search_nodes[l:parent].getChild(g:NERDTreePath.New(l:path))
+        if l:node ==# {}
+          continue
+        endif
+        let b:snacks_search_nodes[l:path] = l:node
+      endif
+      let l:node = b:snacks_search_nodes[l:path]
+      if !l:node.isOpen
+        call l:node.open()
+      endif
+    endfor
   endif
   call b:NERDTree.render()
   " NERDTree.render() restores a numeric line, not the selected path. Filtered
   " lines move; keep a matching node or select the first visible match.
   let l:focus = b:NERDTree.root
   if l:selected !=# {} && !l:selected.isRoot()
-        \ && (empty(l:query) || stridx(tolower(fnamemodify(l:selected.path.str(), ':t')), l:query) >= 0)
+        \ && (empty(l:terms) || has_key(l:matches, l:selected.path.str()))
         \ && b:NERDTree.ui.getLineNum(l:selected) != -1
     let l:focus = l:selected
-  elseif !empty(l:query)
+  elseif !empty(l:terms)
     for l:line in range(1, line('$'))
       call cursor(l:line, 1)
       let l:node = g:NERDTreeFileNode.GetSelected()
-      if l:node !=# {} && !l:node.isRoot()
-            \ && stridx(tolower(fnamemodify(l:node.path.str(), ':t')), l:query) >= 0
+      if l:node !=# {} && !l:node.isRoot() && has_key(l:matches, l:node.path.str())
         let l:focus = l:node
         break
       endif

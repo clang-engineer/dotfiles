@@ -49,6 +49,12 @@ try
   call assert_equal(s:tree, win_getid(), 'Filtering keeps the explorer focused')
   call assert_equal(resolve(s:root . '/nested/selected.txt'), g:NERDTreeFileNode.GetSelected().path.str(),
         \ 'Filtering selects the matching file, not its old numeric line')
+  call feedkeys("/\<C-u>nested selected\<CR>", 'xt')
+  call assert_match('selected.txt', s:tree_text(), 'Separate terms match the root-relative path')
+  call assert_notmatch('other.txt', s:tree_text(), 'Every search term must match')
+  call feedkeys("/\<C-u>Nested selected\<CR>", 'xt')
+  call assert_notmatch('selected.txt', s:tree_text(), 'Uppercase search terms are case-sensitive')
+  call feedkeys("/\<C-u>selected\<CR>", 'xt')
   call search('\Vselectedz.txt', 'w')
   call feedkeys("/z\<CR>", 'xt')
   call assert_equal(resolve(s:root . '/nested/selectedz.txt'), g:NERDTreeFileNode.GetSelected().path.str(),
