@@ -1,7 +1,10 @@
 " Prefer packaged artwork; local profiles use the shared data directory.
 let s:art_root = fnamemodify(expand('<sfile>:p'), ':h:h') . '/dashboard'
 function! s:art_files(root) abort
-  return glob(escape(a:root, '*?[]{}\') . '/*.txt', 0, 1)
+  return glob(escape(a:root, '*?[]{}" Prefer packaged artwork; local profiles use the shared data directory.
+let s:art_root = fnamemodify(expand('<sfile>:p'), ':h:h') . '/dashboard'
+function! s:art_files(root) abort
+  return glob(escape(a:root, \') . '/*.txt', 0, 1)
 endfunction
 let s:paths = s:art_files(s:art_root)
 if getftype(s:art_root) !=# 'dir' || empty(s:paths)
