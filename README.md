@@ -73,6 +73,7 @@ needs; local Vim and Neovim read the shared dashboard directory directly.
 - [Setup and security](docs/setup.md) — installation, layout, identity, secrets, and recovery.
 - [Optional portable remote shells](docs/setup.md#optional-portable-remote-shells-xxh) — opt-in xxh environment.
 - [Tool integrations](docs/tooling.md) — themes, shell bindings, tmux, and upstream comparison.
+- [Native-first simplification](docs/native-first-simplification.md) — review criteria for unnecessary code, duplicate configuration, and native alternatives.
 - [Neovim configuration](docs/neovim.md)
 - [Hammerspoon configuration](docs/hammerspoon.md)
 - [Vim local trial and xxh setup](docs/setup.md#local-vim-trial)

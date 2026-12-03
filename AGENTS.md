@@ -25,6 +25,7 @@ nvim --headless "+Lazy sync" +qa            # sync plugins
 - **Prefer chezmoi-native over scripts**: reach for built-in features (`create_`,
   `symlink_`, `.chezmoiexternal`, init prompts, templates) before adding a `run_`
   shell script. Minimize script dependencies so `chezmoi apply` stays declarative.
+- Apply [native-first simplification](docs/native-first-simplification.md) when reviewing configuration and integrations. Preserve required behavior and upstream comparability; verify consumers and native alternatives before removing code.
 
 ## Security
 
