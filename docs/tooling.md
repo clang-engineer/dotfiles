@@ -364,7 +364,7 @@ it takes no scheme argument.
 The managed configuration is
 `chezmoi/dot_config/tinted-theming/tinty/config.toml`. Edit that source to change
 targets. Simple file deployment and Delta's Git configuration stay inline.
-Only application-specific logic (Vim fallback, fzf color repair, Harlequin theme
+Only application-specific logic (fzf color repair, Harlequin theme
 matching, and native tmux layouts) lives under `hooks/`. Single-script hooks are
 flat; tmux keeps its own directory because it has multiple cooperating files.
 The picker compatibility
@@ -378,7 +378,7 @@ Dracula/Catppuccin palettes; native tmux ports are the exception.
 | --- | --- |
 | Ghostty | Native theme file; fonts and terminal behavior remain managed separately |
 | Neovim | `tinted-nvim` for Base16/Base24/Tinted8; Tinty copies the selected loader through its hook |
-| Vim (local) | Official `tinted-vim` for Base16/Base24; for Tinted8, use the same scheme's Base24 (or Base16) Vim theme when available |
+| Vim (local) | Official `tinted-vim` for Base16/Base24; Tinted8 leaves the previous Vim theme unchanged |
 | tmux | `tinted-tmux` colors plus theme-author statusbars where available; otherwise OMT layout with Tinty-driven ANSI colors |
 | fzf | Generated `fzf.opts` read by Bash/Zsh/Fish through `FZF_DEFAULT_OPTS_FILE` |
 | Yazi | Native `tinted-scheme` flavor; other theme settings, layout and keymaps are preserved |
@@ -398,11 +398,9 @@ and Tinted8. Existing Neovim sessions keep their theme. Run `chezmoi apply`,
 Local Vim enables truecolor and loads the copied theme on startup; no Vim
 colorscheme plugin is required. Its explorer uses a continuous `│` divider
 rather than Vim's dotted `|`; split separators keep the editor background
-after changing colorschemes. For Tinted8, `tinted-vim` has no native output:
-the Tinty hook copies the matching official Base24 theme, falling back to
-Base16. This preserves the scheme family but cannot reproduce every Tinted8
-highlight exactly. If neither exists, Vim retains its previous theme; before
-the first matching Tinty selection it uses default colors. Restart Vim or run
+after changing colorschemes. Tinty skips Vim for unsupported Tinted8 schemes;
+Vim retains its previously applied theme (or its default colors on a fresh
+installation). No custom cross-system fallback is performed. Restart Vim or run
 `:colorscheme tinted-theming` after changing schemes.
 
 Bufferline derives tab colors from the active theme. Its local configuration
