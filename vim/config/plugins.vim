@@ -40,6 +40,7 @@ let g:NERDTreeStatusline = 'Explorer'
 let g:NERDTreeDirArrowExpandable = ''
 let g:NERDTreeDirArrowCollapsible = ''
 let g:NERDTreeMapToggleHidden = 'H'
+let g:NERDTreeMapMenu = 'M'
 let g:NERDTreeIgnore = []
 " Leave Ctrl+j/k to vim-tmux-navigator, including inside the tree.
 let g:NERDTreeMapJumpNextSibling = ']s'

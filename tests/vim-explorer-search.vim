@@ -105,8 +105,9 @@ try
   call assert_equal('n', mode(), 'First Escape leaves insert mode')
   call assert_equal('missing', getbufvar(winbufnr(s:tree), 'snacks_search_query'),
         \ 'First Escape applies the latest query')
-  call feedkeys("\<Esc>", 'xt')
-  call assert_equal(s:tree, win_getid(), 'Second Escape returns focus to the tree')
+  call feedkeys('/', 'xt')
+  call assert_equal(s:tree, win_getid(), 'Slash in Normal-mode input focuses the file list')
+  call assert_equal('missing', b:snacks_search_query, 'Slash preserves the applied filter')
   call assert_notmatch('selected.txt', s:tree_text(), 'The filtered result remains applied')
   call feedkeys("/\<C-u>\<Esc>", 'xt')
   call assert_equal('prompt', &buftype, 'Clearing leaves the search input in Normal mode')

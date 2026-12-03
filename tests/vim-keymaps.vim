@@ -32,6 +32,9 @@ try
   call assert_equal(1, b:NERDTree.ui.getShowHidden(), 'H toggles hidden paths')
   normal F
   call assert_equal(1, b:NERDTree.ui.getShowFiles(), 'files are visible for open test')
+  call writefile(['new'], s:directory . '/new.txt')
+  normal u
+  call assert_match('new.txt', join(getline(1, '$'), "\n"), 'u refreshes newly created files')
   call search('sample.txt', 'w')
   let s:tree = win_getid()
   normal o

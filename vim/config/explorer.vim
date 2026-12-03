@@ -162,6 +162,12 @@ call NERDTreeAddKeyMap({ 'key': 'H', 'scope': 'all', 'callback': 'NERDTreeSnacks
 call NERDTreeAddKeyMap({ 'key': '/', 'scope': 'all', 'callback': 'NERDTreeSnacksSearch', 'quickhelpText': 'filter files by name' })
 call NERDTreeAddKeyMap({ 'key': 'y', 'scope': 'Node', 'callback': 'NERDTreeSnacksYankAbsolute', 'quickhelpText': 'copy absolute path', 'override': 1 })
 call NERDTreeAddKeyMap({ 'key': 'Y', 'scope': 'Node', 'callback': 'NERDTreeSnacksChoosePath', 'quickhelpText': 'choose path to copy', 'override': 1 })
+call NERDTreeAddKeyMap({ 'key': 'a', 'scope': 'all', 'callback': 'NERDTreeSnacksAdd', 'quickhelpText': 'add file or directory' })
+call NERDTreeAddKeyMap({ 'key': 'r', 'scope': 'Node', 'callback': 'NERDTreeSnacksRename', 'quickhelpText': 'rename path', 'override': 1 })
+call NERDTreeAddKeyMap({ 'key': 'm', 'scope': 'Node', 'callback': 'NERDTreeSnacksRename', 'quickhelpText': 'move path (rename destination)', 'override': 1 })
+call NERDTreeAddKeyMap({ 'key': 'c', 'scope': 'Node', 'callback': 'NERDTreeSnacksCopy', 'quickhelpText': 'copy path to destination', 'override': 1 })
+call NERDTreeAddKeyMap({ 'key': 'u', 'scope': 'all', 'callback': 'NERDTreeSnacksRefresh', 'quickhelpText': 'refresh explorer', 'override': 1 })
+call NERDTreeAddKeyMap({ 'key': 'd', 'scope': 'FileNode', 'callback': 'NERDTreeSnacksDeleteFile', 'quickhelpText': 'delete file (confirm)', 'override': 1 })
 call NERDTreeAddKeyMap({ 'key': 'd', 'scope': 'DirNode', 'callback': 'NERDTreeSnacksDeleteDir', 'quickhelpText': 'delete directory (confirm)', 'override': 1 })
 " Vim's operator/multikey mappings otherwise delay a lone y or d until timeoutlen.
 augroup portable_vim_explorer_actions
@@ -252,25 +258,76 @@ function! NERDTreeSnacksChoosePath(node) abort
           \ {i, label -> (i + 1) . '. ' . label})))
   endif
 endfunction
-function! s:DeleteDirConfirmed(node, tree, popup, choice) abort
+function! s:DeleteNodeConfirmed(node, tree, popup, choice) abort
   if a:choice != 1 || !win_id2win(a:tree) || !win_gotoid(a:tree)
     return
   endif
   let l:path = a:node.path.str()
-  if a:node.isRoot() || !isdirectory(l:path)
+  if a:node.isRoot() || getftype(l:path) ==# ''
     return
   endif
   let l:parent = a:node.parent
   try
     call a:node.delete()
   catch /^NERDTree/
-    call nerdtree#echoWarning('Could not delete directory')
+    call nerdtree#echoWarning('Could not delete path')
     return
   endtry
   call b:NERDTree.render()
   call l:parent.putCursorHere(0, 0)
   if !empty(get(b:, 'snacks_search_query', '')) && s:SearchPaths()
     call s:FilterTree()
+  endif
+endfunction
+
+function! NERDTreeSnacksAdd() abort
+  call NERDTreeAddNode()
+  if !empty(get(b:, 'snacks_search_query', '')) && s:SearchPaths()
+    call s:FilterTree()
+  endif
+endfunction
+
+function! NERDTreeSnacksRename(node) abort
+  if a:node.isRoot()
+    call nerdtree#echoWarning('Cannot move the explorer root')
+    return
+  endif
+  call NERDTreeMoveNode()
+  if !empty(get(b:, 'snacks_search_query', '')) && s:SearchPaths()
+    call s:FilterTree()
+  endif
+endfunction
+
+function! NERDTreeSnacksCopy(node) abort
+  if a:node.isRoot()
+    call nerdtree#echoWarning('Cannot copy the explorer root')
+    return
+  endif
+  call NERDTreeCopyNode()
+  if !empty(get(b:, 'snacks_search_query', '')) && s:SearchPaths()
+    call s:FilterTree()
+  endif
+endfunction
+
+function! NERDTreeSnacksRefresh() abort
+  call b:NERDTree.root.refresh()
+  let b:snacks_search_paths_ready = 0
+  let b:snacks_search_nodes_root = ''
+  if !empty(get(b:, 'snacks_search_query', ''))
+    call s:FilterTree()
+  else
+    call b:NERDTree.render()
+  endif
+endfunction
+
+function! NERDTreeSnacksDeleteFile(node) abort
+  let l:message = ['Delete file?', a:node.path.str(), 'y: delete   n/Esc: cancel']
+  let l:Callback = function('s:DeleteNodeConfirmed', [a:node, win_getid()])
+  if exists('*popup_dialog')
+    call popup_dialog(l:message, {'title': 'Confirm delete', 'filter': 'popup_filter_yesno',
+          \ 'callback': l:Callback})
+  else
+    call l:Callback(0, confirm(join(l:message, "\n"), "&Cancel\n&Delete", 1) == 2)
   endif
 endfunction
 
@@ -281,7 +338,7 @@ function! NERDTreeSnacksDeleteDir(node) abort
   endif
   let l:message = ['Delete directory and all contents?', a:node.path.str(),
         \ 'y: delete   n/Esc: cancel']
-  let l:Callback = function('s:DeleteDirConfirmed', [a:node, win_getid()])
+  let l:Callback = function('s:DeleteNodeConfirmed', [a:node, win_getid()])
   if exists('*popup_dialog')
     call popup_dialog(l:message, {'title': 'Confirm delete', 'filter': 'popup_filter_yesno',
           \ 'callback': l:Callback})
@@ -725,5 +782,6 @@ function! NERDTreeSnacksSearch() abort
   call setline(1, prompt_getprompt(bufnr('%')) . l:query)
   inoremap <buffer> <C-c> <Esc>
   nnoremap <buffer> <silent> <Esc> :call NERDTreeSnacksSearchFinish()<CR>
+  nnoremap <buffer> <silent> / :call NERDTreeSnacksSearchFinish()<CR>
   startinsert!
 endfunction

@@ -356,11 +356,15 @@ Fish remains the default; use `xxh my-server +s bash` to try Bash, and
 needed. The common Prerun tools and Vim profile work with either shell.
 
 The Bash plugin stages only Bash initialization: Emacs editing, `vi`, and
-available fzf, Atuin, zoxide, and Starship integrations. It does not source the
-local `.bashrc`, load Oh My Bash, copy secrets, or auto-attach tmux. The remote
-host must provide Bash 4.3+ for xxh bootstrap; unlike Fish's bundled binary,
-the upstream Bash shell uses the host's `/bin/bash`. The bundled CLI tools
-remain Linux x86_64 builds.
+available fzf, Atuin, zoxide, and Starship integrations. Bash Ctrl+T uses the
+shared Linux fd search, hidden/ignored toggles, bat preview, and fzf theme
+options used by Fish. Ctrl+F runs the shared `rg.fzf` content search and inserts
+shell-escaped paths at the Readline cursor; cancellation leaves the input
+unchanged. Neither Bash nor Fish ships the local Bash Tab completion picker.
+The plugin does not source the local `.bashrc`, load Oh My Bash, copy secrets,
+or auto-attach tmux. The remote host must provide Bash 4.3+ for xxh bootstrap;
+unlike Fish's bundled binary, upstream Bash uses the host's `/bin/bash`.
+The bundled CLI tools remain Linux x86_64 builds.
 
 After applying chezmoi, refresh the Bash packages and connect to the chosen
 host (replace `my-server`):
@@ -540,10 +544,14 @@ Git-ignored search results. Only directories containing matches are expanded,
 instead of recursively opening the entire tree for every query. Unlike Snacks'
 asynchronous finder, a broad NERDTree query still renders synchronously.
 In the `/` input, the first `Esc` leaves Insert mode but keeps the query
-window focused; a second `Esc` returns to the tree. `Enter` applies the
-query and returns to the tree directly.
-Pressing `o` on a file opens it in an editor window; if the tree is the only
-window, Vim creates an editor split instead of replacing the tree.
+window focused; `/` in Normal mode returns to the file list. A second `Esc`
+or `Enter` also returns to the tree.
+Explorer actions: `a` adds, `r` renames, `m` moves by entering a destination,
+`c` copies, `d` confirms file/directory deletion, and `u` refreshes. These
+use NERDTree's filesystem operations; unlike Snacks, Vim's tree does not
+support multi-selected move/copy/delete. The native NERDTree menu is on `M`.
+Pressing `o` on a file opens it in an editor window (not the system app); if
+the tree is the only window, Vim creates an editor split instead.
 
 The terminal regression covers right alignment, long ASCII/Hangul names, theme
 reloads, resize handling, and opening the original file:
