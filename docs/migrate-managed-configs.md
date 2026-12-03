@@ -19,13 +19,15 @@ modified files that are not in Git. Do not run a blind `chezmoi update` or
    path and the backup is complete. On Unix use `unlink` for the link itself.
    Do not recursively delete a directory or remove an unrelated user link.
    In an existing real `~/.vim` directory leave `plugged/`, `undo/`, `colors/`
-   and other runtime data untouched. The shared dashboard link can stay.
+   and other runtime data untouched. The old `~/.vim/dashboard` link may be
+   removed after verifying that it points to the repository's `assets/dashboard/`;
+   leave real directories and unrelated links untouched.
 4. Switch the repository to the new revision without applying it automatically.
    Inspect `chezmoi diff`, then apply only the intended targets.
    For example on macOS:
 
    ```sh
-   chezmoi apply --exclude=scripts ~/.config/nvim ~/.vim ~/.hammerspoon ~/.sops.yaml
+   chezmoi apply --exclude=scripts ~/.config/nvim ~/.vim ~/.hammerspoon ~/.sops.yaml ~/.local/share/dotfiles/assets
    ```
 
    Linux omits Hammerspoon. Windows applies the canonical `~/.config/nvim`

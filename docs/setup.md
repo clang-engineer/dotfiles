@@ -199,8 +199,8 @@ runtime directories in place. See the [migration guide](migrate-managed-configs.
 Preview and apply only the managed Vim targets:
 
 ```sh
-chezmoi diff --recursive ~/.vim
-chezmoi apply --recursive ~/.vim
+chezmoi diff --recursive ~/.vim ~/.local/share/dotfiles/assets
+chezmoi apply --recursive ~/.vim ~/.local/share/dotfiles/assets
 ```
 
 In Vim, run `:PlugInstall` once. Plugins live under `~/.vim/plugged` and
@@ -222,8 +222,8 @@ explicit source line. NERDTree-specific initialization is guarded inside
 `explorer.vim`. Vim's own `plugin/`, `ftplugin/`, `syntax/` and `after/` loading
 remains separate; do not source all plugin scripts manually. The project Vimrc
 contains no chezmoi template syntax or xxh detection. Local `~/.vim/` is a real
-directory: `vimrc` and `config/` are managed files, while
-`dashboard/` links to `assets/dashboard/` to select the local artwork collection.
+directory: `vimrc` and `config/` are managed files. Local artwork is read from
+`~/.local/share/dotfiles/assets/dashboard/`; no separate Vim dashboard link is needed.
 The pinned vim-plug manager is downloaded into `~/.vim/autoload/plug.vim` using a native chezmoi external
 with a SHA256 checksum. Downloaded plugins, undo history, and Tinty output
 remain in the local directory, outside Git. The Vim entry point uses its
@@ -233,8 +233,8 @@ existing location. To update the manager, change its
 external manifest rather than using `:PlugUpgrade`; `:PlugUpdate` remains
 available for plugins. xxh's local build copies the managed Vim `vimrc` and `config/` and the
 same pinned vim-plug manager into its package, selecting its artwork during
-packaging rather than through Vim configuration. Both deployments use native
-`~/.vim/vimrc` discovery and the same runtime-based artwork loader. Native runtime
+packaging rather than through Vim configuration. Local Vim discovers `~/.vim/vimrc`;
+xxh points Vim at the packaged profile through `VIMINIT`. Both use the same artwork loader. Native runtime
 directories follow Vim's own loading rules. No rsync or custom install script is
 required. Local Vim
 needs its own `fzf`, `rg`, `fd`, and `bat` binaries for the corresponding
@@ -261,7 +261,7 @@ Ordinary `ssh` remains unchanged. Fish is the default for xxh connections.
 
 With this repository already cloned and initialized as the chezmoi source,
 install the local prerequisites (also declared in the Brewfile), then preview
-and apply **only** xxh's configuration and Fish staging tree. This also downloads
+and apply **only** xxh's configuration and plugin staging tree. This also downloads
 the pinned server binaries; no home-wide apply or run scripts are needed:
 
 ```sh
@@ -279,19 +279,16 @@ xxh my-server +i
 ```
 
 The managed xxh configuration applies to all **xxh** destinations and selects
-Fish by default. Both shells and their settings are declared once in the common
-`+I` list, so either shell is ready on a host without a host-specific rule.
-Use `xxh my-server` for Fish or `xxh my-server +s bash` for Bash. xxh installs
-missing packages locally when connecting; `+I` is not a forced re-upload:
+Fish by default. The common `+I` list installs these packages:
 
 - Upstream [xxh-shell-fish](https://github.com/xxh/xxh-shell-fish) and [xxh-plugin-fish-userconfig](https://github.com/xxh/xxh-plugin-fish-userconfig).
-- Upstream [xxh-shell-bash](https://github.com/xxh/xxh-shell-bash) and local `xxh-plugin-bash-userconfig`.
 - Local `xxh-plugin-prerun-tools` via a `+path+~/.xxh/.xxh/config/xxh-plugin-prerun-tools` source; xxh expands `~` to the local home directory.
 
-`+I` lists xxh packages, not each tool or configuration file. Both shell
-packages may be uploaded to a host, but only the selected shell runs. Shell
-settings are separate; the Prerun plugin packages the common tools and Vim
-profile once for both shells. Vim uses the server's executable.
+Bash is optional and is not in the default list. Its upstream shell package and
+local Bash userconfig plugin can be added for a specific host or connection.
+xxh installs missing packages locally when connecting; `+I` is not a forced
+re-upload. Shell settings are separate; Prerun packages the common tools and Vim
+profile once for reuse with either shell. Vim uses the server's executable.
 
 chezmoi's native externals download **fzf, rg, fd, bat, jq, zoxide, Starship,
 and Lazygit** into the Prerun staging tree's `bin/`. Tool versions and SHA256
@@ -300,7 +297,7 @@ The vim-plug manager uses the pinned external manifest
 [`chezmoi/dot_vim/autoload/.chezmoiexternal.toml`](../chezmoi/dot_vim/autoload/.chezmoiexternal.toml),
 included by xxh's manifest. These manifests use native chezmoi external fields,
 including relative target paths, `type`, and checksums.
-The userconfig plugin packages the tools and Fish/Vim settings.
+Prerun packages the tools and Vim profile; Fish userconfig packages only Fish settings.
 
 `sshpass` is declared in the Brewfile for xxh password authentication. SSH keys
 are preferred and do not require it. Never put a password in the xxh config.
@@ -350,30 +347,30 @@ quoted; a `+path+` staging path containing spaces is not supported by this setup
 
 #### Switching between Fish and Bash
 
-The common `+I` list prepares both shells and their settings on every xxh host.
-Fish remains the default; use `xxh my-server +s bash` to try Bash, and
-`xxh my-server +s fish` to switch back. No SSH alias or host-specific rule is
-needed. The common Prerun tools and Vim profile work with either shell.
+Fish remains the default. To use Bash, enable the example host rule in
+[`config.xxhc`](../chezmoi/dot_config/xxh/config.xxhc) and adjust its matching
+pattern, or explicitly add the Bash packages for a connection. Matching host
+rules accumulate packages, so the common Fish packages remain registered.
+The common Prerun tools and Vim profile work with either shell.
 
 The Bash plugin stages only Bash initialization: Emacs editing, `vi`, and
-available fzf, Atuin, zoxide, and Starship integrations. Bash Ctrl+T uses the
-shared Linux fd search, hidden/ignored toggles, bat preview, and fzf theme
-options used by Fish. Ctrl+F runs the shared `rg.fzf` content search and inserts
-shell-escaped paths at the Readline cursor; cancellation leaves the input
-unchanged. Neither Bash nor Fish ships the local Bash Tab completion picker.
+available fzf, Atuin, zoxide, and Starship integrations. It uses the native
+fzf Bash integration; the custom Fish Ctrl+T options and Ctrl+F binding are not
+installed by the Bash plugin. The shared `rg.fzf` command remains available
+through Prerun. Neither shell plugin ships the local Bash Tab completion picker.
 The plugin does not source the local `.bashrc`, load Oh My Bash, copy secrets,
 or auto-attach tmux. The remote host must provide Bash 4.3+ for xxh bootstrap;
 unlike Fish's bundled binary, upstream Bash uses the host's `/bin/bash`.
 The bundled CLI tools remain Linux x86_64 builds.
 
-After applying chezmoi, refresh the Bash packages and connect to the chosen
+After applying chezmoi, refresh the optional Bash packages and connect to the chosen
 host (replace `my-server`):
 
 ```sh
 chezmoi apply --exclude=scripts ~/.config/xxh ~/.xxh
 xxh +RI xxh-shell-bash
 xxh +RI "xxh-plugin-bash-userconfig+path+$HOME/.xxh/.xxh/config/xxh-plugin-bash-userconfig"
-xxh my-server +s bash +if
+xxh my-server +s bash +I xxh-shell-bash +I "xxh-plugin-bash-userconfig+path+$HOME/.xxh/.xxh/config/xxh-plugin-bash-userconfig" +if
 ```
 
 Exit and reconnect after the first upload to load the updated startup config.
@@ -611,15 +608,16 @@ or forward the preview port. On hosts without a supported binary or browser,
 ordinary Markdown editing remains available without preview.
 
 Local Vim and Neovim share five plain-text artworks in
-[`assets/dashboard/`](../assets/dashboard/). Chezmoi links this collection at
-`~/.vim/dashboard/` for Vim and `~/.local/share/dotfiles/assets/dashboard/`
-for Neovim, through the single shared assets directory link.
+[`assets/dashboard/`](../assets/dashboard/). Both read the shared
+`~/.local/share/dotfiles/assets/dashboard/` directory (or a configured
+`$XDG_DATA_HOME` equivalent).
 xxh's build instead copies only the two remote-themed artworks from
 `assets/dashboard/remote/` into the package's `vim/dashboard/`; Prerun points
-Vim at the packaged runtime without rewriting the isolated HOME. The shared Vim loader reads
-`dashboard/*.txt` from `runtimepath`, preserves internal blank rows, and chooses
-a fitting artwork based on the current time. It uses `Vim` when no artwork fits
-or is available, without inspecting deployment-specific environment variables.
+Vim at the packaged runtime without rewriting the isolated HOME. The Vim loader
+prefers artwork in the active profile's real dashboard directory, otherwise
+uses the shared data path, and retains a legacy-link fallback if necessary.
+It preserves internal blank rows and chooses a fitting artwork based on the current
+time. It uses `Vim` when no artwork fits or is available.
 Neovim's artwork and color renderers are unchanged. Each editor retains
 independent rendering and layout logic.
 Neovim renderers depend on exact line/column positions, so preserve whitespace
@@ -1085,7 +1083,6 @@ turns it into your home directory:
 | `.chezmoiexternal.toml` Bash Tab entry | `~/.config/bash/fzf-bash-completion.sh` | external file; pinned revision |
 | `private_dot_ssh/` | `~/.ssh/` (0700) | managed files; keys stay per-machine |
 | `dot_vim/vimrc`, `dot_vim/config/` | `~/.vim/vimrc`, `~/.vim/config/` | **managed files**; xxh reuses the original profile |
-| `dot_vim/symlink_dashboard.tmpl` | `~/.vim/dashboard/` → `assets/dashboard/` | **symlink**; local Vim artwork |
 | `dot_local/share/dotfiles/symlink_assets.tmpl` | `~/.local/share/dotfiles/assets/` → repository `assets/` | **symlink**; all shared resources |
 | `dot_config/nvim/` | `~/.config/nvim/` | managed files, including lockfiles |
 | `AppData/Local/symlink_nvim.tmpl` | Windows AppData `nvim` → `~/.config/nvim` | platform path alias only |
@@ -1103,11 +1100,11 @@ and `chezmoi diff`, then `chezmoi re-add` only the intended files.
 
 Chezmoi links the entire repository `assets/` directory at
 `~/.local/share/dotfiles/assets/`. Add resources under `assets/` without adding
-more deployment templates. Neovim, Bash and Zsh look under a configured
+more deployment templates. Vim, Neovim, Bash and Zsh look under a configured
 `$XDG_DATA_HOME/dotfiles/assets/` first if the requested file is readable,
 then fall back to the managed home-relative path. Chezmoi creates the link
 at the latter path only; it does not manage arbitrary XDG locations.
-Local Vim keeps its own runtime link, and xxh still packages selected resources.
+Local Vim needs no additional link, and xxh still packages selected resources.
 
 For existing installations, preview and apply the new link and updated configs:
 
@@ -1117,10 +1114,10 @@ chezmoi apply
 ls -ld ~/.local/share/dotfiles/assets
 ````
 
-The old `~/.local/share/dotfiles/dashboard` and `greeting` links are no longer
-managed. Inspect them with `ls -ld` and, only if they are the old links to the
-repository assets, remove the links with `unlink` (never recursively remove
-an assets directory). No automatic cleanup is performed to avoid deleting
+The old `~/.local/share/dotfiles/dashboard`, `greeting`, and `~/.vim/dashboard`
+links are no longer managed. Inspect them with `ls -ld` and `readlink`; only
+if they are the old links to the repository assets, remove the links with
+`unlink` (never recursively remove an assets directory). No automatic cleanup is performed to avoid deleting
 unrelated user data.
 
 ### Layout

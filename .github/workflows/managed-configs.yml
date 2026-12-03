@@ -8,6 +8,7 @@ on:
       - 'chezmoi/dot_sops.yaml'
       - 'chezmoi/.chezmoiignore.tmpl'
       - 'tests/managed-configs.sh'
+      - 'tests/vim-dashboard.vim'
       - '.github/workflows/managed-configs.yml'
   workflow_dispatch:
 permissions:
@@ -23,3 +24,4 @@ jobs:
           curl -fsSL https://get.chezmoi.io | sh -s -- -b "$RUNNER_TEMP/bin"
           echo "$RUNNER_TEMP/bin" >> "$GITHUB_PATH"
       - run: bash tests/managed-configs.sh
+      - run: vim -Nu NONE -i NONE -n -es -S tests/vim-dashboard.vim

@@ -66,7 +66,7 @@ before updating.
 
 Shared resources live in `assets/`, linked as a whole at
 `~/.local/share/dotfiles/assets/`. xxh packages only the remote resources it
-needs; local Vim uses its native runtime path.
+needs; local Vim and Neovim read the shared dashboard directory directly.
 
 ## Documentation
 
