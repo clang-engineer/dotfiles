@@ -466,6 +466,9 @@ vertical/horizontal context margins match LazyVim; wheel/trackpad scrolling
 remains native, without Smoothie's keyboard animation. Builds with
 `smoothscroll` also scroll wrapped lines by screen row. On slow SSH connections,
 disable animation for the session with `:let g:smoothie_enabled = 0`.
+In Normal mode, `Ctrl`+arrow moves a split boundary two cells in the arrow's
+direction, including beside NERDTree. The resize direction accounts for whether
+the current window is on the left/right or top/bottom of that boundary.
 The vim-airline tabline shows file buffers even with multiple tab pages, aligned
 above the editor beside a 30-column left explorer. The offset follows explorer
 resizing, toggling, and tab-page changes; duplicate filenames retain distinguishing

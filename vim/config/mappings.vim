@@ -1,6 +1,20 @@
 " Match LazyVim's common picker groups; fzf.vim searches the current directory.
 set timeoutlen=500
 let g:which_key_display_names = { ' ': '<space>', '<C-H>': 'BS', '<TAB>': 'TAB' }
+" Move the nearest split boundary in the arrow's direction.
+function! s:resize_split(direction) abort
+  if a:direction ==# 'left' || a:direction ==# 'right'
+    let l:step = winnr('l') == winnr() ? -2 : 2
+    execute 'vertical resize ' . printf('%+d', a:direction ==# 'right' ? l:step : -l:step)
+  else
+    let l:step = winnr('j') == winnr() ? -2 : 2
+    execute 'resize ' . printf('%+d', a:direction ==# 'down' ? l:step : -l:step)
+  endif
+endfunction
+nnoremap <silent> <C-Left> :call <SID>resize_split('left')<CR>
+nnoremap <silent> <C-Right> :call <SID>resize_split('right')<CR>
+nnoremap <silent> <C-Up> :call <SID>resize_split('up')<CR>
+nnoremap <silent> <C-Down> :call <SID>resize_split('down')<CR>
 nnoremap <silent> <leader> :<C-u>WhichKey '<Space>'<CR>
 let g:which_key_map = {
       \ 'name': '+leader',
