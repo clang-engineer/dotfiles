@@ -299,3 +299,30 @@ xnoremap <expr> k v:count == 0 ? 'gk' : 'k'
 xnoremap < <gv
 xnoremap > >gv
 nnoremap <silent> <leader>qq :qa<CR>
+
+" Default deletes leave the last yank alone; explicit registers still receive
+" deleted text. Using nonrecursive RHS keeps counts, motions, and dd native.
+" v:register is '"' for implicit deletes even with clipboard=unnamedplus;
+" Vim cannot distinguish an explicitly requested '"' from the implicit one.
+function! s:delete_without_cut(command) abort
+  return (v:register ==# '"' ? '"_' : '') . a:command
+endfunction
+nnoremap <expr> d <SID>delete_without_cut('d')
+nnoremap <expr> x <SID>delete_without_cut('x')
+nnoremap <expr> c <SID>delete_without_cut('c')
+nnoremap <expr> s <SID>delete_without_cut('s')
+nnoremap <expr> C <SID>delete_without_cut('C')
+nnoremap <expr> S <SID>delete_without_cut('S')
+nnoremap <expr> D <SID>delete_without_cut('D')
+nnoremap <expr> X <SID>delete_without_cut('X')
+xnoremap <expr> d <SID>delete_without_cut('d')
+xnoremap <expr> x <SID>delete_without_cut('x')
+xnoremap <expr> c <SID>delete_without_cut('c')
+xnoremap <expr> s <SID>delete_without_cut('s')
+xnoremap <expr> X <SID>delete_without_cut('X')
+" Visual replacement deletes to black hole before putting the selected register.
+function! s:paste_without_cut(command) abort
+  return '"_d' . (v:register ==# '"' ? '' : '"' . v:register) . a:command
+endfunction
+xnoremap <expr> p <SID>paste_without_cut('P')
+xnoremap <expr> P <SID>paste_without_cut('P')

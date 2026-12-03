@@ -534,6 +534,22 @@ On Vim builds with `+textprop`, vim-lsp also enables semantic highlighting when 
 configured language server supports semantic tokens. Without such a server,
 grammar-based highlighting remains available; this does not add Treesitter to Vim.
 
+Vim uses the same CP949/EUC-KR detection order as Neovim and recognizes chezmoi
+source names such as `dot_zshrc` and `dot_tmux.conf.local.tmpl`. Its vim-lsp
+disables diagnostics for Markdown buffers and prioritizes errors in the sign
+column, but vim-lsp cannot restrict signs, underlines, virtual text, and popups
+to errors only; warnings may still appear. `Ctrl+N` starts vim-visual-multi
+selection. Normal/Visual delete and change operators (`x`, `d`, `c`, `s`, and
+their uppercase variants where applicable) preserve the previous yank unless
+a non-default register is selected. Visual paste also preserves the yank while
+replacing the selection. This holds with `clipboard=unnamedplus`; an explicit
+`"+d` still targets the clipboard. Vim cannot distinguish an explicit unnamed
+register (`""d`) from the implicit default, so that explicit form also
+preserves the yank. New
+`*posts/*.md` files receive the Jekyll frontmatter template, and saving a
+modified post refreshes its `updated:` field when present in the first ten lines.
+Run `:PlugInstall` to enable vim-visual-multi in existing local or xxh profiles.
+
 Local Vim and Neovim share five plain-text artworks in
 [`assets/dashboard/`](../assets/dashboard/). Chezmoi links this collection at
 `~/.vim/dashboard/` for Vim and `~/.local/share/dotfiles/dashboard` for Neovim.

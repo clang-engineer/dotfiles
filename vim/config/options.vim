@@ -1,4 +1,6 @@
 let mapleader = ' '
+" Decode Korean legacy files before falling back to Latin-1, as in Neovim.
+set fileencodings=ucs-bom,utf-8,cp949,euc-kr,latin1
 set number norelativenumber
 set hidden
 set splitbelow splitright
@@ -55,4 +57,13 @@ augroup portable_vim_colors
   autocmd!
   autocmd ColorScheme * highlight SignColumn ctermbg=NONE guibg=NONE
   autocmd ColorScheme * highlight VertSplit term=NONE cterm=NONE gui=NONE ctermbg=NONE guibg=NONE
+augroup END
+
+" Chezmoi source filenames conceal the target's leading dot and filetype.
+augroup portable_vim_chezmoi_filetypes
+  autocmd!
+  autocmd BufRead,BufNewFile dot_zshrc setlocal filetype=zsh
+  autocmd BufRead,BufNewFile dot_bashrc,dot_bash_profile setlocal filetype=bash
+  autocmd BufRead,BufNewFile dot_gitconfig setlocal filetype=gitconfig
+  autocmd BufRead,BufNewFile dot_tmux.conf,dot_tmux.conf.local.tmpl setlocal filetype=tmux
 augroup END

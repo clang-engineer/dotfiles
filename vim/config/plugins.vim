@@ -58,6 +58,8 @@ Plug 'tpope/vim-commentary'
 Plug 'tpope/vim-sleuth'
 Plug 'cohama/lexima.vim'
 let g:lexima_enable_endwise_rules = 0
+" Vim/Neovim multi-cursor parity: <C-n> selects the word or visual selection.
+Plug 'mg979/vim-visual-multi', { 'branch': 'master' }
 Plug 'mbbill/undotree', { 'on': 'UndotreeToggle' }
 Plug 'tpope/vim-fugitive'
 Plug 'airblade/vim-gitgutter'

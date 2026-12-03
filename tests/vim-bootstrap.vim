@@ -23,6 +23,8 @@ try
   let v:errmsg = ''
   execute 'source ' . fnameescape(s:profile . '/vimrc')
   call assert_equal('', v:errmsg, 'A fresh profile must start without missing-plugin errors')
+  setfiletype markdown
+  call assert_equal('', v:errmsg, 'Markdown opens before LSP plugins are installed')
 
   " Exercise :PlugInstall against a local Git repository, without network access.
   let s:origin = s:directory . '/bootstrap-fixture'
