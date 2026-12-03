@@ -17,44 +17,44 @@ function! s:DeleteNodeConfirmed(node, tree, popup, choice) abort
   endtry
   call b:NERDTree.render()
   call l:parent.putCursorHere(0, 0)
-  call NERDTreeSnacksRefreshSearch()
+  call portable_vim#nerdtree#search#refresh()
 endfunction
 
-function! NERDTreeSnacksAdd() abort
+function! portable_vim#nerdtree#actions#add() abort
   call NERDTreeAddNode()
-  call NERDTreeSnacksRefreshSearch()
+  call portable_vim#nerdtree#search#refresh()
 endfunction
 
-function! NERDTreeSnacksRename(node) abort
+function! portable_vim#nerdtree#actions#rename(node) abort
   if a:node.isRoot()
     call nerdtree#echoWarning('Cannot move the explorer root')
     return
   endif
   call NERDTreeMoveNode()
-  call NERDTreeSnacksRefreshSearch()
+  call portable_vim#nerdtree#search#refresh()
 endfunction
 
-function! NERDTreeSnacksCopy(node) abort
+function! portable_vim#nerdtree#actions#copy(node) abort
   if a:node.isRoot()
     call nerdtree#echoWarning('Cannot copy the explorer root')
     return
   endif
   call NERDTreeCopyNode()
-  call NERDTreeSnacksRefreshSearch()
+  call portable_vim#nerdtree#search#refresh()
 endfunction
 
-function! NERDTreeSnacksRefresh() abort
+function! portable_vim#nerdtree#actions#refresh() abort
   call b:NERDTree.root.refresh()
   let b:snacks_search_paths_ready = 0
   let b:snacks_search_nodes_root = ''
   if !empty(get(b:, 'snacks_search_query', ''))
-    call NERDTreeSnacksSearchUpdate()
+    call portable_vim#nerdtree#search#update()
   else
     call b:NERDTree.render()
   endif
 endfunction
 
-function! NERDTreeSnacksDeleteFile(node) abort
+function! portable_vim#nerdtree#actions#delete_file(node) abort
   let l:message = ['Delete file?', a:node.path.str(), 'y: delete   n/Esc: cancel']
   let l:Callback = function('s:DeleteNodeConfirmed', [a:node, win_getid()])
   if exists('*popup_dialog')
@@ -65,7 +65,7 @@ function! NERDTreeSnacksDeleteFile(node) abort
   endif
 endfunction
 
-function! NERDTreeSnacksDeleteDir(node) abort
+function! portable_vim#nerdtree#actions#delete_dir(node) abort
   if a:node.isRoot()
     call nerdtree#echoWarning('Cannot delete the explorer root')
     return

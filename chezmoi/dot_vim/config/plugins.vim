@@ -19,7 +19,7 @@ if has('patch-8.2.1978') && has('timers') && has('float')
 endif
 Plug 'preservim/nerdtree'
 Plug 'Xuyuanp/nerdtree-git-plugin'
-execute 'source ' . fnameescape(expand('<sfile>:p:h') . '/nerdtree/settings.vim')
+call portable_vim#nerdtree#settings#setup()
 Plug 'christoomey/vim-tmux-navigator'
 Plug 'kshenoy/vim-signature'
 Plug 'liuchengxu/vim-which-key'

@@ -8,39 +8,36 @@ if !exists('*NERDTreeAddKeyMap')
   finish
 endif
 
-" Keep NERDTree-specific implementation together. The parent config is loaded
-" after plug#end(); individual modules own their script-local state.
-let s:directory = expand('<sfile>:p:h') . '/nerdtree'
-for s:module in ['render', 'search', 'clipboard', 'actions', 'navigation', 'ignored']
-  execute 'source ' . fnameescape(s:directory . '/' . s:module . '.vim')
-endfor
+" Render and search install startup events. Other callbacks autoload on demand.
+call portable_vim#nerdtree#render#setup()
+call portable_vim#nerdtree#search#setup()
 
-call NERDTreeAddKeyMap({ 'key': 'l', 'scope': 'all', 'callback': 'NERDTreeSnacksOpen', 'quickhelpText': 'open file / toggle directory' })
-call NERDTreeAddKeyMap({ 'key': 'h', 'scope': 'Node', 'callback': 'NERDTreeSnacksClose', 'quickhelpText': 'close directory' })
-call NERDTreeAddKeyMap({ 'key': '<BS>', 'scope': 'all', 'callback': 'NERDTreeSnacksUp', 'quickhelpText': 'move tree root up a directory' })
-call NERDTreeAddKeyMap({ 'key': '.', 'scope': 'Node', 'callback': 'NERDTreeSnacksFocus', 'quickhelpText': 'focus selected directory' })
-call NERDTreeAddKeyMap({ 'key': 'I', 'scope': 'all', 'callback': 'NERDTreeSnacksToggleIgnored', 'quickhelpText': 'toggle Git-ignored files', 'override': 1 })
-call NERDTreeAddKeyMap({ 'key': 'H', 'scope': 'all', 'callback': 'NERDTreeSnacksToggleHidden', 'quickhelpText': 'toggle hidden paths', 'override': 1 })
-call NERDTreeAddKeyMap({ 'key': '/', 'scope': 'all', 'callback': 'NERDTreeSnacksSearch', 'quickhelpText': 'filter files by name' })
-call NERDTreeAddKeyMap({ 'key': 'y', 'scope': 'Node', 'callback': 'NERDTreeSnacksYankAbsolute', 'quickhelpText': 'copy absolute path', 'override': 1 })
-call NERDTreeAddKeyMap({ 'key': 'Y', 'scope': 'Node', 'callback': 'NERDTreeSnacksChoosePath', 'quickhelpText': 'choose path to copy', 'override': 1 })
-call NERDTreeAddKeyMap({ 'key': 'a', 'scope': 'all', 'callback': 'NERDTreeSnacksAdd', 'quickhelpText': 'add file or directory' })
-call NERDTreeAddKeyMap({ 'key': 'r', 'scope': 'Node', 'callback': 'NERDTreeSnacksRename', 'quickhelpText': 'rename path', 'override': 1 })
-call NERDTreeAddKeyMap({ 'key': 'm', 'scope': 'Node', 'callback': 'NERDTreeSnacksRename', 'quickhelpText': 'move path (rename destination)', 'override': 1 })
-call NERDTreeAddKeyMap({ 'key': 'c', 'scope': 'Node', 'callback': 'NERDTreeSnacksCopy', 'quickhelpText': 'copy path to destination', 'override': 1 })
-call NERDTreeAddKeyMap({ 'key': 'u', 'scope': 'all', 'callback': 'NERDTreeSnacksRefresh', 'quickhelpText': 'refresh explorer', 'override': 1 })
-call NERDTreeAddKeyMap({ 'key': 'd', 'scope': 'FileNode', 'callback': 'NERDTreeSnacksDeleteFile', 'quickhelpText': 'delete file (confirm)', 'override': 1 })
-call NERDTreeAddKeyMap({ 'key': 'd', 'scope': 'DirNode', 'callback': 'NERDTreeSnacksDeleteDir', 'quickhelpText': 'delete directory (confirm)', 'override': 1 })
+call NERDTreeAddKeyMap({ 'key': 'l', 'scope': 'all', 'callback': 'portable_vim#nerdtree#navigation#open', 'quickhelpText': 'open file / toggle directory' })
+call NERDTreeAddKeyMap({ 'key': 'h', 'scope': 'Node', 'callback': 'portable_vim#nerdtree#navigation#close', 'quickhelpText': 'close directory' })
+call NERDTreeAddKeyMap({ 'key': '<BS>', 'scope': 'all', 'callback': 'portable_vim#nerdtree#navigation#up', 'quickhelpText': 'move tree root up a directory' })
+call NERDTreeAddKeyMap({ 'key': '.', 'scope': 'Node', 'callback': 'portable_vim#nerdtree#navigation#focus', 'quickhelpText': 'focus selected directory' })
+call NERDTreeAddKeyMap({ 'key': 'I', 'scope': 'all', 'callback': 'portable_vim#nerdtree#ignored#toggle', 'quickhelpText': 'toggle Git-ignored files', 'override': 1 })
+call NERDTreeAddKeyMap({ 'key': 'H', 'scope': 'all', 'callback': 'portable_vim#nerdtree#navigation#toggle_hidden', 'quickhelpText': 'toggle hidden paths', 'override': 1 })
+call NERDTreeAddKeyMap({ 'key': '/', 'scope': 'all', 'callback': 'portable_vim#nerdtree#search#open', 'quickhelpText': 'filter files by name' })
+call NERDTreeAddKeyMap({ 'key': 'y', 'scope': 'Node', 'callback': 'portable_vim#nerdtree#clipboard#yank_absolute', 'quickhelpText': 'copy absolute path', 'override': 1 })
+call NERDTreeAddKeyMap({ 'key': 'Y', 'scope': 'Node', 'callback': 'portable_vim#nerdtree#clipboard#choose_path', 'quickhelpText': 'choose path to copy', 'override': 1 })
+call NERDTreeAddKeyMap({ 'key': 'a', 'scope': 'all', 'callback': 'portable_vim#nerdtree#actions#add', 'quickhelpText': 'add file or directory' })
+call NERDTreeAddKeyMap({ 'key': 'r', 'scope': 'Node', 'callback': 'portable_vim#nerdtree#actions#rename', 'quickhelpText': 'rename path', 'override': 1 })
+call NERDTreeAddKeyMap({ 'key': 'm', 'scope': 'Node', 'callback': 'portable_vim#nerdtree#actions#rename', 'quickhelpText': 'move path (rename destination)', 'override': 1 })
+call NERDTreeAddKeyMap({ 'key': 'c', 'scope': 'Node', 'callback': 'portable_vim#nerdtree#actions#copy', 'quickhelpText': 'copy path to destination', 'override': 1 })
+call NERDTreeAddKeyMap({ 'key': 'u', 'scope': 'all', 'callback': 'portable_vim#nerdtree#actions#refresh', 'quickhelpText': 'refresh explorer', 'override': 1 })
+call NERDTreeAddKeyMap({ 'key': 'd', 'scope': 'FileNode', 'callback': 'portable_vim#nerdtree#actions#delete_file', 'quickhelpText': 'delete file (confirm)', 'override': 1 })
+call NERDTreeAddKeyMap({ 'key': 'd', 'scope': 'DirNode', 'callback': 'portable_vim#nerdtree#actions#delete_dir', 'quickhelpText': 'delete directory (confirm)', 'override': 1 })
 " Vim's operator/multikey mappings otherwise delay a lone y or d until timeoutlen.
 augroup portable_vim_explorer_actions
   autocmd!
   autocmd FileType nerdtree nnoremap <buffer> <silent> <nowait> y :call nerdtree#ui_glue#invokeKeyMap('y')<CR>
   autocmd FileType nerdtree nnoremap <buffer> <silent> <nowait> d :call nerdtree#ui_glue#invokeKeyMap('d')<CR>
 augroup END
-call NERDTreeAddPathFilter('NERDTreeSnacksSearchFilter')
-call NERDTreeAddPathFilter('NERDTreeSnacksGitIgnored')
+call NERDTreeAddPathFilter('portable_vim#nerdtree#search#filter')
+call NERDTreeAddPathFilter('portable_vim#nerdtree#ignored#filter')
 for s:key in [g:NERDTreeMapActivateNode, g:NERDTreeMapCustomOpen, '<2-LeftMouse>']
   call NERDTreeAddKeyMap({
-        \ 'key': s:key, 'scope': 'FileNode', 'callback': 'NERDTreeSnacksOpenFile',
+        \ 'key': s:key, 'scope': 'FileNode', 'callback': 'portable_vim#nerdtree#navigation#open_file',
         \ 'quickhelpText': 'open file in editor', 'override': 1 })
 endfor

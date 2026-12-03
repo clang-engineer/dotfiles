@@ -1,17 +1,8 @@
 scriptencoding utf-8
 
-highlight default link NERDTreeSnacksMatch Special
-if has('textprop') && empty(prop_type_get('NERDTreeSnacksPrompt'))
-  call prop_type_add('NERDTreeSnacksPrompt', {'highlight': 'Directory'})
-endif
-augroup portable_vim_explorer_colors
-  autocmd!
-  autocmd ColorScheme * highlight default link NERDTreeSnacksMatch Special
-augroup END
-
 " NERDTree filters paths during rendering. Keep it enabled for both Git ignores
 " and the search query; turning it off would silently disable the search too.
-function! NERDTreeSnacksSearchFilter(params) abort
+function! portable_vim#nerdtree#search#filter(params) abort
   let l:root = a:params.nerdtree.root.path.str()
   if empty(get(b:, 'snacks_search_query', '')) || get(b:, 'snacks_search_root', '') !=# l:root
     return 0
@@ -206,22 +197,6 @@ function! s:SearchRootChanged() abort
   endif
 endfunction
 
-augroup portable_vim_explorer_search
-  autocmd!
-  autocmd User NERDTreeNewRoot call s:SearchRootChanged()
-  if exists('*popup_create')
-    autocmd User NERDTreeInit call s:ShowSearchBar()
-    autocmd BufWinEnter * call s:ShowSearchBar()
-    autocmd BufWinLeave * if &filetype ==# 'nerdtree' | call s:CloseSearchBar() | endif
-    if exists('##WinResized')
-      autocmd WinResized * if &filetype ==# 'nerdtree' | call s:ShowSearchBar() | endif
-    endif
-    autocmd VimResized * if &filetype ==# 'nerdtree' | call s:ShowSearchBar() | endif
-  endif
-  autocmd TextChangedI * if &buftype ==# 'prompt' && exists('b:snacks_tree_win') | call NERDTreeSnacksSearchChanged() | endif
-  autocmd InsertLeave * if &buftype ==# 'prompt' && exists('b:snacks_tree_win') | call NERDTreeSnacksSearchPause() | endif
-augroup END
-
 " NERDTree expands and redraws the filtered tree; coalesce rapid keystrokes.
 function! s:ApplySearch(tree, timer) abort
   if !win_id2win(a:tree)
@@ -232,7 +207,7 @@ function! s:ApplySearch(tree, timer) abort
     return
   endif
   call setbufvar(l:buffer, 'snacks_search_timer', 0)
-  call win_execute(a:tree, 'call NERDTreeSnacksSearchUpdate()')
+  call win_execute(a:tree, 'call portable_vim#nerdtree#search#update()')
 endfunction
 
 function! s:ScheduleSearch(tree) abort
@@ -244,13 +219,13 @@ function! s:ScheduleSearch(tree) abort
   if exists('*timer_start')
     call setbufvar(l:buffer, 'snacks_search_timer', timer_start(90, function('s:ApplySearch', [a:tree])))
   else
-    call win_execute(a:tree, 'call NERDTreeSnacksSearchUpdate()')
+    call win_execute(a:tree, 'call portable_vim#nerdtree#search#update()')
   endif
 endfunction
 
 " Rebuild search inputs after a filesystem or visibility change.
 " Return failure to callers that must roll back a visibility toggle.
-function! NERDTreeSnacksRefreshSearch() abort
+function! portable_vim#nerdtree#search#refresh() abort
   if !empty(get(b:, 'snacks_search_query', ''))
     if !s:SearchPaths()
       return 0
@@ -260,7 +235,7 @@ function! NERDTreeSnacksRefreshSearch() abort
   return 1
 endfunction
 
-function! NERDTreeSnacksSearchUpdate() abort
+function! portable_vim#nerdtree#search#update() abort
   call s:FilterTree()
 endfunction
 
@@ -268,7 +243,7 @@ function! s:PromptQuery() abort
   return strpart(getline(1), strlen(prompt_getprompt(bufnr('%'))))
 endfunction
 
-function! NERDTreeSnacksSearchChanged() abort
+function! portable_vim#nerdtree#search#changed() abort
   let l:tree = b:snacks_tree_win
   if !win_id2win(l:tree)
     return
@@ -279,7 +254,7 @@ function! NERDTreeSnacksSearchChanged() abort
   call s:ScheduleSearch(l:tree)
 endfunction
 
-function! NERDTreeSnacksSearchPause() abort
+function! portable_vim#nerdtree#search#pause() abort
   let l:tree = b:snacks_tree_win
   if !win_id2win(l:tree)
     return
@@ -291,10 +266,10 @@ function! NERDTreeSnacksSearchPause() abort
     call timer_stop(l:pending)
     call setbufvar(l:buffer, 'snacks_search_timer', 0)
   endif
-  call win_execute(l:tree, 'call NERDTreeSnacksSearchUpdate()')
+  call win_execute(l:tree, 'call portable_vim#nerdtree#search#update()')
 endfunction
 
-function! NERDTreeSnacksSearchFinish(...) abort
+function! portable_vim#nerdtree#search#finish(...) abort
   let l:tree = b:snacks_tree_win
   unlet b:snacks_tree_win
   if win_id2win(l:tree)
@@ -306,7 +281,7 @@ function! NERDTreeSnacksSearchFinish(...) abort
       call setbufvar(l:buffer, 'snacks_search_timer', 0)
     endif
     call setbufvar(l:buffer, 'snacks_search_active', 0)
-    call win_execute(l:tree, 'call NERDTreeSnacksSearchUpdate()')
+    call win_execute(l:tree, 'call portable_vim#nerdtree#search#update()')
   endif
   close!
   if win_id2win(l:tree)
@@ -315,7 +290,7 @@ function! NERDTreeSnacksSearchFinish(...) abort
   endif
 endfunction
 
-function! NERDTreeSnacksSearch() abort
+function! portable_vim#nerdtree#search#open() abort
   if !executable('fd')
     echoerr 'Explorer filtering requires fd'
     return
@@ -335,10 +310,37 @@ function! NERDTreeSnacksSearch() abort
   setlocal nonumber norelativenumber signcolumn=no foldcolumn=0 winfixheight
   let b:snacks_tree_win = l:tree
   call prompt_setprompt(bufnr('%'), ' Explorer   ')
-  call prompt_setcallback(bufnr('%'), function('NERDTreeSnacksSearchFinish'))
+  call prompt_setcallback(bufnr('%'), function('portable_vim#nerdtree#search#finish'))
   call setline(1, prompt_getprompt(bufnr('%')) . l:query)
   inoremap <buffer> <C-c> <Esc>
-  nnoremap <buffer> <silent> <Esc> :call NERDTreeSnacksSearchFinish()<CR>
-  nnoremap <buffer> <silent> / :call NERDTreeSnacksSearchFinish()<CR>
+  nnoremap <buffer> <silent> <Esc> :call portable_vim#nerdtree#search#finish()<CR>
+  nnoremap <buffer> <silent> / :call portable_vim#nerdtree#search#finish()<CR>
   startinsert!
+endfunction
+
+function! portable_vim#nerdtree#search#setup() abort
+  highlight default link NERDTreeSnacksMatch Special
+  if has('textprop') && empty(prop_type_get('NERDTreeSnacksPrompt'))
+    call prop_type_add('NERDTreeSnacksPrompt', {'highlight': 'Directory'})
+  endif
+  augroup portable_vim_explorer_colors
+    autocmd!
+    autocmd ColorScheme * highlight default link NERDTreeSnacksMatch Special
+  augroup END
+
+  augroup portable_vim_explorer_search
+    autocmd!
+    autocmd User NERDTreeNewRoot call s:SearchRootChanged()
+    if exists('*popup_create')
+      autocmd User NERDTreeInit call s:ShowSearchBar()
+      autocmd BufWinEnter * call s:ShowSearchBar()
+      autocmd BufWinLeave * if &filetype ==# 'nerdtree' | call s:CloseSearchBar() | endif
+      if exists('##WinResized')
+        autocmd WinResized * if &filetype ==# 'nerdtree' | call s:ShowSearchBar() | endif
+      endif
+      autocmd VimResized * if &filetype ==# 'nerdtree' | call s:ShowSearchBar() | endif
+    endif
+    autocmd TextChangedI * if &buftype ==# 'prompt' && exists('b:snacks_tree_win') | call portable_vim#nerdtree#search#changed() | endif
+    autocmd InsertLeave * if &buftype ==# 'prompt' && exists('b:snacks_tree_win') | call portable_vim#nerdtree#search#pause() | endif
+  augroup END
 endfunction

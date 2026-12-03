@@ -1,10 +1,10 @@
 scriptencoding utf-8
 
-function! NERDTreeSnacksOpen() abort
+function! portable_vim#nerdtree#navigation#open() abort
   call nerdtree#ui_glue#invokeKeyMap(g:NERDTreeMapActivateNode)
 endfunction
 
-function! NERDTreeSnacksOpenFile(node) abort
+function! portable_vim#nerdtree#navigation#open_file(node) abort
   let l:tree = win_getid()
   let l:target = 0
   for l:window in [winnr('#')] + range(1, winnr('$'))
@@ -34,20 +34,20 @@ function! NERDTreeSnacksOpenFile(node) abort
   endif
 endfunction
 
-function! NERDTreeSnacksUp() abort
+function! portable_vim#nerdtree#navigation#up() abort
   call nerdtree#ui_glue#upDir(0)
 endfunction
-function! NERDTreeSnacksFocus(node) abort
+function! portable_vim#nerdtree#navigation#focus(node) abort
   call b:NERDTree.changeRoot(a:node)
 endfunction
 
-function! NERDTreeSnacksToggleHidden() abort
+function! portable_vim#nerdtree#navigation#toggle_hidden() abort
   call b:NERDTree.ui.toggleShowHidden()
-  call NERDTreeSnacksRefreshSearch()
+  call portable_vim#nerdtree#search#refresh()
 endfunction
 
 
-function! NERDTreeSnacksClose(node) abort
+function! portable_vim#nerdtree#navigation#close(node) abort
   if a:node.isRoot()
     return
   endif

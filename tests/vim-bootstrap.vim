@@ -17,6 +17,7 @@ try
   call writefile(readfile(s:manager, 'b'), s:profile . '/autoload/plug.vim', 'b')
   call writefile(readfile(s:source . '/vimrc', 'b'), s:profile . '/vimrc', 'b')
   for s:file in glob(s:source . '/config/**/*.vim', 0, 1)
+        \ + glob(s:source . '/autoload/portable_vim/**/*.vim', 0, 1)
     let s:target = s:profile . strpart(s:file, strlen(s:source))
     call mkdir(fnamemodify(s:target, ':h'), 'p')
     call writefile(readfile(s:file, 'b'), s:target, 'b')

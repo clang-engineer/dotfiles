@@ -20,7 +20,9 @@ Project-wide design rules remain in [README](../README.md).
 - Encapsulate substantial local Vim features by responsibility, keeping keymaps
   and private implementation together. Use script-local functions before
   introducing a public API; use Vim's native autoload mechanism when a genuine
-  shared or reusable interface is needed. Evaluate standalone plugin extraction
+  shared interface or namespaced callback is needed. Prefer native `autoload/`
+  for large plugin-specific implementations over a custom module loader.
+  Evaluate standalone plugin extraction
   separately, after removing unnecessary behavior.
 - Keep deliberate features, UX, and bindings intact during structural refactors.
   Group plugin-specific extensions under the plugin's ownership; do not remove

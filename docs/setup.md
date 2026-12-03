@@ -212,9 +212,9 @@ entry point and its [`chezmoi/dot_vim/config/`](../chezmoi/dot_vim/config/) file
 `options.vim` for editor defaults, `plugins.vim` for vim-plug declarations
 and pre-load settings, `appearance.vim` for the tabline and dashboard,
 `dashboard.vim` for shared dashboard artwork and Startify configuration,
-`explorer.vim` for NERDTree initialization and bindings, `config/nerdtree/` for
-its settings and implementation (rendering, search, path copying, filesystem
-actions, navigation and ignored paths), `appearance.vim` for Airline and sidebar
+`explorer.vim` for NERDTree initialization and bindings, and
+`autoload/portable_vim/nerdtree/` for its namespaced settings and implementation
+(rendering, search, path copying, filesystem actions, navigation and ignored paths), `appearance.vim` for Airline and sidebar
 appearance, `mappings.vim` for WhichKey and common native mappings,
 `buffers.vim` for buffer lifecycle, `windows.vim` for split/tab navigation,
 `pickers.vim` for fzf and project/mark pickers, `git.vim` for Git integrations,
@@ -226,12 +226,14 @@ helpers. The Vim entry point sources `options.vim` first and `plugins.vim`
 inside `plug#begin()`/`plug#end()`, then loads the remaining direct `config/*.vim`
 files in filename order after theme setup. New ordinary config files need no
 explicit source line. NERDTree-specific initialization is guarded inside
-`explorer.vim`, which explicitly sources the local extension modules after
-`plug#end()`. `plugins.vim` loads NERDTree's options before `plug#end()`.
-The nested modules are copied recursively by chezmoi and xxh. Vim's own `plugin/`, `ftplugin/`, `syntax/` and `after/` loading
+`explorer.vim`, which registers callbacks and initializes rendering/search
+through Vim's native autoload functions after `plug#end()`. `plugins.vim` calls
+the namespaced settings function before `plug#end()`. Other extension functions
+load when invoked by NERDTree; no custom module loader or separate package is
+needed. Chezmoi and xxh deploy the `autoload/portable_vim/` namespace recursively. Vim's own `plugin/`, `ftplugin/`, `syntax/` and `after/` loading
 remains separate; do not source all plugin scripts manually. The project Vimrc
 contains no chezmoi template syntax or xxh detection. Local `~/.vim/` is a real
-directory: `vimrc` and `config/` are managed files. Local artwork is read from
+directory: `vimrc`, `config/` and `autoload/portable_vim/` are managed files. Local artwork is read from
 `~/.local/share/dotfiles/assets/dashboard/`; no separate Vim dashboard link is needed.
 The pinned vim-plug manager is downloaded into `~/.vim/autoload/plug.vim` using a native chezmoi external
 with a SHA256 checksum. Downloaded plugins, undo history, and Tinty output
@@ -240,7 +242,7 @@ runtime root and `after/` directory in `runtimepath`. The actual profile remains
 first, and plugin installations keep their
 existing location. To update the manager, change its
 external manifest rather than using `:PlugUpgrade`; `:PlugUpdate` remains
-available for plugins. xxh's local build copies the managed Vim `vimrc` and `config/` and the
+available for plugins. xxh's local build copies the managed Vim `vimrc`, `config/`, `autoload/portable_vim/` and the
 same pinned vim-plug manager into its package, selecting its artwork during
 packaging rather than through Vim configuration. Local Vim discovers `~/.vim/vimrc`;
 xxh points Vim at the packaged profile through `VIMINIT`. Both use the same artwork loader. Native runtime
@@ -422,7 +424,7 @@ separately and checked against the bundled Fish version.
 #### Vim in xxh
 
 The local [build hook](../chezmoi/dot_xxh/dot_xxh/config/xxh-plugin-prerun-tools/executable_build.sh.tmpl)
-copies only `vimrc` and `config/` from [`chezmoi/dot_vim/`](../chezmoi/dot_vim/) into
+copies only `vimrc`, `config/` and `autoload/portable_vim/` from [`chezmoi/dot_vim/`](../chezmoi/dot_vim/) into
 `build/vim/`, then adds the pinned vim-plug manager and
 [`assets/dashboard/remote/`](../assets/dashboard/remote/) artwork.
 Chezmoi templates only the repository path in `build.sh`; there is no intermediate

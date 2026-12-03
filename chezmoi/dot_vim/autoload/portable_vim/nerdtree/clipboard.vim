@@ -48,11 +48,11 @@ function! s:CopyPathChoice(path, root, register, popup, choice) abort
   endif
 endfunction
 
-function! NERDTreeSnacksYankAbsolute(node) abort
+function! portable_vim#nerdtree#clipboard#yank_absolute(node) abort
   call s:CopyPathChoice(a:node.path.str(), '', v:register, 0, 1)
 endfunction
 
-function! NERDTreeSnacksChoosePath(node) abort
+function! portable_vim#nerdtree#clipboard#choose_path(node) abort
   let l:choices = ['Absolute path', 'Relative to tree root', 'Filename']
   let l:Callback = function('s:CopyPathChoice',
         \ [a:node.path.str(), b:NERDTree.root.path.str(), v:register])

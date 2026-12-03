@@ -1,16 +1,5 @@
 scriptencoding utf-8
 
-" Preserve Snacks Explorer's navigation and visibility keys in Vim's NERDTree.
-" Hide path decoration only; NERDTree still parses its original root line.
-if has('conceal')
-  augroup portable_vim_explorer_heading
-    autocmd!
-    autocmd Syntax nerdtree syntax match NERDTreeSnacksRootParent
-          \ #^[</]\%(.*/\)\?\ze[^/]\+/$# contained conceal containedin=NERDTreeCWD
-    autocmd Syntax nerdtree syntax match NERDTreeSnacksRootSlash
-          \ #.\zs/$# contained conceal containedin=NERDTreeCWD
-  augroup END
-endif
 " Snacks uses semantic colors for both the right-aligned status and filename.
 " Vim themes may lack Neovim's diagnostic groups, so use their native roles.
 let s:git_colors = [
@@ -41,7 +30,6 @@ function! s:GitColorLinks() abort
   let g:NERDTreeGitStatusHighlightingCustom.Clean =
         \ 'gui=NONE cterm=NONE guifg=NONE guibg=NONE ctermfg=NONE ctermbg=NONE'
 endfunction
-call s:GitColorLinks()
 
 function! s:GitSyntax() abort
   for [l:status, l:color, l:fallback] in s:git_colors
@@ -110,15 +98,6 @@ function! s:RenderGit() abort
   let w:snacks_git_width = winwidth(0)
 endfunction
 
-" Extend the existing renderer once, including asynchronous Git refreshes.
-if !exists('s:nerdtree_render')
-  let s:nerdtree_render = g:NERDTreeUI.render
-  function! g:NERDTreeUI.render() dict abort
-    call call(s:nerdtree_render, [], self)
-    call s:RenderGit()
-  endfunction
-endif
-
 function! s:ResizeGit() abort
   let l:current = win_getid()
   let l:alternate = win_getid(winnr('#'))
@@ -133,14 +112,39 @@ function! s:ResizeGit() abort
   noautocmd call win_gotoid(l:current)
 endfunction
 
-augroup portable_vim_explorer_git_colors
-  autocmd!
-  autocmd Syntax nerdtree call s:GitSyntax()
-  autocmd ColorScheme * call s:GitColorLinks()
-  autocmd VimResized,WinEnter * call s:ResizeGit()
-  autocmd CursorMoved,CursorHold * if &filetype ==# 'nerdtree' && get(w:, 'snacks_git_width', -1) != winwidth(0)
-        \ | call b:NERDTree.render() | endif
-  if exists('##WinResized')
-    autocmd WinResized * call s:ResizeGit()
+function! portable_vim#nerdtree#render#setup() abort
+  " Preserve Snacks Explorer's navigation and visibility keys in Vim's NERDTree.
+  " Hide path decoration only; NERDTree still parses its original root line.
+  if has('conceal')
+    augroup portable_vim_explorer_heading
+      autocmd!
+      autocmd Syntax nerdtree syntax match NERDTreeSnacksRootParent
+            \ #^[</]\%(.*/\)\?\ze[^/]\+/$# contained conceal containedin=NERDTreeCWD
+      autocmd Syntax nerdtree syntax match NERDTreeSnacksRootSlash
+            \ #.\zs/$# contained conceal containedin=NERDTreeCWD
+    augroup END
   endif
-augroup END
+
+  call s:GitColorLinks()
+
+  " Extend the existing renderer once, including asynchronous Git refreshes.
+  if !exists('s:nerdtree_render')
+    let s:nerdtree_render = g:NERDTreeUI.render
+    function! g:NERDTreeUI.render() dict abort
+      call call(s:nerdtree_render, [], self)
+      call s:RenderGit()
+    endfunction
+  endif
+
+  augroup portable_vim_explorer_git_colors
+    autocmd!
+    autocmd Syntax nerdtree call s:GitSyntax()
+    autocmd ColorScheme * call s:GitColorLinks()
+    autocmd VimResized,WinEnter * call s:ResizeGit()
+    autocmd CursorMoved,CursorHold * if &filetype ==# 'nerdtree' && get(w:, 'snacks_git_width', -1) != winwidth(0)
+          \ | call b:NERDTree.render() | endif
+    if exists('##WinResized')
+      autocmd WinResized * call s:ResizeGit()
+    endif
+  augroup END
+endfunction
