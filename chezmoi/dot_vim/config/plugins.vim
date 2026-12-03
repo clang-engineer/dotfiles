@@ -19,7 +19,7 @@ if has('patch-8.2.1978') && has('timers') && has('float')
 endif
 Plug 'preservim/nerdtree'
 Plug 'Xuyuanp/nerdtree-git-plugin'
-call portable_vim#nerdtree#settings#setup()
+call nerdtree_ext#settings#setup()
 Plug 'christoomey/vim-tmux-navigator'
 Plug 'kshenoy/vim-signature'
 Plug 'liuchengxu/vim-which-key'
@@ -37,6 +37,7 @@ let g:lexima_enable_endwise_rules = 0
 " Vim/Neovim multi-cursor parity: <C-n> selects the word or visual selection.
 Plug 'mg979/vim-visual-multi', { 'branch': 'master' }
 Plug 'mbbill/undotree', { 'on': 'UndotreeToggle' }
+nnoremap <silent> <leader>su :UndotreeToggle<CR>
 Plug 'tpope/vim-fugitive'
 Plug 'airblade/vim-gitgutter'
 Plug 'vim-airline/vim-airline'

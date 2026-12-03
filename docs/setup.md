@@ -209,31 +209,26 @@ require Git and access to GitHub. `:PlugUpdate` updates them later. Vim reads
 review it before opting into this profile. The mappings are listed in
 [Vim in xxh](#vim-in-xxh). Edit the shared [`chezmoi/dot_vim/vimrc`](../chezmoi/dot_vim/vimrc)
 entry point and its [`chezmoi/dot_vim/config/`](../chezmoi/dot_vim/config/) files by responsibility:
-`options.vim` for editor defaults, `plugins.vim` for vim-plug declarations
-and pre-load settings, `appearance.vim` for the tabline and dashboard,
-`dashboard.vim` for shared dashboard artwork and Startify configuration,
-`explorer.vim` for NERDTree initialization and bindings, and
-`autoload/portable_vim/nerdtree/` for its namespaced settings and implementation
-(rendering, search, path copying, filesystem actions, navigation and ignored paths), `appearance.vim` for Airline and sidebar
-appearance, `mappings.vim` for WhichKey and common native mappings,
-`buffers.vim` for buffer lifecycle, `windows.vim` for split/tab navigation,
-`pickers.vim` for fzf and project/mark pickers, `git.vim` for Git integrations,
-`editing.vim` for editing/register policy, and `lsp.vim` for LSP buffer bindings.
-Keep a feature's mappings with its script-local implementation; use an
-`autoload/` namespace only for an actual cross-module or reusable API. Keep plugin declarations inside the
-`plug#begin()`/`plug#end()` interval and mappings with their script-local
-helpers. The Vim entry point sources `options.vim` first and `plugins.vim`
-inside `plug#begin()`/`plug#end()`, then loads the remaining direct `config/*.vim`
-files in filename order after theme setup. New ordinary config files need no
-explicit source line. NERDTree-specific initialization is guarded inside
-`explorer.vim`, which registers callbacks and initializes rendering/search
-through Vim's native autoload functions after `plug#end()`. `plugins.vim` calls
-the namespaced settings function before `plug#end()`. Other extension functions
+- `config/`: Vim-native options and mappings, editing, window management and
+  blog workflow. `plugins.vim` declares installed plugins and options that
+  must be set before `plug#end()`, including simple mappings where appropriate.
+- `config/plugins/`: integration settings and mappings grouped by plugin or
+  workflow (NERDTree, Airline, Startify, fzf, WhichKey, buffers, Git, Markdown and LSP).
+- `autoload/`: substantial callable implementations, using direct feature
+  namespaces (`nerdtree_ext/`, `buffers.vim`, `windows.vim`, `fzf_ext.vim`).
+  Keep small private helpers with their configuration.
+
+The entry point loads `options.vim`, then `plugins.vim` inside the
+`plug#begin()`/`plug#end()` interval. After theme setup, the same loader
+sources remaining root config files followed by `config/plugins/*.vim`, in
+filename order within each group. NERDTree initialization remains guarded in
+`config/plugins/nerdtree.vim`; its options are configured before plugin loading.
+Other extension functions
 load when invoked by NERDTree; no custom module loader or separate package is
-needed. Chezmoi and xxh deploy the `autoload/portable_vim/` namespace recursively. Vim's own `plugin/`, `ftplugin/`, `syntax/` and `after/` loading
+needed. Chezmoi and xxh deploy the managed `autoload/` files recursively. Vim's own `plugin/`, `ftplugin/`, `syntax/` and `after/` loading
 remains separate; do not source all plugin scripts manually. The project Vimrc
 contains no chezmoi template syntax or xxh detection. Local `~/.vim/` is a real
-directory: `vimrc`, `config/` and `autoload/portable_vim/` are managed files. Local artwork is read from
+directory: `vimrc`, `config/` and `autoload/` are managed files. Local artwork is read from
 `~/.local/share/dotfiles/assets/dashboard/`; no separate Vim dashboard link is needed.
 The pinned vim-plug manager is downloaded into `~/.vim/autoload/plug.vim` using a native chezmoi external
 with a SHA256 checksum. Downloaded plugins, undo history, and Tinty output
@@ -242,7 +237,7 @@ runtime root and `after/` directory in `runtimepath`. The actual profile remains
 first, and plugin installations keep their
 existing location. To update the manager, change its
 external manifest rather than using `:PlugUpgrade`; `:PlugUpdate` remains
-available for plugins. xxh's local build copies the managed Vim `vimrc`, `config/`, `autoload/portable_vim/` and the
+available for plugins. xxh's local build copies the managed Vim `vimrc`, `config/`, `autoload/` and the
 same pinned vim-plug manager into its package, selecting its artwork during
 packaging rather than through Vim configuration. Local Vim discovers `~/.vim/vimrc`;
 xxh points Vim at the packaged profile through `VIMINIT`. Both use the same artwork loader. Native runtime
@@ -424,7 +419,7 @@ separately and checked against the bundled Fish version.
 #### Vim in xxh
 
 The local [build hook](../chezmoi/dot_xxh/dot_xxh/config/xxh-plugin-prerun-tools/executable_build.sh.tmpl)
-copies only `vimrc`, `config/` and `autoload/portable_vim/` from [`chezmoi/dot_vim/`](../chezmoi/dot_vim/) into
+copies only `vimrc`, `config/` and `autoload/` from [`chezmoi/dot_vim/`](../chezmoi/dot_vim/) into
 `build/vim/`, then adds the pinned vim-plug manager and
 [`assets/dashboard/remote/`](../assets/dashboard/remote/) artwork.
 Chezmoi templates only the repository path in `build.sh`; there is no intermediate
@@ -813,7 +808,7 @@ substrings (case-insensitive), not Snacks' fuzzy ranking.
 by Git's ignore rules (including nested `.gitignore` files), even while
 filtering. The ignored-path list is cached per Git repository; toggle `I` off
 and on after editing ignore rules to refresh it. These bindings come from
-[`chezmoi/dot_vim/config/explorer.vim`](../chezmoi/dot_vim/config/explorer.vim);
+[`chezmoi/dot_vim/config/plugins/nerdtree.vim`](../chezmoi/dot_vim/config/plugins/nerdtree.vim);
 `?` shows the tree's full key help. `<C-h/j/k/l>` move between Vim splits and,
 when Vim is running **inside a remote tmux session**, forward at the edge to a
 tmux pane.

@@ -1,23 +1,8 @@
-" Move the nearest split boundary in the arrow's direction.
-function! s:resize_split(direction) abort
-  if a:direction ==# 'left' || a:direction ==# 'right'
-    if winnr('l') == winnr() && winnr('h') == winnr()
-      return
-    endif
-    let l:step = winnr('l') == winnr() ? -2 : 2
-    execute 'vertical resize ' . printf('%+d', a:direction ==# 'right' ? l:step : -l:step)
-  else
-    if winnr('j') == winnr() && winnr('k') == winnr()
-      return
-    endif
-    let l:step = winnr('j') == winnr() ? -2 : 2
-    execute 'resize ' . printf('%+d', a:direction ==# 'down' ? l:step : -l:step)
-  endif
-endfunction
-nnoremap <silent> <C-Left> :call <SID>resize_split('left')<CR>
-nnoremap <silent> <C-Right> :call <SID>resize_split('right')<CR>
-nnoremap <silent> <C-Up> :call <SID>resize_split('up')<CR>
-nnoremap <silent> <C-Down> :call <SID>resize_split('down')<CR>
+" Keymaps for windows; implementations load on first use.
+nnoremap <silent> <C-Left> :call windows#resize_split('left')<CR>
+nnoremap <silent> <C-Right> :call windows#resize_split('right')<CR>
+nnoremap <silent> <C-Up> :call windows#resize_split('up')<CR>
+nnoremap <silent> <C-Down> :call windows#resize_split('down')<CR>
 
 nnoremap <silent> <leader>- <C-w>s
 nnoremap <silent> <leader><Bar> <C-w>v

@@ -16,7 +16,7 @@ cp -- "$source_dir/chezmoi/dot_vim/vimrc" "$root/build/vim/vimrc"
 cp -R -- "$source_dir/chezmoi/dot_vim/config" "$root/build/vim/config"
 mkdir -p -- "$root/build/vim/autoload" "$root/build/vim/dashboard"
 cp -- "$root/autoload/plug.vim" "$root/build/vim/autoload/plug.vim"
-cp -R -- "$source_dir/chezmoi/dot_vim/autoload/portable_vim" "$root/build/vim/autoload/"
+cp -R -- "$source_dir/chezmoi/dot_vim/autoload/"* "$root/build/vim/autoload/"
 cp -R -- "$source_dir/assets/dashboard/remote/." "$root/build/vim/dashboard/"
 # Tinty generates this outside the repository; ship the current local theme.
 if [ -f "$HOME/.vim/colors/tinted-theming.vim" ]; then

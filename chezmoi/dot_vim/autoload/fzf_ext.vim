@@ -1,5 +1,5 @@
 " Start pickers in an editor so their sinks never replace the explorer.
-function! s:pick(command) abort
+function! s:focus_editor() abort
   if &filetype ==# 'nerdtree'
     let tree = win_getid()
     for window in [winnr('#')] + range(1, winnr('$'))
@@ -14,10 +14,15 @@ function! s:pick(command) abort
       call win_execute(tree, 'vertical resize ' . g:NERDTreeWinSize)
     endif
   endif
+endfunction
+
+function! fzf_ext#pick(command) abort
+  call s:focus_editor()
   execute a:command
 endfunction
 
-function! s:recent_files_cwd() abort
+function! fzf_ext#recent_files_cwd() abort
+  call s:focus_editor()
   let cwd = fnamemodify(getcwd(), ':p')
   let files = filter(fzf#vim#_recent_files(), {_, file -> stridx(fnamemodify(file, ':p'), cwd) == 0})
   let header = !empty(files) && files[0] ==# expand('%:~:.')
@@ -42,6 +47,11 @@ function! s:marks_sink(lines) abort
   endif
 endfunction
 
+function! fzf_ext#marks_picker() abort
+  call s:focus_editor()
+  call s:marks_picker()
+endfunction
+
 function! s:marks_picker(...) abort
   call fzf#vim#marks('abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ', {
         \ 'sink*': function('s:marks_sink'),
@@ -61,7 +71,8 @@ function! s:open_project(path) abort
   Startify
 endfunction
 
-function! s:project_picker() abort
+function! fzf_ext#project_picker() abort
+  call s:focus_editor()
   if !has('terminal') || !exists('*popup_create')
     echoerr 'Floating project picker requires Vim with +terminal and +popupwin'
     return
@@ -77,24 +88,3 @@ function! s:project_picker() abort
         \   '--header', 'Enter: open | Esc: cancel | Add: :Project /path/to/repo'],
         \ }))
 endfunction
-
-nnoremap <silent> <leader><Space> :call <SID>pick('Files')<CR>
-nnoremap <silent> <leader>ff :call <SID>pick('Files')<CR>
-nnoremap <silent> <leader>fn :enew<CR>
-nnoremap <silent> <leader>fg :call <SID>pick('GFiles')<CR>
-nnoremap <silent> <leader>, :call <SID>pick('Buffers')<CR>
-nnoremap <silent> <leader>fb :call <SID>pick('Buffers')<CR>
-nnoremap <silent> <leader>fr :call <SID>pick('History')<CR>
-nnoremap <silent> <leader>fR :call <SID>pick('call s:recent_files_cwd()')<CR>
-nnoremap <silent> <leader>/ :call <SID>pick('Rg')<CR>
-nnoremap <silent> <leader>sg :call <SID>pick('Rg')<CR>
-nnoremap <silent> <leader>sw :call <SID>pick('Rg ' . escape(expand('<cword>'), '\.^$*+?()[]{}<Bar>'))<CR>
-nnoremap <silent> <leader>sb :call <SID>pick('BLines')<CR>
-nnoremap <silent> <leader>sk :call <SID>pick('Maps')<CR>
-nnoremap <silent> <leader>sm :call <SID>pick('call s:marks_picker()')<CR>
-nnoremap <silent> <leader>sh :call <SID>pick('Helptags')<CR>
-nnoremap <silent> <leader>bj :call <SID>pick('Buffers')<CR>
-
-if has('patch-8.2.3591')
-  nnoremap <silent> <leader>fp :call <SID>pick('call s:project_picker()')<CR>
-endif

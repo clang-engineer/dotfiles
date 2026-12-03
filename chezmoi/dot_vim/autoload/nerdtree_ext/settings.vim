@@ -1,6 +1,6 @@
 scriptencoding utf-8
 
-function! portable_vim#nerdtree#settings#setup() abort
+function! nerdtree_ext#settings#setup() abort
   " Match Snacks' glyphs; explorer.vim moves Git flags to the right edge.
   let g:NERDTreeGitStatusIndicatorMapCustom = {
         \ 'Modified': '○',

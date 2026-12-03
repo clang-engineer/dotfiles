@@ -21,8 +21,8 @@ chezmoi --source "$repo/chezmoi" execute-template \
 cat > "$fixture/assert-theme.vim" <<'VIM'
 call assert_equal('vim', v:progname, 'Both entrypoints run Vim rather than the server vi')
 call assert_equal('tinted-theming', get(g:, 'colors_name', ''), 'The packaged profile loads its scheme')
-call assert_equal(1, portable_vim#nerdtree#search#refresh(), 'The packaged autoload namespace resolves')
-call assert_true(!empty(globpath(&runtimepath, 'autoload/portable_vim/nerdtree/navigation.vim')), 'The packaged profile includes navigation')
+call assert_equal(1, nerdtree_ext#search#refresh(), 'The packaged autoload namespace resolves')
+call assert_true(!empty(globpath(&runtimepath, 'autoload/nerdtree_ext/navigation.vim')), 'The packaged profile includes navigation')
 call assert_true(&termguicolors, 'Use RGB highlights in the remote terminal')
 call assert_equal(expand('~/.vim/plugged'), g:plug_home, 'Keep plugins outside the package')
 call assert_equal([], globpath(&runtimepath, 'dashboard/legacy.txt', 0, 1), 'Ignore stale copied dashboard assets')

@@ -22,8 +22,12 @@ Project-wide design rules remain in [README](../README.md).
   introducing a public API; use Vim's native autoload mechanism when a genuine
   shared interface or namespaced callback is needed. Prefer native `autoload/`
   for large plugin-specific implementations over a custom module loader.
-  Evaluate standalone plugin extraction
-  separately, after removing unnecessary behavior.
+  Keep Vim-native settings and mappings in `config/`; group plugin-specific
+  integrations under `config/plugins/`.
+  Keep required pre-load options next to vim-plug declarations; use direct
+  feature namespaces in `autoload/` for substantial callable implementations.
+  Do not introduce a package or additional namespace solely for possible
+  future distribution. Evaluate standalone plugin extraction separately.
 - Keep deliberate features, UX, and bindings intact during structural refactors.
   Group plugin-specific extensions under the plugin's ownership; do not remove
   behavior merely because upstream differs. Use a narrow shared entrypoint

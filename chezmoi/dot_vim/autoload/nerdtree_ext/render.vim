@@ -112,7 +112,7 @@ function! s:ResizeGit() abort
   noautocmd call win_gotoid(l:current)
 endfunction
 
-function! portable_vim#nerdtree#render#setup() abort
+function! nerdtree_ext#render#setup() abort
   " Preserve Snacks Explorer's navigation and visibility keys in Vim's NERDTree.
   " Hide path decoration only; NERDTree still parses its original root line.
   if has('conceal')

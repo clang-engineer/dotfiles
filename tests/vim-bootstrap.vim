@@ -17,7 +17,7 @@ try
   call writefile(readfile(s:manager, 'b'), s:profile . '/autoload/plug.vim', 'b')
   call writefile(readfile(s:source . '/vimrc', 'b'), s:profile . '/vimrc', 'b')
   for s:file in glob(s:source . '/config/**/*.vim', 0, 1)
-        \ + glob(s:source . '/autoload/portable_vim/**/*.vim', 0, 1)
+        \ + glob(s:source . '/autoload/**/*.vim', 0, 1)
     let s:target = s:profile . strpart(s:file, strlen(s:source))
     call mkdir(fnamemodify(s:target, ':h'), 'p')
     call writefile(readfile(s:file, 'b'), s:target, 'b')
@@ -26,6 +26,13 @@ try
   let v:errmsg = ''
   execute 'source ' . fnameescape(s:profile . '/vimrc')
   call assert_equal('', v:errmsg, 'A fresh profile must start without missing-plugin errors')
+  call assert_match('getqflist', maparg('<leader>xq', 'n'), 'Native config is loaded')
+  call assert_match('fzf_ext#pick', maparg('<leader>ff', 'n'), 'Plugin config is loaded')
+  call assert_match('NERDTreeToggle', maparg('<leader>e', 'n'), 'Explorer mapping survives missing dependencies')
+  call assert_true(exists('g:which_key_map'), 'WhichKey descriptions are loaded')
+  call assert_equal('H', g:NERDTreeMapToggleHidden, 'Pre-load options are configured')
+  call assert_equal(1, nerdtree_ext#search#refresh(), 'Native autoload resolves the extension')
+  call assert_true(exists('*VimDashboardHeader'), 'Startify header is registered')
   setfiletype markdown
   call assert_equal('', v:errmsg, 'Markdown opens before LSP plugins are installed')
 

@@ -1,4 +1,4 @@
-function! s:delete_buffer() abort
+function! buffers#delete_buffer() abort
   if &modified
     echoerr 'Buffer has unsaved changes; save it before closing'
     return
@@ -23,7 +23,7 @@ function! s:delete_buffer() abort
   execute 'Bdelete ' . target
 endfunction
 
-function! s:delete_other_buffers(hidden_only) abort
+function! buffers#delete_other_buffers(hidden_only) abort
   let keep = bufnr('%')
   let replacement = keep
   for buffer in getbufinfo({'buflisted': 1})
@@ -46,12 +46,3 @@ function! s:delete_other_buffers(hidden_only) abort
     endif
   endfor
 endfunction
-
-nmap <silent> <S-h> [b
-nmap <silent> <S-l> ]b
-nnoremap <silent> <leader>bb :buffer #<CR>
-nnoremap <silent> <leader>` :buffer #<CR>
-nnoremap <silent> <leader>bd :call <SID>delete_buffer()<CR>
-nnoremap <silent> <leader>bo :call <SID>delete_other_buffers(0)<CR>
-nnoremap <silent> <leader>bi :call <SID>delete_other_buffers(1)<CR>
-nnoremap <silent> <leader>bD :bdelete<CR>

@@ -3,11 +3,11 @@ scriptencoding utf-8
 let s:git_roots = {}
 let s:ignored_by_repo = {}
 
-function! portable_vim#nerdtree#ignored#toggle() abort
+function! nerdtree_ext#ignored#toggle() abort
   let b:snacks_show_ignored = !get(b:, 'snacks_show_ignored', 0)
   let s:ignored_by_repo = {}
   if !empty(get(b:, 'snacks_search_query', ''))
-    if !portable_vim#nerdtree#search#refresh()
+    if !nerdtree_ext#search#refresh()
       let b:snacks_show_ignored = !b:snacks_show_ignored
       return
     endif
@@ -28,7 +28,7 @@ function! s:GitRoot(dir) abort
   return s:git_roots[a:dir]
 endfunction
 
-function! portable_vim#nerdtree#ignored#filter(params) abort
+function! nerdtree_ext#ignored#filter(params) abort
   if !executable('git') || get(b:, 'snacks_show_ignored', 0)
     return 0
   endif

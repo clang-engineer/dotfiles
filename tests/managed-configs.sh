@@ -11,7 +11,7 @@ cp "$src/dot_sops.yaml" "$fixture/source/"
 cp "$src/dot_vim/vimrc" "$fixture/source/dot_vim/"
 cp -R "$src/dot_vim/config" "$fixture/source/dot_vim/"
 mkdir -p "$fixture/source/dot_vim/autoload"
-cp -R "$src/dot_vim/autoload/portable_vim" "$fixture/source/dot_vim/autoload/"
+cp -R "$src/dot_vim/autoload/"* "$fixture/source/dot_vim/autoload/"
 # Isolated fixture: no package downloads, scripts, secrets or real home changes.
 : > "$fixture/config.toml"
 cm() {
@@ -27,8 +27,15 @@ done
 test ! -L "$fixture/home/.config/nvim"
 test ! -L "$fixture/home/.vim/config"
 for file in settings render search clipboard actions navigation ignored; do
-  test -f "$fixture/home/.vim/autoload/portable_vim/nerdtree/$file.vim"
-  test ! -L "$fixture/home/.vim/autoload/portable_vim/nerdtree/$file.vim"
+  test -f "$fixture/home/.vim/autoload/nerdtree_ext/$file.vim"
+  test ! -L "$fixture/home/.vim/autoload/nerdtree_ext/$file.vim"
+done
+for file in buffers windows fzf_ext; do
+  test -f "$fixture/home/.vim/autoload/$file.vim"
+  test ! -L "$fixture/home/.vim/autoload/$file.vim"
+done
+for file in nerdtree airline startify fzf which-key buffers git lsp markdown; do
+  test -f "$fixture/home/.vim/config/plugins/$file.vim"
 done
 test ! -L "$fixture/home/.hammerspoon"
 test -x "$fixture/home/.hammerspoon/modules/aerospace-move-node.sh"
