@@ -3,19 +3,25 @@ set -eu
 root=$(CDPATH='' cd -- "$(dirname "$0")/.." && pwd)
 python3 - "$root" <<'PY'
 import os
+import shutil
 from pathlib import Path
 import subprocess
 import sys
 import tempfile
 import tomllib
 
-config = tomllib.loads((Path(sys.argv[1]) / "chezmoi/dot_config/tinted-theming/tinty/config.toml").read_text())
+src = Path(sys.argv[1]) / "chezmoi/dot_config/tinted-theming/tinty"
+config = tomllib.loads((src / "config.toml").read_text())
 hook = next(item["hook"] for item in config["items"] if item["name"] == "tinted-fzf")
 
 with tempfile.TemporaryDirectory(prefix="tinty-fzf-") as temp:
     root = Path(temp)
     theme = root / "theme.sh"
     config_home = root / "config dir's"
+    installed = config_home / "tinted-theming/tinty/hooks/fzf/apply.sh"
+    installed.parent.mkdir(parents=True)
+    shutil.copyfile(src / "hooks/fzf/executable_apply.sh", installed)
+    installed.chmod(0o755)
     env = dict(os.environ, XDG_CONFIG_HOME=str(config_home), TINTY_THEME_FILE_PATH=str(theme))
     output = config_home / "tinted-theming/tinty/generated/fzf.opts"
 

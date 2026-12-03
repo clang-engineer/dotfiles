@@ -364,7 +364,8 @@ it takes no scheme argument.
 The managed configuration is
 `chezmoi/dot_config/tinted-theming/tinty/config.toml`. Edit that source to change
 targets. Common file installation and the Vim fallback share `hooks/install-theme.sh`;
-short Delta and fzf-specific hooks remain in the config. The picker compatibility
+application-specific apply hooks live under `hooks/<application>/`. The config
+contains only declarations and hook commands. The picker compatibility
 helper lives separately under `picker/`, not in the apply hooks. Start with **Base16**: it is the common supported system
 across these integrations. Base24 and Tinted8 are different palette systems,
 not higher-quality versions, and not all configured targets support them.
@@ -406,8 +407,8 @@ Bufferline derives tab colors from the active theme. Its local configuration
 clears LazyVim's native Catppuccin overrides, whose name match also catches
 Tinted IDs such as `tinted8-catppuccin-latte` and otherwise applies dark tab colors.
 
-Delta follows every `tinty apply` through a short inline global hook in
-`config.toml`, using `git config --file` without a separate script.
+Delta follows every `tinty apply` through the global hook `hooks/delta/apply.sh`,
+using `git config --file`.
 This replaces the Base16/Base24-only `tinted-delta` item. Base16/Base24 retain `base16-256`;
 Tinted8 uses `ansi`, so syntax colors inherit the terminal's standard palette.
 The hook also updates `light` from the scheme variant, preventing a previous
