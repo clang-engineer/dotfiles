@@ -356,7 +356,7 @@ the remote xxh environment's `$XDG_CONFIG_HOME/fish` (normally
 The remote `functions/fish_greeting.fish` reads the staged
 `fish/greeting/remote.txt` (from `assets/greeting/remote.txt`) and displays
 the hostname and Fish/xxh label. Non-interactive sessions do not print it.
-Ordinary managed Fish, Zsh and Bash use the separate local artwork.
+Local Fish uses its built-in greeting; Zsh and Bash use the local artwork.
 
 Before Fish starts, Prerun adds its deployed `build/bin/` and `$HOME/.local/bin`
 to PATH. Fish config initializes fzf, Atuin, zoxide, and Starship when available. Ctrl+T shares
@@ -774,14 +774,12 @@ Fish has built-in suggestions and syntax highlighting; it does not load zsh
 plugins. Shell histories are separate; Atuin retains its own shared history.
 
 On macOS, the Brewfile installs fastfetch for manual use (`fastfetch`).
-Fish, Zsh and Bash share the local ASCII greeting in
+Zsh and Bash share the local ASCII greeting in
 [`assets/greeting/local.txt`](../assets/greeting/local.txt), linked at
-`~/.local/share/dotfiles/greeting/`. Fish uses its native `fish_greeting`
-function; Zsh and Bash use their interactive startup files. The current host
-and shell name are printed dynamically/by the active shell respectively.
-The xxh Fish profile stages only `remote.txt` instead: local shows a workstation,
-while the remote greeting retains its cat. Fastfetch remains manual.
-No common executable or additional package is required.
+`~/.local/share/dotfiles/greeting/`. Local Fish uses Fish's built-in welcome
+message; Zsh and Bash print the artwork and their current host and shell.
+The xxh Fish profile stages `remote.txt` instead and prints a distinct session
+banner with its hostname. Fastfetch remains manual. No additional package is required.
 
 Run `tinty sync` once to download schemes. In Fish, type `tinty apply ` and press
 Tab to complete a scheme ID. With `tinty`, `fzf`, and `jq` installed, Shift+Tab
