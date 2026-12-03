@@ -1,6 +1,6 @@
 #!/bin/sh
 set -eu
-root=$(CDPATH= cd -- "$(dirname "$0")/.." && pwd)
+root=$(CDPATH='' cd -- "$(dirname "$0")/.." && pwd)
 src="$root/chezmoi/dot_config/tinted-theming/tinty"
 tmp=$(mktemp -d)
 trap 'rm -rf "$tmp"' EXIT
