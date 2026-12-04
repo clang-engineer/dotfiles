@@ -8,7 +8,7 @@ import (
 	"testing"
 
 	"github.com/BurntSushi/toml"
-	"github.com/clang-engineer/dotfiles/tools/harlequin-config/internal/storage"
+	"github.com/clang-engineer/dotfiles/tools/harlequin-profile-generator/internal/storage"
 )
 
 func TestGenerateWithoutLaunchingOrSavingChoice(t *testing.T) {

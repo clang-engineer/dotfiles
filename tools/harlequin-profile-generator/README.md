@@ -1,4 +1,4 @@
-# harlequin-config
+# harlequin-profile-generator
 
 A Go configuration generator that turns a database connection catalog into native
 Harlequin profiles. It does not select connections, save launch choices, launch
@@ -9,16 +9,21 @@ database clients, or generate Rainfrog/Neovim configuration.
 The managed generator supports macOS/Linux only. Windows excludes its build hook
 and shell wrapper.
 
-`chezmoi apply` builds `~/.local/libexec/harlequin-config` and installs the
-`harlequin-config` wrapper. For a manual build, run
-`go build -o ~/.local/libexec/harlequin-config .` from this directory.
+`chezmoi apply` builds `~/.local/libexec/harlequin-profile-generator` and installs the
+`harlequin-profile-generator` wrapper. For a manual build, run
+`go build -o ~/.local/libexec/harlequin-profile-generator .` from this directory.
+
+When upgrading from `harlequin-config`, run `chezmoi apply` to install the renamed
+wrapper and binary. The build hook removes the former managed wrapper and binary
+only when they still match this repository's versions; user replacements are left
+untouched. Update any personal scripts that invoke the old command.
 
 By default, put project-scoped SOPS YAML files in `~/.config/db/connections/`.
 Install `sops` and make the matching age private key available before registering or
 generating profiles. For an existing catalog elsewhere, register it once:
 
 ```sh
-harlequin-config init --source /path/to/connections
+harlequin-profile-generator init --source /path/to/connections
 ```
 
 This validates the catalog and saves its absolute path in
@@ -28,8 +33,8 @@ All `~/.config` paths below honor `XDG_CONFIG_HOME`. Generation ignores obsolete
 launch settings and never persists a last choice.
 
 ```sh
-harlequin-config           # generate persistent Harlequin profiles
-harlequin-config init zsh  # print generator and Harlequin profile completion
+harlequin-profile-generator           # generate persistent Harlequin profiles
+harlequin-profile-generator init zsh  # print generator and Harlequin profile completion
 ```
 
 Help and completion do not regenerate files or connect to a database.
@@ -131,7 +136,7 @@ reaches the Harlequin Data Catalog.
 
 ## Use Harlequin directly
 
-`harlequin-config` writes only `~/.config/db/harlequin.toml`. It contains every
+`harlequin-profile-generator` writes only `~/.config/db/harlequin.toml`. It contains every
 connection as a native Harlequin profile, with ID hyphens converted to underscores
 (for example, `local-postgres` becomes `local_postgres`).
 
@@ -144,7 +149,7 @@ Harlequin file when it exists, preserving an already-set value. This lets
 `harlequin -P local_postgres` run directly. Outside the managed shell, export
 `HARLEQUIN_CONFIG_PATH` yourself or link the file into a native config location.
 Existing native Harlequin configs are not automatically overwritten or linked.
-After editing source files, run `harlequin-config` before launching Harlequin.
+After editing source files, run `harlequin-profile-generator` before launching Harlequin.
 The generator owns connection fields, but preserves each existing profile's
 native `theme` selection by profile ID when regenerating. Newly added profiles
 start with Dracula. Edit native profile-scoped `theme` options directly in the
@@ -153,7 +158,7 @@ Removed profiles are not retained merely to keep their former theme.
 
 ### Fish profile completion
 
-Chezmoi installs fish completions for `harlequin` and `harlequin-config`.
+Chezmoi installs fish completions for `harlequin` and `harlequin-profile-generator`.
 After generating profiles, type `harlequin -P` and press Tab to search them
 with fzf, with or without a space after `-P`. Enter inserts the selected name;
 a second Enter launches Harlequin.
@@ -171,11 +176,11 @@ fish plug-in manager or zsh plug-ins.
 
 ### Zsh profile completion
 
-The managed zsh configuration already evaluates `harlequin-config init zsh`. For another zsh
+The managed zsh configuration already evaluates `harlequin-profile-generator init zsh`. For another zsh
 setup, load it after `compinit`:
 
 ```sh
-eval "$(harlequin-config init zsh)"
+eval "$(harlequin-profile-generator init zsh)"
 ```
 
 In the managed Zsh shell, type `harlequin -P ` and press Tab to open an fzf picker.
@@ -202,10 +207,10 @@ takes precedence). `pyproject.toml` uses `[tool.harlequin.profiles]`. Duplicate
 names appear once; `None` is Harlequin's built-in option to bypass the default
 profile. Credentials are not included in the candidates.
 
-Run `harlequin-config` after changing the source catalog. The next completion reads
+Run `harlequin-profile-generator` after changing the source catalog. The next completion reads
 updated files without reloading zsh; completion itself never generates configs.
 After installing a new binary or changing shell setup, reload the completion
-registration with `eval "$(harlequin-config init zsh)"` or open a new shell.
+registration with `eval "$(harlequin-profile-generator init zsh)"` or open a new shell.
 
 The generated file is private (0600), replaced atomically, and contains
 plaintext credentials for every connection. Full-catalog decryption and validation
@@ -218,7 +223,7 @@ never decrypt the source catalog.
 ## Migration from generate.py
 
 Register the directory containing your encrypted project YAML files, then run
-`harlequin-config`. The private companion keeps these in
+`harlequin-profile-generator`. The private companion keeps these in
 `databases/*.sops.yaml`; its `setup.sh` registers that directory. Plaintext
 `*.toml` files are no longer read as catalog sources. If migrating a tracked
 plaintext catalog, stop tracking it only after validating the encrypted replacement;
@@ -230,7 +235,8 @@ former Rainfrog-only or Neovim-only connections also become Harlequin profiles.
 
 Generation retires regular `rainfrog_config.toml` and `nvim/*.lua` files under
 `~/.config/db/` only when the first line is exactly the appropriate comment:
-`# Generated by harlequin-config. Do not edit.` or
+`# Generated by harlequin-profile-generator. Do not edit.`,
+`# Generated by harlequin-config. Do not edit.`, or
 `# Generated by db sync. Do not edit.` for TOML, with `--` instead of `#` for Lua.
 The marker must end with a newline. Manual files, file symlinks (including dangling
 ones), directory symlinks, and their targets are preserved. No Rainfrog or Neovim

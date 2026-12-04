@@ -6,7 +6,7 @@ import (
 	"path/filepath"
 	"sort"
 
-	"github.com/clang-engineer/dotfiles/tools/harlequin-config/internal/catalog"
+	"github.com/clang-engineer/dotfiles/tools/harlequin-profile-generator/internal/catalog"
 )
 
 type configError string
@@ -16,17 +16,17 @@ func (e configError) Error() string { return string(e) }
 type connection = catalog.Connection
 
 func usage() {
-	fmt.Println("usage: harlequin-config [--help]")
-	fmt.Println("       harlequin-config init --source PATH")
-	fmt.Println("       harlequin-config init zsh")
+	fmt.Println("usage: harlequin-profile-generator [--help]")
+	fmt.Println("       harlequin-profile-generator init --source PATH")
+	fmt.Println("       harlequin-profile-generator init zsh")
 	fmt.Println()
 	fmt.Println("Generate Harlequin profiles from the registered connection catalog.")
 }
 
 func initZsh() string {
-	return `#compdef harlequin-config
+	return `#compdef harlequin-profile-generator
 
-_harlequin_config() {
+_harlequin_profile_generator() {
   if [[ CURRENT -eq 3 && "${words[2]}" == "init" ]]; then
     compadd zsh --source
   elif [[ CURRENT -eq 4 && "${words[2]}" == "init" && "${words[3]}" == "--source" ]]; then
@@ -50,12 +50,12 @@ _harlequin() {
     if [[ -n ${opt_args[--config-path]} ]]; then
       config_args=("${(Q)opt_args[--config-path]}")
     fi
-    profiles=("${(@f)$(harlequin-config --complete-harlequin-profiles "${config_args[@]}" 2>/dev/null)}") || return
+    profiles=("${(@f)$(harlequin-profile-generator --complete-harlequin-profiles "${config_args[@]}" 2>/dev/null)}") || return
     compadd -a profiles
   fi
 }
 
-compdef _harlequin_config harlequin-config
+compdef _harlequin_profile_generator harlequin-profile-generator
 compdef _harlequin harlequin
 `
 }
@@ -88,7 +88,7 @@ func Run(args []string) (int, error) {
 		if err := initializeSource(args[2]); err != nil {
 			return 1, err
 		}
-		fmt.Println("Source saved. Run harlequin-config to generate Harlequin profiles.")
+		fmt.Println("Source saved. Run harlequin-profile-generator to generate Harlequin profiles.")
 		return 0, nil
 	}
 	if len(args) != 0 {

@@ -1,6 +1,6 @@
 package app
 
-import "github.com/clang-engineer/dotfiles/tools/harlequin-config/internal/catalog"
+import "github.com/clang-engineer/dotfiles/tools/harlequin-profile-generator/internal/catalog"
 
 func harlequinProfile(c connection) map[string]any {
 	adapter := c.Driver

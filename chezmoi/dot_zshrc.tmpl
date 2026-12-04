@@ -60,8 +60,8 @@ if [[ -z "${LG_CONFIG_FILE:-}" && -f "${XDG_CONFIG_HOME:-$HOME/.config}/tinted-t
 fi
 
 # Generated Harlequin config and native profile completion.
-if command -v harlequin-config &>/dev/null; then
-  eval "$(harlequin-config init zsh)"
+if command -v harlequin-profile-generator &>/dev/null; then
+  eval "$(harlequin-profile-generator init zsh)"
 fi
 
 if command -v tmux &>/dev/null && [[ -z "$TMUX" && "$TERMINAL_EMULATOR" != JetBrains-JediTerm ]]; then

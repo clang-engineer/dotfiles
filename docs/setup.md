@@ -70,7 +70,7 @@ of truth. This section lists only the scripts that run:
 | `run_once_before_00-migrate-claude-home.sh` | migrate the legacy Claude symlink (macOS/Linux) |
 | `run_onchange_after_05-brew-bundle.sh` | install Homebrew formulae and macOS-only casks |
 | `run_onchange_after_10-install-shell-tools.sh` | install TPM plugins and mise runtimes (macOS/Linux) |
-| `run_onchange_after_11-build-harlequin-config.sh` | build the database configuration generator and retire owned legacy `db` installations (macOS/Linux) |
+| `run_onchange_after_11-build-harlequin-profile-generator.sh` | build the database configuration generator and retire owned legacy `db` installations (macOS/Linux) |
 | `run_onchange_after_12-install-npm-global.sh` | install global npm CLIs (macOS/Linux) |
 | `run_onchange_after_15-windows-install.ps1` | install Scoop packages and mise runtimes (Windows) |
 
@@ -1146,7 +1146,7 @@ unrelated user data.
 | `chezmoi/dot_hammerspoon/` | macOS automation — managed config |
 | `packages/` | package manifests — Brewfile (macOS/Linux), casks (macOS), Scoop (Windows) |
 | `scripts/` | tooling: key generation, workspace identity, and Windows installers |
-| `tools/harlequin-config/` | [Go Harlequin configuration generator](../tools/harlequin-config/README.md) — use native `harlequin -P` profile completion |
+| `tools/harlequin-profile-generator/` | [Go Harlequin configuration generator](../tools/harlequin-profile-generator/README.md) — use native `harlequin -P` profile completion |
 
 ### SOPS public recipient
 

@@ -7,7 +7,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/clang-engineer/dotfiles/tools/harlequin-config/internal/catalog"
+	"github.com/clang-engineer/dotfiles/tools/harlequin-profile-generator/internal/catalog"
 )
 
 func testRecipient(t *testing.T) string {

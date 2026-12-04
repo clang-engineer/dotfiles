@@ -36,7 +36,7 @@ in [tooling.md](tooling.md); adoption candidates and follow-ups belong in
 | File and text utilities | bat, eza, tree, jq, wget, GNU coreutils/grep/sed/awk | Declared; GNU variants scoped where needed on macOS |
 | Command help | tlrc (tldr) | Declared Homebrew client |
 | Git tools | Git, lazygit, Delta, gh, git-lfs | Declared; Git UI, diff, GitHub workflows |
-| CLI database clients | Harlequin, psql, harlequin-config | Configured; Harlequin installation separate, libpq optional, Go profile generator managed |
+| CLI database clients | Harlequin, psql, harlequin-profile-generator | Configured; Harlequin installation separate, libpq optional, Go profile generator managed |
 | Containers | OrbStack, lazydocker | Declared; runtime/GUI and Docker TUI |
 | Kubernetes TUI | — | Gap; only adopt for a recurring Kubernetes workflow |
 | HTTP / API clients | curl (system utility) | Gap for dedicated interactive API workflow |

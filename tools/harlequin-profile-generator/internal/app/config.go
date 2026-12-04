@@ -8,8 +8,8 @@ import (
 	"strings"
 
 	"github.com/BurntSushi/toml"
-	"github.com/clang-engineer/dotfiles/tools/harlequin-config/internal/catalog"
-	"github.com/clang-engineer/dotfiles/tools/harlequin-config/internal/storage"
+	"github.com/clang-engineer/dotfiles/tools/harlequin-profile-generator/internal/catalog"
+	"github.com/clang-engineer/dotfiles/tools/harlequin-profile-generator/internal/storage"
 )
 
 type stringList []string
