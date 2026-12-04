@@ -1,7 +1,7 @@
 function __tinty_scheme_widget
     set -e __tinty_fzf_pending
     set -l input (commandline --current-process --cut-at-cursor)
-    if not string match --quiet --regex '^\s*tinty\s+apply\s+[a-zA-Z0-9-]*$' -- "$input"
+    if not string match --quiet --regex '^\s*tinty\s+(apply|info)\s+[a-zA-Z0-9-]*$' -- "$input"
         if commandline --paging-mode
             # The next binding command runs after this queued editor action.
             set -g __tinty_fzf_pending 1

@@ -149,7 +149,8 @@ function M.add_connection(group)
     return
   end
   if type(connections) ~= "table" then
-    connections = {}
+    warn("Unable to load group connections: " .. group .. " (file left unchanged)")
+    return
   end
   prompt_connection(function(conn)
     if

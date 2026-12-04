@@ -34,11 +34,10 @@ Shift와 함께 선택하면 붙여넣고, Escape로 취소한다. OMT의 PathPi
 점프 모드는 기본 `prefix + J`를 사용한다. 기존 pane 크기 조절 바인딩은
 fingers의 점프 모드가 덮어쓴다.
 
-macOS arm64에서는 `.chezmoiexternal.toml`이 공식 2.7.1 단독 바이너리를
-SHA256 검증 후 `~/.local/bin/tmux-fingers`에 실행 파일로 설치한다.
-Homebrew 소스 빌드의 Crystal/LLVM 의존성은 설치하지 않는다.
-다른 플랫폼에서는 upstream의 최초 실행 설치 마법사를 사용한다.
-플러그인 업데이트로 바이너리 버전이 바뀌면 이 외부 파일의 URL과 체크섬도 함께 갱신한다.
+macOS에서는 `packages/Brewfile`의 Homebrew `tmux-fingers` 패키지가
+실행 바이너리를 설치하고, TPM은 플러그인을 로드한다. chezmoi 외부 파일이나
+`~/.local/bin/tmux-fingers` 설치는 사용하지 않는다. 다른 플랫폼에서는
+upstream의 최초 실행 설치 마법사를 사용한다.
 
 `prefix + Tab`의 extrakto는 화면·Scrollback 검색 추출용으로 유지하고,
 프로젝트 디렉터리 기반 세션 생성·전환은 기존 sesh를 사용한다.

@@ -256,8 +256,10 @@ On local Vim builds with `+clipboard`, yanks and pastes use the system clipboard
 unlike Neovim, this profile does not provide remote OSC 52 clipboard support.
 
 After installing Vim, reapply the active scheme with
-`tinty apply "$(tinty current)"` to create Vim's theme file. Tinted8 uses the
-same scheme's Base24/Base16 Vim rendition when available. Restart Vim to load it.
+`tinty apply "$(tinty current)"` to create Vim's theme file for supported
+Base16/Base24 schemes. Tinted8 does not render a Vim theme file; Vim retains
+its previously applied theme (or default colors on a fresh installation).
+Restart Vim to load an applied Base16/Base24 theme.
 
 ### Optional portable remote shells (xxh)
 
