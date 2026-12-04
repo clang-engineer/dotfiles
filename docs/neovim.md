@@ -31,6 +31,14 @@ Private connection files and generated colors stay local; do not add them.
   when you intentionally want to clear the chat. Restart Neovim after changing
   `chezmoi/dot_config/nvim/lua/plugins/copilotchat.lua`.
 
+## SOPS files
+
+`trixnz/sops.nvim` opens SOPS files decrypted in Neovim, including files selected
+with Enter in Snacks Explorer. Edit normally and use `:w` to re-encrypt.
+The plugin's default behavior does not disable Neovim swap or persistent undo
+for decrypted buffers. SOPS saves through temporary plaintext files; do not
+treat this workflow as disk-free. Keep the age identity outside Git.
+
 ## Database UI (vim-dadbod)
 
 `lang.sql` installs `vim-dadbod`, `vim-dadbod-ui`, and completion helpers automatically.
