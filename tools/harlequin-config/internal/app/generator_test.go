@@ -2,6 +2,7 @@ package app
 
 import (
 	"os"
+	"os/exec"
 	"path/filepath"
 	"reflect"
 	"testing"
@@ -20,7 +21,15 @@ func TestGenerateWithoutLaunchingOrSavingChoice(t *testing.T) {
 	if err := storage.WritePrivate(defaultConfigPath(), []byte(config)); err != nil {
 		t.Fatal(err)
 	}
-	t.Setenv("PATH", t.TempDir())
+	sops, err := exec.LookPath("sops")
+	if err != nil {
+		t.Fatal(err)
+	}
+	bin := t.TempDir()
+	if err := os.Symlink(sops, filepath.Join(bin, "sops")); err != nil {
+		t.Fatal(err)
+	}
+	t.Setenv("PATH", bin)
 	code, err := Run(nil)
 	if code != 0 || err != nil {
 		t.Fatalf("generate: %d %v", code, err)

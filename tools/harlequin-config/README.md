@@ -13,8 +13,9 @@ and shell wrapper.
 `harlequin-config` wrapper. For a manual build, run
 `go build -o ~/.local/libexec/harlequin-config .` from this directory.
 
-By default, put connection TOML files in `~/.config/db/connections/`.
-For an existing catalog elsewhere, register it once:
+By default, put project-scoped SOPS YAML files in `~/.config/db/connections/`.
+Install `sops` and make the matching age private key available before registering or
+generating profiles. For an existing catalog elsewhere, register it once:
 
 ```sh
 harlequin-config init --source /path/to/connections
@@ -44,26 +45,32 @@ native default. The former `DB_HARLEQUIN_KEYMAPS` environment override is not us
 
 ## Catalog
 
-Each filename is a project ID; connection IDs must be unique across files.
-Project and connection IDs use lowercase letters, digits, and hyphens. Every
-connection becomes a Harlequin profile; `label` and `tools` are not needed.
+Each `<project>.sops.yaml` file is one project; connection IDs must be unique
+across files. Project and connection IDs use lowercase letters, digits, and
+hyphens. Every connection becomes a Harlequin profile. SOPS encrypts connection
+values, not the YAML keys or filenames; the generated Harlequin TOML is plaintext.
 
-```toml
-# connections/local.toml
-[local-postgres]
-driver = "postgres"
-host = "localhost"
-port = 5432
-database = "example"
-username = "example"
-password = ""
-params = { sslmode = "disable" }
+```yaml
+# connections/local.sops.yaml (shown decrypted; never commit this plaintext)
+local-postgres:
+  driver: postgres
+  host: localhost
+  port: 5432
+  database: example
+  username: example
+  password: example-password
+  params:
+    sslmode: disable
 ```
 
-Supported drivers: `postgres`, `vertica`, and `h2`.
-H2 uses `url = "jdbc:h2:..."` instead of host/port/database; put H2 parameters in
-the URL. Harlequin needs the corresponding installed adapter. Credentials belong
-in private files, never in this repository. Source files should have mode 0600.
+Edit an encrypted source with `sops connections/local.sops.yaml`; do not save
+decrypted copies in the repository. Supported drivers: `postgres`, `vertica`,
+and `h2`. H2 uses `url: "jdbc:h2:..."` instead of host/port/database; put H2
+parameters in the URL. Harlequin needs the corresponding installed adapter.
+
+If an age private key is tracked alongside the encrypted catalogs, repository
+readers can decrypt them. The private companion intentionally tracks its key;
+there SOPS removes plaintext source files but does not restrict repository readers.
 
 Vertica profiles use the `harlequin-odbc-vertica` plug-in (`odbc-vertica`),
 which fixes Vertica catalog metadata that the generic `odbc` adapter cannot
@@ -200,18 +207,26 @@ updated files without reloading zsh; completion itself never generates configs.
 After installing a new binary or changing shell setup, reload the completion
 registration with `eval "$(harlequin-config init zsh)"` or open a new shell.
 
-The generated file is private (0600), replaced atomically, and may contain
-credentials. Validation/rendering completes before writing. An existing symlink
-at `harlequin.toml` is replaced without modifying its former target.
+The generated file is private (0600), replaced atomically, and contains
+plaintext credentials for every connection. Full-catalog decryption and validation
+complete before writing. A failed update leaves the previous output untouched;
+remove that local file explicitly if old credentials must no longer remain
+available. An existing symlink at `harlequin.toml` is replaced without modifying
+its former target. Help and profile completion read existing configuration and
+never decrypt the source catalog.
 
 ## Migration from generate.py
 
-Register the directory containing your connection TOML files, then run
-`harlequin-config`. The private companion keeps these directly in
-`databases/*.toml`; its `setup.sh` registers that directory. `index.toml` and
-Python/StyLua are no longer required by this generator. Connection `label` and
-`tools` fields can be removed; any remaining values are ignored, so former
-Rainfrog-only or Neovim-only connections also become Harlequin profiles.
+Register the directory containing your encrypted project YAML files, then run
+`harlequin-config`. The private companion keeps these in
+`databases/*.sops.yaml`; its `setup.sh` registers that directory. Plaintext
+`*.toml` files are no longer read as catalog sources. If migrating a tracked
+plaintext catalog, stop tracking it only after validating the encrypted replacement;
+the old content remains in Git history unless handled separately.
+
+`index.toml` and Python/StyLua are no longer required by this generator. Connection
+`label` and `tools` fields can be removed; any remaining values are ignored, so
+former Rainfrog-only or Neovim-only connections also become Harlequin profiles.
 
 Generation retires regular `rainfrog_config.toml` and `nvim/*.lua` files under
 `~/.config/db/` only when the first line is exactly the appropriate comment:
@@ -234,7 +249,7 @@ previous generator and generated files.
 main.go                 # executable entry point: exit status and error reporting
 internal/
   app/                 # generator CLI, config, Harlequin rendering, output writes
-  catalog/             # connection model, TOML source validation, URL encoding
+  catalog/             # encrypted YAML source validation, connection model, URL encoding
   storage/             # TOML serialization and private atomic file writes
 ```
 

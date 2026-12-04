@@ -924,6 +924,13 @@ sources its `env`, overlays real SSH hosts, generates Harlequin profiles, and
 generates `~/.claude/settings.json` (its own claude overlay owns the settings template
 and private agent rules/skills). That repo's README documents the exact clone command.
 
+The private repo stores project-scoped DB catalogs as SOPS-encrypted YAML. Its
+`setup.sh` requires `sops` and the corresponding age private key to generate
+Harlequin profiles. The local `~/.config/db/harlequin.toml` contains plaintext
+credentials for all profiles (mode 0600). The private repo intentionally tracks
+the age key, so its readers can decrypt the source; encryption does not provide
+an access boundary for that repository or the local generated file.
+
 ## 5. Git identity
 
 `dot_gitconfig.tmpl` renders only shared settings plus an absolute `[include]`
