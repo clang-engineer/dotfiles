@@ -70,6 +70,10 @@ function M.push_redo(entry)
   end
 end
 
+function M.peek_redo()
+  return redo[1]
+end
+
 function M.pop_redo()
   if not redo[1] then
     return nil

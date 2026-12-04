@@ -1,12 +1,12 @@
 #!/bin/sh
 set -eu
-root=$(CDPATH= cd -- "$(dirname "$0")/.." && pwd)
+root=$(CDPATH='' cd -- "$(dirname "$0")/.." && pwd)
 tmp=$(mktemp -d)
 trap 'rm -rf "$tmp"' EXIT
 export XDG_CACHE_HOME="$tmp/cache" XDG_CONFIG_HOME="$tmp/config"
 mkdir -p "$tmp/bin" "$XDG_CACHE_HOME/tinted-theming/tinty" "$XDG_CONFIG_HOME/tinted-theming/tinty/hooks/tmux"
 export PATH="$tmp/bin:$PATH"
-cat > "$tmp/bin/tinty" <<'EOF'
+cat >"$tmp/bin/tinty" <<'EOF'
 #!/bin/sh
 case "$1" in
   current)
@@ -23,12 +23,14 @@ esac
 EOF
 chmod +x "$tmp/bin/tinty"
 cache="$XDG_CACHE_HOME/tinted-theming/tinty"
-printf '%s\n' '{"items":[{"id":"owner/fixture","stars":1234,"createdAt":"2020-02-03T12:00:00Z","pushedAt":"2025-06-07T08:00:00Z"}]}' > "$cache/radar-ranks.json"
-printf '%s\n' '{"version":1,"families":{"fixture":{"stars":1234,"representative":"owner/fixture"},"middle":{"stars":1234,"representative":"owner/middle"}},"schemes":{"base16-fixture":"fixture","base24-fixture":"fixture","tinted8-fixture":"fixture","future-fixture":"fixture","base16-z-fixture":"fixture","base16-middle":"middle"},"groups":{"base16-fixture":"fixture","base24-fixture":"fixture","base16-z-fixture":"fixture","base16-middle":"middle","base16-other-dark":"other","base16-other-light":"other","base24-other":"other"},"labels":{"fixture":"Fixture","middle":"Middle","other":"Other"}}' > "$cache/theme-families.json"
-printf '%s\n' '{"themes":[{"schemes":["fixture"]}]}' > "$XDG_CONFIG_HOME/tinted-theming/tinty/hooks/tmux/native-themes.json"
+printf '%s\n' '{"items":[{"id":"owner/fixture","stars":1234,"createdAt":"2020-02-03T12:00:00Z","pushedAt":"2025-06-07T08:00:00Z"}]}' >"$cache/radar-ranks.json"
+printf '%s\n' '{"version":1,"families":{"fixture":{"stars":1234,"representative":"owner/fixture"},"middle":{"stars":1234,"representative":"owner/middle"}},"schemes":{"base16-fixture":"fixture","base24-fixture":"fixture","tinted8-fixture":"fixture","future-fixture":"fixture","base16-z-fixture":"fixture","base16-middle":"middle"},"groups":{"base16-fixture":"fixture","base24-fixture":"fixture","base16-z-fixture":"fixture","base16-middle":"middle","base16-other-dark":"other","base16-other-light":"other","base24-other":"other"},"labels":{"fixture":"Fixture","middle":"Middle","other":"Other"}}' >"$cache/theme-families.json"
+printf '%s\n' '{"themes":[{"schemes":["fixture"]}]}' >"$XDG_CONFIG_HOME/tinted-theming/tinty/hooks/tmux/native-themes.json"
 src="$root/chezmoi/dot_config/fish/functions/__tinty_ranked_schemes.fish"
 fish -n "$src"
-fish -c 'source $argv[1]; __tinty_ranked_schemes base24-fixture' "$src" > "$tmp/result"
+# Fish expands $argv; the POSIX shell must pass this program literally.
+# shellcheck disable=SC2016
+fish -c 'source $argv[1]; __tinty_ranked_schemes base24-fixture' "$src" >"$tmp/result"
 cat "$tmp/result"
 test "$(grep -c '^F	' "$tmp/result")" = 3
 test "$(grep -c '^V	' "$tmp/result")" = 9
@@ -49,7 +51,7 @@ test "$(awk -F '	' '$1=="F" {print $3}' "$tmp/result")" = "$(printf '%s\n' fixtu
 test "$(awk -F '\t' '$1=="V" && $3=="fixture" {print $2}' "$tmp/result")" = "$(printf '%s\n' base16-fixture base24-fixture tinted8-fixture future-fixture base16-z-fixture)"
 grep '^V	tinted8-fixture' "$tmp/result" | grep -F 'T8'
 awk -F '	' '$1 == "V" && $4 ~ /^\* / { count++; if ($2 != "base24-fixture") bad=1 } END { exit (bad || count != 1) }' "$tmp/result"
-cat > "$tmp/bin/fzf" <<'EOF'
+cat >"$tmp/bin/fzf" <<'EOF'
 #!/bin/sh
 printf 'CALL\n' >> "$FZF_CALLS"
 printf '%s\n' "$*" >> "$FZF_ARGS"
@@ -83,10 +85,12 @@ export FZF_CALLS="$tmp/calls" FZF_ARGS="$tmp/args" TINTY_CURRENT_CALLS="$tmp/cur
 widget="$root/chezmoi/dot_config/fish/functions/__tinty_scheme_widget.fish"
 fish -n "$widget"
 run_widget() {
-  fish -c '
+  # Fish expands $argv and $WIDGET_INPUT, not the POSIX shell.
+  # shellcheck disable=SC2016
+  WIDGET_INPUT="${1:-tinty apply }" fish -c '
     function commandline
       if contains -- --cut-at-cursor $argv
-        echo "tinty apply "
+        echo "$WIDGET_INPUT"
       else if contains -- --replace $argv
         echo "SELECTED:$argv[-1]"
       end
@@ -94,9 +98,9 @@ run_widget() {
     source $argv[1]; source $argv[2]; __tinty_scheme_widget
   ' "$src" "$widget"
 }
-run_widget > "$tmp/widget"
+run_widget >"$tmp/widget"
 grep -qx 'SELECTED:base24-fixture' "$tmp/widget"
-test "$(wc -l < "$FZF_CALLS" | tr -d ' ')" = 2
+test "$(wc -l <"$FZF_CALLS" | tr -d ' ')" = 2
 # Both previews use the native Tinty info command, with no Python helper.
 test "$(grep -Fc 'tinty info {2}' "$FZF_ARGS")" = 2
 if grep -F 'compatibility.py' "$FZF_ARGS"; then exit 1; fi
@@ -104,21 +108,30 @@ grep -F -- '   1,234  ⁸ Fixture  (2 variants) · Backspace: families' "$FZF
 test "$(grep -Fc -- '--border-label=Current: Fixture · base24-fixture' "$FZF_ARGS")" = 2
 if grep -F -- '--prompt=Family>' "$FZF_ARGS" | grep -q -- '--header='; then exit 1; fi
 grep -F -- '--header=*    1,234  ⁸ Fixture  (2 variants) · Backspace: families' "$FZF_ARGS" >/dev/null
-test "$(wc -l < "$TINTY_CURRENT_CALLS" | tr -d ' ')" = 1
-FZF_FAMILY=middle FZF_SCHEME=base16-middle run_widget > "$tmp/widget"
+test "$(wc -l <"$TINTY_CURRENT_CALLS" | tr -d ' ')" = 1
+FZF_FAMILY=middle FZF_SCHEME=base16-middle run_widget >"$tmp/widget"
 grep -qx 'SELECTED:base16-middle' "$tmp/widget"
-test "$(wc -l < "$FZF_CALLS" | tr -d ' ')" = 4
-FZF_FAMILY=fixture FZF_CANCEL_VARIANT=1 run_widget > "$tmp/widget"
-if grep -q '^SELECTED:' "$tmp/widget"; then cat "$FZF_CALLS" "$tmp/widget" >&2; exit 1; fi
-FZF_FAMILY=other FZF_SCHEME=base24-other FZF_CANCEL_VARIANT=0 FZF_RETURN_STATE="$tmp/returned" run_widget > "$tmp/widget"
-if ! grep -qx 'SELECTED:base24-other' "$tmp/widget"; then cat "$FZF_CALLS" "$tmp/widget" >&2; exit 1; fi
-test "$(wc -l < "$FZF_CALLS" | tr -d ' ')" = 10
-: > "$FZF_ARGS"
-TINTY_CURRENT=base16-unlisted FZF_FAMILY=fixture FZF_SCHEME=base24-fixture FZF_RETURN_STATE= FZF_CANCEL_VARIANT=0 run_widget > "$tmp/widget"
+test "$(wc -l <"$FZF_CALLS" | tr -d ' ')" = 4
+FZF_FAMILY=fixture FZF_CANCEL_VARIANT=1 run_widget >"$tmp/widget"
+if grep -q '^SELECTED:' "$tmp/widget"; then
+  cat "$FZF_CALLS" "$tmp/widget" >&2
+  exit 1
+fi
+FZF_FAMILY=other FZF_SCHEME=base24-other FZF_CANCEL_VARIANT=0 FZF_RETURN_STATE="$tmp/returned" run_widget >"$tmp/widget"
+if ! grep -qx 'SELECTED:base24-other' "$tmp/widget"; then
+  cat "$FZF_CALLS" "$tmp/widget" >&2
+  exit 1
+fi
+test "$(wc -l <"$FZF_CALLS" | tr -d ' ')" = 10
+: >"$FZF_ARGS"
+TINTY_CURRENT=base16-unlisted FZF_FAMILY=fixture FZF_SCHEME=base24-fixture FZF_RETURN_STATE='' FZF_CANCEL_VARIANT=0 run_widget >"$tmp/widget"
 grep -qx 'SELECTED:base24-fixture' "$tmp/widget"
 test "$(grep -Fc -- '--border-label=Current: base16-unlisted' "$FZF_ARGS")" = 2
 if grep -q 'Current: Fixture' "$FZF_ARGS"; then exit 1; fi
-: > "$FZF_ARGS"
-TINTY_CURRENT= FZF_FAMILY=fixture FZF_RETURN_STATE= run_widget > "$tmp/widget"
+: >"$FZF_ARGS"
+TINTY_CURRENT='' FZF_FAMILY=fixture FZF_RETURN_STATE='' run_widget >"$tmp/widget"
 grep -qx 'SELECTED:base24-fixture' "$tmp/widget"
 if grep -q 'Current:' "$FZF_ARGS"; then exit 1; fi
+run_widget 'tinty info ' >"$tmp/widget"
+grep -qx 'SELECTED:base24-fixture' "$tmp/widget"
+test "$(wc -l <"$FZF_CALLS" | tr -d ' ')" = 16

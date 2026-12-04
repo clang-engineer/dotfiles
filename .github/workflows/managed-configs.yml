@@ -1,5 +1,14 @@
 name: Managed configuration
 on:
+  push:
+    paths:
+      - 'chezmoi/dot_vim/**'
+      - 'tests/managed-configs.sh'
+      - 'tests/vim-dashboard.vim'
+      - 'tests/vim-modules.vim'
+      - 'tests/vim-nerdtree-modules.vim'
+      - 'tests/vim-bootstrap.vim'
+      - '.github/workflows/managed-configs.yml'
   pull_request:
     paths:
       - 'chezmoi/dot_config/nvim/**'
@@ -9,6 +18,9 @@ on:
       - 'chezmoi/.chezmoiignore.tmpl'
       - 'tests/managed-configs.sh'
       - 'tests/vim-dashboard.vim'
+      - 'tests/vim-modules.vim'
+      - 'tests/vim-nerdtree-modules.vim'
+      - 'tests/vim-bootstrap.vim'
       - '.github/workflows/managed-configs.yml'
   workflow_dispatch:
 permissions:
@@ -25,3 +37,12 @@ jobs:
           echo "$RUNNER_TEMP/bin" >> "$GITHUB_PATH"
       - run: bash tests/managed-configs.sh
       - run: vim -Nu NONE -i NONE -n -es -S tests/vim-dashboard.vim
+      - run: vim -Nu NONE -i NONE -n -es -S tests/vim-modules.vim
+      - run: vim -Nu NONE -i NONE -n -es -S tests/vim-nerdtree-modules.vim
+      - name: Test fresh Vim profile with pinned vim-plug
+        run: |
+          mkdir -p "$RUNNER_TEMP/vim-plug-source" "$RUNNER_TEMP/vim-plug"
+          cp chezmoi/dot_vim/autoload/.chezmoiexternal.toml "$RUNNER_TEMP/vim-plug-source/"
+          : > "$RUNNER_TEMP/vim-plug.toml"
+          chezmoi --source "$RUNNER_TEMP/vim-plug-source" --destination "$RUNNER_TEMP/vim-plug" --config "$RUNNER_TEMP/vim-plug.toml" --persistent-state "$RUNNER_TEMP/vim-plug-state.boltdb" --cache "$RUNNER_TEMP/vim-plug-cache" --no-tty apply
+          VIM_PLUG="$RUNNER_TEMP/vim-plug/plug.vim" vim -Nu NONE -i NONE -n -es -S tests/vim-bootstrap.vim

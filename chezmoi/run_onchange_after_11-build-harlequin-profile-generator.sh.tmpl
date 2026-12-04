@@ -1,0 +1,91 @@
+#!/usr/bin/env bash
+# Build harlequin-profile-generator; reruns when Go source or runtime configuration changes.
+# mise-config {{ output "git" "-C" (.chezmoi.sourceDir | dir) "hash-object" "chezmoi/dot_config/mise/config.toml.tmpl" | trim }}
+# harlequin-profile-generator-go-mod {{ output "git" "-C" (.chezmoi.sourceDir | dir) "hash-object" "tools/harlequin-profile-generator/go.mod" | trim }}
+# harlequin-profile-generator-go-sum {{ output "git" "-C" (.chezmoi.sourceDir | dir) "hash-object" "tools/harlequin-profile-generator/go.sum" | trim }}
+{{ range $file := (output "find" (joinPath (.chezmoi.sourceDir | dir) "tools/harlequin-profile-generator") "-type" "f" "-name" "*.go" | trim | splitList "\n" | sortAlpha) -}}
+# harlequin-profile-generator-source {{ $file }} {{ output "git" "hash-object" $file | trim }}
+{{ end -}}
+set -euo pipefail
+
+source_dir={{ .chezmoi.sourceDir | dir | quote }}
+project_dir="$source_dir/tools/harlequin-profile-generator"
+target="$HOME/.local/libexec/harlequin-profile-generator"
+if [ ! -d "$project_dir" ]; then
+  printf 'harlequin-profile-generator source not found: %s\n' "$project_dir" >&2
+  exit 1
+fi
+mkdir -p "$(dirname "$target")"
+
+if command -v mise >/dev/null 2>&1; then
+  go_command=(mise exec go -- go)
+elif command -v go >/dev/null 2>&1; then
+  go_command=(go)
+else
+  printf 'go is required to build harlequin-profile-generator; install Go and retry chezmoi apply\n' >&2
+  exit 1
+fi
+
+(cd "$project_dir" && "${go_command[@]}" build -o "$target" .)
+
+# Retire only the exact wrapper and Go module previously deployed here.
+# Leave user replacements and symlinks untouched.
+legacy_wrapper="$HOME/.local/bin/db"
+if [[ -f "$legacy_wrapper" && ! -L "$legacy_wrapper" ]] && cmp -s "$legacy_wrapper" <(cat <<'LEGACY_WRAPPER'
+#!/bin/sh
+set -eu
+
+binary="$HOME/.local/libexec/db"
+if [ ! -x "$binary" ]; then
+  printf '%s\n' "db: compiled binary not found: $binary" >&2
+  printf '%s\n' "db: run 'chezmoi apply' or build from <dotfiles>/tools/db with: go build -o $binary ." >&2
+  exit 1
+fi
+
+config_home="${XDG_CONFIG_HOME:-$HOME/.config}"
+if [ -z "${VERTICAINI:-}" ] && [ -f "$config_home/db/vertica.ini" ]; then
+  export VERTICAINI="$config_home/db/vertica.ini"
+fi
+
+exec "$binary" "$@"
+LEGACY_WRAPPER
+); then
+  rm "$legacy_wrapper"
+fi
+legacy_binary="$HOME/.local/libexec/db"
+if [[ -f "$legacy_binary" && ! -L "$legacy_binary" ]]; then
+  metadata=$("${go_command[@]}" version -m "$legacy_binary" 2>/dev/null || true)
+  case "$metadata" in
+    *$'\n\tpath\tgithub.com/clang-engineer/dotfiles/tools/db\n'*)
+      rm "$legacy_binary"
+      ;;
+  esac
+fi
+
+# Retire the former managed name without touching user replacements or symlinks.
+previous_wrapper="$HOME/.local/bin/harlequin-config"
+if [[ -f "$previous_wrapper" && ! -L "$previous_wrapper" ]] && cmp -s "$previous_wrapper" <(cat <<'PREVIOUS_WRAPPER'
+#!/bin/sh
+set -eu
+
+binary="$HOME/.local/libexec/harlequin-config"
+if [ ! -x "$binary" ]; then
+  printf '%s\n' "harlequin-config: compiled binary not found: $binary" >&2
+  printf '%s\n' "harlequin-config: run 'chezmoi apply' or build from <dotfiles>/tools/harlequin-config with: go build -o $binary ." >&2
+  exit 1
+fi
+
+exec "$binary" "$@"
+PREVIOUS_WRAPPER
+); then
+  rm "$previous_wrapper"
+fi
+previous_binary="$HOME/.local/libexec/harlequin-config"
+if [[ -f "$previous_binary" && ! -L "$previous_binary" ]]; then
+  metadata=$("${go_command[@]}" version -m "$previous_binary" 2>/dev/null || true)
+  case "$metadata" in
+    *$'\n\tpath\tgithub.com/clang-engineer/dotfiles/tools/harlequin-config\n'*)
+      rm "$previous_binary"
+      ;;
+  esac
+fi

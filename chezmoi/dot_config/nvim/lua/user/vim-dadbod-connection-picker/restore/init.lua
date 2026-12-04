@@ -26,7 +26,7 @@ end
 
 local function selected_backup(mode, requested_group)
   if mode == "redo" then
-    local entry = backup_store.pop_redo()
+    local entry = backup_store.peek_redo()
     if not entry then
       return nil, nil, nil, nil, "No redo history."
     end
@@ -115,10 +115,6 @@ function M.restore_group(group, opts)
   end
   busy = true
 
-  if mode ~= "undo" then
-    backup_store.clear_redo()
-  end
-
   local requested_group
   if group and group ~= "" then
     requested_group = group_data.normalize_group_name(group)
@@ -201,6 +197,11 @@ function M.restore_group(group, opts)
   if not copy_with_rollback(backup_path, restore_path, safe_backup, redo_snapshot) then
     clear_busy()
     return
+  end
+  if mode == "manual" then
+    backup_store.clear_redo()
+  elseif mode == "redo" then
+    backup_store.pop_redo()
   end
 
   if mode == "undo" and redo_snapshot == nil and vim.fn.filereadable(restore_path) == 1 then

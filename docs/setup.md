@@ -70,7 +70,7 @@ of truth. This section lists only the scripts that run:
 | `run_once_before_00-migrate-claude-home.sh` | migrate the legacy Claude symlink (macOS/Linux) |
 | `run_onchange_after_05-brew-bundle.sh` | install Homebrew formulae and macOS-only casks |
 | `run_onchange_after_10-install-shell-tools.sh` | install TPM plugins and mise runtimes (macOS/Linux) |
-| `run_onchange_after_11-build-harlequin-config.sh` | build the database configuration generator and retire owned legacy `db` installations (macOS/Linux) |
+| `run_onchange_after_11-build-harlequin-profile-generator.sh` | build the database configuration generator and retire owned legacy `db` installations (macOS/Linux) |
 | `run_onchange_after_12-install-npm-global.sh` | install global npm CLIs (macOS/Linux) |
 | `run_onchange_after_15-windows-install.ps1` | install Scoop packages and mise runtimes (Windows) |
 
@@ -209,20 +209,26 @@ require Git and access to GitHub. `:PlugUpdate` updates them later. Vim reads
 review it before opting into this profile. The mappings are listed in
 [Vim in xxh](#vim-in-xxh). Edit the shared [`chezmoi/dot_vim/vimrc`](../chezmoi/dot_vim/vimrc)
 entry point and its [`chezmoi/dot_vim/config/`](../chezmoi/dot_vim/config/) files by responsibility:
-`options.vim` for editor defaults, `plugins.vim` for vim-plug declarations
-and pre-load settings, `appearance.vim` for the tabline and dashboard,
-`dashboard.vim` for reading and selecting shared dashboard artwork,
-`explorer.vim` for NERDTree navigation, `mappings.vim` for commands/pickers/keymaps,
-and `lsp.vim` for LSP buffer bindings. Keep plugin declarations inside the
-`plug#begin()`/`plug#end()` interval and mappings with their script-local
-helpers. The Vim entry point sources `options.vim` first and `plugins.vim`
-inside `plug#begin()`/`plug#end()`, then loads the remaining direct `config/*.vim`
-files in filename order after theme setup. New ordinary config files need no
-explicit source line. NERDTree-specific initialization is guarded inside
-`explorer.vim`. Vim's own `plugin/`, `ftplugin/`, `syntax/` and `after/` loading
+- `config/`: Vim-native options and mappings, editing, window management and
+  blog workflow. `plugins.vim` declares installed plugins and options that
+  must be set before `plug#end()`, including simple mappings where appropriate.
+- `config/plugins/`: integration settings and mappings grouped by plugin or
+  workflow (NERDTree, Airline, Startify, fzf, WhichKey, buffers, Git, Markdown and LSP).
+- `autoload/`: substantial callable implementations, using direct feature
+  namespaces (`nerdtree_ext/`, `buffers.vim`, `windows.vim`, `fzf_ext.vim`).
+  Keep small private helpers with their configuration.
+
+The entry point loads `options.vim`, then `plugins.vim` inside the
+`plug#begin()`/`plug#end()` interval. After theme setup, the same loader
+sources remaining root config files followed by `config/plugins/*.vim`, in
+filename order within each group. NERDTree initialization remains guarded in
+`config/plugins/nerdtree.vim`; its options are configured before plugin loading.
+Other extension functions
+load when invoked by NERDTree; no custom module loader or separate package is
+needed. Chezmoi and xxh deploy the managed `autoload/` files recursively. Vim's own `plugin/`, `ftplugin/`, `syntax/` and `after/` loading
 remains separate; do not source all plugin scripts manually. The project Vimrc
 contains no chezmoi template syntax or xxh detection. Local `~/.vim/` is a real
-directory: `vimrc` and `config/` are managed files. Local artwork is read from
+directory: `vimrc`, `config/` and `autoload/` are managed files. Local artwork is read from
 `~/.local/share/dotfiles/assets/dashboard/`; no separate Vim dashboard link is needed.
 The pinned vim-plug manager is downloaded into `~/.vim/autoload/plug.vim` using a native chezmoi external
 with a SHA256 checksum. Downloaded plugins, undo history, and Tinty output
@@ -231,7 +237,7 @@ runtime root and `after/` directory in `runtimepath`. The actual profile remains
 first, and plugin installations keep their
 existing location. To update the manager, change its
 external manifest rather than using `:PlugUpgrade`; `:PlugUpdate` remains
-available for plugins. xxh's local build copies the managed Vim `vimrc` and `config/` and the
+available for plugins. xxh's local build copies the managed Vim `vimrc`, `config/`, `autoload/` and the
 same pinned vim-plug manager into its package, selecting its artwork during
 packaging rather than through Vim configuration. Local Vim discovers `~/.vim/vimrc`;
 xxh points Vim at the packaged profile through `VIMINIT`. Both use the same artwork loader. Native runtime
@@ -250,8 +256,10 @@ On local Vim builds with `+clipboard`, yanks and pastes use the system clipboard
 unlike Neovim, this profile does not provide remote OSC 52 clipboard support.
 
 After installing Vim, reapply the active scheme with
-`tinty apply "$(tinty current)"` to create Vim's theme file. Tinted8 uses the
-same scheme's Base24/Base16 Vim rendition when available. Restart Vim to load it.
+`tinty apply "$(tinty current)"` to create Vim's theme file for supported
+Base16/Base24 schemes. Tinted8 does not render a Vim theme file; Vim retains
+its previously applied theme (or default colors on a fresh installation).
+Restart Vim to load an applied Base16/Base24 theme.
 
 ### Optional portable remote shells (xxh)
 
@@ -413,7 +421,7 @@ separately and checked against the bundled Fish version.
 #### Vim in xxh
 
 The local [build hook](../chezmoi/dot_xxh/dot_xxh/config/xxh-plugin-prerun-tools/executable_build.sh.tmpl)
-copies only `vimrc` and `config/` from [`chezmoi/dot_vim/`](../chezmoi/dot_vim/) into
+copies only `vimrc`, `config/` and `autoload/` from [`chezmoi/dot_vim/`](../chezmoi/dot_vim/) into
 `build/vim/`, then adds the pinned vim-plug manager and
 [`assets/dashboard/remote/`](../assets/dashboard/remote/) artwork.
 Chezmoi templates only the repository path in `build.sh`; there is no intermediate
@@ -802,7 +810,7 @@ substrings (case-insensitive), not Snacks' fuzzy ranking.
 by Git's ignore rules (including nested `.gitignore` files), even while
 filtering. The ignored-path list is cached per Git repository; toggle `I` off
 and on after editing ignore rules to refresh it. These bindings come from
-[`chezmoi/dot_vim/config/explorer.vim`](../chezmoi/dot_vim/config/explorer.vim);
+[`chezmoi/dot_vim/config/plugins/nerdtree.vim`](../chezmoi/dot_vim/config/plugins/nerdtree.vim);
 `?` shows the tree's full key help. `<C-h/j/k/l>` move between Vim splits and,
 when Vim is running **inside a remote tmux session**, forward at the edge to a
 tmux pane.
@@ -915,6 +923,13 @@ clone it and run its `./setup.sh`: it appends a managed block to `~/.secrets` th
 sources its `env`, overlays real SSH hosts, generates Harlequin profiles, and
 generates `~/.claude/settings.json` (its own claude overlay owns the settings template
 and private agent rules/skills). That repo's README documents the exact clone command.
+
+The private repo stores project-scoped DB catalogs as SOPS-encrypted YAML. Its
+`setup.sh` requires `sops` and the corresponding age private key to generate
+Harlequin profiles. The local `~/.config/db/harlequin.toml` contains plaintext
+credentials for all profiles (mode 0600). The private repo intentionally tracks
+the age key, so its readers can decrypt the source; encryption does not provide
+an access boundary for that repository or the local generated file.
 
 ## 5. Git identity
 
@@ -1131,7 +1146,7 @@ unrelated user data.
 | `chezmoi/dot_hammerspoon/` | macOS automation — managed config |
 | `packages/` | package manifests — Brewfile (macOS/Linux), casks (macOS), Scoop (Windows) |
 | `scripts/` | tooling: key generation, workspace identity, and Windows installers |
-| `tools/harlequin-config/` | [Go Harlequin configuration generator](../tools/harlequin-config/README.md) — use native `harlequin -P` profile completion |
+| `tools/harlequin-profile-generator/` | [Go Harlequin configuration generator](../tools/harlequin-profile-generator/README.md) — use native `harlequin -P` profile completion |
 
 ### SOPS public recipient
 

@@ -19,32 +19,7 @@ if has('patch-8.2.1978') && has('timers') && has('float')
 endif
 Plug 'preservim/nerdtree'
 Plug 'Xuyuanp/nerdtree-git-plugin'
-" Match Snacks' glyphs; explorer.vim moves Git flags to the right edge.
-let g:NERDTreeGitStatusIndicatorMapCustom = {
-      \ 'Modified': '○',
-      \ 'Staged': '●',
-      \ 'Untracked': '?',
-      \ 'Renamed': '',
-      \ 'Unmerged': '',
-      \ 'Deleted': '',
-      \ 'Dirty': '○',
-      \ 'Ignored': '',
-      \ }
-let g:NERDTreeGitStatusConcealBrackets = 1
-let g:NERDTreeGitStatusAlignIfConceal = 0
-let g:NERDTreeWinPos = 'left'
-let g:NERDTreeWinSize = 30
-let g:NERDTreeMinimalUI = 1
-let g:NERDTreeStatusline = 'Explorer'
-" Folder icons already distinguish open and closed directories.
-let g:NERDTreeDirArrowExpandable = ''
-let g:NERDTreeDirArrowCollapsible = ''
-let g:NERDTreeMapToggleHidden = 'H'
-let g:NERDTreeMapMenu = 'M'
-let g:NERDTreeIgnore = []
-" Leave Ctrl+j/k to vim-tmux-navigator, including inside the tree.
-let g:NERDTreeMapJumpNextSibling = ']s'
-let g:NERDTreeMapJumpPrevSibling = '[s'
+call nerdtree_ext#settings#setup()
 Plug 'christoomey/vim-tmux-navigator'
 Plug 'kshenoy/vim-signature'
 Plug 'liuchengxu/vim-which-key'
@@ -62,6 +37,7 @@ let g:lexima_enable_endwise_rules = 0
 " Vim/Neovim multi-cursor parity: <C-n> selects the word or visual selection.
 Plug 'mg979/vim-visual-multi', { 'branch': 'master' }
 Plug 'mbbill/undotree', { 'on': 'UndotreeToggle' }
+nnoremap <silent> <leader>su :UndotreeToggle<CR>
 Plug 'tpope/vim-fugitive'
 Plug 'airblade/vim-gitgutter'
 Plug 'vim-airline/vim-airline'

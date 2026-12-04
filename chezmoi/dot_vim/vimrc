@@ -27,12 +27,13 @@ if !empty(globpath(&runtimepath, 'colors/tinted-theming.vim'))
   colorscheme tinted-theming
 endif
 
-" Load remaining config once, in filename order.
-let s:files = glob(escape(s:vim_root, '*?[]{}$`\') . '/config/*.vim', 1, 1)
-call filter(s:files, 'getftype(v:val) ==# "file"')
-call map(s:files, 'fnamemodify(v:val, ":t")')
-for s:file in sort(s:files)
-  if index(['options.vim', 'plugins.vim'], s:file) == -1
-    execute 'source ' . fnameescape(s:vim_root . '/config/' . s:file)
+" Load native settings, then plugin integrations, after theme setup.
+let s:config = escape(s:vim_root, '*?[]{}$`\') . '/config'
+let s:files = sort(glob(s:config . '/*.vim', 1, 1))
+call filter(s:files, 'index(["options.vim", "plugins.vim"], fnamemodify(v:val, ":t")) == -1')
+let s:files += sort(glob(s:config . '/plugins/*.vim', 1, 1))
+for s:file in s:files
+  if getftype(s:file) ==# 'file'
+    execute 'source ' . fnameescape(s:file)
   endif
 endfor
