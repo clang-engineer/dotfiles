@@ -68,6 +68,7 @@ func TestReadEncryptedConnectionsAndDuplicate(t *testing.T) {
   username: test-user
   password: private-marker
   params: {sslmode: disable}
+  description: "Local development DB (start service first)"
   label: Ignored annotation
   tools: [nvim]
   schema: public
