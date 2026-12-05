@@ -2,22 +2,17 @@ fzf:
   fileCommand: fd --type f --exclude .git
   # The prompt encodes independent hidden/ignored state for fzf's transform bindings.
   # Reload from the directory captured by the shell's Ctrl+T widget.
-  toggleHidden: >-
-    --bind 'H:transform:
-      prompt={fzf:prompt};
-      case "$prompt" in *"hidden:on"*) hidden=off;; *) hidden=on;; esac;
-      case "$prompt" in *"ignored:on"*) ignored=on;; *) ignored=off;; esac;
-      flags=; [ "$hidden" = on ] && flags="--hidden";
-      [ "$ignored" = on ] && flags="$flags --no-ignore";
-      printf "change-prompt[hidden:%s ignored:%s > ]+reload[fd --type f --exclude .git %s . \"\${FZF_FILE_ROOT:-.}\"]" "$hidden" "$ignored" "$flags"'
-  toggleIgnored: >-
-    --bind 'I:transform:
+  # Generate H/I bindings from one state transition and reload definition.
+  toggleBinding: >-
+    --bind '@key@:transform:
       prompt={fzf:prompt};
       case "$prompt" in *"hidden:on"*) hidden=on;; *) hidden=off;; esac;
-      case "$prompt" in *"ignored:on"*) ignored=off;; *) ignored=on;; esac;
+      case "$prompt" in *"ignored:on"*) ignored=on;; *) ignored=off;; esac;
+      case @key@ in H) if [ "$hidden" = on ]; then hidden=off; else hidden=on; fi;;
+      I) if [ "$ignored" = on ]; then ignored=off; else ignored=on; fi;; esac;
       flags=; [ "$hidden" = on ] && flags="--hidden";
       [ "$ignored" = on ] && flags="$flags --no-ignore";
-      printf "change-prompt[hidden:%s ignored:%s > ]+reload[fd --type f --exclude .git %s . \"\${FZF_FILE_ROOT:-.}\"]" "$hidden" "$ignored" "$flags"'
+      printf "change-prompt[hidden:%s ignored:%s > ]+reload[@fileCommand@ %s . \"\${FZF_FILE_ROOT:-.}\"]" "$hidden" "$ignored" "$flags"'
   ctrlT: >-
     --no-height
     --layout=default

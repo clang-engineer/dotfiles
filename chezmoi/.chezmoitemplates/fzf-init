@@ -1,10 +1,12 @@
 {{ $header := printf "%s%s" .fzf.ctrlTHeader (get .fzf.ctrlTHeaderByOS .os | default "") | trim }}
-{{ $options := "" }}
+{{ $toggleHidden := .fzf.toggleBinding | replace "@key@" "H" | replace "@fileCommand@" .fzf.fileCommand }}
+{{ $toggleIgnored := .fzf.toggleBinding | replace "@key@" "I" | replace "@fileCommand@" .fzf.fileCommand }}
+{{ $options := printf "%s %s %s %s" .fzf.ctrlT $toggleHidden $toggleIgnored (get .fzf.ctrlTByOS .os | default "") | trim }}
 {{ if eq .shell "fish" }}
 {{ $headerAction := printf "start:transform-header:printf '%%b' %s" (printf "%q" $header) }}
-{{ $options = printf "%s %s %s %s --bind '%s'" .fzf.ctrlT .fzf.toggleHidden .fzf.toggleIgnored (get .fzf.ctrlTByOS .os | default "") ($headerAction | replace "'" "'\\''") | trim }}
+{{ $options = printf "%s --bind '%s'" $options ($headerAction | replace "'" "'\\''") | trim }}
 {{ else }}
-{{ $options = printf "%s %s %s %s --header '%s'" .fzf.ctrlT .fzf.toggleHidden .fzf.toggleIgnored (get .fzf.ctrlTByOS .os | default "") ($header | replace "'" "'\\''") | trim }}
+{{ $options = printf "%s --header '%s'" $options ($header | replace "'" "'\\''") | trim }}
 {{ end }}
 {{ if eq .shell "fish" }}
 if command --query fzf
