@@ -46,10 +46,10 @@ Current implementation and operational instructions: [Tool integrations](tooling
 
 ## Environment variable management
 
-Retain the existing `env_unset [FILE]` helper for explicit, manual cleanup of
+Retain the existing `env_unset FILE` helper for explicit, manual cleanup of
 variables listed as `export NAME=value` in an arbitrary file. It removes the
 current values; it does not restore previous values. This is distinct from
-project-scoped environment management.
+project-scoped environment management. In Fish, use navi (Ctrl+G) to select an env file; the helper itself no longer opens a picker.
 
 For new projects that need directory-scoped dotenv loading, mise already
 provides a native alternative in the project's `mise.toml`:

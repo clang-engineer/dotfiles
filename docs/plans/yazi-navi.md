@@ -13,7 +13,7 @@ Status: Retain navi as the local command palette; catalog trials committed, runt
 - Local Homebrew manifest and official Fish widget configured; install/apply and verify on the target machine.
 - Use official Fish widget (Ctrl+G); verify keybinding and command insertion before execution.
 - Start with reviewed upstream cheats via `navi repo add denisidoro/cheats` and on-demand `navi --tldr git`. Do not automate tldr conversion yet.
-- Trial simple process/service/branch templates first. Preserve port-aware kill completion, Ctrl+T, rg.fzf and ranked Tinty picker until equivalent behavior is verified. No existing custom functions removed.
+- Process, service, environment, Tinty, Harlequin and repos templates are available. The legacy port-aware kill override and no-argument env_unset pickers are removed by user decision; target-machine validation remains pending. Preserve Ctrl+T, rg.fzf and ranked Tinty picker.
 - Reuse fzf and its theme. Review community cheatsheets and tldr integration; keep personal cheatsheets minimal and managed by chezmoi.
 - Evaluate XXH deployment through existing prerun-tools, including offline cheatsheets and compatible Linux binaries.
 - Note upstream maintenance mode: https://github.com/denisidoro/navi
@@ -22,7 +22,7 @@ Status: Retain navi as the local command palette; catalog trials committed, runt
 - Reuse existing chezmoi and XXH structures; avoid unnecessary scripts and duplicate configuration.
 - Review third-party command templates before use; never include credentials.
 - Before implementation, verify package availability, plugin compatibility, keybindings, remote transfer size and smoke tests.
-- Local navi bootstrap and command catalog trials are implemented; legacy picker removal, XXH and Yazi remain deferred.
+- Local navi bootstrap and command catalog trials are implemented; Tinty picker removal, XXH and Yazi remain deferred.
 
 ## Yazi priorities
 - Preserve upstream Vim-style keymaps; audit current defaults and local overrides before adding plugins.
@@ -38,7 +38,7 @@ Status: Retain navi as the local command palette; catalog trials committed, runt
 - Keep shared executable candidate providers in `chezmoi/dot_local/bin/`, named by purpose (process-candidates; consider tinty-schemes with --families/--family interfaces only after checking Fish dependencies and callers).
 - Keep shell-state mutation in native shell functions (env_unset); do not move it to a subprocess.
 - Keep Fish autoload function filenames aligned with function names. Do not rename public commands or move managed files until references, tests and XXH templates are checked.
-- After target-machine parity checks, remove the kill completion override and env_unset no-argument picker only if the explicit-file interface is accepted. Keep Tinty Family → Variant selection, ranked order, current indicator, palette previews, tmux-native indicator, Backspace return and query/cursor restoration. Remove the Tinty widget and binding branch only if all these behaviors are preserved; otherwise keep them. Retain ranking data generation and native completion.
+- The kill completion override and env_unset no-argument picker have been removed in a reversible commit at the user's request. Use navi Ctrl+G or env_unset FILE explicitly. Keep Tinty Family → Variant selection, ranked order, current indicator, palette previews, tmux-native indicator, Backspace return and query/cursor restoration. Remove the Tinty widget and binding branch only if all these behaviors are preserved; otherwise keep them. Retain ranking data generation and native completion.
 - Audit baseline after trial commits: kill override 10 lines, Tinty widget 75, ranking provider 132, Fish env_unset 38, shared env_unset 42, keybindings 12, process provider 26 (335 total, including comments and blanks). Measure net reduction against the pre-trial baseline, including new cheats and shared helpers.
 
 - Decision: navi is a command palette, not a replacement for general-purpose fzf navigation. Register parameter-heavy, recurring tasks; avoid duplicating native commands or adding wrappers just for the catalog. No Television or other search dependency.
@@ -89,4 +89,4 @@ chezmoi managed
 chezmoi apply
 ```
 
-Next steps: validate the five current cheats, remove redundant legacy selection code only after parity checks, and add new entries from real repeated tasks rather than generating a comprehensive catalog.
+Next steps: validate the five current cheats, retain the legacy Tinty picker until parity checks, and add new entries from real repeated tasks rather than generating a comprehensive catalog.

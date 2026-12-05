@@ -40,7 +40,7 @@ if [ -d "$HOME/scoop/shims" ]; then
   esac
 fi
 
-# env_unset [FILE]: clear file-listed variables, or select a .env* file with fzf.
+# env_unset FILE: clear file-listed variables.
 if [ -r "${XDG_CONFIG_HOME:-$HOME/.config}/shell/env_unset.sh" ]; then
   source "${XDG_CONFIG_HOME:-$HOME/.config}/shell/env_unset.sh"
 fi
