@@ -21,7 +21,10 @@ brew "fastfetch"        # Show system info once per interactive terminal session
 brew "tinted-theming/tinted/tinty" # Tinted Theming scheme manager
 brew "yazi"             # Terminal file manager
 brew "resvg"            # SVG renderer used by yazi previews
+brew "poppler"          # pdftoppm for Yazi PDF previews
+brew "ouch"             # Archive preview and compression in Yazi
 brew "sevenzip"         # 7zz backend required by ouch for 7z/RAR archives
+brew "duckdb"           # Data file previews in Yazi
 brew "ripgrep"          # rg: blazing-fast text search. neovim grep backend
 brew "fd"               # fd: intuitive file search (find replacement). Used by neovim file navigation
 brew "lazygit"          # Git TUI client

@@ -1,0 +1,14 @@
+[[mgr.prepend_keymap]]
+on = "C"
+run = "plugin ouch"
+desc = "Compress selected files with ouch"
+
+[[mgr.prepend_keymap]]
+on = ["g", "H"]
+run = "plugin duckdb -1"
+desc = "Scroll DuckDB preview one column left"
+
+[[mgr.prepend_keymap]]
+on = ["g", "L"]
+run = "plugin duckdb +1"
+desc = "Scroll DuckDB preview one column right"

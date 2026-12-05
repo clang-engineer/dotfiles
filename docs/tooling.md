@@ -162,6 +162,8 @@ macOS/Linux의 `packages/Brewfile`:
 
 ```ruby
 brew "yazi"
+brew "ouch"
+brew "duckdb"
 ```
 
 Windows의 `packages/scoop-packages.txt`:
@@ -173,6 +175,11 @@ yazi
 ### 추가 셋업
 
 실행 명령은 `yazi`다. 별도의 `y` 단축 함수나 종료 시 셸 디렉터리 이동은 설정하지 않는다.
+`ouch.yazi`는 압축 파일 내용을 미리 보여주며 `C`로 선택 파일을 압축한다.
+`duckdb.yazi`는 CSV·TSV·JSON·Parquet·XLSX·DuckDB 파일을 미리 보여준다.
+`gH`/`gL`로 미리보기 열을 좌우로 스크롤한다. 일반 텍스트와 범용 `.db`
+파일은 다른 미리보기를 유지하기 위해 DuckDB 규칙에서 제외한다.
+DuckDB 실행 파일은 Brewfile에서 설치한다.
 Windows Git Bash에서는 native `mise activate bash`가 세미콜론 구분 `PATH`를
 내보내므로 `.bashrc`가 mise shims를 직접 추가한다.
 
