@@ -299,7 +299,7 @@ re-upload. Shell settings are separate; Prerun packages the common tools and Vim
 profile once for reuse with either shell. Vim uses the server's executable.
 
 chezmoi's native externals download **fzf, rg, fd, bat, jq, zoxide, Starship,
-Lazygit, and navi** into the Prerun staging tree's `bin/`. A pinned snapshot
+Lazygit, navi, and Yazi** into the Prerun staging tree's `bin/`. A pinned snapshot
 of `navi-tldr-pages` is staged separately; the build packages its `common` and
 `linux` cheatsheets, not the local machine's navi downloads. Tool versions and
 SHA256 checksums live in [the Prerun staging root's `.chezmoiexternal.toml`](../chezmoi/dot_xxh/dot_xxh/config/xxh-plugin-prerun-tools/.chezmoiexternal.toml).
@@ -330,11 +330,14 @@ and `x86_64`:
 ssh my-server 'uname -s; uname -m'
 ```
 
-fzf and Lazygit are static Linux builds; rg, fd, bat, zoxide, Starship, and
-navi use upstream musl builds, and jq uses the upstream Linux amd64 binary.
-No server-side package installation is needed for these nine tools. Atuin
-remains optional and is not bundled. Install it under the server account, or
-place a matching Linux binary in the real account's `~/.xxh/.local/bin`
+fzf and Lazygit are static Linux builds; rg, fd, bat, zoxide, Starship,
+navi, and Yazi use upstream musl builds, and jq uses the upstream Linux amd64
+binary. No server-side package installation is needed to run these ten tools.
+Yazi runs with its defaults in the isolated xxh HOME; local Yazi themes and
+preview helpers are not packaged. Previews that need external programs may
+be unavailable unless those programs exist on the server. Atuin remains
+optional and is not bundled. Install it under the server account, or place
+a matching Linux binary in the real account's `~/.xxh/.local/bin`
 (`$HOME/.local/bin` in an xxh session).
 
 xxh defaults `HOME` to the remote account's `~/.xxh`. Tool history and

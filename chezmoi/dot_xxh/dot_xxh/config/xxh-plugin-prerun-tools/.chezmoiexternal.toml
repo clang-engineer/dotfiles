@@ -62,6 +62,13 @@
     executable = true
     checksum.sha256 = "f334047479241f7c8b48d091f4e814dcc798a51a74dfd04ee63cbf67e8c921ba"
 
+["bin/yazi"]
+    type = "archive-file"
+    url = "https://github.com/sxyazi/yazi/releases/download/v26.9.1/yazi-x86_64-unknown-linux-musl.zip"
+    path = "yazi-x86_64-unknown-linux-musl/yazi"
+    executable = true
+    checksum.sha256 = "9b9c39decccf8cb0ff53a7d637d38f8a79d93bbd0099f4ea9c619ef6bb392f5d"
+
 ["tldr-pages"]
     type = "archive"
     url = "https://codeload.github.com/denisidoro/navi-tldr-pages/tar.gz/636c02e165683986f5e15bb14b66b8bc0df478a1"
