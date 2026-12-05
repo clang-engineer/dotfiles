@@ -4,6 +4,8 @@ on:
     paths:
       - 'chezmoi/dot_vim/**'
       - 'tests/managed-configs.sh'
+      - 'tests/rg-fzf.py'
+      - 'chezmoi/dot_local/bin/executable_rg.fzf'
       - 'tests/vim-dashboard.vim'
       - 'tests/vim-modules.vim'
       - 'tests/vim-nerdtree-modules.vim'
@@ -17,6 +19,8 @@ on:
       - 'chezmoi/dot_sops.yaml'
       - 'chezmoi/.chezmoiignore.tmpl'
       - 'tests/managed-configs.sh'
+      - 'tests/rg-fzf.py'
+      - 'chezmoi/dot_local/bin/executable_rg.fzf'
       - 'tests/vim-dashboard.vim'
       - 'tests/vim-modules.vim'
       - 'tests/vim-nerdtree-modules.vim'
@@ -35,6 +39,7 @@ jobs:
           mkdir -p "$RUNNER_TEMP/bin"
           curl -fsSL https://get.chezmoi.io | sh -s -- -b "$RUNNER_TEMP/bin"
           echo "$RUNNER_TEMP/bin" >> "$GITHUB_PATH"
+      - run: python3 tests/rg-fzf.py
       - run: bash tests/managed-configs.sh
       - run: vim -Nu NONE -i NONE -n -es -S tests/vim-dashboard.vim
       - run: vim -Nu NONE -i NONE -n -es -S tests/vim-modules.vim

@@ -41,16 +41,21 @@ trap 'exit 129' HUP
 RG_FZF_OUTPUT=$(mktemp) || exit
 printf ' ' >"$RG_FZF_PREV" # sentinel: leading space is impossible after trim, forces initial reload
 
+# Decode the prompt once per transform; both search and toggle use these states.
+# shellcheck disable=SC2016
+VISIBILITY='prompt={fzf:prompt}
+        case "$prompt" in *"hidden:on"*) hidden=on;; *) hidden=off;; esac
+        case "$prompt" in *"ignored:on"*) ignored=on;; *) ignored=off;; esac'
+
 # Evaluated by fzf's Bash child, not while defining SEARCH.
 # shellcheck disable=SC2016
 SEARCH='shopt -s extglob
-        if [[ -z ${prompt:-} ]]; then prompt={fzf:prompt}; fi
         rg_query=" "{q}
+        fzf_query=$rg_query
         rg_query=${rg_query% / *}
         rg_query=${rg_query##+( )}
         rg_query=${rg_query% /}
         rg_query=${rg_query%%+( )}
-        fzf_query=" "{q}
         if [[ $fzf_query == *" / "* ]]; then
           fzf_query=${fzf_query##* / }
           fzf_query=${fzf_query##+( )}
@@ -61,17 +66,14 @@ SEARCH='shopt -s extglob
         if [[ $rg_query != "$(cat "$RG_FZF_PREV" 2>/dev/null)" ]]; then
           printf "%s" "$rg_query" > "$RG_FZF_PREV"
           flags=
-          case "$prompt" in *"hidden:on"*) flags="--hidden";; esac
-          case "$prompt" in *"ignored:on"*) flags="$flags --no-ignore";; esac
-          printf "reload(rg %s --glob '!.git' --column --color=always --smart-case \"\$(cat \"\$RG_FZF_PREV\")\" || :)+" "$flags"
+          [[ $hidden == on ]] && flags="--hidden"
+          [[ $ignored == on ]] && flags="$flags --no-ignore"
+          printf "reload(rg %s --glob '\''!.git'\'' --column --color=always --smart-case -- \"\$(cat \"\$RG_FZF_PREV\")\" || :)+" "$flags"
         fi
         printf "search:%s" "$fzf_query"'
 # Invalidate the cached rg query so a visibility change reloads unchanged input.
 # shellcheck disable=SC2016
-TOGGLE='prompt={fzf:prompt}
-        case "$prompt" in *"hidden:on"*) hidden=on;; *) hidden=off;; esac
-        case "$prompt" in *"ignored:on"*) ignored=on;; *) ignored=off;; esac
-        if [[ $key == H ]]; then
+TOGGLE='if [[ $key == H ]]; then
           if [[ $hidden == on ]]; then hidden=off; else hidden=on; fi
         else
           if [[ $ignored == on ]]; then ignored=off; else ignored=on; fi
@@ -100,22 +102,25 @@ if [[ $(uname -s) == Darwin ]]; then
   HEADER+=' · ctrl-y copy'
 fi
 
+preview_right='right,50%,border-left,~3,+{2}+3/3'
+preview_down='down,40%,border-top,~3,+{2}+3/3'
+
 fzf --no-height --disabled --ansi --multi --print0 --query "${*:-}" \
   --with-shell 'bash -c' \
   --prompt 'hidden:off ignored:off > ' \
-  --bind "start,change:transform:$SEARCH" \
-  --bind "H:transform:key=H; $TOGGLE; $SEARCH" \
-  --bind "I:transform:key=I; $TOGGLE; $SEARCH" \
+  --bind "start,change:transform:$VISIBILITY; $SEARCH" \
+  --bind "H:transform:$VISIBILITY; key=H; $TOGGLE; $SEARCH" \
+  --bind "I:transform:$VISIBILITY; key=I; $TOGGLE; $SEARCH" \
   --bind 'enter:accept' \
   --bind "ctrl-o:execute:$OPENER" \
   --bind 'alt-a:select-all,alt-d:deselect-all,ctrl-/:toggle-preview' \
-  --bind 'ctrl-down:change-preview-window(down,40%,border-top,~3,+{2}+3/3)+show-preview' \
-  --bind 'ctrl-right:change-preview-window(right,50%,border-left,~3,+{2}+3/3)+show-preview' \
+  --bind "ctrl-down:change-preview-window($preview_down)+show-preview" \
+  --bind "ctrl-right:change-preview-window($preview_right)+show-preview" \
   --header-border --header "$HEADER" \
   "${clipboard_bindings[@]}" \
   --delimiter : \
   --preview 'bat --color=always --highlight-line {2} {1}' \
-  --preview-window 'right,50%,border-left,~3,+{2}+3/3' \
+  --preview-window "$preview_right" \
   </dev/null >"$RG_FZF_OUTPUT" || exit "$?"
 
 # Keep one path per selected file, in selection order. NUL records also preserve
