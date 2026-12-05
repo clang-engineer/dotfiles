@@ -1,7 +1,0 @@
-% environment, shell
-
-# Unset exported variables from an env file (shell widget only)
-env_unset "<file>"
-
-; Current directory only, no secret contents preview. Selection is owned by navi.
-$ file: find . ! -name . -prune -type f -name '.env*' -print --- --prevent-extra
