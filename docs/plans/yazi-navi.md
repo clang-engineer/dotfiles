@@ -1,6 +1,6 @@
 # Yazi and navi improvement plan
 
-Status: Yazi deferred; navi local bootstrap configured, runtime validation pending.
+Status: Yazi deferred; navi local command catalog trials committed, runtime parity validation pending.
 
 ## Yazi
 - Review existing configuration and plugins against Radar rankings, maintenance and version compatibility.
@@ -22,7 +22,7 @@ Status: Yazi deferred; navi local bootstrap configured, runtime validation pendi
 - Reuse existing chezmoi and XXH structures; avoid unnecessary scripts and duplicate configuration.
 - Review third-party command templates before use; never include credentials.
 - Before implementation, verify package availability, plugin compatibility, keybindings, remote transfer size and smoke tests.
-- Local navi bootstrap is the only implemented scope; XXH, Yazi and picker migrations remain deferred.
+- Local navi bootstrap and command catalog trials are implemented; legacy picker removal, XXH and Yazi remain deferred.
 
 ## Yazi priorities
 - Preserve upstream Vim-style keymaps; audit current defaults and local overrides before adding plugins.
@@ -30,3 +30,13 @@ Status: Yazi deferred; navi local bootstrap configured, runtime validation pendi
 - Prioritize [duckdb.yazi](https://github.com/AnirudhG07/duckdb.yazi) for structured data previews (CSV, Parquet and other supported formats). Verify supported formats, DuckDB CLI dependencies and compatibility before installation.
 - Prefer plugins that extend supported file types and file operations over cosmetic additions. Evaluate Git, archives, diff and permissions against built-in functionality.
 - Keep remote deployment optional and lightweight. Implementation remains deferred.
+
+## navi consolidation and naming
+
+- Keep Ctrl+T (native fzf file widget), Ctrl+F (rg.fzf), Ctrl+R (Atuin), and Ctrl+G (navi command catalog). Do not introduce another search dependency.
+- Keep domain-named cheats under `chezmoi/dot_config/navi/cheats/`: system-inspect, tinty, environment, harlequin, repos. Prefer process/network/service domain names if system-inspect grows; do not split small files prematurely.
+- Keep shared executable candidate providers in `chezmoi/dot_local/bin/`, named by purpose (process-candidates; consider tinty-scheme-candidates only after checking its Fish dependencies and callers).
+- Keep shell-state mutation in native shell functions (env_unset); do not move it to a subprocess.
+- Keep Fish autoload function filenames aligned with function names. Do not rename public commands or move managed files until references, tests and XXH templates are checked.
+- After target-machine parity checks, remove the kill completion override, Tinty widget and its binding branch, and env_unset no-argument picker only if the explicit-file interface is accepted. Retain ranking data generation and native completion.
+- Audit baseline after trial commits: kill override 10 lines, Tinty widget 75, ranking provider 132, Fish env_unset 38, shared env_unset 42, keybindings 12, process provider 26 (335 total, including comments and blanks). Measure net reduction against the pre-trial baseline, including new cheats and shared helpers.
