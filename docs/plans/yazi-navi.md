@@ -34,7 +34,7 @@ Status: Retain navi as the local command palette; catalog trials committed, runt
 ## navi consolidation and naming
 
 - Keep Ctrl+T (native fzf file widget), Ctrl+F (rg.fzf), Ctrl+R (Atuin), and Ctrl+G (navi command catalog). Do not introduce another search dependency.
-- Keep domain-named cheats under `chezmoi/dot_config/navi/cheats/`: system, tinty, environment, harlequin, repos. Prefer process/network/service domain names if system grows; do not split small files prematurely.
+- Keep domain-named cheats under `chezmoi/dot_config/navi/cheats/`: system, environment, harlequin, repos. Prefer process/network/service domain names if system grows; do not split small files prematurely.
 - Keep shared executable candidate providers in `chezmoi/dot_local/bin/`, named by purpose (process-candidates; consider tinty-schemes with --families/--family interfaces only after checking Fish dependencies and callers).
 - Keep shell-state mutation in native shell functions (env_unset); do not move it to a subprocess.
 - Keep Fish autoload function filenames aligned with function names. Do not rename public commands or move managed files until references, tests and XXH templates are checked.
@@ -52,7 +52,7 @@ The catalog is an executable personal workflow index, not a mirror of Devkit, of
 | --- | --- | --- |
 | system.cheat | Process, listening ports, service logs | Trial implemented |
 | environment.cheat | Current-shell environment cleanup | Trial implemented |
-| tinty.cheat | Ranked Family → Variant selection, apply and inspect | Trial implemented; preserve two-step UX |
+| Tinty native picker | Ranked Family → Variant selection | Retained outside navi; trial cheat removed |
 | harlequin.cheat | Database profile selection | Trial implemented |
 | repos.cheat | Configured/workspace repository synchronization | Trial implemented |
 | git.cheat | Frequently forgotten Git workflows | Add only when needed |
@@ -90,3 +90,7 @@ chezmoi apply
 ```
 
 Next steps: validate the five current cheats, retain the legacy Tinty picker until parity checks, and add new entries from real repeated tasks rather than generating a comprehensive catalog.
+
+## Migration decision
+
+Keep explicit env_unset FILE in all shells; remove the experimental tinty.cheat because upstream navi does not implement backward navigation or query/cursor restoration. Retain the existing Tinty picker, ranking provider and bindings. Target-machine validation remains pending.
