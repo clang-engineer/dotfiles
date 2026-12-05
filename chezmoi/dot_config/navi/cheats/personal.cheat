@@ -1,4 +1,4 @@
-% harlequin, database
+% personal, harlequin, database
 
 # Connect using a Harlequin profile
 harlequin -P <profile>

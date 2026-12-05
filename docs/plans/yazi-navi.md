@@ -53,7 +53,7 @@ The personal catalog is an executable workflow index, not a mirror of Devkit, of
 | system.cheat | Process, listening ports, service logs | Trial implemented |
 | environment.cheat | Current-shell environment cleanup | Trial implemented |
 | Tinty native picker | Ranked Family → Variant selection | Retained outside navi; trial cheat removed |
-| harlequin.cheat | Database profile selection | Trial implemented |
+| personal.cheat | Personal commands (currently Harlequin profile selection) | Trial implemented |
 | repos.cheat | Configured/workspace repository synchronization | Trial implemented |
 | git.cheat | Frequently forgotten Git workflows | Add only when needed |
 | ssh.cheat | Host selection and recurring connection diagnostics | Add only when needed |
