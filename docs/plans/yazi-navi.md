@@ -1,6 +1,6 @@
 # Yazi and navi improvement plan
 
-Status: planned; implementation deferred.
+Status: Yazi deferred; navi local bootstrap configured, runtime validation pending.
 
 ## Yazi
 - Review existing configuration and plugins against Radar rankings, maintenance and version compatibility.
@@ -10,8 +10,10 @@ Status: planned; implementation deferred.
 - Evaluate XXH deployment of matching yazi/ya Linux binaries and shared configuration, with lightweight remote previews and existing dependencies.
 
 ## navi
-- Add to existing package manifests where supported.
-- Use official Fish widget; check keybinding conflicts and prefer inserting commands for review before execution.
+- Local Homebrew manifest and official Fish widget configured; install/apply and verify on the target machine.
+- Use official Fish widget (Ctrl+G); verify keybinding and command insertion before execution.
+- Start with reviewed upstream cheats via `navi repo add denisidoro/cheats` and on-demand `navi --tldr git`. Do not automate tldr conversion yet.
+- Trial simple process/service/branch templates first. Preserve port-aware kill completion, Ctrl+T, rg.fzf and ranked Tinty picker until equivalent behavior is verified. No existing custom functions removed.
 - Reuse fzf and its theme. Review community cheatsheets and tldr integration; keep personal cheatsheets minimal and managed by chezmoi.
 - Evaluate XXH deployment through existing prerun-tools, including offline cheatsheets and compatible Linux binaries.
 - Note upstream maintenance mode: https://github.com/denisidoro/navi
@@ -20,7 +22,7 @@ Status: planned; implementation deferred.
 - Reuse existing chezmoi and XXH structures; avoid unnecessary scripts and duplicate configuration.
 - Review third-party command templates before use; never include credentials.
 - Before implementation, verify package availability, plugin compatibility, keybindings, remote transfer size and smoke tests.
-- No configuration or package changes are authorized by this planning document alone.
+- Local navi bootstrap is the only implemented scope; XXH, Yazi and picker migrations remain deferred.
 
 ## Yazi priorities
 - Preserve upstream Vim-style keymaps; audit current defaults and local overrides before adding plugins.
