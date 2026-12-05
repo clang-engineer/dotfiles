@@ -1,9 +1,12 @@
 % process, inspect
 
-# Inspect process by PID
+# Inspect process by PID or TCP port
 ps -fp <pid>
 
-$ pid: ps -axo pid,user,comm --- --column 1 --header-lines 1 --delimiter '\s+'
+# Terminate process by PID or TCP port (SIGTERM)
+kill -TERM <pid>
+
+$ pid: process-candidates --- --column 1 --delimiter '\s+' --header 'PID      TCP LISTEN PORTS   COMMAND' --prevent-extra
 
 % network, inspect
 
