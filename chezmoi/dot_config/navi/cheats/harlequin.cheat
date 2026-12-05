@@ -1,0 +1,6 @@
+% harlequin, database
+
+# Connect using a Harlequin profile
+harlequin -P <profile>
+
+$ profile: harlequin-profile-generator --complete-harlequin-profiles 2>/dev/null --- --prevent-extra
