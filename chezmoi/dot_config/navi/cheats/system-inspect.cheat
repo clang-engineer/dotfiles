@@ -1,0 +1,21 @@
+% process, inspect
+
+# Inspect process by PID
+ps -fp <pid>
+
+$ pid: ps -axo pid,user,comm --- --column 1 --header-lines 1 --delimiter '\s+'
+
+% network, inspect
+
+# Inspect TCP listeners by port
+lsof -nP -iTCP:<port> -sTCP:LISTEN
+
+$ port: lsof -nP -iTCP -sTCP:LISTEN -Fn 2>/dev/null | awk '/^n/ {sub(/^.*:/, ""); if ($0 ~ /^[0-9]+$/) print}' | sort -nu
+
+% systemd, logs
+
+# Show recent service logs (Linux)
+journalctl -u <unit> -n <lines> --no-pager
+
+$ unit: systemctl list-units --type=service --all --no-legend --plain | awk '{print $1}'
+$ lines: printf '50\n100\n200\n500\n'
