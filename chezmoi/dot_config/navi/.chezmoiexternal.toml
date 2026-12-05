@@ -1,0 +1,8 @@
+# Pin the local macOS navi catalog without importing other platforms.
+["cheats/tldr"]
+    type = "archive"
+    url = "https://codeload.github.com/denisidoro/navi-tldr-pages/tar.gz/636c02e165683986f5e15bb14b66b8bc0df478a1"
+    exact = true
+    stripComponents = 1
+    checksum.sha256 = "1d951870809d39bef6dfd7a87539b43dfe7f9eb42f3dfbe013c84369f2d69be8"
+    include = ["navi-tldr-pages-*", "*/pages", "*/pages/common", "*/pages/common/**", "*/pages/osx", "*/pages/osx/**"]

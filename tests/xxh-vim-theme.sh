@@ -10,7 +10,8 @@ trap 'rm -rf -- "$fixture"' EXIT
 client="$fixture/client"
 remote="$fixture/remote"
 stage="$fixture/plugin"
-mkdir -p -- "$client/.vim/colors" "$remote" "$stage/bin" "$stage/autoload"
+mkdir -p -- "$client/.vim/colors" "$remote" "$stage/bin" "$stage/autoload" \
+  "$stage/tldr-pages/pages/common" "$stage/tldr-pages/pages/linux"
 cp -- "$manager" "$stage/autoload/plug.vim"
 cp -- "$source/prerun.sh" "$stage/prerun.sh"
 chezmoi --source "$repo/chezmoi" execute-template < "$source/executable_build.sh.tmpl" > "$stage/build.sh"

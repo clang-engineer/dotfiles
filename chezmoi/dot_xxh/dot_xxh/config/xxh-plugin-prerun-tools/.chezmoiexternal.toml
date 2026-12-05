@@ -54,3 +54,19 @@
     path = "starship"
     executable = true
     checksum.sha256 = "10c8eb4cb3b761d9bf59ea828444c2dab36c900b7d69a69e08814b286969df89"
+
+["bin/navi"]
+    type = "archive-file"
+    url = "https://github.com/denisidoro/navi/releases/download/v2.24.0/navi-v2.24.0-x86_64-unknown-linux-musl.tar.gz"
+    path = "./navi"
+    executable = true
+    checksum.sha256 = "f334047479241f7c8b48d091f4e814dcc798a51a74dfd04ee63cbf67e8c921ba"
+
+["tldr-pages"]
+    type = "archive"
+    url = "https://codeload.github.com/denisidoro/navi-tldr-pages/tar.gz/636c02e165683986f5e15bb14b66b8bc0df478a1"
+    exact = true
+    stripComponents = 1
+    checksum.sha256 = "1d951870809d39bef6dfd7a87539b43dfe7f9eb42f3dfbe013c84369f2d69be8"
+    include = ["navi-tldr-pages-*", "*/pages", "*/pages/common", "*/pages/common/**",
+               "*/pages/linux", "*/pages/linux/**"]

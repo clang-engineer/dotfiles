@@ -3,6 +3,7 @@
 # Example (remote default deployment): /home/user/.xxh/.xxh/plugins/xxh-plugin-prerun-tools/build
 _xxh_tools_dir="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)"
 export PATH="$_xxh_tools_dir/bin:$HOME/.local/bin:$PATH"
+export NAVI_PATH="$_xxh_tools_dir/navi/cheats:$HOME/.local/share/navi/cheats"
 export EDITOR=vim VISUAL=vim
 # Use the packaged Vim profile only in the isolated xxh HOME.
 if [ -n "${XXH_HOME:-}" ] && [ "$HOME" = "$XXH_HOME" ] && [ ! -L "$HOME/.vim" ]; then

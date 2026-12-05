@@ -544,6 +544,17 @@ and platform-specific help. Each shell template renders these values before init
 there is no runtime config loader. Edit the YAML and run `chezmoi apply` to update
 the generated shell files.
 
+### navi command catalog
+
+Fish Ctrl+G inserts a navi command for review before execution. Chezmoi
+manages personal cheats in `~/.config/navi/cheats/` and downloads a pinned
+`navi-tldr-pages` snapshot with its archive `include` filter. The local
+catalog installs only `common` and `osx` pages on macOS.
+`~/.config/navi/config.yaml` points navi at this managed catalog, so direct
+`navi` and the Fish widget use the same entries. Previous `navi repo add`
+imports remain in navi's data directory but are not searched by default.
+The xxh Prerun package has its own Linux snapshot and search path.
+
 Zsh keeps native completion on Tab and uses Homebrew's `fzf-tab` on Shift+Tab
 to search command options, paths, and Harlequin profiles. Shift+Tab replaces
 reverse completion; keys inside fzf retain fzf's own behavior. The plugin loads

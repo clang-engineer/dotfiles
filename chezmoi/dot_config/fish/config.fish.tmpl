@@ -99,13 +99,6 @@ end
 {{ template "fzf-init" (dict "fzf" .fzf "os" .chezmoi.os "shell" "fish") }}
 # navi는 공식 Ctrl+G 위젯으로 명령 템플릿을 삽입한다.
 if command --query navi; and command --query fzf
-    # Keep upstream/default cheats and managed templates in the same search path.
-    if not set -q NAVI_PATH; and test -d "$config_home/navi/cheats"
-        set -l default_cheats (navi info cheats-path 2>/dev/null)
-        if test -n "$default_cheats"
-            set -gx NAVI_PATH "$default_cheats:$config_home/navi/cheats"
-        end
-    end
     navi widget fish | source
 end
 # fzf 다음에 초기화하여 Ctrl+R을 Atuin에 맡긴다.

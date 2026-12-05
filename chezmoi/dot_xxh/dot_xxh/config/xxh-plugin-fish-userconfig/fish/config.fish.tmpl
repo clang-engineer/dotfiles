@@ -14,6 +14,9 @@ alias vi vim
 
 set --global fish_key_bindings fish_default_key_bindings
 {{ template "fzf-init" (dict "fzf" .fzf "os" "linux" "shell" "fish") }}
+if command --query navi; and command --query fzf
+    navi widget fish | source
+end
 if command --query atuin
     atuin init fish | source
 end

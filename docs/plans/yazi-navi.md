@@ -12,10 +12,10 @@ Status: Retain navi as the local command palette; catalog trials committed, runt
 ## navi
 - Local Homebrew manifest and official Fish widget configured; install/apply and verify on the target machine.
 - Use official Fish widget (Ctrl+G); verify keybinding and command insertion before execution.
-- Start with reviewed upstream cheats via `navi repo add denisidoro/cheats` and on-demand `navi --tldr git`. Do not automate tldr conversion yet.
+- Personal cheats and the pinned tldr `common`/`osx` subset are managed locally by chezmoi native externals; `navi repo add` downloads remain outside the active search path. The managed tlrc client does not support navi's `--tldr` option.
 - Process, service, environment, Tinty, Harlequin and repos templates are available. The legacy port-aware kill override and no-argument env_unset pickers are removed by user decision; target-machine validation remains pending. Preserve Ctrl+T, rg.fzf and ranked Tinty picker.
 - Reuse fzf and its theme. Review community cheatsheets and tldr integration; keep personal cheatsheets minimal and managed by chezmoi.
-- Evaluate XXH deployment through existing prerun-tools, including offline cheatsheets and compatible Linux binaries.
+- XXH bundles the Linux x86_64 navi binary and pinned `common`/`linux` tldr pages offline via Prerun; personal navi templates remain local-only.
 - Note upstream maintenance mode: https://github.com/denisidoro/navi
 
 ## Principles and validation
@@ -46,7 +46,7 @@ Status: Retain navi as the local command palette; catalog trials committed, runt
 
 ## navi cheat catalog structure
 
-The catalog is an executable personal workflow index, not a mirror of Devkit, official manuals, shell history, or tldr. Keep chezmoi-managed personal cheats separate from reviewed upstream repositories installed with navi. Use tldr on demand; do not bulk-import or convert the complete corpus.
+The personal catalog is an executable workflow index, not a mirror of Devkit, official manuals, shell history, or tldr. Keep chezmoi-managed personal cheats separate from the pinned platform-filtered tldr external. Previously imported community cheats remain user data outside navi's configured search path.
 
 | Cheat file | Scope | Status |
 | --- | --- | --- |
@@ -89,7 +89,7 @@ chezmoi managed
 chezmoi apply
 ```
 
-Next steps: validate the five current cheats, retain the legacy Tinty picker until parity checks, and add new entries from real repeated tasks rather than generating a comprehensive catalog.
+Next steps: validate the four current cheats and the XXH deployment on a Linux x86_64 target, retain the legacy Tinty picker until parity checks, and add new entries from real repeated tasks rather than generating a comprehensive personal catalog.
 
 ## Migration decision
 
