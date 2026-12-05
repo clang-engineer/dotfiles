@@ -1,0 +1,42 @@
+#!/usr/bin/env bash
+# Install the locked Yazi plugins after Homebrew installs Yazi.
+# package.toml {{ output "git" "-C" (.chezmoi.sourceDir | dir) "hash-object" "chezmoi/dot_config/yazi/package.toml" | trim }}
+# bookmarks patch {{ output "git" "-C" (.chezmoi.sourceDir | dir) "hash-object" "packages/yazi-bookmarks-emit.patch" | trim }}
+# duckdb patch {{ output "git" "-C" (.chezmoi.sourceDir | dir) "hash-object" "packages/yazi-duckdb-scroll.patch" | trim }}
+set -euo pipefail
+
+command -v ya >/dev/null 2>&1 || {
+  printf 'ya is required; install Yazi and retry chezmoi apply\n' >&2
+  exit 1
+}
+
+config_dir="${YAZI_CONFIG_HOME:-${XDG_CONFIG_HOME:-$HOME/.config}/yazi}"
+source_dir="{{ .chezmoi.sourceDir | dir }}"
+patches=(bookmarks:yazi-bookmarks-emit duckdb:yazi-duckdb-scroll)
+
+apply_patches() {
+  local entry plugin_dir patch_file
+  for entry in "${patches[@]}"; do
+    plugin_dir="$config_dir/plugins/${entry%%:*}.yazi"
+    patch_file="$source_dir/packages/${entry#*:}.patch"
+    if ! git -C "$plugin_dir" apply --reverse --check "$patch_file" 2>/dev/null; then
+      git -C "$plugin_dir" apply --check "$patch_file"
+      git -C "$plugin_dir" apply "$patch_file"
+    fi
+  done
+}
+
+# ya refuses to install over locally patched packages. Restore only our known
+# patches first; retain any unrelated local changes and let ya reject those.
+for entry in "${patches[@]}"; do
+  plugin_dir="$config_dir/plugins/${entry%%:*}.yazi"
+  patch_file="$source_dir/packages/${entry#*:}.patch"
+  if [[ -d "$plugin_dir" ]] && git -C "$plugin_dir" apply --reverse --check "$patch_file" 2>/dev/null; then
+    git -C "$plugin_dir" apply --reverse "$patch_file"
+  fi
+done
+trap apply_patches EXIT
+ya pkg install
+apply_patches
+trap - EXIT
+
