@@ -78,19 +78,7 @@ alias clang++='clang++ -std={{ .shell.cppStandard }}'
 if command -v mise &>/dev/null; then
   eval "$(mise activate zsh)"
 fi
-if command -v fzf &>/dev/null; then
-  fzf_theme="$HOME/.config/fzf/options"
-  if [[ -f "$fzf_theme" ]]; then
-    export FZF_DEFAULT_OPTS_FILE="$fzf_theme"
-  fi
-  unset fzf_theme
-{{ $header := printf "%s%s" .fzf.ctrlTHeader (get .fzf.ctrlTHeaderByOS .chezmoi.os | default "") | trim }}
-{{ $options := printf "%s %s %s %s --header '%s'" .fzf.ctrlT .fzf.toggleHidden .fzf.toggleIgnored (get .fzf.ctrlTByOS .chezmoi.os | default "") ($header | replace "'" "'\\''") | trim }}
-  export FZF_DEFAULT_COMMAND='{{ .fzf.fileCommand | replace "'" "'\\''" }} --strip-cwd-prefix'
-  export FZF_CTRL_T_COMMAND="$FZF_DEFAULT_COMMAND"
-  export FZF_CTRL_T_OPTS='{{ $options | replace "'" "'\\''" }}'
-  source <(fzf --zsh)
-fi
+{{ template "fzf-init" (dict "fzf" .fzf "os" .chezmoi.os "shell" "zsh") }}
 if command -v rg.fzf &>/dev/null; then
   _rg_fzf_widget() {
     emulate -L zsh

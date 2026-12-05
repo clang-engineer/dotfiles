@@ -102,18 +102,7 @@ if [ -n "${HOMEBREW_PREFIX:-}" ] \
 fi
 {{ end }}
 
-if command -v fzf >/dev/null 2>&1; then
-  fzf_theme="$HOME/.config/fzf/options"
-  if [ -f "$fzf_theme" ]; then
-    export FZF_DEFAULT_OPTS_FILE="$fzf_theme"
-  fi
-  unset fzf_theme
-{{ $header := printf "%s%s" .fzf.ctrlTHeader (get .fzf.ctrlTHeaderByOS .chezmoi.os | default "") | trim }}
-{{ $options := printf "%s %s %s %s --header '%s'" .fzf.ctrlT .fzf.toggleHidden .fzf.toggleIgnored (get .fzf.ctrlTByOS .chezmoi.os | default "") ($header | replace "'" "'\\''") | trim }}
-  export FZF_DEFAULT_COMMAND='{{ .fzf.fileCommand | replace "'" "'\\''" }} --strip-cwd-prefix'
-  export FZF_CTRL_T_COMMAND="$FZF_DEFAULT_COMMAND"
-  export FZF_CTRL_T_OPTS='{{ $options | replace "'" "'\\''" }}'
-fi
+{{ template "fzf-init" (dict "fzf" .fzf "os" .chezmoi.os "shell" "bash") }}
 
 # Chezmoi owns the pinned archive; OMB must not update itself or own the prompt.
 DISABLE_AUTO_UPDATE=true

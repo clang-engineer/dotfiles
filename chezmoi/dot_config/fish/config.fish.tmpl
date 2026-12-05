@@ -96,7 +96,7 @@ alias clang++ 'clang++ -std={{ .shell.cppStandard }}'
 if command --query mise
     mise activate fish | source
 end
-{{ template "fish-fzf" (dict "fzf" .fzf "os" .chezmoi.os) }}
+{{ template "fzf-init" (dict "fzf" .fzf "os" .chezmoi.os "shell" "fish") }}
 # navi는 공식 Ctrl+G 위젯으로 명령 템플릿을 삽입한다.
 if command --query navi; and command --query fzf
     # Keep upstream/default cheats and managed templates in the same search path.

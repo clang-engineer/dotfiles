@@ -1,0 +1,42 @@
+{{ $header := printf "%s%s" .fzf.ctrlTHeader (get .fzf.ctrlTHeaderByOS .os | default "") | trim }}
+{{ $options := "" }}
+{{ if eq .shell "fish" }}
+{{ $headerAction := printf "start:transform-header:printf '%%b' %s" (printf "%q" $header) }}
+{{ $options = printf "%s %s %s %s --bind '%s'" .fzf.ctrlT .fzf.toggleHidden .fzf.toggleIgnored (get .fzf.ctrlTByOS .os | default "") ($headerAction | replace "'" "'\\''") | trim }}
+{{ else }}
+{{ $options = printf "%s %s %s %s --header '%s'" .fzf.ctrlT .fzf.toggleHidden .fzf.toggleIgnored (get .fzf.ctrlTByOS .os | default "") ($header | replace "'" "'\\''") | trim }}
+{{ end }}
+{{ if eq .shell "fish" }}
+if command --query fzf
+    if test -f "$HOME/.config/fzf/options"
+        set -gx FZF_DEFAULT_OPTS_FILE "$HOME/.config/fzf/options"
+    end
+    set -gx FZF_DEFAULT_COMMAND '{{ .fzf.fileCommand | replace "\\" "\\\\" | replace "'" "\\'" }} --strip-cwd-prefix'
+    # fd cannot combine --strip-cwd-prefix with an explicit search path.
+    set -gx FZF_CTRL_T_COMMAND '{{ .fzf.fileCommand | replace "\\" "\\\\" | replace "'" "\\'" }} . (string unescape -- $dir)'
+    set -gx FZF_CTRL_T_OPTS '{{ $options | replace "\\" "\\\\" | replace "'" "\\'" }}'
+    fzf --fish | source
+    # fzf's native Ctrl+T widget keeps the parsed path in a local variable.
+    # Export it for the reload bindings without replacing the widget itself.
+    functions -c fzf-file-widget __fzf_file_widget_original
+    function fzf-file-widget
+        set -l parsed (__fzf_parse_commandline)
+        set -lx FZF_FILE_ROOT (string unescape -- $parsed[1])
+        __fzf_file_widget_original $argv
+    end
+end
+{{ else }}
+if command -v fzf >/dev/null 2>&1; then
+  fzf_theme="$HOME/.config/fzf/options"
+  if [ -f "$fzf_theme" ]; then
+    export FZF_DEFAULT_OPTS_FILE="$fzf_theme"
+  fi
+  unset fzf_theme
+  export FZF_DEFAULT_COMMAND='{{ .fzf.fileCommand | replace "'" "'\\''" }} --strip-cwd-prefix'
+  export FZF_CTRL_T_COMMAND="$FZF_DEFAULT_COMMAND"
+  export FZF_CTRL_T_OPTS='{{ $options | replace "'" "'\\''" }}'
+{{ if eq .shell "zsh" }}
+  source <(fzf --zsh)
+{{ end }}
+fi
+{{ end }}
