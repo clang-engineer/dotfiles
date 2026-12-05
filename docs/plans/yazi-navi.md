@@ -43,3 +43,50 @@ Status: Retain navi as the local command palette; catalog trials committed, runt
 
 - Decision: navi is a command palette, not a replacement for general-purpose fzf navigation. Register parameter-heavy, recurring tasks; avoid duplicating native commands or adding wrappers just for the catalog. No Television or other search dependency.
 - Validation: check process selection by PID/port/name and exact PID insertion; environment filename quoting and current-shell behavior; Harlequin profile selection without exposing credentials; Tinty two-step navigation and preview; existing Ctrl+T/Ctrl+F and completion regressions. Never execute kill, unset or push solely to test picker insertion.
+
+## navi cheat catalog structure
+
+The catalog is an executable personal workflow index, not a mirror of Devkit, official manuals, shell history, or tldr. Keep chezmoi-managed personal cheats separate from reviewed upstream repositories installed with navi. Use tldr on demand; do not bulk-import or convert the complete corpus.
+
+| Cheat file | Scope | Status |
+| --- | --- | --- |
+| system.cheat | Process, listening ports, service logs | Trial implemented |
+| environment.cheat | Current-shell environment cleanup | Trial implemented |
+| tinty.cheat | Ranked Family → Variant selection, apply and inspect | Trial implemented; preserve two-step UX |
+| harlequin.cheat | Database profile selection | Trial implemented |
+| repos.cheat | Configured/workspace repository synchronization | Trial implemented |
+| git.cheat | Frequently forgotten Git workflows | Add only when needed |
+| ssh.cheat | Host selection and recurring connection diagnostics | Add only when needed |
+| docker.cheat | Container/image inspection and recurring operations | Add only when needed |
+| chezmoi.cheat | Managed configuration inspection and synchronization | Add only when needed |
+| xxh.cheat | Remote shell/package inspection and recurring operations | Add only when needed |
+| tmux.cheat | Session operations not covered by existing bindings | Add only when needed |
+
+### Authoring convention
+
+- One file per cohesive domain or tool, lowercase kebab-case filenames. Use navi tags for cross-domain discovery rather than duplicating snippets. Split files only when navigation or ownership warrants it.
+- Use concise English action-first descriptions, such as "Inspect process by PID or TCP port"; use searchable tags for the tool/domain, and descriptive variable names such as pid, profile, family, scheme, unit.
+- Within a tag group, organize read-only inspection before state-changing tasks, and keep the relevant variable definitions near the commands. Use the upstream cheat syntax (% tags, # description, ; comments, <variable>, $ generator).
+- Prefer fixed commands for fixed workflows, inline generators for short read-only selection lists, and an existing shared provider for complex or reusable data processing. Do not add a wrapper simply to expose a command in navi.
+- Use dynamic candidates when users need to discover valid values; allow manual input when appropriate. Validate field selection, dependencies, quoting, cancellation, and preview behavior before removing legacy pickers.
+- Register recurring, parameter-heavy or environment-specific operations. Do not mirror every alias, simple command, native completion, or editor picker. Avoid duplicate descriptions and command templates.
+- Make state-changing actions explicit in descriptions (terminate, unset, push, apply). Use Ctrl+G to insert and review such commands before execution. Never store credentials, connection secrets, or secret-bearing previews.
+- Preserve portability: label OS-specific commands, check available binaries and avoid absolute personal paths. Fish-only commands must be invoked in the current Fish shell when they mutate shell state; do not assume local cheats are ready for XXH. Use existing XDG configuration and chezmoi deployment.
+- Keep Devkit documentation conceptual and instructional; keep executable personal definitions only in dotfiles. Do not synchronize the same examples into both repositories automatically.
+
+Example (syntax illustration, not a new dependency or a new committed cheat):
+
+```
+% chezmoi, dotfiles
+
+# Inspect pending configuration changes
+chezmoi diff
+
+# List managed files
+chezmoi managed
+
+# Apply managed configuration changes
+chezmoi apply
+```
+
+Next steps: validate the five current cheats, remove redundant legacy selection code only after parity checks, and add new entries from real repeated tasks rather than generating a comprehensive catalog.
