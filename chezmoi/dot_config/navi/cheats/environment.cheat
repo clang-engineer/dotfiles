@@ -1,0 +1,7 @@
+% environment, shell
+
+# Unset exported variables from an env file (shell widget only)
+env_unset "<file>"
+
+; Match the existing helper: current directory only, no secret contents preview.
+$ file: find . ! -name . -prune -type f -name '.env*' -print --- --prevent-extra
