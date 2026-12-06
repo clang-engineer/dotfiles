@@ -6,6 +6,37 @@
 도구의 일반적인 사용법과 비교는 `clang-engineer/devkit`의 cheatsheet에 두고,
 이 문서에는 이 저장소에서 실제로 어떤 설정을 추가했는지만 남긴다.
 
+## Herdr trial
+
+`chezmoi/dot_config/herdr/config.toml` keeps Herdr separate from tmux and
+matches its native workspace/tab/pane actions to the active tmux prefix map:
+`Ctrl+b d` detach, `c` new tab, `,` rename, `&` close tab, `%` / `"` split,
+`h/j/k/l` or arrows move between panes, `H/J/K/L` or `Ctrl+arrows` resize
+panes, `o` cycle, `;` last pane, `x` close, `z` zoom, `1..9` switch tabs,
+`Ctrl+h/l` previous/next tab, `(`/`)` previous/next workspace, `$` rename
+workspace, `s/w` workspace picker, `f/g` go to, and `r` reload config.
+`Ctrl+b ?` shows the effective Herdr bindings.
+
+`paulbkim-dev/vim-herdr-navigation` provides direct `Ctrl+h/j/k/l` between
+Herdr panes and Vim/Neovim splits. The Herdr actions are configured above;
+chezmoi downloads the matching upstream editor adapters at commit
+`7873100eb47212269005c693effb2a844986b30f` into each editor's
+`after/plugin/`. Neovim keeps `vim-tmux-navigator` loaded for navigation when
+outside Herdr; Vim's upstream adapter activates only inside Herdr. Install
+the Herdr half on each machine with:
+
+```sh
+herdr plugin install paulbkim-dev/vim-herdr-navigation --ref 7873100eb47212269005c693effb2a844986b30f
+herdr server reload-config
+```
+
+Herdr's direct chords take `Ctrl+l` (shell clear screen), `Ctrl+k` (kill line),
+and potentially `Ctrl+h` (Backspace); `Ctrl+b h/j/k/l` remain available for
+prefix navigation. tmux-fingers, extrakto, sesh picker (`Ctrl+b T`),
+sessionx, and resurrect/continuum do not carry over. `Ctrl+b [` opens Herdr's
+native copy mode. Herdr's workspace picker is not tmux's window picker;
+`Ctrl+b p` cannot paste a tmux buffer. Use Ghostty's own clipboard paste.
+
 ## sesh
 
 `chezmoi/dot_tmux.conf.local.tmpl`에서 `prefix + Shift+t`로 내장 선택기를 연다.
