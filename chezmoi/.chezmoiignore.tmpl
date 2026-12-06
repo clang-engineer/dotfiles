@@ -20,10 +20,12 @@ Library
 .config/eza
 00-migrate-claude-home.sh
 05-brew-bundle.sh
+06-install-yazi-plugins.sh
 10-install-shell-tools.sh
 11-build-harlequin-profile-generator.sh
 .local/bin/harlequin-profile-generator
 .local/bin/rg.fzf
+.local/bin/libreoffice
 .local/bin/repos
 12-install-npm-global.sh
 {{ else }}
@@ -41,6 +43,7 @@ Documents
 Library
 .aerospace.toml
 .hammerspoon
+.local/bin/libreoffice
 {{ end }}
 {{ end }}
 # SSH host configs overlaid by the private secrets repo (both OS)

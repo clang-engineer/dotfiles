@@ -13,6 +13,18 @@ mime = "application/{*zip,tar,bzip2,7z*,rar,xz,zstd,java-archive}"
 run = "ouch"
 
 [[plugin.prepend_previewers]]
+url = "*.md"
+run = 'piper -- CLICOLOR_FORCE=1 glow -w=$w -s=dark "$1"'
+
+[[plugin.prepend_previewers]]
+url = "*.{doc,docx,ppt,pptx,odt,odp}"
+run = "office"
+
+[[plugin.prepend_preloaders]]
+url = "*.{doc,docx,ppt,pptx,odt,odp}"
+run = "office"
+
+[[plugin.prepend_previewers]]
 url = "*.csv"
 run = "duckdb"
 

@@ -22,6 +22,7 @@ brew "tinted-theming/tinted/tinty" # Tinted Theming scheme manager
 brew "yazi"             # Terminal file manager
 brew "resvg"            # SVG renderer used by yazi previews
 brew "poppler"          # pdftoppm for Yazi PDF previews
+brew "glow"             # Render Markdown in Yazi via the official piper plugin
 brew "ouch"             # Archive preview and compression in Yazi
 brew "sevenzip"         # 7zz backend required by ouch for 7z/RAR archives
 brew "duckdb"           # Data file previews in Yazi

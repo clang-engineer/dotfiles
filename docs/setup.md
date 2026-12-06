@@ -69,6 +69,7 @@ of truth. This section lists only the scripts that run:
 |---|---|
 | `run_once_before_00-migrate-claude-home.sh` | migrate the legacy Claude symlink (macOS/Linux) |
 | `run_onchange_after_05-brew-bundle.sh` | install Homebrew formulae and macOS-only casks |
+| `run_onchange_after_06-install-yazi-plugins.sh` | restore locked Yazi plugins from `package.toml` (macOS/Linux) |
 | `run_onchange_after_10-install-shell-tools.sh` | install TPM plugins and mise runtimes (macOS/Linux) |
 | `run_onchange_after_11-build-harlequin-profile-generator.sh` | build the database configuration generator and retire owned legacy `db` installations (macOS/Linux) |
 | `run_onchange_after_12-install-npm-global.sh` | install global npm CLIs (macOS/Linux) |

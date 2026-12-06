@@ -164,6 +164,7 @@ macOS/Linux의 `packages/Brewfile`:
 brew "yazi"
 brew "ouch"
 brew "duckdb"
+brew "glow"
 ```
 
 Windows의 `packages/scoop-packages.txt`:
@@ -175,11 +176,28 @@ yazi
 ### 추가 셋업
 
 실행 명령은 `yazi`다. 별도의 `y` 단축 함수나 종료 시 셸 디렉터리 이동은 설정하지 않는다.
+
+macOS/Linux에서는 `chezmoi apply`가 관리하는 `~/.config/yazi/package.toml`의
+고정 버전 플러그인을 `ya pkg install`로 복원한다. `bookmarks.yazi`를 포함한
+플러그인은 새 환경에서 `ya pkg add`로 각각 재등록할 필요가 없다.
+현재 고정된 `bookmarks.yazi`는 Yazi 26에서 제거된 `ya.mgr_emit`를 호출하므로
+설치 훅이 `packages/yazi-bookmarks-emit.patch`로 이동 호출을 수정한다.
+`m`으로 북마크 저장, `'`으로 이동, `bd`로 삭제, `bD`로 전체 삭제한다.
+북마크는 세션 간 유지되지만 DDS 상태 파일(`~/.local/state/yazi/.dds`)은
+관리하지 않는다. 저장된 북마크까지 옮기려면 해당 상태를 별도로 이전해야 한다.
 `ouch.yazi`는 압축 파일 내용을 미리 보여주며 `C`로 선택 파일을 압축한다.
 `duckdb.yazi`는 CSV·TSV·JSON·Parquet·XLSX·DuckDB 파일을 미리 보여준다.
 `gH`/`gL`로 미리보기 열을 좌우로 스크롤한다. 일반 텍스트와 범용 `.db`
 파일은 다른 미리보기를 유지하기 위해 DuckDB 규칙에서 제외한다.
 DuckDB 실행 파일은 Brewfile에서 설치한다.
+Markdown 미리보기에는 현재 Yazi API와 맞지 않는 `glow.yazi` 대신 공식
+`piper.yazi`에서 `glow`를 실행한다. Office 문서는 `office.yazi`가
+LibreOffice로 PDF를 만든 뒤 `pdftoppm`으로 미리보기 이미지를 생성한다.
+macOS에서는 `packages/Brewfile.cask`의 LibreOffice와
+`~/.local/bin/libreoffice` 링크를 사용하고, Linux에서는 배포판의
+`libreoffice` 실행 파일이 PATH에 있어야 한다. 설치 훅은 Office 플러그인의
+구형 Yazi 이벤트·미리보기 API 호출을 `packages/yazi-office-emit.patch`로 수정한다.
+스프레드시트 `.xlsx`는 기존 DuckDB 표 미리보기를 유지한다.
 Windows Git Bash에서는 native `mise activate bash`가 세미콜론 구분 `PATH`를
 내보내므로 `.bashrc`가 mise shims를 직접 추가한다.
 

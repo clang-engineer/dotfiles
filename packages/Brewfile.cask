@@ -17,3 +17,4 @@ cask "google-chrome"
 cask "hammerspoon"
 cask "jetbrains-toolbox"
 cask "raycast"
+cask "libreoffice"     # Office document previews in Yazi
