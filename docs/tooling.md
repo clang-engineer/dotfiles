@@ -14,7 +14,7 @@ matches its native workspace/tab/pane actions to the active tmux prefix map:
 `h/j/k/l` or arrows move between panes, `H/J/K/L` or `Ctrl+arrows` resize
 panes, `o` cycle, `;` last pane, `x` close, `z` zoom, `1..9` switch tabs,
 `Ctrl+h/l` previous/next tab, `(`/`)` previous/next workspace, `$` rename
-workspace, `s/w` workspace picker, `f/g` go to, and `r` reload config.
+workspace, `s` workspace picker, `w/g` go to, and `r` reload config.
 `Ctrl+b ?` shows the effective Herdr bindings.
 `Ctrl+b x` opens a confirmation popup before closing the focused pane;
 Herdr's built-in close action has no pane confirmation.

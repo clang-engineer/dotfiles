@@ -8,12 +8,12 @@ name = "terminal"
 [keys]
 prefix = "ctrl+b"
 detach = "prefix+d"
-workspace_picker = ["prefix+s", "prefix+w"]
+workspace_picker = "prefix+s"
 new_workspace = "prefix+ctrl+c"
 previous_workspace = "prefix+("
 next_workspace = "prefix+)"
 rename_workspace = "prefix+$"
-goto = ["prefix+f", "prefix+g"]
+goto = ["prefix+w", "prefix+g"]
 new_tab = "prefix+c"
 rename_tab = "prefix+comma"
 close_tab = "prefix+ampersand"
