@@ -19,6 +19,8 @@ nvim --headless "+Lazy sync" +qa            # sync plugins
 ## Coding Conventions
 
 - Shell scripts: 2-space indent; use POSIX syntax for `#!/bin/sh` and Bash only when declared
+- Before handing off shell-script changes, run `shfmt -w -i 2 -ci` on the changed
+  files (including `.sh.tmpl`), then check with `shfmt -d -i 2 -ci`.
 - Lua: stylua (indent 2, column 120)
 - Filenames: lowercase + hyphen (`my-script.sh`)
 - Commits: `feat(scope):`, `fix(scope):`, `chore:` format
