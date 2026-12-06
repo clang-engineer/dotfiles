@@ -26,13 +26,15 @@ Herdr's built-in close action has no pane confirmation.
 Herdr panes and Vim/Neovim splits. The Herdr actions are configured above;
 chezmoi downloads the matching upstream editor adapters at commit
 `7873100eb47212269005c693effb2a844986b30f` into each editor's
-`after/plugin/`. Neovim keeps `vim-tmux-navigator` loaded for navigation when
-outside Herdr; Vim's upstream adapter activates only inside Herdr. Install
-the Herdr half on each machine with:
+`after/plugin/`. Neovim's adapter falls back to `vim-tmux-navigator` at a
+split edge outside Herdr; the original `vim-tmux-navigator` command/key
+specification stays in place. Vim's upstream adapter activates only inside
+Herdr. `chezmoi apply` installs
+the pinned Herdr plugin after the Homebrew step; `herdr plugin list` shows the
+registered plugin. The plugin can also be installed manually with:
 
 ```sh
 herdr plugin install paulbkim-dev/vim-herdr-navigation --ref 7873100eb47212269005c693effb2a844986b30f
-herdr server reload-config
 ```
 
 Herdr's direct chords take `Ctrl+l` (shell clear screen), `Ctrl+k` (kill line),
