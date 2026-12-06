@@ -32,10 +32,17 @@ resize_pane_up = ["prefix+shift+k", "prefix+ctrl+up"]
 resize_pane_right = ["prefix+shift+l", "prefix+ctrl+right"]
 cycle_pane_next = "prefix+o"
 last_pane = "prefix+;"
-close_pane = "prefix+x"
+close_pane = ""
 zoom = "prefix+z"
 reload_config = "prefix+r"
 resize_mode = "prefix+shift+r"
+
+# Herdr only confirms workspace closure; prompt before closing a pane like tmux.
+[[keys.command]]
+key = "prefix+x"
+type = "popup"
+command = '''bash -c 'printf "Close pane? [y/N] "; IFS= read -rsn1 answer; case "$answer" in y|Y) "$HERDR_BIN_PATH" pane close "$HERDR_ACTIVE_PANE_ID";; esac' '''
+description = "confirm closing the current pane"
 
 # The plugin forwards chords to Vim/Neovim; outside editors it moves panes.
 [[keys.command]]

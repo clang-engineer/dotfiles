@@ -16,6 +16,8 @@ panes, `o` cycle, `;` last pane, `x` close, `z` zoom, `1..9` switch tabs,
 `Ctrl+h/l` previous/next tab, `(`/`)` previous/next workspace, `$` rename
 workspace, `s/w` workspace picker, `f/g` go to, and `r` reload config.
 `Ctrl+b ?` shows the effective Herdr bindings.
+`Ctrl+b x` opens a confirmation popup before closing the focused pane;
+Herdr's built-in close action has no pane confirmation.
 
 `paulbkim-dev/vim-herdr-navigation` provides direct `Ctrl+h/j/k/l` between
 Herdr panes and Vim/Neovim splits. The Herdr actions are configured above;
