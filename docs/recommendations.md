@@ -231,6 +231,61 @@ learning path. Skip any candidate without a recurring need.
 - Keep setup and theme changes out of active work sessions unless needed for
   the task; record non-urgent experiments here instead.
 
+## Rankings-based review (2026-12-06)
+
+Compared the 34 collected categories in [Rankings](https://clang-engineer.github.io/rankings/) ([data](https://github.com/clang-engineer/clang-engineer.github.io/blob/main/data/rankings.json)) against the Brewfile and documented inventory. This is a recommendation snapshot, not a live installation audit or an installation request. Stars are snapshot values, not quality scores.
+
+| Priority | Candidate | Stars | Distinct workflow |
+| --- | --- | ---: | --- |
+| S | [Posting](https://github.com/darrenburns/posting) | 12,674 | Interactive HTTP API testing |
+| S | [lnav](https://github.com/tstack/lnav) | 10,838 | Server and application log exploration |
+| S | [btop](https://github.com/aristocratos/btop) | 35,659 | Interactive resource/process monitoring |
+| A | [yq](https://github.com/mikefarah/yq) | 16,462 | YAML transformations for configuration automation |
+| A | [VisiData](https://github.com/saulpw/visidata) | 9,516 | Interactive tabular data exploration |
+| A | [oha](https://github.com/hatoo/oha) | 10,832 | HTTP load testing, complementary to hyperfine |
+| A | [dive](https://github.com/wagoodman/dive) | 54,796 | Docker image layer analysis, complementary to lazydocker |
+
+S = first trials when the workflow is needed; A = useful complementary tools; B = conditional experiments. Do not install everything automatically.
+
+| Ranking category | Existing baseline | Recommendation |
+| --- | --- | --- |
+| Terminal Emulators | Ghostty | Keep |
+| Terminal Multiplexers | tmux | Keep |
+| Shells | Fish, Zsh, Bash, PowerShell | Keep |
+| Shell Prompts | Starship | Keep |
+| Command Help | tlrc, Navi | Keep |
+| Terminal Editors | Vim, Neovim | Keep |
+| Terminal File Managers | Yazi | Keep |
+| CLI Search & Navigation | fzf, fd, rg, zoxide | Keep |
+| File & Text Utilities | bat, eza, tree | dust, sd (conditional) |
+| Data Processing | jq, DuckDB | yq, VisiData |
+| Git Tools | lazygit, Delta, gh | forgit (B) |
+| CLI Database Clients | Harlequin, psql | SQLit (B; comparison only) |
+| CLI HTTP & API Clients | curl | Posting |
+| Terminal System Monitors | fastfetch | btop |
+| Log Viewers & Analyzers | Native commands | lnav |
+| Container TUI | lazydocker | dive; k9s if Kubernetes is recurring |
+| System Package Managers | Brew, Scoop | Nix (learning) |
+| Development Environment Managers | mise, uv | Keep |
+| Dotfiles Managers | chezmoi | Keep |
+| Window Managers | AeroSpace | Keep |
+| Developer Color Themes | Tinty-managed themes | Keep |
+| Task Runners | mise tasks | Keep |
+| Benchmarking | hyperfine | oha |
+| Secret Management | SOPS, age | Keep |
+| Browser Automation | No primary tool confirmed | Playwright, agent-browser (B) |
+| AI Coding Agents | Codex, Claude, OpenCode | Keep |
+| AI Agent Ecosystem | Serena, Context7 | Keep |
+| Neovim Plugins | LazyVim | Neotest (conditional) |
+| Tmux Plugins | TPM, sesh, extrakto | Keep |
+| Yazi Plugins | DuckDB/ouch-related setup | rich-preview.yazi (B; check overlap) |
+| fzf Ecosystem | fzf, Navi, zoxide | forgit (B; check overlap) |
+| Zsh Plugins | fzf-tab and existing extensions | Keep |
+| Fish Plugins | Existing Fish setup | done, autopair (conditional) |
+| Other Shell Plugins | Bash extensions | Keep |
+
+Prioritize API development, operational diagnostics, and data analysis over additional terminal infrastructure. Check existing configuration and actual usage before adoption. Nix/NixOS remain isolated learning experiments, not replacements for chezmoi.
+
 ## AI agent and MCP usage
 
 Keep the MCP set deliberately small. MCP tools add their tool definitions and
