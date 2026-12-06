@@ -403,13 +403,15 @@ tmux_conf_urlscan_options="--compact --dedupe"
 set -g default-shell /opt/homebrew/bin/fish
 
 # Disable OMT shortcuts that overlap with preferred stock habits.
-unbind e #!important      # OMT: edit ~/.tmux.conf.local and reload
 unbind - #!important      # OMT: split pane vertically
 unbind _ #!important      # OMT: split pane horizontally
 unbind Enter #!important  # OMT: enter copy mode
 
 # 프로젝트 세션 선택기를 팝업으로 열기 (prefix + Shift+t).
 bind-key T display-popup -h 90% -w 70% -E "sesh picker -i"
+
+# workmux sidebar (no conflicting OMT binding).
+bind-key C-t run-shell 'workmux sidebar'
 
 # increase history size
 #set -g history-limit 10000

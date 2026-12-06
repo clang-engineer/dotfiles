@@ -39,6 +39,11 @@ sessionx, and resurrect/continuum do not carry over. `Ctrl+b [` opens Herdr's
 native copy mode. Herdr's workspace picker is not tmux's window picker;
 `Ctrl+b p` cannot paste a tmux buffer. Use Ghostty's own clipboard paste.
 
+When Herdr runs inside tmux, detach Herdr alone with `Ctrl+b`, `Ctrl+b`, `d`
+(pressed in sequence). tmux consumes the first prefix and forwards the second
+`Ctrl+b` to Herdr; `d` then follows Herdr's configured `prefix+d`. Plain
+`Ctrl+b`, `d` detaches the outer tmux session instead.
+
 ## sesh
 
 `chezmoi/dot_tmux.conf.local.tmpl`에서 `prefix + Shift+t`로 내장 선택기를 연다.
@@ -50,6 +55,24 @@ bind-key T display-popup -h 90% -w 70% -E "sesh picker -i"
 기존 tmux 세션, zoxide 디렉터리 이력, sesh에 등록한 세션을 검색해 선택한다.
 기존 세션은 전환하고, 세션이 없는 디렉터리는 새 세션을 만든다.
 별도 시작 명령 없이 새 세션은 해당 디렉터리의 셸 하나로 시작한다.
+
+## workmux sidebar + OMP
+
+`packages/Brewfile` installs [workmux](https://workmux.dev/) via its Homebrew tap.
+It is a CLI that uses the existing tmux server, not a TPM plugin or a replacement
+for tmux. `chezmoi/dot_tmux.conf.local.tmpl` binds `prefix + Ctrl+t` to
+`workmux sidebar`, which toggles across tmux sessions.
+
+`chezmoi/private_dot_omp/private_agent/extensions/.chezmoiexternal.toml`
+pins workmux's OMP status extension under `~/.omp/agent/extensions/`. The
+extension registers the OMP pane and reports working/waiting/done to workmux.
+After `chezmoi apply`, reload tmux (`prefix + r`), restart OMP to load its
+extension, then toggle the sidebar with `prefix + Ctrl+t`. From any existing
+tmux pane, `workmux sidebar` does the same; `workmux add` and worktrees are optional.
+The sidebar tracks agent panes, not the internal OMP subagent roster (`Alt+A`).
+
+Upstream: [sidebar](https://workmux.dev/guide/sidebar/),
+[OMP status integration](https://workmux.dev/guide/status-tracking/#oh-my-pi-setup).
 
 ## tmux-fingers
 

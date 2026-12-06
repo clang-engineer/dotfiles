@@ -1,0 +1,4 @@
+# Workmux reports this pane's OMP lifecycle to the tmux sidebar.
+["workmux-status.ts"]
+    type = "file"
+    url = "https://raw.githubusercontent.com/raine/workmux/26da71d3c6680a8cc7b0101ad8fd52117f9c7ea5/resources/omp/extensions/workmux-status.ts"

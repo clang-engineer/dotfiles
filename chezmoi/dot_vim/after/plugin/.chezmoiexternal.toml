@@ -1,0 +1,4 @@
+# Editor half of the installed vim-herdr-navigation plugin.
+["herdr-navigation.vim"]
+    type = "file"
+    url = "https://raw.githubusercontent.com/paulbkim-dev/vim-herdr-navigation/7873100eb47212269005c693effb2a844986b30f/editor/vim.vim"
