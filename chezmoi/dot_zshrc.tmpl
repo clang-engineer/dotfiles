@@ -64,9 +64,9 @@ if command -v harlequin-profile-generator &>/dev/null; then
   eval "$(harlequin-profile-generator init zsh)"
 fi
 
-if command -v tmux &>/dev/null && [[ -z "$TMUX" && "$TERMINAL_EMULATOR" != JetBrains-JediTerm ]]; then
-  command tmux attach || command tmux new -s default
-fi
+# if command -v tmux &>/dev/null && [[ -z "$TMUX" && "$TERMINAL_EMULATOR" != JetBrains-JediTerm ]]; then
+#   command tmux attach || command tmux new -s default
+# fi
 {{ range $name, $command := .shell.aliases }}
 if command -v '{{ $command | replace "'" "'\\''" }}' &>/dev/null; then
   alias {{ $name }}='{{ $command | replace "'" "'\\''" }}'

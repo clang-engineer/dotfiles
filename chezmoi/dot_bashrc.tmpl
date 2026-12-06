@@ -75,9 +75,9 @@ fi
 # EDITOR와 무관하게 Emacs 편집 모드를 유지한다.
 set -o emacs
 
-if command -v tmux >/dev/null 2>&1 && [ -z "${TMUX:-}" ] && [ "${TERMINAL_EMULATOR:-}" != JetBrains-JediTerm ]; then
-  command tmux attach || command tmux new -s default
-fi
+# if command -v tmux >/dev/null 2>&1 && [ -z "${TMUX:-}" ] && [ "${TERMINAL_EMULATOR:-}" != JetBrains-JediTerm ]; then
+#   command tmux attach || command tmux new -s default
+# fi
 
 # Windows mise의 PATH는 세미콜론 구분이므로 Git Bash에서는 shim을 사용한다.
 if command -v mise >/dev/null 2>&1; then

@@ -82,9 +82,9 @@ end
 # EDITOR와 무관하게 Emacs 편집 모드를 유지한다.
 set --global fish_key_bindings fish_default_key_bindings
 
-if command --query tmux; and test -z "$TMUX"; and test "$TERMINAL_EMULATOR" != JetBrains-JediTerm
-    command tmux attach; or command tmux new -s default
-end
+# if command --query tmux; and test -z "$TMUX"; and test "$TERMINAL_EMULATOR" != JetBrains-JediTerm
+#     command tmux attach; or command tmux new -s default
+# end
 {{ range $name, $command := .shell.aliases }}
 if command --query '{{ $command | replace "\\" "\\\\" | replace "'" "\\'" }}'
     alias {{ $name }} '{{ $command | replace "\\" "\\\\" | replace "'" "\\'" }}'
