@@ -8,6 +8,9 @@
 
 ## Herdr trial
 
+The Herdr TUI binary is managed by `brew "herdr"` in `packages/Brewfile`;
+the separate Herdr desktop app is not part of this trial.
+
 `chezmoi/dot_config/herdr/config.toml` keeps Herdr separate from tmux and
 matches its native workspace/tab/pane actions to the active tmux prefix map:
 `Ctrl+b d` detach, `c` new tab, `,` rename, `&` close tab, `%` / `"` split,

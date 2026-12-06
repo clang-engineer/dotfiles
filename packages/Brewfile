@@ -9,6 +9,7 @@ brew "neovim"
 brew "sops"            # Decrypt project-scoped database catalogs at generation time
 brew "age"             # Local key management for SOPS-encrypted catalogs
 brew "tmux"
+brew "herdr"           # Terminal multiplexer; keep the tmux setup during evaluation
 brew "raine/workmux/workmux" # tmux sidebar and OMP agent status; worktree commands are optional
 brew "tmux-fingers"     # Native binary; TPM loads the plugin.
 brew "fish"            # Interactive shell; suggestions and syntax highlighting are built in
