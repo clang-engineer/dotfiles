@@ -1,0 +1,3 @@
+# Inherit the Ghostty ANSI palette managed by Tinty.
+[theme]
+name = "terminal"

@@ -881,9 +881,8 @@ chezmoi apply --recursive --exclude=scripts ~/.config/fish
 fish
 ```
 
-The configuration initializes mise, fzf, Atuin (Ctrl+R), zoxide, and Starship using
-their fish integrations, preserves tmux auto-attach, and
-provides native Harlequin profile completion on Tab. The standard `fzf --fish`
+The configuration initializes mise, fzf, Atuin (Ctrl+R), zoxide, and Starship,
+and provides native Harlequin profile completion on Tab. The standard `fzf --fish`
 integration provides fzf completion on Shift+Tab for all commands.
 Fish has built-in suggestions and syntax highlighting; it does not load zsh
 plugins. Shell histories are separate; Atuin retains its own shared history.
@@ -901,6 +900,10 @@ Tab to complete a scheme ID. With `tinty`, `fzf`, and `jq` installed, Shift+Tab
 opens a ranked Base16 picker for `tinty apply` and `tinty info`; elsewhere it
 retains standard fzf completion. Enter applies the selected command. After
 `chezmoi apply`, start a new Fish session to load updated completion and bindings.
+
+Herdr's `terminal` theme inherits Ghostty's Tinty-managed ANSI palette without
+an extra hook. If a running Herdr client still shows the old colors after a
+Tinty switch, resize its terminal window to refresh the palette.
 
 `~/.secrets` remains a zsh-compatible file. Fish loads it in a clean zsh subprocess
 and imports exported environment variables, including those from the private
