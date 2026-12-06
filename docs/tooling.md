@@ -63,14 +63,14 @@ bind-key T display-popup -h 90% -w 70% -E "sesh picker -i"
 
 `packages/Brewfile` installs [workmux](https://workmux.dev/) via its Homebrew tap.
 It is a CLI that uses the existing tmux server, not a TPM plugin or a replacement
-for tmux. `chezmoi/dot_tmux.conf.local.tmpl` binds `prefix + Ctrl+e` to
+for tmux. `chezmoi/dot_tmux.conf.local.tmpl` binds `prefix + b` to
 `workmux sidebar`, which toggles across tmux sessions.
 
 `chezmoi/private_dot_omp/private_agent/extensions/.chezmoiexternal.toml`
 pins workmux's OMP status extension under `~/.omp/agent/extensions/`. The
 extension registers the OMP pane and reports working/waiting/done to workmux.
 After `chezmoi apply`, reload tmux (`prefix + r`), restart OMP to load its
-extension, then toggle the sidebar with `prefix + Ctrl+e`. From any existing
+extension, then toggle the sidebar with `prefix + b`. From any existing
 tmux pane, `workmux sidebar` does the same; `workmux add` and worktrees are optional.
 The sidebar tracks agent panes, not the internal OMP subagent roster (`Alt+A`).
 
