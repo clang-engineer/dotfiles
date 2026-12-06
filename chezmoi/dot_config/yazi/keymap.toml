@@ -37,3 +37,13 @@ desc = "Scroll DuckDB preview one column left"
 on = ["g", "L"]
 run = "plugin duckdb +1"
 desc = "Scroll DuckDB preview one column right"
+
+[[mgr.prepend_keymap]]
+on = "T"
+run = "plugin toggle-pane max-preview"
+desc = "Maximize or restore preview"
+
+[[mgr.prepend_keymap]]
+on = "l"
+run = "plugin smart-enter"
+desc = "Enter directory or open file"

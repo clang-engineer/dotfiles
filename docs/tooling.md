@@ -249,6 +249,8 @@ macOS/Linux에서는 `chezmoi apply`가 관리하는 `~/.config/yazi/package.tom
 `gH`/`gL`로 미리보기 열을 좌우로 스크롤한다. 일반 텍스트와 범용 `.db`
 파일은 다른 미리보기를 유지하기 위해 DuckDB 규칙에서 제외한다.
 DuckDB 실행 파일은 Brewfile에서 설치한다.
+`T`는 `toggle-pane.yazi`로 미리보기 영역을 최대화하거나 원래 크기로 되돌린다.
+`l`은 `smart-enter.yazi`로 디렉터리에 들어가거나 선택한 파일을 연다.
 Markdown 미리보기에는 현재 Yazi API와 맞지 않는 `glow.yazi` 대신 공식
 `piper.yazi`에서 `glow`를 실행한다. Office 문서는 `office.yazi`가
 LibreOffice로 PDF를 만든 뒤 `pdftoppm`으로 미리보기 이미지를 생성한다.
