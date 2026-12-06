@@ -17,4 +17,5 @@ cask "google-chrome"
 cask "hammerspoon"
 cask "jetbrains-toolbox"
 cask "raycast"
+cask "tinycast"    # Lightweight launcher and Quicklinks
 cask "libreoffice"     # Office document previews in Yazi
