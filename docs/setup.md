@@ -441,9 +441,9 @@ the hostname and Fish/xxh label. Non-interactive sessions do not print it.
 Local Fish uses its built-in greeting; Zsh and Bash use the local artwork.
 
 Before Fish starts, Prerun adds its deployed `build/bin/` and `$HOME/.local/bin`
-to PATH and points `NAVI_PATH` at both the bundled tldr catalog and optional
-cheats imported under the remote xxh HOME. Fish config initializes fzf, navi
-(Ctrl+G), Atuin, zoxide, and Starship when available.
+to PATH and configures navi's `cheats.paths` through `NAVI_CONFIG_YAML` for both
+the bundled tldr catalog and optional cheats imported under the remote xxh HOME.
+Fish config initializes fzf, navi (Ctrl+G), Atuin, zoxide, and Starship when available.
 Ctrl+T shares the local fd-based search, hidden/ignored toggles, and bat preview;
 its options are rendered for **Linux**, without macOS clipboard bindings.
 Ctrl+F uses the same `rg.fzf` script and Fish path-insertion widget as the local
@@ -468,6 +468,9 @@ Prerun packages the `common` and `linux` pages from the pinned generated
 catalog. The fork's converter normalizes tldr placeholders into navi variable
 names; file selection needs an explicit provider in a curated cheat. Local
 personal cheats and `navi repo add` imports are not synchronized.
+`NAVI_PATH` is not a navi 2.24 configuration variable; older deployments using
+it will not find the bundled pages. The isolated xxh session supplies its own
+navi config through `NAVI_CONFIG_YAML`; local navi configuration is unaffected.
 
 To refresh the Fish binding and catalog:
 

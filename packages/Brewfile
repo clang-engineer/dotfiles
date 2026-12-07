@@ -50,6 +50,7 @@ brew "jq"               # CLI JSON filter/transform. Used for JSON parsing in sc
 brew "bat"              # cat replacement (syntax highlight, line numbers). Used by fzf preview
 brew "tree"             # Print directory tree
 brew "eza"              # ls replacement (color, git status, icons)
+brew "duf"              # df alternative for disk usage and free space
 brew "dust"             # du alternative for visualizing directory disk usage
 brew "gh"               # GitHub CLI (PR/issue/Actions)
 brew "tlrc", conflicts_with: ["tldr"] # Official tldr client; unlink the legacy formula before installing
