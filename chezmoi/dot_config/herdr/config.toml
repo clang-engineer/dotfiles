@@ -6,7 +6,6 @@ name = "terminal"
 
 # Match tmux's prefix bindings where Herdr has corresponding actions.
 [keys]
-clear_pane = "ctrl+shift+l"
 prefix = "ctrl+b"
 detach = "prefix+d"
 workspace_picker = "prefix+s"
@@ -54,6 +53,13 @@ command = '''bash -c 'printf "Close pane? [y/N] "; IFS= read -rsn1 answer; case 
 width = 38
 height = 5
 description = "confirm closing the current pane"
+
+# Clear only an interactive shell, never the screen of an agent or other foreground app.
+[[keys.command]]
+key = "ctrl+shift+l"
+type = "shell"
+command = '''if "$HERDR_BIN_PATH" pane process-info --pane "$HERDR_ACTIVE_PANE_ID" | jq -e 'any(.result.process_info.foreground_processes[]?; .name | test("^(fish|zsh|bash|sh|dash|nu|pwsh)$"))' >/dev/null; then "$HERDR_BIN_PATH" pane send-keys "$HERDR_ACTIVE_PANE_ID" ctrl+l; fi'''
+description = "clear screen in an interactive shell"
 
 # The plugin forwards chords to Vim/Neovim; outside editors it moves panes.
 [[keys.command]]
