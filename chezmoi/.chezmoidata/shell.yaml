@@ -4,6 +4,7 @@ shell:
     ls: eza
   cppStandard: c++17
   environment:
+    HERDR_NAV_PASSTHROUGH_RE: "^harlequin$"
     OPENCODE_EXPERIMENTAL_BACKGROUND_SUBAGENTS: "true"
   editor:
     local: nvim

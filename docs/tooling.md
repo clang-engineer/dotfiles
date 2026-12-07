@@ -38,6 +38,9 @@ installs three pinned Herdr plugins after Homebrew:
   `after/plugin/`. Neovim falls back to `vim-tmux-navigator` at a split edge
   outside Herdr; its original command/key specification stays in place. Vim's
   upstream adapter activates only inside Herdr.
+  Harlequin receives `Ctrl+J` for query execution via
+  `HERDR_NAV_PASSTHROUGH_RE` in the shared shell environment; use `Ctrl+b j`
+  to move to a lower Herdr pane from Harlequin.
 - [`herdr-resurrect`](https://github.com/ntindle/herdr-resurrect) saves a
   snapshot with `Ctrl+b Ctrl+s` and restores the last snapshot with
   `Ctrl+b Ctrl+r`; `Ctrl+b r` still reloads Herdr configuration. Herdr already
