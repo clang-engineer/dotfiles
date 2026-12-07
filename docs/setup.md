@@ -126,11 +126,21 @@ chezmoi apply
 
 ### Nushell (optional)
 
-The Brewfile installs `nushell` for interactive use without changing the login
-shell. Run `nu` to try its structured-data pipelines; `exit` returns to the
-previous shell. Nushell does not read Fish, Zsh, or Bash startup files, so their
-aliases, prompt, secrets imports, and shell integrations do not carry over.
-Keep Fish as the default until you choose to configure Nushell separately.
+The Brewfile installs `nushell` for occasional structured-data exploration;
+Fish remains the everyday and login shell. From Fish, run `nu` (not `exec nu`),
+inspect data in Nu, then run `exit` to return to the same Fish session:
+
+```nu
+nu
+ls | where type == file | sort-by size -r | select name size
+exit
+```
+
+Nushell does not read Fish startup files. Fish aliases, prompt, secrets imports,
+and shell integrations do not automatically load in Nu; commands already on
+`PATH` remain available. Keep shell-specific configuration separate rather than
+copying the whole Fish setup for occasional use. For Nu's table/record syntax
+and aliases, see the [Nushell cheatsheet](https://github.com/clang-engineer/devkit/blob/main/reference/cheatsheets/nushell.md).
 
 ### Bash interactive shell (Oh My Bash)
 
