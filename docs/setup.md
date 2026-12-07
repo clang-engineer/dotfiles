@@ -328,6 +328,12 @@ included by xxh's manifest. These manifests use native chezmoi external fields,
 including relative target paths, `type`, and checksums.
 Prerun packages the tools and Vim profile; Fish userconfig packages only Fish settings.
 
+The common Prerun package also carries a pinned Linux x86_64 Nushell binary.
+After `chezmoi apply --exclude=scripts ~/.config/xxh ~/.xxh` and a fresh
+`xxh planit-home +s fish +i` connection, run `nu` inside Fish; `exit` returns
+to Fish. Nushell does not load the Fish configuration. Direct `+s nu` is not
+configured: it requires a separate xxh shell entrypoint, not just a `nu` binary.
+
 `sshpass` is declared in the Brewfile for xxh password authentication. SSH keys
 are preferred and do not require it. Never put a password in the xxh config.
 

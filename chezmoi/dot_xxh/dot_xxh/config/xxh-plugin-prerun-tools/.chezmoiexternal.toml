@@ -69,6 +69,13 @@
     executable = true
     checksum.sha256 = "9b9c39decccf8cb0ff53a7d637d38f8a79d93bbd0099f4ea9c619ef6bb392f5d"
 
+["bin/nu"]
+    type = "archive-file"
+    url = "https://github.com/nushell/nushell/releases/download/0.108.0/nu-0.108.0-x86_64-unknown-linux-musl.tar.gz"
+    path = "nu-0.108.0-x86_64-unknown-linux-musl/nu"
+    executable = true
+    checksum.sha256 = "3a3695d3fbaae1553229e263143ee02359f703efbc982bb1b475d2769d4ff6d9"
+
 ["tldr-pages"]
     type = "archive"
     url = "https://codeload.github.com/denisidoro/navi-tldr-pages/tar.gz/636c02e165683986f5e15bb14b66b8bc0df478a1"
