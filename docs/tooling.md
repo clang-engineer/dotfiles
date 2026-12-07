@@ -18,6 +18,8 @@ matches its native workspace/tab/pane actions to the active tmux prefix map:
 panes, `o` cycle, `;` last pane, `x` close, `z` zoom, `1..9` switch tabs,
 `Ctrl+h/l` previous/next tab, `(`/`)` previous/next workspace, `$` rename
 workspace, `s` workspace picker, `w/g` go to, and `r` reload config.
+Herdr's tab-name prompt is disabled, so `Ctrl+b c` creates a tab immediately
+like tmux's new-window binding.
 `Ctrl+Shift+L` checks the focused pane's foreground process. Only in an
 interactive shell does it send `Ctrl+L` for the shell's clear-screen action;
 it leaves OMP and other foreground programs untouched. This uses `jq`,
