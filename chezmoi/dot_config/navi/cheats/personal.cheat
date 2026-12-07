@@ -4,10 +4,3 @@
 harlequin -P <profile>
 
 $ profile: harlequin-profile-generator --complete-harlequin-profiles 2>/dev/null --- --prevent-extra
-
-% logs, tailspin
-
-# Print a log file with Tailspin (choose a .log file)
-tspin <log_file> --print
-
-$ log_file: fd --type f --extension log
