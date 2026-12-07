@@ -22,6 +22,7 @@ brew "xxh"              # Carry an isolated shell environment over SSH without c
 brew "sshpass"          # xxh password authentication; SSH keys remain preferred
 brew "starship"         # Cross-shell prompt (default preset)
 brew "fastfetch"        # Show system info once per interactive terminal session
+brew "btop"             # Interactive terminal resource monitor
 brew "tinted-theming/tinted/tinty" # Tinted Theming scheme manager
 brew "yazi"             # Terminal file manager
 brew "resvg"            # SVG renderer used by yazi previews
