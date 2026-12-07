@@ -672,6 +672,8 @@ still require a curated cheat with an explicit provider.
 `~/.config/navi/config.yaml` points navi at this catalog, so direct `navi` and
 the Fish widget use the same entries. Previous `navi repo add` imports remain
 outside the active search path. xxh packages the `common` and `linux` subset.
+Harlequin profile selection, profile regeneration, and the Planit SSH tunnel
+command live in `chezmoi/dot_config/navi/cheats/harlequin.cheat`.
 
 Zsh keeps native completion on Tab and uses Homebrew's `fzf-tab` on Shift+Tab
 to search command options, paths, and Harlequin profiles. Shift+Tab replaces

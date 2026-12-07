@@ -1,0 +1,15 @@
+% harlequin, database, ssh
+
+# Connect using a Harlequin profile
+harlequin -P <profile>
+
+$ profile: harlequin-profile-generator --complete-harlequin-profiles 2>/dev/null --- --prevent-extra
+
+# Regenerate Harlequin profiles from the registered SOPS catalog
+harlequin-profile-generator
+
+# Connect to Planit Vertica through the managed SSH tunnel
+harlequin -P <profile> --ssh-host planit-vertica-tunnel
+
+$ profile: harlequin-profile-generator --complete-harlequin-profiles 2>/dev/null --- --prevent-extra
+
