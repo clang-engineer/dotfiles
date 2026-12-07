@@ -20,6 +20,7 @@ python            # Python interpreter for Windows
 ripgrep           # grep replacement. Blazing-fast text search, respects .gitignore (e.g. rg -i "todo")
 ruby34             # Native Windows Ruby 3.4; mise's Ruby backend is Unix-only
 starship          # Cross-platform prompt. Shows git status / language versions in the prompt
+tailspin          # Highlight logs from files or piped output (tspin)
 tree-sitter       # Incremental parsing library. Used by Neovim for syntax highlighting/code folding
 uv                # Blazing-fast Python package manager & virtualenv tool (pip/venv replacement)
 yazi              # Terminal file manager

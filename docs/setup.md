@@ -318,10 +318,11 @@ re-upload. Shell settings are separate; Prerun packages the common tools and Vim
 profile once for reuse with either shell. Vim uses the server's executable.
 
 chezmoi's native externals download **fzf, rg, fd, bat, jq, zoxide, Starship,
-Lazygit, navi, and Yazi** into the Prerun staging tree's `bin/`. A pinned snapshot
-of `navi-tldr-pages` is staged separately; the build packages its `common` and
-`linux` cheatsheets, not the local machine's navi downloads. Tool versions and
-SHA256 checksums live in [the Prerun staging root's `.chezmoiexternal.toml`](../chezmoi/dot_xxh/dot_xxh/config/xxh-plugin-prerun-tools/.chezmoiexternal.toml).
+Lazygit, navi, Yazi, Nushell, and Tailspin (`tspin`)** into the Prerun staging
+tree's `bin/`. A commit-pinned snapshot generated from current tldr pages by
+[clang-engineer/navi-tldr-pages](https://github.com/clang-engineer/navi-tldr-pages)
+provides `common` and `linux` cheats to navi. Versions and SHA256 checksums live in
+[the Prerun staging root's `.chezmoiexternal.toml`](../chezmoi/dot_xxh/dot_xxh/config/xxh-plugin-prerun-tools/.chezmoiexternal.toml).
 The vim-plug manager uses the pinned external manifest
 [`chezmoi/dot_vim/autoload/.chezmoiexternal.toml`](../chezmoi/dot_vim/autoload/.chezmoiexternal.toml),
 included by xxh's manifest. These manifests use native chezmoi external fields,
@@ -356,8 +357,9 @@ ssh my-server 'uname -s; uname -m'
 ```
 
 fzf and Lazygit are static Linux builds; rg, fd, bat, zoxide, Starship,
-navi, and Yazi use upstream musl builds, and jq uses the upstream Linux amd64
-binary. No server-side package installation is needed to run these ten tools.
+navi, Yazi, Nushell, and Tailspin use upstream musl builds, and jq uses the
+upstream Linux amd64 binary. No server-side package installation is needed
+to run these bundled tools.
 Yazi runs with its defaults in the isolated xxh HOME; local Yazi themes and
 preview helpers are not packaged. Previews that need external programs may
 be unavailable unless those programs exist on the server. Atuin remains
@@ -372,6 +374,16 @@ separation also changes where programs look for `~/.ssh` and `~/.gitconfig`;
 credentials and Git identity are not copied. This is **not a security sandbox**:
 the account retains its normal filesystem permissions, and initial SSH startup
 may source existing remote startup files before xxh takes over.
+
+To ship Tailspin to an existing xxh destination, stage the new binary, rebuild
+and re-upload Prerun, then reconnect:
+
+```sh
+chezmoi apply --exclude=scripts ~/.xxh
+xxh +RI 'xxh-plugin-prerun-tools+path+~/.xxh/.xxh/config/xxh-plugin-prerun-tools'
+xxh my-server +if
+tspin --version
+```
 
 #### Common Prerun plugin
 
@@ -429,8 +441,8 @@ the hostname and Fish/xxh label. Non-interactive sessions do not print it.
 Local Fish uses its built-in greeting; Zsh and Bash use the local artwork.
 
 Before Fish starts, Prerun adds its deployed `build/bin/` and `$HOME/.local/bin`
-to PATH and points `NAVI_PATH` at both its packaged tldr cheatsheets and the
-remote xxh HOME's local navi imports. Fish config initializes fzf, navi
+to PATH and points `NAVI_PATH` at both the bundled tldr catalog and optional
+cheats imported under the remote xxh HOME. Fish config initializes fzf, navi
 (Ctrl+G), Atuin, zoxide, and Starship when available.
 Ctrl+T shares the local fd-based search, hidden/ignored toggles, and bat preview;
 its options are rendered for **Linux**, without macOS clipboard bindings.
@@ -452,12 +464,12 @@ completions must be selected separately and checked against the bundled Fish ver
 
 #### navi in xxh
 
-The navi bundle takes only the `common` and `linux` pages from the pinned
-upstream snapshot. It works offline on the remote Linux host; updating that
-snapshot requires changing its pin and rebuilding/re-uploading Prerun. Local
-`navi repo add` imports are not synchronized.
+Prerun packages the `common` and `linux` pages from the pinned generated
+catalog. The fork's converter normalizes tldr placeholders into navi variable
+names; file selection needs an explicit provider in a curated cheat. Local
+personal cheats and `navi repo add` imports are not synchronized.
 
-To deploy or refresh both the Fish binding and the navi bundle:
+To refresh the Fish binding and catalog:
 
 ```sh
 chezmoi apply --exclude=scripts ~/.xxh
@@ -466,8 +478,8 @@ xxh +RI 'xxh-plugin-prerun-tools+path+~/.xxh/.xxh/config/xxh-plugin-prerun-tools
 xxh my-server +if
 ```
 
-Reconnect to load the new Fish binding. The upstream Linux x86_64 binary and
-packaged cheats work without installing navi or a tldr client on the server.
+The Linux x86_64 navi binary and catalog work without server-side installation
+or network access.
 
 #### Vim in xxh
 

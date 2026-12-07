@@ -1,6 +1,6 @@
 # Development Tool Inventory
 
-Snapshot: 2026-12-01. This is a categorized inventory of the repository's
+Snapshot: 2026-12-07. This is a categorized inventory of the repository's
 declared packages and documented integrations, not a live inventory of a
 machine. Package manifests and managed configuration remain the source of truth
 for installation and behavior. General tool references belong in
@@ -42,7 +42,7 @@ in [tooling.md](tooling.md); adoption candidates and follow-ups belong in
 | Kubernetes TUI | — | Gap; only adopt for a recurring Kubernetes workflow |
 | HTTP / API clients | curl (system utility) | Gap for dedicated interactive API workflow |
 | System monitors | fastfetch | Declared for system summary; no primary interactive monitor confirmed |
-| Log monitoring | native host tools | Gap for a dedicated cross-host log viewer |
+| Log monitoring | tailspin (tspin) | Declared for highlighting and following log files or streams; not an interactive log explorer |
 | Structured data exploration | jq | Declared; interactive JSON/YAML navigation is a possible extension |
 | Code quality | prek, ShellCheck, shfmt, Stylua, typos | Configured or declared; global/repository checks, typos manual |
 | Test / benchmark utilities | watchexec, hyperfine | Declared; editor-integrated test runner is optional |
@@ -79,8 +79,9 @@ without a distinct workflow that is not served by the existing stack.
 
 See [recommendations.md](recommendations.md) for the adoption backlog and
 verification tasks. The principal gaps are interactive HTTP requests, system
-monitoring, log exploration and structured-data browsing. Nix and NixOS are
-separate learning experiments rather than required replacements for chezmoi.
+monitoring and structured-data browsing. Tailspin highlights logs; interactive
+log exploration remains a separate candidate. Nix and NixOS are separate
+learning experiments rather than required replacements for chezmoi.
 
 ## Updating this inventory
 

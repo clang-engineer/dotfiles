@@ -12,10 +12,10 @@ Status: Retain navi as the local command palette; catalog trials committed, runt
 ## navi
 - Local Homebrew manifest and official Fish widget configured; install/apply and verify on the target machine.
 - Use official Fish widget (Ctrl+G); verify keybinding and command insertion before execution.
-- Personal cheats and the pinned tldr `common`/`osx` subset are managed locally by chezmoi native externals; `navi repo add` downloads remain outside the active search path. The managed tlrc client does not support navi's `--tldr` option.
+- Personal cheats and a commit-pinned tldr `common`/`osx` subset from the maintained clang-engineer converter fork are managed locally by chezmoi. The managed tlrc client does not support navi's `--tldr` option.
 - Process, service, environment, Tinty, Harlequin and repos templates are available. The legacy port-aware kill override and no-argument env_unset pickers are removed by user decision; target-machine validation remains pending. Preserve Ctrl+T, rg.fzf and ranked Tinty picker.
 - Reuse fzf and its theme. Review community cheatsheets and tldr integration; keep personal cheatsheets minimal and managed by chezmoi.
-- XXH bundles the Linux x86_64 navi binary and pinned `common`/`linux` tldr pages offline via Prerun; personal navi templates remain local-only.
+- XXH bundles the Linux x86_64 navi binary and the `common`/`linux` subset from the same converter fork; local personal navi templates remain local-only.
 - Note upstream maintenance mode: https://github.com/denisidoro/navi
 
 ## Principles and validation

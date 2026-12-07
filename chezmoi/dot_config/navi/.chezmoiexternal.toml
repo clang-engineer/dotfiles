@@ -1,8 +1,8 @@
-# Pin the local macOS navi catalog without importing other platforms.
+# Generated English tldr pages from the maintained clang-engineer fork.
 ["cheats/tldr"]
     type = "archive"
-    url = "https://codeload.github.com/denisidoro/navi-tldr-pages/tar.gz/636c02e165683986f5e15bb14b66b8bc0df478a1"
+    url = "https://codeload.github.com/clang-engineer/navi-tldr-pages/tar.gz/aa15557d4194d819a04a992a91119cdd01aa8f7f"
     exact = true
     stripComponents = 1
-    checksum.sha256 = "1d951870809d39bef6dfd7a87539b43dfe7f9eb42f3dfbe013c84369f2d69be8"
+    checksum.sha256 = "5614b400474bc6fb78aab32d86ed8713e3cb8db9b166842e80b99f4fd2f3f614"
     include = ["navi-tldr-pages-*", "*/pages", "*/pages/common", "*/pages/common/**", "*/pages/osx", "*/pages/osx/**"]

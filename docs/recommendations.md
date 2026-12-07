@@ -199,7 +199,7 @@ baseline and keep experiments isolated from daily setup.
 | Interactive HTTP API | [Posting](https://github.com/darrenburns/posting), ATAC | High; test keyboard-driven request workflows; choose one |
 | HTTP regression tests | [Hurl](https://github.com/Orange-OpenSource/hurl) | High if repeated API checks need versioned assertions; complements interactive clients |
 | System monitoring | [btop](https://github.com/aristocratos/btop) | Medium; interactive CPU/memory/process diagnostics |
-| Log exploration | [lnav](https://github.com/tstack/lnav), lazyjournal | Medium; compare file logs versus journal-oriented workflow |
+| Log exploration | [lnav](https://github.com/tstack/lnav), lazyjournal | Medium; compare interactive file logs versus journal-oriented workflow; tailspin already highlights log streams |
 | JSON browsing | [jless](https://github.com/PaulJuliusMartinez/jless) | Medium; interactive navigation, complementary to jq |
 | YAML processing | [yq](https://github.com/mikefarah/yq) | Medium; structured transformations when scripts need them |
 | Kubernetes | [k9s](https://github.com/derailed/k9s) | Conditional on regular Kubernetes operations |
@@ -263,7 +263,7 @@ S = first trials when the workflow is needed; A = useful complementary tools; B 
 | CLI Database Clients | Harlequin, psql | SQLit (B; comparison only) |
 | CLI HTTP & API Clients | curl | Posting |
 | Terminal System Monitors | fastfetch | btop |
-| Log Viewers & Analyzers | Native commands | lnav |
+| Log Viewers & Analyzers | tailspin (stream highlighting) | lnav (interactive exploration) |
 | Container TUI | lazydocker | dive; k9s if Kubernetes is recurring |
 | System Package Managers | Brew, Scoop | Nix (learning) |
 | Development Environment Managers | mise, uv | Keep |

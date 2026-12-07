@@ -35,6 +35,7 @@ brew "fd"               # fd: intuitive file search (find replacement). Used by 
 brew "lazygit"          # Git TUI client
 brew "lazydocker"       # Docker/Compose TUI; useful when managing containers from tmux
 brew "git-delta"        # delta: syntax-highlighting pager for git diff. Used by .gitconfig core.pager
+brew "tailspin"        # Highlight logs while following files or reading piped output (tspin)
 brew "bash"             # Modern Bash for tmux theme plugins.
 brew "bash-completion@2" # Command-specific completion candidates for modern Bash.
 if OS.mac?

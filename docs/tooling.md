@@ -660,13 +660,15 @@ the generated shell files.
 ### navi command catalog
 
 Fish Ctrl+G inserts a navi command for review before execution. Chezmoi
-manages personal cheats in `~/.config/navi/cheats/` and downloads a pinned
-`navi-tldr-pages` snapshot with its archive `include` filter. The local
-catalog installs only `common` and `osx` pages on macOS.
-`~/.config/navi/config.yaml` points navi at this managed catalog, so direct
-`navi` and the Fish widget use the same entries. Previous `navi repo add`
-imports remain in navi's data directory but are not searched by default.
-The xxh Prerun package has its own Linux snapshot and search path.
+manages personal cheats in `~/.config/navi/cheats/` and downloads a commit-pinned
+catalog generated from current tldr pages by the
+[clang-engineer/navi-tldr-pages](https://github.com/clang-engineer/navi-tldr-pages)
+fork. The local catalog includes `common` and `osx` pages on macOS. The fork
+normalizes placeholder names into valid navi variables; file-picker suggestions
+still require a curated cheat with an explicit provider.
+`~/.config/navi/config.yaml` points navi at this catalog, so direct `navi` and
+the Fish widget use the same entries. Previous `navi repo add` imports remain
+outside the active search path. xxh packages the `common` and `linux` subset.
 
 Zsh keeps native completion on Tab and uses Homebrew's `fzf-tab` on Shift+Tab
 to search command options, paths, and Harlequin profiles. Shift+Tab replaces

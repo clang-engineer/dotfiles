@@ -14,12 +14,12 @@ mkdir -p -- "$client/.vim/colors" "$remote" "$stage/bin" "$stage/autoload" \
   "$stage/tldr-pages/pages/common" "$stage/tldr-pages/pages/linux"
 cp -- "$manager" "$stage/autoload/plug.vim"
 cp -- "$source/prerun.sh" "$stage/prerun.sh"
-chezmoi --source "$repo/chezmoi" execute-template < "$source/executable_build.sh.tmpl" > "$stage/build.sh"
+chezmoi --source "$repo/chezmoi" execute-template <"$source/executable_build.sh.tmpl" >"$stage/build.sh"
 chezmoi --source "$repo/chezmoi" execute-template \
-  < "$repo/chezmoi/dot_xxh/dot_xxh/config/xxh-plugin-fish-userconfig/fish/config.fish.tmpl" \
-  > "$fixture/config.fish"
+  <"$repo/chezmoi/dot_xxh/dot_xxh/config/xxh-plugin-fish-userconfig/fish/config.fish.tmpl" \
+  >"$fixture/config.fish"
 
-cat > "$fixture/assert-theme.vim" <<'VIM'
+cat >"$fixture/assert-theme.vim" <<'VIM'
 call assert_equal('vim', v:progname, 'Both entrypoints run Vim rather than the server vi')
 call assert_equal('tinted-theming', get(g:, 'colors_name', ''), 'The packaged profile loads its scheme')
 call assert_equal(1, nerdtree_ext#search#refresh(), 'The packaged autoload namespace resolves')
@@ -36,11 +36,11 @@ qa!
 VIM
 
 mkdir -p -- "$remote/.vim/dashboard" "$remote/.vim/plugged"
-printf '%s\n' 'legacy' > "$remote/.vim/dashboard/legacy.txt"
-printf '%s\n' 'persistent' > "$remote/.vim/plugged/keep"
+printf '%s\n' 'legacy' >"$remote/.vim/dashboard/legacy.txt"
+printf '%s\n' 'persistent' >"$remote/.vim/plugged/keep"
 # Build and deploy twice: a theme change must reach an existing remote profile.
 for color in '#a6e3a1' '#89b4fa'; do
-  cat > "$client/.vim/colors/tinted-theming.vim" <<VIM
+  cat >"$client/.vim/colors/tinted-theming.vim" <<VIM
 set background=dark
 highlight clear
 let g:colors_name = 'tinted-theming'
@@ -49,6 +49,8 @@ highlight Comment guifg=$color
 VIM
   HOME="$client" "$BASH" "$stage/build.sh"
   for editor in vim vi; do
+    # These scripts expand in the nested Bash and Fish processes, not here.
+    # shellcheck disable=SC2016
     env -u VIMINIT -u EXINIT HOME="$remote" XXH_HOME="$remote" \
       XDG_CONFIG_HOME="$remote/.config" TERM=xterm-256color EXPECTED_COMMENT="$color" \
       "$BASH" -eu -c 'source "$1"; exec "$2" --no-config --interactive --command "$3" "$4" "$5" "$6"' \
