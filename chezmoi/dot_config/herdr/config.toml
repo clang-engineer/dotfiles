@@ -6,6 +6,7 @@ name = "terminal"
 
 # Match tmux's prefix bindings where Herdr has corresponding actions.
 [keys]
+clear_pane = "ctrl+shift+l"
 prefix = "ctrl+b"
 detach = "prefix+d"
 workspace_picker = "prefix+s"

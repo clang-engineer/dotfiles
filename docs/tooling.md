@@ -18,6 +18,7 @@ matches its native workspace/tab/pane actions to the active tmux prefix map:
 panes, `o` cycle, `;` last pane, `x` close, `z` zoom, `1..9` switch tabs,
 `Ctrl+h/l` previous/next tab, `(`/`)` previous/next workspace, `$` rename
 workspace, `s` workspace picker, `w/g` go to, and `r` reload config.
+`Ctrl+Shift+L` clears the focused pane's screen and scrollback (outside alternate-screen apps).
 `Ctrl+b ?` shows the effective Herdr bindings.
 `Ctrl+b &` and `Ctrl+b x` open confirmation popups before closing the focused
 tab or pane; Herdr's built-in close actions do not confirm either one.
