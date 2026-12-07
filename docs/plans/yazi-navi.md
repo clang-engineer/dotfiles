@@ -12,10 +12,10 @@ Status: Retain navi as the local command palette; catalog trials committed, runt
 ## navi
 - Local Homebrew manifest and official Fish widget configured; install/apply and verify on the target machine.
 - Use official Fish widget (Ctrl+G); verify keybinding and command insertion before execution.
-- Personal cheats and a commit-pinned tldr `common`/`osx` subset from the maintained clang-engineer converter fork are managed locally by chezmoi. The managed tlrc client does not support navi's `--tldr` option.
+- Personal cheats are managed locally by chezmoi; the generated tldr catalog was removed because its variables had no candidate providers. Use the separate tlrc client for tldr examples.
 - Process, service, environment, Tinty, Harlequin and repos templates are available. The legacy port-aware kill override and no-argument env_unset pickers are removed by user decision; target-machine validation remains pending. Preserve Ctrl+T, rg.fzf and ranked Tinty picker.
-- Reuse fzf and its theme. Review community cheatsheets and tldr integration; keep personal cheatsheets minimal and managed by chezmoi.
-- XXH bundles the Linux x86_64 navi binary and the `common`/`linux` subset from the same converter fork; local personal navi templates remain local-only.
+- Reuse fzf and its theme. Keep personal cheatsheets minimal and managed by chezmoi.
+- XXH bundles the Linux x86_64 navi binary without cheats; local personal navi templates remain local-only.
 - Note upstream maintenance mode: https://github.com/denisidoro/navi
 
 ## Principles and validation
@@ -46,7 +46,7 @@ Status: Retain navi as the local command palette; catalog trials committed, runt
 
 ## navi cheat catalog structure
 
-The personal catalog is an executable workflow index, not a mirror of Devkit, official manuals, shell history, or tldr. Keep chezmoi-managed personal cheats separate from the pinned platform-filtered tldr external. Previously imported community cheats remain user data outside navi's configured search path.
+The personal catalog is an executable workflow index, not a mirror of Devkit, official manuals, shell history, or tldr. Keep chezmoi-managed personal cheats separate from `tlrc` examples. Previously imported community cheats remain user data outside navi's configured search path.
 
 | Cheat file | Scope | Status |
 | --- | --- | --- |

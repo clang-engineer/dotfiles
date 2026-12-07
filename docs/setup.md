@@ -319,9 +319,7 @@ profile once for reuse with either shell. Vim uses the server's executable.
 
 chezmoi's native externals download **fzf, rg, fd, bat, jq, zoxide, Starship,
 Lazygit, navi, Yazi, Nushell, and Tailspin (`tspin`)** into the Prerun staging
-tree's `bin/`. A commit-pinned snapshot generated from current tldr pages by
-[clang-engineer/navi-tldr-pages](https://github.com/clang-engineer/navi-tldr-pages)
-provides `common` and `linux` cheats to navi. Versions and SHA256 checksums live in
+tree's `bin/`. Versions and SHA256 checksums live in
 [the Prerun staging root's `.chezmoiexternal.toml`](../chezmoi/dot_xxh/dot_xxh/config/xxh-plugin-prerun-tools/.chezmoiexternal.toml).
 The vim-plug manager uses the pinned external manifest
 [`chezmoi/dot_vim/autoload/.chezmoiexternal.toml`](../chezmoi/dot_vim/autoload/.chezmoiexternal.toml),
@@ -441,9 +439,9 @@ the hostname and Fish/xxh label. Non-interactive sessions do not print it.
 Local Fish uses its built-in greeting; Zsh and Bash use the local artwork.
 
 Before Fish starts, Prerun adds its deployed `build/bin/` and `$HOME/.local/bin`
-to PATH and configures navi's `cheats.paths` through `NAVI_CONFIG_YAML` for both
-the bundled tldr catalog and optional cheats imported under the remote xxh HOME.
-Fish config initializes fzf, navi (Ctrl+G), Atuin, zoxide, and Starship when available.
+to PATH. Navi uses its default cheats path under the remote xxh HOME; no cheats
+are bundled. Fish config initializes fzf, navi (Ctrl+G), Atuin, zoxide, and
+Starship when available.
 Ctrl+T shares the local fd-based search, hidden/ignored toggles, and bat preview;
 its options are rendered for **Linux**, without macOS clipboard bindings.
 Ctrl+F uses the same `rg.fzf` script and Fish path-insertion widget as the local
@@ -464,15 +462,11 @@ completions must be selected separately and checked against the bundled Fish ver
 
 #### navi in xxh
 
-Prerun packages the `common` and `linux` pages from the pinned generated
-catalog. The fork's converter normalizes tldr placeholders into navi variable
-names; file selection needs an explicit provider in a curated cheat. Local
-personal cheats and `navi repo add` imports are not synchronized.
-`NAVI_PATH` is not a navi 2.24 configuration variable; older deployments using
-it will not find the bundled pages. The isolated xxh session supplies its own
-navi config through `NAVI_CONFIG_YAML`; local navi configuration is unaffected.
+Prerun bundles the Linux x86_64 navi binary but no cheats. Navi uses its
+default cheats path under the remote xxh HOME; local personal cheats are not
+synchronized. The local navi configuration is unaffected.
 
-To refresh the Fish binding and catalog:
+To refresh the Fish binding and bundled tools:
 
 ```sh
 chezmoi apply --exclude=scripts ~/.xxh
@@ -481,8 +475,7 @@ xxh +RI 'xxh-plugin-prerun-tools+path+~/.xxh/.xxh/config/xxh-plugin-prerun-tools
 xxh my-server +if
 ```
 
-The Linux x86_64 navi binary and catalog work without server-side installation
-or network access.
+The Linux x86_64 navi binary works without server-side installation.
 
 #### Vim in xxh
 
