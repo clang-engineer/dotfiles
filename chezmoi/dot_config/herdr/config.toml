@@ -16,7 +16,7 @@ rename_workspace = "prefix+$"
 goto = ["prefix+w", "prefix+g"]
 new_tab = "prefix+c"
 rename_tab = "prefix+comma"
-close_tab = "prefix+ampersand"
+close_tab = ""
 switch_tab = "prefix+1..9"
 previous_tab = "prefix+ctrl+h"
 next_tab = ["prefix+ctrl+l", "prefix+n"]
@@ -37,11 +37,21 @@ zoom = "prefix+z"
 reload_config = "prefix+r"
 resize_mode = "prefix+shift+r"
 
-# Herdr only confirms workspace closure; prompt before closing a pane like tmux.
+# Herdr only confirms workspace closure; prompt before closing a tab or pane like tmux.
+[[keys.command]]
+key = "prefix+ampersand"
+type = "popup"
+command = '''bash -c 'printf "Close tab? [y/N] "; IFS= read -rsn1 answer; case "$answer" in y|Y) "$HERDR_BIN_PATH" tab close "$HERDR_ACTIVE_TAB_ID";; esac' '''
+width = 38
+height = 5
+description = "confirm closing the current tab"
+
 [[keys.command]]
 key = "prefix+x"
 type = "popup"
 command = '''bash -c 'printf "Close pane? [y/N] "; IFS= read -rsn1 answer; case "$answer" in y|Y) "$HERDR_BIN_PATH" pane close "$HERDR_ACTIVE_PANE_ID";; esac' '''
+width = 38
+height = 5
 description = "confirm closing the current pane"
 
 # The plugin forwards chords to Vim/Neovim; outside editors it moves panes.
