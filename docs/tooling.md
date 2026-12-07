@@ -28,27 +28,46 @@ already required by the Vim/Herdr navigation integration.
 `Ctrl+b &` and `Ctrl+b x` open confirmation popups before closing the focused
 tab or pane; Herdr's built-in close actions do not confirm either one.
 
-`paulbkim-dev/vim-herdr-navigation` provides direct `Ctrl+h/j/k/l` between
-Herdr panes and Vim/Neovim splits. The Herdr actions are configured above;
-chezmoi downloads the matching upstream editor adapters at commit
-`7873100eb47212269005c693effb2a844986b30f` into each editor's
-`after/plugin/`. Neovim's adapter falls back to `vim-tmux-navigator` at a
-split edge outside Herdr; the original `vim-tmux-navigator` command/key
-specification stays in place. Vim's upstream adapter activates only inside
-Herdr. `chezmoi apply` installs
-the pinned Herdr plugin after the Homebrew step; `herdr plugin list` shows the
-registered plugin. The plugin can also be installed manually with:
+Herdr has its own plugins for the tmux-style workflows used here. `chezmoi apply`
+installs three pinned Herdr plugins after Homebrew:
 
-```sh
-herdr plugin install paulbkim-dev/vim-herdr-navigation --ref 7873100eb47212269005c693effb2a844986b30f
-```
+- [`vim-herdr-navigation`](https://github.com/paulbkim-dev/vim-herdr-navigation)
+  provides `Ctrl+h/j/k/l` across Herdr panes and Vim/Neovim splits. chezmoi
+  downloads the matching editor adapters at commit
+  `7873100eb47212269005c693effb2a844986b30f` into each editor's
+  `after/plugin/`. Neovim falls back to `vim-tmux-navigator` at a split edge
+  outside Herdr; its original command/key specification stays in place. Vim's
+  upstream adapter activates only inside Herdr.
+- [`herdr-resurrect`](https://github.com/ntindle/herdr-resurrect) saves a
+  snapshot with `Ctrl+b Ctrl+s` and restores the last snapshot with
+  `Ctrl+b Ctrl+r`; `Ctrl+b r` still reloads Herdr configuration. Herdr already
+  restores workspace/tab/pane layout and cwd after a server restart. This
+  plugin additionally snapshots running programs and can relaunch allowlisted
+  commands in idle panes. Event-driven snapshots are enabled by the plugin;
+  automatic *restore* is off by default. Review its allowlist before restoring
+  commands. Snapshot files may contain paths, command arguments, and agent
+  session references: keep the plugin's state directory private.
+- [`herdr-pluck`](https://github.com/rmarganti/herdr-pluck) uses `Ctrl+b f`
+  to hint-select and copy a token visible in the focused pane. This is a
+  tmux-fingers-style picker, not a replacement for tmux-open's copy-mode `o`.
 
 Herdr's direct chords take `Ctrl+l` (shell clear screen), `Ctrl+k` (kill line),
 and potentially `Ctrl+h` (Backspace); `Ctrl+b h/j/k/l` remain available for
-prefix navigation. tmux-fingers, extrakto, sesh picker (`Ctrl+b T`),
-sessionx, and resurrect/continuum do not carry over. `Ctrl+b [` opens Herdr's
-native copy mode. Herdr's workspace picker is not tmux's window picker;
-`Ctrl+b p` cannot paste a tmux buffer. Use Ghostty's own clipboard paste.
+prefix navigation.
+
+`herdr plugin list` shows the registered plugins; `herdr plugin action list`
+shows available actions. Their code runs as the local user, not in a sandbox.
+The install script pins Git revisions, while Pluck's build step downloads a
+versioned upstream release binary. Review upstream code and release assets
+before updating a pinned revision. `Ctrl+b [` opens Herdr's native copy mode.
+Herdr 0.9.5 cannot bind `o` inside native copy mode to open the current
+selection: copy-mode keys are not user-extensible, and plugin keybindings lose
+the selection before passing context (upstream issue
+[#3380](https://github.com/herdrdev/herdr/issues/3380)). Do not treat Pluck's
+separate URL-hint action as equivalent to tmux-open.
+The sesh picker (`Ctrl+b T`) and sessionx do not carry over. Herdr's workspace
+picker is not tmux's window picker; `Ctrl+b p` cannot paste a tmux buffer.
+Use Ghostty's own clipboard paste.
 
 When Herdr runs inside tmux, detach Herdr alone with `Ctrl+b`, `Ctrl+b`, `d`
 (pressed in sequence). tmux consumes the first prefix and forwards the second

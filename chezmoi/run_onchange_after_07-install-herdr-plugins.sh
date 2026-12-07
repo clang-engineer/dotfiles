@@ -1,5 +1,5 @@
 #!/bin/sh
-# Install the pinned Herdr half of the Vim/Neovim navigation integration.
+# Install pinned Herdr plugins after the Homebrew step.
 set -eu
 
 command -v herdr >/dev/null 2>&1 || {
@@ -9,3 +9,7 @@ command -v herdr >/dev/null 2>&1 || {
 
 herdr plugin install paulbkim-dev/vim-herdr-navigation \
   --ref 7873100eb47212269005c693effb2a844986b30f --yes
+herdr plugin install ntindle/herdr-resurrect \
+  --ref dab5bed632ccb28b480ae1bd601b4f60a41f66f1 --yes
+herdr plugin install rmarganti/herdr-pluck \
+  --ref b6cc132320bd07277347c4b7bd5d88472ddfd542 --yes
