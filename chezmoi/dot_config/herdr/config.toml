@@ -58,7 +58,7 @@ description = "confirm closing the current pane"
 [[keys.command]]
 key = "ctrl+shift+l"
 type = "shell"
-command = '''if "$HERDR_BIN_PATH" pane process-info --pane "$HERDR_ACTIVE_PANE_ID" | jq -e 'any(.result.process_info.foreground_processes[]?; .name | test("^(fish|zsh|bash|sh|dash|nu|pwsh)$"))' >/dev/null; then "$HERDR_BIN_PATH" pane send-keys "$HERDR_ACTIVE_PANE_ID" ctrl+l; fi'''
+command = '''if "$HERDR_BIN_PATH" pane process-info --pane "$HERDR_ACTIVE_PANE_ID" | jq -e '(.result.process_info.foreground_processes | length > 0 and all(.[]; .name | test("^(fish|zsh|bash|sh|dash|nu|pwsh)$")))' >/dev/null; then "$HERDR_BIN_PATH" pane send-keys "$HERDR_ACTIVE_PANE_ID" ctrl+l; fi'''
 description = "clear screen in an interactive shell"
 
 # The plugin forwards chords to Vim/Neovim; outside editors it moves panes.
