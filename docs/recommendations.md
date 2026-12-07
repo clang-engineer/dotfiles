@@ -257,7 +257,7 @@ S = first trials when the workflow is needed; A = useful complementary tools; B 
 | Terminal Editors | Vim, Neovim | Keep |
 | Terminal File Managers | Yazi | Keep |
 | CLI Search & Navigation | fzf, fd, rg, zoxide | Keep |
-| File & Text Utilities | bat, eza, tree | dust, sd (conditional) |
+| File & Text Utilities | bat, eza, tree, duf, dust | sd (conditional) |
 | Data Processing | jq, DuckDB | yq, VisiData |
 | Git Tools | lazygit, Delta, gh | forgit (B) |
 | CLI Database Clients | Harlequin, psql | SQLit (B; comparison only) |
