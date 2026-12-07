@@ -199,6 +199,7 @@ baseline and keep experiments isolated from daily setup.
 | Interactive HTTP API | [Posting](https://github.com/darrenburns/posting), ATAC | High; test keyboard-driven request workflows; choose one |
 | HTTP regression tests | [Hurl](https://github.com/Orange-OpenSource/hurl) | High if repeated API checks need versioned assertions; complements interactive clients |
 | System monitoring | [btop](https://github.com/aristocratos/btop) | Medium; interactive CPU/memory/process diagnostics |
+| Process/port provenance | [witr](https://github.com/pranshuparmar/witr) | Conditional; trace a process or occupied port to its parent, launchd service, tmux session, or container when existing `ps`/`lsof` output is insufficient. macOS permissions and SIP can limit attribution; no installation planned. |
 | Log exploration | [lnav](https://github.com/tstack/lnav), lazyjournal | Medium; compare interactive file logs versus journal-oriented workflow; tailspin already highlights log streams |
 | JSON browsing | [jless](https://github.com/PaulJuliusMartinez/jless) | Medium; interactive navigation, complementary to jq |
 | YAML processing | [yq](https://github.com/mikefarah/yq) | Medium; structured transformations when scripts need them |
