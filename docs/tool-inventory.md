@@ -25,7 +25,7 @@ in [tooling.md](tooling.md); adoption candidates and follow-ups belong in
 | Terminal multiplexers | tmux, Oh My Tmux, sesh | Configured; session persistence and project/session selection |
 | tmux plugins | TPM, vim-tmux-navigator, resurrect, continuum, extrakto, tmux-fingers, tmux-sessionx, tmux-open, tmux-vim-copy | Configured or documented; selection, session restore and navigation |
 | Agent sidebar / worktree orchestration | workmux | Declared; tmux sidebar with OMP lifecycle integration, optional worktree workflow |
-| Shells | Fish, Zsh, Bash, PowerShell | Configured; platform-specific support |
+| Shells | Fish, Nushell, Zsh, Bash, PowerShell | Nushell installed for optional use; other shells configured by platform |
 | Shell plugins / completion | Oh My Bash, fzf-tab, zsh-autosuggestions, zsh-syntax-highlighting, bash-completion, PSFzf | Configured or documented; shell-specific |
 | Shell prompts | Starship | Declared; native configuration/defaults |
 | Remote shell environments | OpenSSH, xxh, sshpass | Configured; xxh opt-in, SSH keys preferred |
@@ -64,7 +64,7 @@ that separate installations are needed.
 ```text
 Terminal                 Ghostty
 Session / remote         tmux + sesh / SSH + xxh
-Shell                    Fish / Zsh / Bash / PowerShell
+Shell                    Fish / Nushell (optional) / Zsh / Bash / PowerShell
 Interactive navigation   fzf / Atuin / zoxide / Yazi
 Applications             Neovim / lazygit / Harlequin / lazydocker
 Cross-cutting theme      Tinty

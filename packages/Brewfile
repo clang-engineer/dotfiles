@@ -13,6 +13,7 @@ brew "herdr"           # Terminal multiplexer; keep the tmux setup during evalua
 brew "raine/workmux/workmux" # tmux sidebar and OMP agent status; worktree commands are optional
 brew "tmux-fingers"     # Native binary; TPM loads the plugin.
 brew "fish"            # Interactive shell; suggestions and syntax highlighting are built in
+brew "nushell"         # Optional structured-data shell; keep Fish as the default
 brew "sesh"            # tmux 스마트 세션 매니저 — fzf+zoxide 피커로 디렉토리/git repo 세션 점프 (tmux prefix+T)
 brew "fzf"              # Generic fuzzy picker (Ctrl+T files, Alt+C directories; Ctrl+R is owned by Atuin)
 brew "navi"             # Interactive command templates using fzf

@@ -20,7 +20,7 @@ One command to set up a reproducible, keyboard-driven development environment wi
 | Layer | Tools |
 |---|---|
 | Terminal | Ghostty, Oh My Tmux, sesh |
-| Shell | Fish, Zsh, Bash (Oh My Bash), PowerShell |
+| Shell | Fish, Nushell (optional), Zsh, Bash (Oh My Bash), PowerShell |
 | Editor | LazyVim / Neovim; optional managed Vim profile for servers |
 | Navigation | fzf, ripgrep, fd, Atuin, zoxide, Yazi |
 | Git | lazygit, Delta |

@@ -124,6 +124,14 @@ tldr --version
 chezmoi apply
 ```
 
+### Nushell (optional)
+
+The Brewfile installs `nushell` for interactive use without changing the login
+shell. Run `nu` to try its structured-data pipelines; `exit` returns to the
+previous shell. Nushell does not read Fish, Zsh, or Bash startup files, so their
+aliases, prompt, secrets imports, and shell integrations do not carry over.
+Keep Fish as the default until you choose to configure Nushell separately.
+
 ### Bash interactive shell (Oh My Bash)
 
 The Bash configuration uses [Oh My Bash](https://github.com/ohmybash/oh-my-bash)
