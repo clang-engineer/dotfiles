@@ -8,8 +8,13 @@ $ profile: harlequin-profile-generator --complete-harlequin-profiles 2>/dev/null
 # Regenerate Harlequin profiles from the registered SOPS catalog
 harlequin-profile-generator
 
-# Connect to Planit Vertica through the managed SSH tunnel
-harlequin -P <profile> --ssh-host planit-vertica-tunnel
+# Connect to Planit Vertica node 1
+harlequin -P <profile> --ssh-host planit-vertica-node1
+
+$ profile: harlequin-profile-generator --complete-harlequin-profiles 2>/dev/null --- --prevent-extra
+
+# Connect to Planit Vertica node 2 when node 1 is full
+harlequin -P <profile> --ssh-host planit-vertica-node2
 
 $ profile: harlequin-profile-generator --complete-harlequin-profiles 2>/dev/null --- --prevent-extra
 

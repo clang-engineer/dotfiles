@@ -672,8 +672,9 @@ into navi. Use the separate `tlrc` client for tldr examples.
 `navi` and the Fish widget use the same entries. Previous `navi repo add`
 imports remain outside the active search path. xxh bundles the navi binary
 without cheats.
-Harlequin profile selection, profile regeneration, and the Planit SSH tunnel
-command live in `chezmoi/dot_config/navi/cheats/harlequin.cheat`.
+Harlequin profile selection, profile regeneration, and Planit Vertica
+node-specific SSH tunnel commands live in
+`chezmoi/dot_config/navi/cheats/harlequin.cheat`.
 
 Zsh keeps native completion on Tab and uses Homebrew's `fzf-tab` on Shift+Tab
 to search command options, paths, and Harlequin profiles. Shift+Tab replaces
