@@ -7,7 +7,7 @@ hooks = [
 
 # Indirect integrations: terminal palette inheritance (no hooks).
 # bat and OpenCode: native theme selection via chezmoi.
-# Atuin, delta, eza and fzf: terminal ANSI colors.
+# Atuin, eza and fzf: terminal ANSI colors.
 # Pi: native system theme.
 
 [[items]]
@@ -45,6 +45,12 @@ name = "tinted-yazi"
 path = "https://github.com/tinted-theming/tinted-yazi"
 themes-dir = "flavors"
 write-to-file = ["~/.config/yazi/flavors/tinted-scheme.yazi/flavor.toml"]
+
+[[items]]
+name = "tinted-delta"
+path = "https://github.com/tinted-theming/tinted-delta"
+themes-dir = "configs"
+supported-systems = ["base16", "base24"]
 
 [[items]]
 name = "tinted-lazygit"
