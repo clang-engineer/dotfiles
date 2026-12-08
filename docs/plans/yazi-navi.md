@@ -35,14 +35,13 @@ Status: Retain navi as the local command palette; catalog trials committed, runt
 
 - Keep Ctrl+T (native fzf file widget), Ctrl+F (rg.fzf), Ctrl+R (Atuin), and Ctrl+G (navi command catalog). Do not introduce another search dependency.
 - Keep domain-named cheats under `chezmoi/dot_config/navi/cheats/`: system, environment, harlequin, repos. Prefer process/network/service domain names if system grows; do not split small files prematurely.
-- Keep shared executable candidate providers in `chezmoi/dot_local/bin/`, named by purpose (process-candidates; consider tinty-schemes with --families/--family interfaces only after checking Fish dependencies and callers).
 - Keep shell-state mutation in native shell functions (env_unset); do not move it to a subprocess.
 - Keep Fish autoload function filenames aligned with function names. Do not rename public commands or move managed files until references, tests and XXH templates are checked.
 - The kill completion override and env_unset no-argument picker have been removed in a reversible commit at the user's request. Use navi Ctrl+G or env_unset FILE explicitly. Keep Tinty Family → Variant selection, ranked order, current indicator, palette previews, tmux-native indicator, Backspace return and query/cursor restoration. Remove the Tinty widget and binding branch only if all these behaviors are preserved; otherwise keep them. Retain ranking data generation and native completion.
-- Audit baseline after trial commits: kill override 10 lines, Tinty widget 75, ranking provider 132, Fish env_unset 38, shared env_unset 42, keybindings 12, process provider 26 (335 total, including comments and blanks). Measure net reduction against the pre-trial baseline, including new cheats and shared helpers.
+- Audit baseline after trial commits: kill override 10 lines, Tinty widget 75, ranking provider 132, Fish env_unset 38, shared env_unset 42 and keybindings 12 (309 total, including comments and blanks). Measure net reduction against the pre-trial baseline, including new cheats and shared helpers.
 
 - Decision: navi is a command palette, not a replacement for general-purpose fzf navigation. Register parameter-heavy, recurring tasks; avoid duplicating native commands or adding wrappers just for the catalog. No Television or other search dependency.
-- Validation: check process selection by PID/port/name and exact PID insertion; environment filename quoting and current-shell behavior; Harlequin profile selection without exposing credentials; Tinty two-step navigation and preview; existing Ctrl+T/Ctrl+F and completion regressions. Never execute kill, unset or push solely to test picker insertion.
+- Validation: check environment filename quoting and current-shell behavior; Harlequin profile selection without exposing credentials; Tinty two-step navigation and preview; existing Ctrl+T/Ctrl+F and completion regressions. Never execute unset or push solely to test picker insertion.
 
 ## navi cheat catalog structure
 
