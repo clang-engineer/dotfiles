@@ -1,0 +1,257 @@
+#!/bin/bash
+# Switch a configured network profile; profile data is supplied outside dotfiles.
+set -e
+
+usage() {
+  echo "Usage: net <profile> [private|public]"
+  echo "  private (default): configured Wi-Fi, static IP, DNS, routes, and hosts"
+  echo "  public: configured Wi-Fi, DHCP, DNS, remove routes and hosts"
+}
+
+section() { printf '=============== %s ===============\n' "$1"; }
+progress_line() {
+  if [ -t 1 ]; then printf '\r  %s' "$1"; else printf '  %s\n' "$1"; fi
+}
+progress_done() {
+  if [ -t 1 ]; then printf '\r  %s\n' "$1"; else printf '  %s\n' "$1"; fi
+}
+progress_icon() {
+  local i="$1" spin="⠋⠙⠹⠸⠼⠴⠦⠧⠇⠏"
+  printf '%s' "${spin:$((i % ${#spin})):1}"
+}
+sleep_with_progress() {
+  local seconds="$1" message="$2" i=0 ticks
+  if [ ! -t 1 ]; then
+    progress_line "$message"
+    sleep "$seconds"
+    return
+  fi
+  ticks=$((seconds * 5))
+  while [ "$i" -lt "$ticks" ]; do
+    progress_line "$(progress_icon "$i") $message"
+    sleep 0.2
+    i=$((i + 1))
+  done
+}
+run_with_progress() {
+  local message="$1" pid i=0 status=0
+  shift
+  if [ ! -t 1 ]; then
+    "$@"
+    return $?
+  fi
+  "$@" &
+  pid=$!
+  while kill -0 "$pid" 2>/dev/null; do
+    progress_line "$(progress_icon "$i") $message"
+    sleep 0.2
+    i=$((i + 1))
+  done
+  wait "$pid" || status=$?
+  return "$status"
+}
+strip_conf() { grep -vE '^[[:space:]]*(#|$)' "$1"; }
+
+switch_wifi() {
+  local ssid="$1" pw="${2:-}"
+  section "Wi-Fi 전환 요청"
+  # An empty password must not become an argument; a nonempty one must remain ONE argument.
+  if [ -n "$pw" ]; then
+    run_with_progress "Wi-Fi 전환 요청 중" networksetup -setairportnetwork "$WIFI_DEVICE" "$ssid" "$pw" ||
+      echo "Wi-Fi 전환 요청이 실패했습니다. 연결 상태를 확인합니다." >&2
+  else
+    run_with_progress "Wi-Fi 전환 요청 중" networksetup -setairportnetwork "$WIFI_DEVICE" "$ssid" ||
+      echo "Wi-Fi 전환 요청이 실패했습니다. 연결 상태를 확인합니다." >&2
+  fi
+}
+current_wifi_ssid() {
+  local ssid=""
+  ssid="$(networksetup -getairportnetwork "$WIFI_DEVICE" 2>/dev/null |
+    sed -n 's/^Current Wi-Fi Network: //p' |
+    awk '{$1=$1; print}')"
+  if [ -z "$ssid" ]; then
+    ssid="$(ipconfig getsummary "$WIFI_DEVICE" 2>/dev/null |
+      awk -F' : ' '/ SSID /{print $2; exit}' |
+      awk '{$1=$1; print}')"
+  fi
+  if [ -z "$ssid" ] && [ -x /System/Library/PrivateFrameworks/Apple80211.framework/Versions/Current/Resources/airport ]; then
+    ssid="$(/System/Library/PrivateFrameworks/Apple80211.framework/Versions/Current/Resources/airport -I 2>/dev/null |
+      awk -F': ' '$1 ~ /^[[:space:]]*SSID$/ {print $2; exit}' |
+      awk '{$1=$1; print}')"
+  fi
+  printf '%s' "$ssid"
+}
+wait_for_wifi() {
+  local ssid="$1" current="" i
+  for i in {1..10}; do
+    progress_line "$(progress_icon "$i") Wi-Fi 연결 확인 ($i/10)"
+    current="$(current_wifi_ssid)"
+    if [ "$current" = "$ssid" ]; then
+      progress_done "✓ Wi-Fi 연결 확인"
+      return 0
+    fi
+    if [ "$i" -lt 10 ]; then sleep_with_progress 2 "Wi-Fi 연결 대기 ($i/10)"; fi
+  done
+  progress_done "✗ 지정한 Wi-Fi에 연결되지 않았습니다. 현재 연결 상태를 확인하세요."
+  return 1
+}
+routes() {
+  local action="$1" cidr
+  while read -r cidr _; do
+    if [ "$action" = add ]; then
+      if ! sudo route -n add -net "$cidr" "$GATEWAY" >/dev/null 2>&1; then
+        echo "라우트 추가 실패: $cidr" >&2
+        return 1
+      fi
+    else
+      sudo route delete -net "$cidr" "$GATEWAY" >/dev/null 2>&1 || true
+    fi
+  done < <(strip_conf "$PROFILE_DIR/routes.conf")
+}
+hosts_remove_block() {
+  sudo sed -i '' "/$HOSTS_BEGIN/,/$HOSTS_END/d" /etc/hosts
+}
+internal_reachable() {
+  nc -z -G2 -w2 "$PROBE_HOST" 443 >/dev/null 2>&1
+}
+
+setup_private() {
+  if [ -n "${SSID_PRIVATE:-}" ]; then
+    switch_wifi "$SSID_PRIVATE" "${SSID_PRIVATE_PW:-}"
+    if ! wait_for_wifi "$SSID_PRIVATE"; then
+      echo "Wi-Fi 연결 실패: IP·라우트·hosts 설정은 변경하지 않았습니다." >&2
+      return 1
+    fi
+  fi
+
+  # Apply the IP before binding routes; Wi-Fi authentication may finish asynchronously.
+  # Refresh routes before probing so they use the newly connected interface.
+  section "$PROFILE private 설정 적용"
+  local ok="" i
+  for i in {1..10}; do
+    if [ -n "${IP_ADDR:-}" ]; then
+      sudo networksetup -setmanual "$WIFI_IF" "$IP_ADDR" "$SUBNET" "$GATEWAY"
+      if [ -n "${DNS2:-}" ]; then
+        sudo networksetup -setdnsservers "$WIFI_IF" "$DNS1" "$DNS2"
+      else
+        sudo networksetup -setdnsservers "$WIFI_IF" "$DNS1"
+      fi
+    fi
+    routes delete
+    if routes add; then
+      if [ -z "$PROBE_HOST" ]; then
+        ok=unverified
+        break
+      fi
+      if internal_reachable; then
+        ok=verified
+        progress_done "✓ $PROFILE private 연결 확인"
+        break
+      fi
+    fi
+    if [ "$i" -lt 10 ]; then sleep_with_progress 3 "$PROFILE private 연결 대기 ($i/10)"; fi
+  done
+
+  if [ -f "$PROFILE_DIR/hosts.conf" ]; then
+    section "/etc/hosts 갱신"
+    hosts_remove_block
+    {
+      echo "$HOSTS_BEGIN"
+      strip_conf "$PROFILE_DIR/hosts.conf"
+      echo "$HOSTS_END"
+    } | sudo tee -a /etc/hosts >/dev/null
+  fi
+
+  if [ "$ok" = verified ] && { [ -z "${SSID_PRIVATE:-}" ] || [ "$(current_wifi_ssid)" = "$SSID_PRIVATE" ]; }; then
+    section "$PROFILE private 연결 확인 ✅"
+  elif [ "$ok" = unverified ] && { [ -z "${SSID_PRIVATE:-}" ] || [ "$(current_wifi_ssid)" = "$SSID_PRIVATE" ]; }; then
+    section "$PROFILE private 설정 적용 완료 (연결 확인 대상 없음)"
+  else
+    echo "$PROFILE private 연결을 확인하지 못했습니다. Wi-Fi와 경로를 확인하고 다시 실행하세요." >&2
+    return 1
+  fi
+}
+setup_public() {
+  if [ -n "${SSID_PUBLIC:-}" ]; then
+    switch_wifi "$SSID_PUBLIC" "${SSID_PUBLIC_PW:-}"
+    if ! wait_for_wifi "$SSID_PUBLIC"; then
+      echo "Wi-Fi 연결 실패: DHCP·라우트·hosts 설정은 변경하지 않았습니다." >&2
+      return 1
+    fi
+  fi
+  if [ -n "${WIFI_IF:-}" ]; then
+    section "DHCP로 전환"
+    sudo networksetup -setdhcp "$WIFI_IF"
+    if [ -n "${PUBLIC_DNS:-}" ]; then
+      section "프로필 DNS 설정"
+      sudo networksetup -setdnsservers "$WIFI_IF" "$PUBLIC_DNS"
+    else
+      section "DNS 자동으로 전환"
+      sudo networksetup -setdnsservers "$WIFI_IF" empty
+    fi
+  fi
+  section "라우팅 삭제"
+  routes delete
+  if grep -Fq "$HOSTS_BEGIN" /etc/hosts 2>/dev/null; then
+    section "/etc/hosts 블록 제거"
+    hosts_remove_block
+  fi
+  section "$PROFILE public 설정 적용 완료 (인터넷 연결은 확인되지 않음)"
+}
+
+for arg in "$@"; do
+  case "$arg" in -h | --help)
+    usage
+    exit 0
+    ;;
+  esac
+done
+if [ "$#" -lt 1 ] || [ "$#" -gt 2 ]; then
+  usage >&2
+  exit 1
+fi
+PROFILE="$1"
+MODE="${2:-private}"
+case "$MODE" in private | public) ;; *)
+  echo "알 수 없는 모드: $MODE" >&2
+  usage >&2
+  exit 1
+  ;;
+esac
+case "$PROFILE" in
+  '' | *[!a-zA-Z0-9_-]* | -*)
+    echo "프로필 이름에는 영문자, 숫자, _ 및 -만 사용할 수 있습니다." >&2
+    exit 1
+    ;;
+esac
+PROFILE_DIR="${XDG_CONFIG_HOME:-$HOME/.config}/network/profiles/$PROFILE"
+if [ ! -f "$PROFILE_DIR/config.env" ] || [ ! -f "$PROFILE_DIR/routes.conf" ]; then
+  echo "프로필 설정이 불완전합니다: $PROFILE_DIR (config.env와 routes.conf가 필요합니다)." >&2
+  exit 1
+fi
+# Profile config is locally trusted shell data, not part of this public program.
+# shellcheck disable=SC1091
+. "$PROFILE_DIR/config.env"
+if [ -n "${IP_ADDR:-}" ] && { [ -z "${WIFI_IF:-}" ] || [ -z "${SUBNET:-}" ] || [ -z "${GATEWAY:-}" ] || [ -z "${DNS1:-}" ]; }; then
+  echo "고정 IP 설정이 불완전합니다: $PROFILE_DIR/config.env" >&2
+  exit 1
+fi
+if { [ "$MODE" = private ] && [ -n "${SSID_PRIVATE:-}" ]; } ||
+  { [ "$MODE" = public ] && [ -n "${SSID_PUBLIC:-}" ]; }; then
+  WIFI_DEVICE="$(networksetup -listallhardwareports | awk '/Wi-Fi/{getline; print $2; exit}')"
+  if [ -z "$WIFI_DEVICE" ]; then
+    echo "Wi-Fi 장치를 찾을 수 없습니다." >&2
+    exit 1
+  fi
+fi
+LABEL="$(printf '%s' "$PROFILE" | tr '[:lower:]' '[:upper:]')"
+HOSTS_BEGIN="# >>> ${LABEL}-NETWORK >>>"
+HOSTS_END="# <<< ${LABEL}-NETWORK <<<"
+PROBE_HOST=""
+if [ -f "$PROFILE_DIR/hosts.conf" ]; then
+  PROBE_HOST="$(strip_conf "$PROFILE_DIR/hosts.conf" | awk 'NR==1{print $1; exit}')"
+fi
+section "관리자 권한 필요"
+echo "  ▸ macOS 로그인 계정 비밀번호를 입력하세요 (Wi-Fi 또는 관리자 장비 비밀번호가 아닙니다)."
+sudo -v
+case "$MODE" in private) setup_private ;; public) setup_public ;; esac

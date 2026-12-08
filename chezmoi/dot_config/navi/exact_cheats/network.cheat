@@ -1,0 +1,9 @@
+% network, wifi, profile
+
+# Apply a private network profile
+net <profile> private
+
+# Return a profile to public network settings
+net <profile> public
+
+$ profile: for dir in "${XDG_CONFIG_HOME:-$HOME/.config}"/network/profiles/*; do [ -f "$dir/config.env" ] && [ -f "$dir/routes.conf" ] && printf '%s\n' "${dir##*/}"; done --- --prevent-extra

@@ -27,12 +27,17 @@ Library
 .local/bin/rg.fzf
 .local/bin/libreoffice
 .local/bin/repos
+.local/bin/net
 12-install-npm-global.sh
 {{ else }}
 # Windows-only — ignored on macOS/Linux
 AppData
 Documents
 15-windows-install.ps1
+.local/bin/net.ps1
+{{ if eq .chezmoi.os "linux" }}
+.local/bin/net
+{{ end }}
 {{ if eq .chezmoi.os "darwin" }}
 # macOS uses the native Library/Application Support paths.
 .config/lazygit

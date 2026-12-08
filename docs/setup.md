@@ -84,6 +84,43 @@ of truth. This section lists only the scripts that run:
 > as real files. Existing symlink installations must follow the
 > [migration guide](migrate-managed-configs.md) before switching.
 
+### Network profile switching (optional)
+
+On macOS, chezmoi installs `~/.local/bin/net`. Network profiles are **not**
+included in this repository: the private setup links
+`${XDG_CONFIG_HOME:-$HOME/.config}/network/profiles` to its own profile
+directory. Each runnable profile needs `config.env` and `routes.conf`;
+`hosts.conf` is optional. Profile names are directory names, not built-in
+choices, and the command works from any current directory.
+
+```sh
+net my-profile private  # default: configured Wi-Fi, static IP, DNS, routes, hosts
+net my-profile public   # configured Wi-Fi, DHCP, DNS, remove routes and hosts block
+```
+
+Search `network` in Navi to choose either transition. Profile completion reads
+only runnable profiles from `${XDG_CONFIG_HOME:-$HOME/.config}/network/profiles`.
+
+The macOS command asks for the **macOS login account's** sudo password before
+changing network settings. It reports a verified private connection only when
+the first non-comment entry in `hosts.conf` is reachable on TCP port 443;
+otherwise it reports configuration applied without claiming connectivity.
+Public mode reports settings applied, not verified internet access.
+
+On Windows, chezmoi installs `~/.local/bin/net.ps1` (not the macOS `net` shell
+command). Use Windows PowerShell or PowerShell 7:
+
+```powershell
+powershell.exe -NoProfile -ExecutionPolicy Bypass -File "$HOME/.local/bin/net.ps1" my-profile public
+```
+
+The Windows command uses the same profile directory convention: `$env:XDG_CONFIG_HOME`
+if set, otherwise `$HOME/.config`. Windows Wi-Fi requires an existing saved
+Windows WLAN profile for the configured SSID: `netsh wlan connect` cannot take
+a Wi-Fi password, and this script does not install credentials. The command
+requests UAC elevation when required. Windows reports settings applied without
+claiming that a private host or internet connection is reachable.
+
 ## 3. Packages and runtimes
 
 `chezmoi apply` installs package manifests and the Node/Java versions declared in
