@@ -1,0 +1,6 @@
+% navi, catalog
+
+# Browse cheats by tag
+navi --tag-rules=<tag>
+
+$ tag: rg --no-filename '^% ' "$HOME/.config/navi/cheats" --glob '*.cheat' --glob '!navi.cheat' | awk '{ sub(/^%[[:space:]]*/, ""); n = split($0, tags, ","); for (i = 1; i <= n; i++) { gsub(/^[[:space:]]+|[[:space:]]+$/, "", tags[i]); if (tags[i] != "") print tags[i] } }' | sort -u --- --prevent-extra

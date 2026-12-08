@@ -679,12 +679,14 @@ in `chezmoi/dot_config/navi/forwards/` is named after an SSH host alias and
 contains labeled forwarding targets; navi selects the host, then its target.
 
 The local catalog also includes recurring Gradle builds, Docker Compose stack
-startup/shutdown (volumes preserved), and xxh Fish connections. These are
+startup/shutdown, and xxh Fish connections. These are
 templates derived from repeated Atuin workflows, not an import of shell history;
 paths, hostnames, and credentials are never copied into the catalog.
 
-Linux administration entries share a `linux` tag and can be found by typing
-`linux` directly in navi's fzf picker (Ctrl+G); no second picker is needed.
+Linux administration entries share a `linux` tag. Search that tag directly in
+navi's fzf picker, or choose “Browse cheats by tag” to select a tag in a second
+fzf picker. `navi.cheat` derives its tag choices from the installed `.cheat`
+files; it excludes its own `navi, catalog` tags.
 `systemd.cheat` covers service state and journal inspection, `process-port.cheat`
 finds processes and listening ports, and `user-permissions.cheat` inspects and
 changes local accounts and file permissions. Review the matching read-only entry
