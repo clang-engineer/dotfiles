@@ -44,13 +44,13 @@ func renderCatalog(catalog map[string]connection) ([]byte, error) {
 	for id, c := range catalog {
 		profile := harlequinProfile(c)
 		profile["theme"] = "dracula"
-		if theme := previous.Profiles[strings.ReplaceAll(id, "-", "_")].Theme; theme != "" {
+		if theme := previous.Profiles[id].Theme; theme != "" {
 			profile["theme"] = theme
 		}
 		if len(keymaps) != 0 {
 			profile["keymap_name"] = keymaps
 		}
-		profiles[strings.ReplaceAll(id, "-", "_")] = profile
+		profiles[id] = profile
 	}
 	data, err := storage.EncodeTOML(map[string]any{"profiles": profiles})
 	if err != nil {

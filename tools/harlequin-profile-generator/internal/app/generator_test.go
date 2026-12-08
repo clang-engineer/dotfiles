@@ -68,7 +68,7 @@ func TestGeneratedKeymaps(t *testing.T) {
 			if _, err := toml.Decode(string(output), &config); err != nil {
 				t.Fatal(err)
 			}
-			if got := config.Profiles["local_db"].Keymaps; !reflect.DeepEqual(got, tc.want) {
+			if got := config.Profiles["local-db"].Keymaps; !reflect.DeepEqual(got, tc.want) {
 				t.Fatalf("keymaps: got %q, want %q", got, tc.want)
 			}
 		})

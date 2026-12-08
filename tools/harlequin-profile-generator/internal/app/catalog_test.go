@@ -112,7 +112,7 @@ func TestInitSync(t *testing.T) {
 	if _, err := toml.Decode(string(data), &parsed); err != nil {
 		t.Fatal(err)
 	}
-	profile := parsed.Profiles["local_db"]
+	profile := parsed.Profiles["local-db"]
 	if len(parsed.Profiles) != 1 || profile.Adapter != "postgres" || profile.Limit != 1000 || len(profile.ConnStr) != 1 || profile.ConnStr[0] != "postgresql://test%20user:secret%40%2F%3F@[::1]:5432/demo?sslmode=disable" {
 		t.Fatal("native profile settings changed")
 	}
@@ -132,7 +132,7 @@ func TestCatalogPreservesNativeProfileThemes(t *testing.T) {
 		t.Fatal(err)
 	}
 	path := filepath.Join(configBase(), "db", "harlequin.toml")
-	if err := storage.WritePrivate(path, []byte("[profiles.local_db]\ntheme = 'nord'\nadapter = 'stale'\n[profiles.removed]\ntheme = 'dracula'\n")); err != nil {
+	if err := storage.WritePrivate(path, []byte("[profiles.local-db]\ntheme = 'nord'\nadapter = 'stale'\n[profiles.removed]\ntheme = 'dracula'\n")); err != nil {
 		t.Fatal(err)
 	}
 	if _, err := syncCatalog(); err != nil {
@@ -144,7 +144,7 @@ func TestCatalogPreservesNativeProfileThemes(t *testing.T) {
 	if _, err := toml.DecodeFile(path, &config); err != nil {
 		t.Fatal(err)
 	}
-	if len(config.Profiles) != 1 || config.Profiles["local_db"].Theme != "nord" || config.Profiles["local_db"].Adapter != "postgres" {
+	if len(config.Profiles) != 1 || config.Profiles["local-db"].Theme != "nord" || config.Profiles["local-db"].Adapter != "postgres" {
 		t.Fatal("theme ownership or connection regeneration changed")
 	}
 }
@@ -168,7 +168,7 @@ func TestEveryConnectionBecomesProfile(t *testing.T) {
 	if len(config.Profiles) != 3 {
 		t.Fatal("connections were filtered")
 	}
-	for _, name := range []string{"local_db", "second_db", "third_db"} {
+	for _, name := range []string{"local-db", "second-db", "third-db"} {
 		if _, ok := config.Profiles[name]; !ok {
 			t.Fatalf("missing profile: %s", name)
 		}
@@ -266,8 +266,8 @@ func TestRenderDriversAndEscaping(t *testing.T) {
 	if _, err := toml.Decode(string(output), &parsed); err != nil {
 		t.Fatal(err)
 	}
-	h2 := parsed.Profiles["test_h2"]
-	vertica := parsed.Profiles["test_vertica"]
+	h2 := parsed.Profiles["test-h2"]
+	vertica := parsed.Profiles["test-vertica"]
 	if h2.Adapter != "h2" || h2.User != "sa" || h2.Password != "h2-secret" || h2.Limit != 1000 || len(h2.ConnStr) != 1 || h2.ConnStr[0] != "jdbc:h2:mem:test" {
 		t.Fatal("incorrect H2 profile")
 	}

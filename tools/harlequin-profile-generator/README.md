@@ -137,16 +137,16 @@ reaches the Harlequin Data Catalog.
 ## Use Harlequin directly
 
 `harlequin-profile-generator` writes only `~/.config/db/harlequin.toml`. It contains every
-connection as a native Harlequin profile, with ID hyphens converted to underscores
-(for example, `local-postgres` becomes `local_postgres`).
+connection as a native Harlequin profile, preserving the catalog ID unchanged
+(for example, `local-postgres`).
 
 ```sh
-harlequin --config-path "${XDG_CONFIG_HOME:-$HOME/.config}/db/harlequin.toml" -P local_postgres
+harlequin --config-path "${XDG_CONFIG_HOME:-$HOME/.config}/db/harlequin.toml" -P local-postgres
 ```
 
 The managed Bash, Zsh, and Fish configurations point `HARLEQUIN_CONFIG_PATH` at the generated
 Harlequin file when it exists, preserving an already-set value. This lets
-`harlequin -P local_postgres` run directly. Outside the managed shell, export
+`harlequin -P local-postgres` run directly. Outside the managed shell, export
 `HARLEQUIN_CONFIG_PATH` yourself or link the file into a native config location.
 Existing native Harlequin configs are not automatically overwritten or linked.
 After editing source files, run `harlequin-profile-generator` before launching Harlequin.
