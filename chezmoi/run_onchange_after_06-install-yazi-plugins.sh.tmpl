@@ -3,7 +3,6 @@
 # package.toml {{ output "git" "-C" (.chezmoi.sourceDir | dir) "hash-object" "chezmoi/dot_config/yazi/package.toml" | trim }}
 # bookmarks patch {{ output "git" "-C" (.chezmoi.sourceDir | dir) "hash-object" "packages/yazi-bookmarks-emit.patch" | trim }}
 # duckdb patch {{ output "git" "-C" (.chezmoi.sourceDir | dir) "hash-object" "packages/yazi-duckdb-scroll.patch" | trim }}
-# office patch {{ output "git" "-C" (.chezmoi.sourceDir | dir) "hash-object" "packages/yazi-office-compat.patch" | trim }}
 set -euo pipefail
 
 command -v ya >/dev/null 2>&1 || {
@@ -13,7 +12,18 @@ command -v ya >/dev/null 2>&1 || {
 
 config_dir="${YAZI_CONFIG_HOME:-${XDG_CONFIG_HOME:-$HOME/.config}/yazi}"
 source_dir="{{ .chezmoi.sourceDir | dir }}"
-patches=(bookmarks:yazi-bookmarks-emit duckdb:yazi-duckdb-scroll office:yazi-office-compat)
+patches=(bookmarks:yazi-bookmarks-emit duckdb:yazi-duckdb-scroll)
+
+# Retire the former package only when it is still the managed upstream clone.
+office_dir="$config_dir/plugins/office.yazi"
+if [[ -d "$office_dir/.git" ]]; then
+  office_origin="$(git -C "$office_dir" config --get remote.origin.url || true)"
+  case "$office_origin" in
+    https://github.com/macydnah/office.yazi | https://github.com/macydnah/office.yazi.git)
+      rm -rf "$office_dir"
+      ;;
+  esac
+fi
 
 apply_patches() {
   local entry plugin_dir patch_file

@@ -18,4 +18,3 @@ cask "hammerspoon"
 cask "jetbrains-toolbox"
 cask "raycast"
 # cask "tinycast"    # Requires macOS 26+; revisit after upgrading
-cask "libreoffice"     # Office document previews in Yazi

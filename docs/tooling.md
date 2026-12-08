@@ -289,12 +289,8 @@ DuckDB 실행 파일은 Brewfile에서 설치한다.
 `T`는 `toggle-pane.yazi`로 미리보기 영역을 최대화하거나 원래 크기로 되돌린다.
 `l`은 `smart-enter.yazi`로 디렉터리에 들어가거나 선택한 파일을 연다.
 Markdown 미리보기에는 현재 Yazi API와 맞지 않는 `glow.yazi` 대신 공식
-`piper.yazi`에서 `glow`를 실행한다. Office 문서는 `office.yazi`가
-LibreOffice로 PDF를 만든 뒤 `pdftoppm`으로 미리보기 이미지를 생성한다.
-macOS에서는 `packages/Brewfile.cask`의 LibreOffice를 사용한다. Office 플러그인은
-설치 훅의 `packages/yazi-office-compat.patch`로 `soffice`를 직접 실행하므로
-별도 명령 링크가 필요하지 않다. Linux에서는 배포판의 `soffice` 실행 파일이
-PATH에 있어야 한다. 같은 패치가 플러그인의 구형 Yazi 이벤트·미리보기 API도 수정한다.
+`piper.yazi`에서 `glow`를 실행한다. Office 전용 미리보기와 LibreOffice 의존성은
+유지하지 않는다. `.docx`·`.pptx` 등은 기본 파일 동작을 사용하고,
 스프레드시트 `.xlsx`는 기존 DuckDB 표 미리보기를 유지한다.
 Windows Git Bash에서는 native `mise activate bash`가 세미콜론 구분 `PATH`를
 내보내므로 `.bashrc`가 mise shims를 직접 추가한다.
