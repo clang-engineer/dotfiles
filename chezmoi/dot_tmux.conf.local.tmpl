@@ -413,6 +413,11 @@ bind-key T display-popup -h 90% -w 70% -E "sesh picker -i"
 # workmux sidebar (prefix + b, matching Herdr).
 bind-key b run-shell 'workmux sidebar'
 
+# Keep the upstream ~/.tmux.conf entrypoint. Tinty owns post-load theme and
+# navigator application after startup and explicit reloads.
+set-hook -g client-attached 'run-shell "$HOME/.config/tinted-theming/tinty/hooks/tmux/apply.sh --load"' #!important
+bind r run 'tmux source-file "$TMUX_CONF" && "$HOME/.config/tinted-theming/tinty/hooks/tmux/apply.sh" --load' \; display-message "Configuration reloaded" #!important
+
 # increase history size
 #set -g history-limit 10000
 

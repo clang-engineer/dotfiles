@@ -12,14 +12,14 @@ mkdir -p "$HOME" "$tmp/hooks" "$tmp/origin" "$tmp/unused"
 cp "$src/executable_apply.sh" "$tmp/hooks/apply.sh"
 for f in "$tmp/hooks/"*.sh; do sh -n "$f"; done
 git init -q "$tmp/origin"
-printf 'set -g status-left fixture\n' > "$tmp/origin/theme.conf"
-printf '#!/usr/bin/env bash\nprintf launched > "%s"\n' "$tmp/launched" > "$tmp/origin/launch.sh"
+printf 'set -g status-left fixture\n' >"$tmp/origin/theme.conf"
+printf '#!/usr/bin/env bash\nprintf launched > "%s"\n' "$tmp/launched" >"$tmp/origin/launch.sh"
 chmod +x "$tmp/origin/launch.sh"
 git -C "$tmp/origin" add .
 git -C "$tmp/origin" -c user.name=Test -c user.email=test@example.invalid commit -qm fixture
 git -C "$tmp/origin" tag v1
 git init -q "$tmp/unused"
-printf 'unrelated\n' > "$tmp/unused/README"
+printf 'unrelated\n' >"$tmp/unused/README"
 git -C "$tmp/unused" add .
 git -C "$tmp/unused" -c user.name=Test -c user.email=test@example.invalid commit -qm fixture
 jq -n --arg url "file://$tmp/origin" --arg unused "file://$tmp/unused" '{
@@ -30,9 +30,9 @@ jq -n --arg url "file://$tmp/origin" --arg unused "file://$tmp/unused" '{
     {schemes:["fixture-run"],repository:"fixture/theme",entrypoint:"fixture/theme/launch.sh",
      requiresBash:"4.2"}
   ]
-}' > "$tmp/hooks/native-themes.json"
+}' >"$tmp/hooks/native-themes.json"
 export TINTY_THEME_FILE_PATH="$tmp/palette" TINTY_SCHEME_ID=base16-fixture
-printf 'set -g status-right palette\n' > "$TINTY_THEME_FILE_PATH"
+printf 'set -g status-right palette\n' >"$TINTY_THEME_FILE_PATH"
 cache="$HOME/.local/share/tmux/themes/fixture/theme"
 out="$XDG_CONFIG_HOME/tinted-theming/tinty/generated"
 # Missing installation falls back without cloning anything.
@@ -43,7 +43,7 @@ test ! -s "$out/tmux-native.conf"
 # Exercise the real chezmoi external template with a local fixture registry.
 source="$tmp/source"
 mkdir -p "$source/chezmoi/.chezmoiexternals" "$source/chezmoi/dot_config/tinted-theming/tinty/hooks/tmux"
-printf 'chezmoi\n' > "$source/.chezmoiroot"
+printf 'chezmoi\n' >"$source/.chezmoiroot"
 cp "$root/chezmoi/.chezmoiexternals/tmux-themes.toml.tmpl" "$source/chezmoi/.chezmoiexternals/"
 cp "$tmp/hooks/native-themes.json" "$source/chezmoi/dot_config/tinted-theming/tinty/hooks/tmux/"
 touch "$tmp/chezmoi.toml"
@@ -61,7 +61,7 @@ cmp "$TINTY_THEME_FILE_PATH" "$out/tmux.conf"
 
 # Validate the production template/registry including the pinned archive.
 cp "$src/native-themes.json" "$source/chezmoi/dot_config/tinted-theming/tinty/hooks/tmux/"
-chezmoi --source "$source" --destination "$HOME" --config "$tmp/chezmoi.toml" execute-template < "$source/chezmoi/.chezmoiexternals/tmux-themes.toml.tmpl" > "$tmp/externals.toml"
+chezmoi --source "$source" --destination "$HOME" --config "$tmp/chezmoi.toml" execute-template <"$source/chezmoi/.chezmoiexternals/tmux-themes.toml.tmpl" >"$tmp/externals.toml"
 python3 - "$src/native-themes.json" "$tmp/externals.toml" <<'PY'
 import json, sys, tomllib
 from pathlib import Path
@@ -106,13 +106,16 @@ git -C "$cache" checkout -- theme.conf
 sh "$tmp/hooks/apply.sh"
 reset_and_source
 test "$(tmux -L tinty-test-$$ show-option -gv status-left)" = fixture
-# A source-file failure during an active reload must clear the native config
-# and reapply the official palette instead of leaving partial native options.
-printf 'set -g status-left baseline\nset -g status-right baseline\nsource-file "%s/tmux.conf"\nsource-file "%s/tmux-native.conf"\n' "$out" "$out" > "$HOME/.tmux.conf"
+# A source-file failure during post-load application must clear the native
+# config and reapply the official palette instead of leaving partial options.
+printf 'set -g status-left baseline\nset -g status-right baseline\n' >"$HOME/.tmux.conf"
 socket=$(tmux -L tinty-test-$$ display-message -p '#{socket_path}')
 TMUX="$socket,0,0" TINTY_SCHEME_ID=base16-fixture sh "$tmp/hooks/apply.sh"
 test "$(tmux -L tinty-test-$$ show-option -gv status-left)" = fixture
-printf 'not-a-tmux-command\n' > "$cache/theme.conf"
+tmux -L tinty-test-$$ set -g status-left baseline
+TMUX="$socket,0,0" sh "$tmp/hooks/apply.sh" --load
+test "$(tmux -L tinty-test-$$ show-option -gv status-left)" = fixture
+printf 'not-a-tmux-command\n' >"$cache/theme.conf"
 TMUX="$socket,0,0" TINTY_SCHEME_ID=base16-fixture sh "$tmp/hooks/apply.sh"
 test ! -s "$out/tmux-native.conf"
 test "$(tmux -L tinty-test-$$ show-option -gv status-left)" = baseline
@@ -123,8 +126,8 @@ git -C "$cache" checkout -- theme.conf
 # used when tmux's server has a different PATH.
 real_bash=$(command -v bash)
 mkdir -p "$tmp/new bin's" "$tmp/old-bin"
-printf '#!/bin/sh\nprintf "called\\n" >> "%s"\nexec "%s" "$@"\n' "$tmp/bash-invocations" "$real_bash" > "$tmp/new bin's/bash"
-printf '#!/bin/sh\nexit 1\n' > "$tmp/old-bin/bash"
+printf '#!/bin/sh\nprintf "called\\n" >> "%s"\nexec "%s" "$@"\n' "$tmp/bash-invocations" "$real_bash" >"$tmp/new bin's/bash"
+printf '#!/bin/sh\nexit 1\n' >"$tmp/old-bin/bash"
 chmod +x "$tmp/new bin's/bash" "$tmp/old-bin/bash"
 TINTY_SCHEME_ID=base16-fixture-run PATH="$tmp/old-bin:$PATH" sh "$tmp/hooks/apply.sh"
 test ! -s "$out/tmux-native.conf"
@@ -132,7 +135,7 @@ if "$real_bash" -c '(( BASH_VERSINFO[0] > 4 || (BASH_VERSINFO[0] == 4 && BASH_VE
   TINTY_SCHEME_ID=base16-fixture-run PATH="$tmp/new bin's:$PATH" sh "$tmp/hooks/apply.sh"
   tmux -L tinty-test-$$ source-file "$out/tmux-native.conf"
   test -f "$tmp/launched"
-  test "$(wc -l < "$tmp/bash-invocations")" -eq 2
+  test "$(wc -l <"$tmp/bash-invocations")" -eq 2
 fi
 XDG_CONFIG_HOME= XDG_DATA_HOME= TINTY_SCHEME_ID=base16-unsupported sh "$tmp/hooks/apply.sh"
 default_out="$HOME/.config/tinted-theming/tinty/generated"

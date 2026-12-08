@@ -631,10 +631,12 @@ Starship prompt. Atuin, btop, eza, lazydocker, and Harlequin do not
 automatically follow new Tinty selections. An explicit `BAT_THEME` export
 takes precedence over bat's native config.
 
-The former themeset runtime is not used. The native tmux provider mapping
-is managed under `chezmoi/dot_config/tinted-theming/tinty/hooks/tmux/`; native repositories
-use the data cache described above. Existing themeset files are left
-untouched but are no longer loaded.
+The former themeset runtime is not used. `~/.tmux.conf` is the standard
+symlink to Oh My Tmux's upstream entrypoint. The native tmux provider mapping
+and post-load theme application are managed under
+`chezmoi/dot_config/tinted-theming/tinty/hooks/tmux/`; native repositories use
+the data cache described above. Existing themeset files are left untouched but
+are no longer loaded.
 Delta and fzf inherit the terminal palette. There are no separate bundled
 fzf or Delta themes. Windows remains
 independently configured. Shell syntax highlighting, OpenCode, Claude Code,
@@ -813,10 +815,11 @@ The local tmux server cannot tell whether an SSH session is running remote Vim,
 so it keeps the keys for local pane navigation even in remote Vim. Use remote
 Vim's Ctrl+W then h/j/k/l to move between remote splits (including NERDTree);
 remote Vim cannot select panes through the local tmux socket.
-The tmux wrapper reapplies vim-tmux-navigator after Oh My Tmux on each reload:
-Oh My Tmux's root Ctrl+L clear-screen binding would otherwise replace right
-navigation when Tinty reloads the config. If an existing session is still using
-the old binding, apply the chezmoi config and reload tmux (`prefix + r`).
+The Tinty tmux hook reapplies vim-tmux-navigator after Oh My Tmux on startup,
+explicit reloads, and theme changes. Oh My Tmux's root Ctrl+L clear-screen
+binding would otherwise replace right navigation. If an existing session is
+still using the old binding, apply the chezmoi config and reload tmux
+(`prefix + r`).
 
 The isolated navigation regression uses native terminal receivers named
 `ssh`/`sshpass`, `fzf`, and `vim`; it does not connect to a remote host:

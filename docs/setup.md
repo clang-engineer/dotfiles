@@ -1187,7 +1187,8 @@ turns it into your home directory:
 
 | chezmoi source | becomes | kind |
 |---|---|---|
-| `dot_zshrc.tmpl`, `dot_bashrc.tmpl`, `dot_gitconfig`, `dot_tmux.conf.tmpl`, … | `~/.zshrc`, `~/.bashrc`, `~/.gitconfig`, … | **managed file** (copy/render) |
+| `dot_zshrc.tmpl`, `dot_bashrc.tmpl`, `dot_gitconfig`, … | `~/.zshrc`, `~/.bashrc`, `~/.gitconfig`, … | **managed file** (copy/render) |
+| `symlink_dot_tmux.conf` | `~/.tmux.conf` → `~/.tmux/.tmux.conf` | standard Oh My Tmux entrypoint |
 | `dot_config/fish/` | `~/.config/fish/` | managed fish startup, functions, and completions |
 | `dot_config/xxh/` | `~/.config/xxh/` | managed xxh package declarations |
 | `dot_xxh/dot_xxh/config/xxh-plugin-fish-userconfig/fish/` | `~/.xxh/.xxh/config/xxh-plugin-fish-userconfig/fish/` | managed Fish upload staging |
