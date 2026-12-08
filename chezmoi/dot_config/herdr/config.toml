@@ -40,6 +40,13 @@ zoom = "prefix+z"
 reload_config = "prefix+r"
 resize_mode = "prefix+shift+r"
 
+# Spread the nearest unbalanced group of panes, like tmux select-layout -E.
+[[keys.command]]
+key = "prefix+shift+e"
+type = "plugin_action"
+command = "local.tmux-equalize.equalize"
+description = "spread adjacent panes"
+
 # Herdr only confirms workspace closure; prompt before closing a tab or pane like tmux.
 [[keys.command]]
 key = "prefix+ampersand"

@@ -29,7 +29,7 @@ already required by the Vim/Herdr navigation integration.
 tab or pane; Herdr's built-in close actions do not confirm either one.
 
 Herdr has its own plugins for the tmux-style workflows used here. `chezmoi apply`
-installs three pinned Herdr plugins after Homebrew:
+installs three pinned third-party plugins and links one local plugin after Homebrew:
 
 - [`vim-herdr-navigation`](https://github.com/paulbkim-dev/vim-herdr-navigation)
   provides `Ctrl+h/j/k/l` across Herdr panes and Vim/Neovim splits. chezmoi
@@ -53,6 +53,13 @@ installs three pinned Herdr plugins after Homebrew:
 - [`herdr-pluck`](https://github.com/rmarganti/herdr-pluck) uses `Ctrl+b f`
   to hint-select and copy a token visible in the focused pane. This is a
   tmux-fingers-style picker, not a replacement for tmux-open's copy-mode `o`.
+- `chezmoi/dot_config/herdr/tmux-equalize/` provides `Ctrl+b E` with tmux's
+  focused-pane rule: spread the nearest unbalanced sibling group, climbing to
+  its parent only if the closer group is already balanced. Herdr's binary
+  same-axis splits are grouped into a tmux-style multi-pane row or column.
+  Perpendicular subtrees retain their internal ratios. Requires Node.js.
+  Herdr enforces its own minimum pane sizes and cell rounding, so exact pixel
+  sizes can differ from tmux even when the focused-group selection matches.
 
 Herdr's direct chords take `Ctrl+l` (shell clear screen), `Ctrl+k` (kill line),
 and potentially `Ctrl+h` (Backspace); `Ctrl+b h/j/k/l` remain available for
