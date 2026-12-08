@@ -683,7 +683,8 @@ startup/shutdown (volumes preserved), and xxh Fish connections. These are
 templates derived from repeated Atuin workflows, not an import of shell history;
 paths, hostnames, and credentials are never copied into the catalog.
 
-Linux administration entries are grouped under the `linux` navi launcher:
+Linux administration entries share a `linux` tag and can be found by typing
+`linux` directly in navi's fzf picker (Ctrl+G); no second picker is needed.
 `systemd.cheat` covers service state and journal inspection, `process-port.cheat`
 finds processes and listening ports, and `user-permissions.cheat` inspects and
 changes local accounts and file permissions. Review the matching read-only entry
