@@ -1,0 +1,36 @@
+% linux, systemd, service
+
+# Inspect a service and its current state
+systemctl status <service>
+
+# Inspect a service's startup setting
+systemctl is-enabled <service>
+
+# List failed units before choosing a service to inspect
+systemctl --failed
+
+# Stop a service after checking its status
+sudo systemctl stop <service>
+
+# Restart a service after checking its status
+sudo systemctl restart <service>
+
+$ service: systemctl list-unit-files --type=service --no-legend | awk '{print $1}' ---
+
+% linux, systemd, journal
+
+# Inspect recent logs for a service
+journalctl -u <service> -n <lines> --no-pager
+
+# Inspect a service's logs since a time
+journalctl -u <service> --since '<since>' --no-pager
+
+# Inspect errors from the current boot
+journalctl -b -p err --no-pager
+
+# Follow logs for a service
+journalctl -u <service> -f
+
+$ service: systemctl list-unit-files --type=service --no-legend | awk '{print $1}' ---
+$ lines: printf '50\n100\n200\n' ---
+$ since: printf 'today\nyesterday\n1 hour ago\n' ---

@@ -1,0 +1,21 @@
+% linux, process
+
+# Find processes by name or command line
+pgrep -af <pattern>
+
+# Inspect a PID before stopping it
+ps -p <pid> -o pid,ppid,user,stat,etime,args
+
+# Request a checked PID to exit gracefully (TERM)
+kill -TERM <pid>
+
+% linux, port, network
+
+# Find TCP listeners on a port and their owning processes
+sudo ss -ltnp 'sport = :<port>'
+
+# Find UDP listeners on a port and their owning processes
+sudo ss -lunp 'sport = :<port>'
+
+# Inspect a PID's network sockets
+sudo lsof -Pan -p <pid> -i

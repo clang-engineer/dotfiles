@@ -1,0 +1,23 @@
+% linux, user
+
+# Inspect a user's identity and groups
+id <user>
+
+# Create a local user with a home directory
+sudo useradd -m <user>
+
+# Inspect a newly created user's account and groups
+getent passwd <user> && id <user>
+
+% linux, permissions
+
+# Inspect file permissions, owner, and group
+stat -c '%A %a %U:%G %n' -- '<path>'
+
+# Change file permissions after inspecting them (numeric mode)
+chmod <mode> -- '<path>'
+
+# Change a file's group after inspecting it
+sudo chgrp <group> -- '<path>'
+
+$ group: getent group | cut -d: -f1 ---

@@ -683,6 +683,14 @@ startup/shutdown (volumes preserved), and xxh Fish connections. These are
 templates derived from repeated Atuin workflows, not an import of shell history;
 paths, hostnames, and credentials are never copied into the catalog.
 
+Linux administration entries are grouped under the `linux` navi launcher:
+`systemd.cheat` covers service state and journal inspection, `process-port.cheat`
+finds processes and listening ports, and `user-permissions.cheat` inspects and
+changes local accounts and file permissions. Review the matching read-only entry
+before a stop, restart, TERM signal, user creation, or permission change; port
+lookup never kills a process automatically. These commands require Linux and the
+corresponding tools (`systemd`, `procps`, `iproute2`, `lsof`, and account utilities).
+
 `navi.cheat` adds category launchers: select one in the Ctrl+G picker, review
 and run the inserted command, then choose a command from the filtered picker.
 The launchers use navi's experimental `--tag-rules` option; direct search still

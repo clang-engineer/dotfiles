@@ -11,3 +11,6 @@ navi --tag-rules=xxh
 
 # Browse Harlequin database commands
 navi --tag-rules=harlequin
+
+# Browse Linux administration commands
+navi --tag-rules=linux
