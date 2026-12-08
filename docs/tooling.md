@@ -678,6 +678,21 @@ live in `chezmoi/dot_config/navi/exact_cheats/harlequin.cheat`. Each file
 in `chezmoi/dot_config/navi/forwards/` is named after an SSH host alias and
 contains labeled forwarding targets; navi selects the host, then its target.
 
+The local catalog also includes recurring Gradle builds, Docker Compose stack
+startup/shutdown (volumes preserved), and xxh Fish connections. These are
+templates derived from repeated Atuin workflows, not an import of shell history;
+paths, hostnames, and credentials are never copied into the catalog.
+
+`navi.cheat` adds category launchers: select one in the Ctrl+G picker, review
+and run the inserted command, then choose a command from the filtered picker.
+The launchers use navi's experimental `--tag-rules` option; direct search still
+works without the extra picker.
+
+The finder displays the unabridged tag, command, then description
+(`--with-nth=4,6,5`) instead of navi's pre-truncated display fields.
+fzf can horizontally scroll the full line to a search match and redraw it
+after a pane resize; selection still returns navi's original command.
+
 Zsh keeps native completion on Tab and uses Homebrew's `fzf-tab` on Shift+Tab
 to search command options, paths, and Harlequin profiles. Shift+Tab replaces
 reverse completion; keys inside fzf retain fzf's own behavior. The plugin loads

@@ -1,3 +1,5 @@
 cheats:
   paths:
     - ~/.config/navi/cheats
+finder:
+  overrides: "--with-nth=4,6,5"
