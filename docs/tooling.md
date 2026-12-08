@@ -692,11 +692,6 @@ before a stop, restart, TERM signal, user creation, or permission change; port
 lookup never kills a process automatically. These commands require Linux and the
 corresponding tools (`systemd`, `procps`, `iproute2`, `lsof`, and account utilities).
 
-`navi.cheat` adds category launchers: select one in the Ctrl+G picker, review
-and run the inserted command, then choose a command from the filtered picker.
-The launchers use navi's experimental `--tag-rules` option; direct search still
-works without the extra picker.
-
 The finder displays the unabridged tag, command, then description
 (`--with-nth=4,6,5`) instead of navi's pre-truncated display fields.
 fzf can horizontally scroll the full line to a search match and redraw it
