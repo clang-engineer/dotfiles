@@ -1032,8 +1032,8 @@ an access boundary for that repository or the local generated file.
 
 ## 5. Git identity
 
-`dot_gitconfig.tmpl` renders only shared settings plus an absolute `[include]`
-path to the machine-local `~/.gitconfig.local`. `~/.gitconfig.local` is created
+`dot_gitconfig` contains shared settings and includes the machine-local
+`~/.gitconfig.local`. `~/.gitconfig.local` is created
 by `create_dot_gitconfig.local.tmpl` from the name/email you entered at
 `chezmoi init` (step 1), and chezmoi never overwrites it afterwards. Change them
 later by editing `~/.gitconfig.local` directly. If you skipped the prompts, the
@@ -1155,7 +1155,7 @@ machine-locally only.
   `config.d/00-global` and `template.example`. Real keys, known_hosts, and private
   hosts (`config.d/[1-9]*`) are never committed (`.gitignore` + `secrets` overlay).
   `private_` guarantees `~/.ssh` is 0700, and chezmoi never generates keys.
-- **Git** (`dot_gitconfig.tmpl` → `~/.gitconfig`): only shared settings are managed;
+- **Git** (`dot_gitconfig` → `~/.gitconfig`): only shared settings are managed;
   identity lives in `~/.gitconfig.local` (outside the repo) in your home directory.
 - **`~/.secrets` / `~/.secrets.ps1`**: sensitive env vars like `GITHUB_TOKEN` and
   `ANTHROPIC_API_KEY` go here only (gitignored).
@@ -1187,7 +1187,7 @@ turns it into your home directory:
 
 | chezmoi source | becomes | kind |
 |---|---|---|
-| `dot_zshrc.tmpl`, `dot_bashrc.tmpl`, `dot_gitconfig.tmpl`, `dot_tmux.conf`, … | `~/.zshrc`, `~/.bashrc`, `~/.gitconfig`, … | **managed file** (copy/render) |
+| `dot_zshrc.tmpl`, `dot_bashrc.tmpl`, `dot_gitconfig`, `dot_tmux.conf.tmpl`, … | `~/.zshrc`, `~/.bashrc`, `~/.gitconfig`, … | **managed file** (copy/render) |
 | `dot_config/fish/` | `~/.config/fish/` | managed fish startup, functions, and completions |
 | `dot_config/xxh/` | `~/.config/xxh/` | managed xxh package declarations |
 | `dot_xxh/dot_xxh/config/xxh-plugin-fish-userconfig/fish/` | `~/.xxh/.xxh/config/xxh-plugin-fish-userconfig/fish/` | managed Fish upload staging |
@@ -1199,7 +1199,7 @@ turns it into your home directory:
 | `dot_vim/vimrc`, `dot_vim/config/` | `~/.vim/vimrc`, `~/.vim/config/` | **managed files**; xxh reuses the original profile |
 | `dot_local/share/dotfiles/symlink_assets.tmpl` | `~/.local/share/dotfiles/assets/` → repository `assets/` | **symlink**; all shared resources |
 | `dot_config/nvim/` | `~/.config/nvim/` | managed files, including lockfiles |
-| `AppData/Local/symlink_nvim.tmpl` | Windows AppData `nvim` → `~/.config/nvim` | platform path alias only |
+| `AppData/Local/symlink_nvim` | Windows AppData `nvim` → `~/.config/nvim` | relative platform path alias |
 | `dot_hammerspoon/` | `~/.hammerspoon/` | managed files |
 | `dot_sops.yaml` | `~/.sops.yaml` | managed file; public age recipient rules, private identity stays outside Git |
 | `dot_claude/` | selected files in `~/.claude/` | managed files |
@@ -1274,7 +1274,7 @@ Git includeIf + workspace config
 → which user.name / user.email is written into commits
 ```
 
-The shared `~/.gitconfig` is rendered from `dot_gitconfig.tmpl` and includes the
+The shared `~/.gitconfig` is copied from `dot_gitconfig` and includes the
 machine-local `~/.gitconfig.local`. Default identity is created once during
 `chezmoi init`; workspace-specific identity can be added with
 `scripts/add-workspace-user.sh`. SSH host aliases live under `~/.ssh/config.d/`,

@@ -9,7 +9,7 @@
 # Identity ([user] name/email) is set per-machine in ~/.gitconfig.local
 # (gitignored), created by chezmoi/create_dot_gitconfig.local.tmpl at init.
 [include]
-	path = {{ .chezmoi.homeDir }}/.gitconfig.local
+	path = ~/.gitconfig.local
 [core]
 	pager = delta
 [interactive]
@@ -19,6 +19,6 @@
 	line-numbers = true
 	side-by-side = false
 [include]
-	path = {{ .chezmoi.homeDir }}/.local/share/tinted-theming/tinty/tinted-delta-configs-file.gitconfig
+	path = ~/.local/share/tinted-theming/tinty/tinted-delta-configs-file.gitconfig
 [merge]
 	conflictStyle = zdiff3

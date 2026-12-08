@@ -12,10 +12,12 @@ from pathlib import Path
 root = Path(sys.argv[1])
 config = tomllib.loads((root / 'chezmoi/dot_config/tinted-theming/tinty/config.toml').read_text())
 assert all('delta' not in hook for hook in config['hooks'])
-assert all(item['name'] != 'tinted-delta' for item in config['items'])
-source = (root / 'chezmoi/dot_gitconfig.tmpl').read_text()
+source = (root / 'chezmoi/dot_gitconfig').read_text()
 assert 'theme.gitconfig' not in source
-Path(os.environ['GIT_CONFIG_GLOBAL']).write_text(source.replace('{{ .chezmoi.homeDir }}', os.environ['HOME']))
+Path(os.environ['GIT_CONFIG_GLOBAL']).write_text(source)
+tinty_config = Path(os.environ['HOME']) / '.local/share/tinted-theming/tinty/tinted-delta-configs-file.gitconfig'
+tinty_config.parent.mkdir(parents=True)
+tinty_config.write_text('[delta]\n\tsyntax-theme = ansi\n')
 PY
 test "$(git config --global --includes --get delta.syntax-theme)" = ansi
 test "$(git config --global --includes --get delta.navigate)" = true

@@ -361,7 +361,7 @@ brew "prek"
 
 ### 전역 hook
 
-`chezmoi/dot_gitconfig.tmpl`에서 Git의 전역 hook 경로를 지정한다.
+`chezmoi/dot_gitconfig`에서 Git의 전역 hook 경로를 지정한다.
 
 ```ini
 [core]
