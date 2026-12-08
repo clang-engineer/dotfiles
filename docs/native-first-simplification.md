@@ -42,8 +42,6 @@ Project-wide design rules remain in [README](../README.md).
 - Check actual platform paths, migration behavior and real-tool tests before
   removing compatibility code. Do not claim that pending or failed tests pass.
 
-Current implementation and operational instructions: [Tool integrations](tooling.md).
-
 ## Environment variable management
 
 Retain the existing `env_unset FILE` helper for explicit, manual cleanup of

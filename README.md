@@ -43,9 +43,6 @@ change the remote login setup. Other shells and Windows paths are documented in
 | System inspection | duf, dust, btop, fastfetch | Check filesystem capacity, directory size, live resources, or a quick system summary. |
 | Consistent appearance | Tinty | Apply shared schemes to supported terminal and application configurations. |
 
-See the [tool inventory](docs/tool-inventory.md) for platform/status distinctions
-and [integration notes](docs/tooling.md) for the actual bindings and setup.
-
 ## One-command setup
 
 With Git, Homebrew and chezmoi installed on macOS/Linux:
@@ -88,16 +85,8 @@ needs; local Vim and Neovim read the shared dashboard directory directly.
 
 ## Documentation
 
-- [Setup and security](docs/setup.md) — installation, layout, identity, secrets, and recovery.
-- [Optional portable remote shells](docs/setup.md#optional-portable-remote-shells-xxh) — opt-in xxh environment.
-- [Tool integrations](docs/tooling.md) — themes, shell bindings, tmux, and upstream comparison.
-- [Native-first simplification](docs/native-first-simplification.md) — project-specific constraints and the general review reference.
-- [Neovim configuration](docs/neovim.md)
-- [Hammerspoon configuration](docs/hammerspoon.md)
-- [Vim local trial and xxh setup](docs/setup.md#local-vim-trial)
-- [Terminal fonts](docs/terminal-fonts.md)
-- [Tool inventory](docs/tool-inventory.md) — categorized current stack and workflow ownership.
-- [Tool recommendations](docs/recommendations.md)
-- [Devkit](https://github.com/clang-engineer/devkit) — general tool reference.
+- [Setup and security](docs/setup.md) — installation, platform notes, and recovery.
+- [Migration guide](docs/migrate-managed-configs.md) — required for existing symlink installations.
+- [Native-first constraints](docs/native-first-simplification.md) — repository-specific review rules.
 
 The previous symlink-based bootstrap is preserved at the `pre-chezmoi` tag.

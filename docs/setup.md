@@ -231,10 +231,7 @@ Windows shims remain, and the existing tmux/JetBrains guard is retained.
 OMB itself does not provide autosuggestions or syntax highlighting (it is not
 ble.sh), nor does it install the external CLI tools.
 
-Review the [Bash behavior changes](tooling.md#bash-oh-my-bash) before use:
-in particular `noclobber` (`>|` for deliberate overwrites), directory/glob
-options, OMB's `cd` wrapper, interactive aliases, and Bash history policy are
-intentional upstream defaults.
+Oh My Bash changes interactive Bash behavior: `noclobber` requires `>|` for deliberate overwrites, and its directory/glob options, `cd` wrapper, aliases, and history policy use upstream defaults.
 
 ### Local Vim trial
 
@@ -1287,7 +1284,6 @@ Nothing private lives in this repo. `chezmoi apply` installs only the public con
 Personal agent instructions and skills belong to the private companion; its
 `setup.sh` links shared instructions and supplemental docs into Pi's agent directory.
 Pi settings and package declarations remain managed here.
-See [agent configuration](tooling.md#agent-configuration) for OMP details.
 
 The private `secrets` companion (real SSH hosts and Harlequin connection sources) owns
 its own bootstrap — clone it and run its `./setup.sh`; see that repo's README for the
