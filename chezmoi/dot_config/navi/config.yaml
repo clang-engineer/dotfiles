@@ -2,4 +2,5 @@ cheats:
   paths:
     - ~/.config/navi/cheats
 finder:
-  overrides: "--with-nth=4,6,5"
+  overrides: "--with-nth=4,6,5 --no-select-1"
+  overrides_var: "--no-select-1"

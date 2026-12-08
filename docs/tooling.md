@@ -670,9 +670,10 @@ manages personal cheats in the exact directory `~/.config/navi/cheats/`;
 cheats absent from the source are removed on apply. No tldr pages are imported
 into navi. Use the separate `tlrc` client for tldr examples.
 `~/.config/navi/config.yaml` points navi at the managed cheats, so direct
-`navi` and the Fish widget use the same entries. Previous `navi repo add`
-imports remain outside the active search path. xxh bundles the navi binary
-without cheats.
+`navi` and the Fish widget use the same entries. Its fzf options keep the
+picker open for explicit confirmation even when only one command or variable
+value matches. Previous `navi repo add` imports remain outside the active
+search path. xxh bundles the navi binary without cheats.
 Harlequin profile selection, profile regeneration, and the SSH tunnel command
 live in `chezmoi/dot_config/navi/exact_cheats/harlequin.cheat`. Each file
 in `chezmoi/dot_config/navi/forwards/` is named after an SSH host alias and
