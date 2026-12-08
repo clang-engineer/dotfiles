@@ -1,5 +1,9 @@
 onboarding = false
 
+# Use Fish for new panes instead of inheriting the server's login shell.
+[terminal]
+default_shell = "fish"
+
 [ui]
 prompt_new_tab_name = false
 
