@@ -1,0 +1,49 @@
+#!/usr/bin/env python3
+"""List literal Host aliases from the user's SSH config and its Includes."""
+
+import glob
+import os
+from pathlib import Path
+import re
+import shlex
+
+
+def main():
+    ssh_dir = Path.home() / ".ssh"
+    visited = set()
+    hosts = set()
+
+    def visit(path):
+        path = Path(path).resolve()
+        if path in visited or not path.is_file():
+            return
+        visited.add(path)
+        for line in path.read_text().splitlines():
+            match = re.match(r"^\s*(Host|Include)(?:\s*=\s*|\s+)(.*)$", line, re.IGNORECASE)
+            if not match:
+                continue
+            directive, value = match.groups()
+            values = shlex.split(value, comments=True)
+            if directive.lower() == "host":
+                hosts.update(host for host in values if not any(c in host for c in "*?!"))
+            else:
+                for pattern in values:
+                    pattern = re.sub(
+                        r"\$\{([^}]+)\}",
+                        lambda match: os.environ.get(match[1], match[0]),
+                        pattern,
+                    )
+                    pattern = Path(pattern).expanduser()
+                    # User Include paths are relative to ~/.ssh, not the including file.
+                    if not pattern.is_absolute():
+                        pattern = ssh_dir / pattern
+                    for included in sorted(glob.glob(str(pattern))):
+                        visit(included)
+
+    visit(ssh_dir / "config")
+    for host in sorted(hosts):
+        print(host)
+
+
+if __name__ == "__main__":
+    main()

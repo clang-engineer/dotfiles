@@ -963,8 +963,11 @@ Harlequin release supporting `--ssh-host` and `--ssh-forward`; the installed
 2.11.0 does not accept these options. Supported releases manage the tunnel
 lifetime themselves, so a second terminal is unnecessary.
 
-SSH host pickers in navi reuse Fish's SSH candidates and also accept manually
-entered destinations such as `user@host`. The `ssh-copy-id` entry selects the
+SSH host pickers in navi use `ssh-config-hosts` to list literal `Host` aliases
+from `~/.ssh/config` and recursively included files. Wildcard and negated patterns
+are excluded; `known_hosts` and shell history are not candidate sources.
+The helper lists declarations without evaluating `Match` conditions.
+Manual destinations such as `user@host` remain supported. The `ssh-copy-id` entry selects the
 host before the local public key. The xxh reinstall entry uses `+if`, which
 removes and reinstalls the remote xxh package; use the ordinary Fish-shell
 entry when no reinstall is needed.

@@ -13,4 +13,4 @@ ssh-copy-id -i "<public_key>" <host>
 ssh -N -P db <host>
 
 $ public_key: : <host>; for file in "$HOME"/.ssh/*.pub; do [ -f "$file" ] && printf '%s\n' "$file"; done --- --prevent-extra
-$ host: fish -c 'complete -C "ssh " | string split -f1 \t'
+$ host: ssh-config-hosts

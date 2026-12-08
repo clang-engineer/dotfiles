@@ -6,4 +6,4 @@ xxh <host> +s fish
 # Reinstall the remote xxh package and open a Fish shell
 xxh <host> +s fish +if
 
-$ host: fish -c 'complete -C "ssh " | string split -f1 \t'
+$ host: ssh-config-hosts

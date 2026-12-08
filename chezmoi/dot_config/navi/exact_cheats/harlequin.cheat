@@ -10,5 +10,5 @@ harlequin --ssh-host <ssh_host> --ssh-forward <forward> -P <profile>
 harlequin-profile-generator
 
 $ profile: harlequin-profile-generator --complete-harlequin-profiles 2>/dev/null --- --prevent-extra
-$ ssh_host: fish -c 'complete -C "ssh " | string split -f1 \t'
+$ ssh_host: ssh-config-hosts
 $ forward: ssh -G -P db <ssh_host> | awk '$1 == "localforward" { print $2 ":" $3 }' | sort -u
