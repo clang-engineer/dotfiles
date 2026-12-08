@@ -653,10 +653,10 @@ directories are excluded and fd's default ignore rules (including `.gitignore`)
 still apply. Fish Ctrl+T also searches from the directory parsed from the current
 token. Piped input bypasses this command.
 
-In both the Ctrl+T file picker and Ctrl+F / `rg.fzf` content picker, Shift-H
+In both the Ctrl+T file picker and Ctrl+F / `rg-fzf` content picker, Shift-H
 toggles hidden files and Shift-I toggles ignored files independently. Both
 states start off. The `hidden:off ignored:off >` prompt shows both states; each key reloads the list while
-retaining the current query (including `rg.fzf`'s result filter). `.git` stays
+retaining the current query (including `rg-fzf`'s result filter). `.git` stays
 excluded in every state. The Fish Ctrl+T widget retains its parsed search
 directory on reload. These bindings do not affect piped fzf input.
 
@@ -844,7 +844,7 @@ terminals. Noninteractive Bash/Fish startup skips interactive tools. Fish uses
 built-in suggestions/highlighting. Harlequin completion remains Zsh/Fish-specific.
 Bash, Zsh, and Fish Ctrl+T file pickers use `--no-height` to fill the current
 terminal pane, with a hidden-by-default right-side 50% `bat` preview with line numbers.
-Like `rg.fzf`, Ctrl+T uses the default bottom-input layout, a bordered multiline
+Like `rg-fzf`, Ctrl+T uses the default bottom-input layout, a bordered multiline
 query/help header without bold/dim escape codes, and a border separating the preview.
 Picker help is in English and stays on two lines: `file query` for Ctrl+T or
 `content query / result filter` for Ctrl+F, followed by hidden/ignored toggles,
@@ -863,13 +863,13 @@ On macOS, Ctrl+Y copies the focused file's absolute path via `realpath` and
 The copy binding and its header are omitted on Linux and Windows.
 
 For interactive file-content search, press Ctrl+F in Zsh/Fish or Bash 4+,
-or run `rg.fzf [QUERY]` from a project directory. Ctrl+F replaces Emacs
-forward-character editing when `rg.fzf` is installed; the right arrow remains
+or run `rg-fzf [QUERY]` from a project directory. Ctrl+F replaces Emacs
+forward-character editing when `rg-fzf` is installed; the right arrow remains
 available. Bash inserts shell-escaped, NUL-delimited paths at the current
 Readline cursor and preserves the input to its right; cancellation preserves
 the existing input. It accounts for Bash 4's byte offsets versus Bash 5+'s
 character offsets. Older Bash retains its standard Ctrl+F movement.
-Chezmoi installs `chezmoi/dot_local/bin/executable_rg.fzf` to `~/.local/bin/rg.fzf`
+Chezmoi installs `chezmoi/dot_local/bin/executable_rg-fzf` to `~/.local/bin/rg-fzf`
 on macOS/Linux. The managed script is adapted from a
 [pinned upstream revision](https://github.com/junegunn/everything.fzf/blob/77edfb6e763281efb09d0d0aa925822ec64d7426/rg.fzf),
 with its license retained. It requires Bash, fzf, ripgrep, and bat.
@@ -879,7 +879,7 @@ Content search excludes hidden files and directories by default and respects
 ripgrep's default ignore rules, including `.gitignore`. Shift-H includes hidden
 files; Shift-I includes ignored files. `.git` remains excluded with either toggle.
 Type `pattern / filter` to search contents with rg and narrow the results with fzf
-(for example, `rg.fzf 'handleLogin / .ts:'`). Enter returns selected file paths,
+(for example, `rg-fzf 'handleLogin / .ts:'`). Enter returns selected file paths,
 without line numbers or matched text; the Ctrl+F shell binding inserts them
 with shell escaping. Multiple matches in the same file yield one path.
 Ctrl+O opens the matching file and line in `$EDITOR` (Vim if unset) without
@@ -894,7 +894,7 @@ shows it on the right at 50%, matching the Ctrl+T preview controls.
 Ctrl+F preserves existing command text, inserts accepted file paths at the
 cursor, and leaves the command line unchanged on cancellation or clipboard copy.
 Ctrl+T and Alt+C retain their file selection and directory navigation roles.
-When run directly, `rg.fzf` prints one path per line; `rg.fzf --print0 [QUERY]`
+When run directly, `rg-fzf` prints one path per line; `rg-fzf --print0 [QUERY]`
 prints NUL-delimited paths for shell integration.
 
 ## PowerShell and tmux shell selection

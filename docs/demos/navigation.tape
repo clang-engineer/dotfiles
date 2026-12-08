@@ -5,7 +5,7 @@ Set Width 1100
 Set Height 650
 Set TypingSpeed 65ms
 
-Type "rg.fzf chezmoi"
+Type "rg-fzf chezmoi"
 Enter
 Sleep 3s
 Type " / config"

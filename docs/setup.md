@@ -212,7 +212,7 @@ bash
 ```
 
 These commands do not install missing packages, change the login shell, or
-update existing tmux panes. The shared `~/.local/bin/rg.fzf` helper and rendered
+update existing tmux panes. The shared `~/.local/bin/rg-fzf` helper and rendered
 `env_unset` shell function come from the normal full setup. Back up
 any previous local `~/.oh-my-bash` customizations first: the archive is an exact
 managed tree, so apply can remove files not present upstream. Do not run OMB's
@@ -220,7 +220,7 @@ managed tree, so apply can remove files not present upstream. Do not run OMB's
 `.chezmoiexternal.toml`. Missing OMB produces a visible startup error,
 not a partial fallback.
 
-Ctrl+T stays with OMB's fzf integration; Ctrl+F stays with the managed `rg.fzf`
+Ctrl+T stays with OMB's fzf integration; Ctrl+F stays with the managed `rg-fzf`
 widget, ordinary Tab stays with the pinned lincheney plugin, and Atuin loads
 after OMB/fzf to own Ctrl+R. OMB's first plugin, `bash-preexec`, loads its bundled
 backend so Atuin also records commands; there is no separate hook installer.
@@ -441,7 +441,7 @@ The common Prerun tools and Vim profile work with either shell.
 The Bash plugin stages only Bash initialization: Emacs editing, `vi`, and
 available fzf, Atuin, zoxide, and Starship integrations. It uses the native
 fzf Bash integration; the custom Fish Ctrl+T options and Ctrl+F binding are not
-installed by the Bash plugin. The shared `rg.fzf` command remains available
+installed by the Bash plugin. The shared `rg-fzf` command remains available
 through Prerun. Neither shell plugin ships the local Bash Tab completion picker.
 The plugin does not source the local `.bashrc`, load Oh My Bash, copy secrets,
 or auto-attach tmux. The remote host must provide Bash 4.3+ for xxh bootstrap;
@@ -481,12 +481,12 @@ are bundled. Fish config initializes fzf, navi (Ctrl+G), Atuin, zoxide, and
 Starship when available.
 Ctrl+T shares the local fd-based search, hidden/ignored toggles, and bat preview;
 its options are rendered for **Linux**, without macOS clipboard bindings.
-Ctrl+F uses the same `rg.fzf` script and Fish path-insertion widget as the local
+Ctrl+F uses the same `rg-fzf` script and Fish path-insertion widget as the local
 shell. chezmoi renders both from their existing sources rather than maintaining
 separate copies.
 
 The search bindings use the bundled fzf, fd, ripgrep, and bat from Prerun `build/bin/`;
-Bash remains a server prerequisite for `rg.fzf`. Zoxide and Starship initialize
+Bash remains a server prerequisite for `rg-fzf`. Zoxide and Starship initialize
 in interactive Fish sessions; Starship uses its default prompt unless the remote
 environment provides its own configuration. Zoxide's directory history stays
 under the remote xxh HOME, not on the client. Atuin initializes only when

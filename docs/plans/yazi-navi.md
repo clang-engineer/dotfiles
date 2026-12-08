@@ -13,7 +13,7 @@ Status: Retain navi as the local command palette; catalog trials committed, runt
 - Local Homebrew manifest and official Fish widget configured; install/apply and verify on the target machine.
 - Use official Fish widget (Ctrl+G); verify keybinding and command insertion before execution.
 - Personal cheats are managed locally by chezmoi; the generated tldr catalog was removed because its variables had no candidate providers. Use the separate tlrc client for tldr examples.
-- Process, service, environment, Tinty, Harlequin and repos templates are available. The legacy port-aware kill override and no-argument env_unset pickers are removed by user decision; target-machine validation remains pending. Preserve Ctrl+T, rg.fzf and ranked Tinty picker.
+- Process, service, environment, Tinty, Harlequin and repos templates are available. The legacy port-aware kill override and no-argument env_unset pickers are removed by user decision; target-machine validation remains pending. Preserve Ctrl+T, rg-fzf and ranked Tinty picker.
 - Reuse fzf and its theme. Keep personal cheatsheets minimal and managed by chezmoi.
 - XXH bundles the Linux x86_64 navi binary without cheats; local personal navi templates remain local-only.
 - Note upstream maintenance mode: https://github.com/denisidoro/navi
@@ -33,7 +33,7 @@ Status: Retain navi as the local command palette; catalog trials committed, runt
 
 ## navi consolidation and naming
 
-- Keep Ctrl+T (native fzf file widget), Ctrl+F (rg.fzf), Ctrl+R (Atuin), and Ctrl+G (navi command catalog). Do not introduce another search dependency.
+- Keep Ctrl+T (native fzf file widget), Ctrl+F (rg-fzf), Ctrl+R (Atuin), and Ctrl+G (navi command catalog). Do not introduce another search dependency.
 - Keep domain-named cheats under `chezmoi/dot_config/navi/cheats/`: system, environment, harlequin, repos. Prefer process/network/service domain names if system grows; do not split small files prematurely.
 - Keep shell-state mutation in native shell functions (env_unset); do not move it to a subprocess.
 - Keep Fish autoload function filenames aligned with function names. Do not rename public commands or move managed files until references, tests and XXH templates are checked.

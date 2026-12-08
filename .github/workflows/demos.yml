@@ -23,8 +23,8 @@ jobs:
           mkdir -p "$HOME/.local/bin" "$HOME/.config/fish"
           ln -s "$(command -v fdfind)" "$HOME/.local/bin/fd"
           ln -s "$(command -v batcat)" "$HOME/.local/bin/bat"
-          cp chezmoi/dot_local/bin/executable_rg.fzf "$HOME/.local/bin/rg.fzf"
-          chmod +x "$HOME/.local/bin/rg.fzf"
+          cp chezmoi/dot_local/bin/executable_rg-fzf "$HOME/.local/bin/rg-fzf"
+          chmod +x "$HOME/.local/bin/rg-fzf"
           echo "$HOME/.local/bin" >> "$GITHUB_PATH"
           echo "$(go env GOPATH)/bin" >> "$GITHUB_PATH"
       - name: Record navigation

@@ -121,7 +121,7 @@ fi
 alias g++='g++ -std={{ .shell.cppStandard }}'
 alias clang++='clang++ -std={{ .shell.cppStandard }}'
 
-if command -v rg.fzf >/dev/null 2>&1; then
+if command -v rg-fzf >/dev/null 2>&1; then
   _rg_fzf_widget() {
     # Bash 4 exposes byte offsets; Bash 5+ exposes character offsets.
     if (( BASH_VERSINFO[0] < 5 )); then
@@ -131,7 +131,7 @@ if command -v rg.fzf >/dev/null 2>&1; then
     while IFS= read -r -d '' path; do
       printf -v quoted '%q ' "$path"
       selected+="$quoted"
-    done < <(command rg.fzf --print0)
+    done < <(command rg-fzf --print0)
     [[ -n $selected ]] || return 0
     READLINE_LINE="${READLINE_LINE:0:READLINE_POINT}${selected}${READLINE_LINE:READLINE_POINT}"
     READLINE_POINT=$((READLINE_POINT + ${#selected}))

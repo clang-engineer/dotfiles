@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Exercise the rg.fzf shell transforms and output contract without a TTY."""
+"""Exercise the rg-fzf shell transforms and output contract without a TTY."""
 import os
 from pathlib import Path
 import shlex
@@ -53,7 +53,7 @@ def mock_fzf():
 
 
 def main():
-    script = Path(__file__).resolve().parents[1] / 'chezmoi/dot_local/bin/executable_rg.fzf'
+    script = Path(__file__).resolve().parents[1] / 'chezmoi/dot_local/bin/executable_rg-fzf'
     subprocess.run(['bash', '-n', str(script)], check=True)
     with tempfile.TemporaryDirectory() as directory:
         mock = Path(directory) / 'fzf'
@@ -67,7 +67,7 @@ def main():
         result = subprocess.run(['bash', str(script)], env={**env, 'MOCK_FZF_CANCEL': '1'}, capture_output=True)
         assert result.returncode == 130 and result.stdout == b'', result
         assert sorted(p.name for p in Path(directory).iterdir()) == ['fzf']
-    print('rg.fzf: query/filter, visibility, preview, output and cancellation tests passed')
+    print('rg-fzf: query/filter, visibility, preview, output and cancellation tests passed')
 
 
 if __name__ == '__main__':
