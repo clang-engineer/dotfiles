@@ -995,10 +995,8 @@ Herdr's `terminal` theme inherits Ghostty's Tinty-managed ANSI palette without
 an extra hook. If a running Herdr client still shows the old colors after a
 Tinty switch, resize its terminal window to refresh the palette.
 
-Herdr keeps Ctrl+j for pane navigation and forwards Ctrl+Shift+J as Ctrl+j to
-the application, matching the tmux behavior used to run Harlequin queries.
-Harlequin's own keymap stays unchanged. Reload with Ctrl+b, then r if an
-already-open Herdr client still has the old bindings.
+Use Harlequin's native Ctrl+Enter to run queries inside Herdr; Ctrl+j remains
+bound to pane navigation. No custom query-execution binding is needed.
 
 `~/.secrets` remains a zsh-compatible file. Fish loads it in a clean zsh subprocess
 and imports exported environment variables, including those from the private
