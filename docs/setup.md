@@ -953,6 +953,16 @@ integration provides fzf completion on Shift+Tab for all commands.
 Fish has built-in suggestions and syntax highlighting; it does not load zsh
 plugins. Shell histories are separate; Atuin retains its own shared history.
 
+In navi (Ctrl+G), the Harlequin SSH entry selects an SSH host, then suggests
+its effective `LocalForward` values via `ssh -G -P db`, including `Include`
+and `Match` rules. Forward values use `LOCAL:HOST:REMOTE`; manual input is
+allowed when no configured forward fits. Finally, select a Harlequin profile
+configured for the local end of that tunnel (for example, `localhost:15432`).
+Profiles are not filtered by the selected forward. This entry requires a
+Harlequin release supporting `--ssh-host` and `--ssh-forward`; the installed
+2.11.0 does not accept these options. Supported releases manage the tunnel
+lifetime themselves, so a second terminal is unnecessary.
+
 On macOS, the Brewfile installs fastfetch for manual use (`fastfetch`).
 Zsh and Bash share the local ASCII greeting in
 [`assets/greeting/local.txt`](../assets/greeting/local.txt), linked at

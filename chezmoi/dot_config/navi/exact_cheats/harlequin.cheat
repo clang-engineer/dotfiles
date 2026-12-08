@@ -8,11 +8,12 @@ $ profile: harlequin-profile-generator --complete-harlequin-profiles 2>/dev/null
 # Regenerate Harlequin profiles from the registered SOPS catalog
 harlequin-profile-generator
 
-# Connect through a selected SSH host and enter a forward target
-harlequin -P <profile> --ssh-host <ssh_host> --ssh-forward <forward>
+# Connect through an SSH host and select a configured forward (or enter one)
+harlequin --ssh-host <ssh_host> --ssh-forward <forward> -P <profile>
 
 $ profile: harlequin-profile-generator --complete-harlequin-profiles 2>/dev/null --- --prevent-extra
 $ ssh_host: fish -c 'complete -C "ssh " | string split -f1 \t' --- --prevent-extra
+$ forward: ssh -G -P db <ssh_host> | awk '$1 == "localforward" { print $2 ":" $3 }' | sort -u
 
 # Open a DB-tagged SSH tunnel (keep running; Ctrl+C to stop)
 ssh -N -P db <ssh_host>
