@@ -963,6 +963,12 @@ Harlequin release supporting `--ssh-host` and `--ssh-forward`; the installed
 2.11.0 does not accept these options. Supported releases manage the tunnel
 lifetime themselves, so a second terminal is unnecessary.
 
+SSH host pickers in navi reuse Fish's SSH candidates and also accept manually
+entered destinations such as `user@host`. The `ssh-copy-id` entry selects the
+host before the local public key. The xxh reinstall entry uses `+if`, which
+removes and reinstalls the remote xxh package; use the ordinary Fish-shell
+entry when no reinstall is needed.
+
 On macOS, the Brewfile installs fastfetch for manual use (`fastfetch`).
 Zsh and Bash share the local ASCII greeting in
 [`assets/greeting/local.txt`](../assets/greeting/local.txt), linked at

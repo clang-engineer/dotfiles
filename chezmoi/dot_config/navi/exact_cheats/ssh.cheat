@@ -3,5 +3,5 @@
 # Install a local public key on an SSH host
 ssh-copy-id -i "<public_key>" <host>
 
-$ public_key: for file in "$HOME"/.ssh/*.pub; do [ -f "$file" ] && printf '%s\n' "$file"; done --- --prevent-extra
-$ host: fish -c 'complete -C "ssh " | string split -f1 \t' --- --prevent-extra
+$ public_key: : <host>; for file in "$HOME"/.ssh/*.pub; do [ -f "$file" ] && printf '%s\n' "$file"; done --- --prevent-extra
+$ host: fish -c 'complete -C "ssh " | string split -f1 \t'
