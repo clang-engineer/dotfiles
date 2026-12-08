@@ -175,7 +175,6 @@ benefit from a keyboard-driven terminal UI similar to lazygit.
 - lazyjournal: server and container log browsing.
 - k9s: Kubernetes operations when they become a regular workflow.
 - rainfrog: interactive SQL browsing, only if it fills a gap in Harlequin.
-- btop: interactive system monitoring.
 - gh-dash: GitHub dashboard if the native gh workflow becomes cumbersome.
 - Posting or ATAC: choose one if terminal HTTP API testing becomes frequent.
 
@@ -198,7 +197,6 @@ baseline and keep experiments isolated from daily setup.
 | --- | --- | --- |
 | Interactive HTTP API | [Posting](https://github.com/darrenburns/posting), ATAC | High; test keyboard-driven request workflows; choose one |
 | HTTP regression tests | [Hurl](https://github.com/Orange-OpenSource/hurl) | High if repeated API checks need versioned assertions; complements interactive clients |
-| System monitoring | [btop](https://github.com/aristocratos/btop) | Medium; interactive CPU/memory/process diagnostics |
 | Process/port provenance | [witr](https://github.com/pranshuparmar/witr) | Conditional; trace a process or occupied port to its parent, launchd service, tmux session, or container when existing `ps`/`lsof` output is insufficient. macOS permissions and SIP can limit attribution; no installation planned. |
 | Log exploration | [lnav](https://github.com/tstack/lnav), lazyjournal | Medium; compare interactive file logs versus journal-oriented workflow; tailspin already highlights log streams |
 | JSON browsing | [jless](https://github.com/PaulJuliusMartinez/jless) | Medium; interactive navigation, complementary to jq |
@@ -211,7 +209,7 @@ baseline and keep experiments isolated from daily setup.
 | Declarative OS | [NixOS](https://nixos.org/) | After Nix fundamentals; experiment in a VM |
 | Shell toolkit | [X-CMD](https://github.com/x-cmd/x-cmd) | Research only; evaluate its modules/catalog before installing |
 
-Suggested exploration: Posting/Hurl for API work; lnav/btop for operations;
+Suggested exploration: Posting/Hurl for API work; lnav for log exploration;
 jless/yq for structured data; Nix and then NixOS for a deeper architectural
 learning path. Skip any candidate without a recurring need.
 
@@ -240,7 +238,6 @@ Compared the 34 collected categories in [Rankings](https://clang-engineer.github
 | --- | --- | ---: | --- |
 | S | [Posting](https://github.com/darrenburns/posting) | 12,674 | Interactive HTTP API testing |
 | S | [lnav](https://github.com/tstack/lnav) | 10,838 | Server and application log exploration |
-| S | [btop](https://github.com/aristocratos/btop) | 35,659 | Interactive resource/process monitoring |
 | A | [yq](https://github.com/mikefarah/yq) | 16,462 | YAML transformations for configuration automation |
 | A | [VisiData](https://github.com/saulpw/visidata) | 9,516 | Interactive tabular data exploration |
 | A | [oha](https://github.com/hatoo/oha) | 10,832 | HTTP load testing, complementary to hyperfine |
@@ -263,7 +260,7 @@ S = first trials when the workflow is needed; A = useful complementary tools; B 
 | Git Tools | lazygit, Delta, gh | forgit (B) |
 | CLI Database Clients | Harlequin, psql | SQLit (B; comparison only) |
 | CLI HTTP & API Clients | curl | Posting |
-| Terminal System Monitors | fastfetch | btop |
+| Terminal System Monitors | fastfetch, btop | Keep |
 | Log Viewers & Analyzers | tailspin (stream highlighting) | lnav (interactive exploration) |
 | Container TUI | lazydocker | dive; k9s if Kubernetes is recurring |
 | System Package Managers | Brew, Scoop | Nix (learning) |

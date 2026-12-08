@@ -22,7 +22,7 @@ in [tooling.md](tooling.md); adoption candidates and follow-ups belong in
 | Runtime management | mise, uv | Configured; mise for Node, Go, Java, Ruby on Unix; uv for Python |
 | Runtime / compiler | Node 24, Go 1.25, Temurin 21/17/11, Ruby, Python, MinGW | Declared runtime targets; Windows Ruby/Python via Scoop; versions are manifest values |
 | Terminal emulators | Ghostty | Declared macOS cask |
-| Terminal multiplexers | tmux, Oh My Tmux, sesh | Configured; session persistence and project/session selection |
+| Terminal multiplexers | tmux, Oh My Tmux, sesh, Herdr | tmux/sesh configured for sessions and project selection; Herdr separately configured as a trial, not a tmux replacement |
 | tmux plugins | TPM, vim-tmux-navigator, resurrect, continuum, extrakto, tmux-fingers, tmux-sessionx, tmux-open, tmux-vim-copy | Configured or documented; selection, session restore and navigation |
 | Agent sidebar / worktree orchestration | workmux | Declared; tmux sidebar with OMP lifecycle integration, optional worktree workflow |
 | Shells | Fish, Nushell, Zsh, Bash, PowerShell | Nushell installed for optional use; other shells configured by platform |
@@ -34,14 +34,15 @@ in [tooling.md](tooling.md); adoption candidates and follow-ups belong in
 | Terminal file managers | Yazi, resvg | Declared; visual browsing and preview |
 | CLI search and navigation | fzf, fd, ripgrep, zoxide | Configured; fuzzy selection, file/content search and directory jumping |
 | Command history | Atuin, PSFzf | Configured; shell-specific history integration |
-| File and text utilities | bat, eza, tree, jq, wget, GNU coreutils/grep/sed/awk | Declared; GNU variants scoped where needed on macOS |
+| Command templates | navi | Configured with Fish Ctrl+G and managed local cheats; inserts commands for review; xxh bundles the binary without local cheats |
+| File and text utilities | bat, eza, tree, jq, wget, GNU coreutils/grep/sed/awk, duf, dust | Declared; duf checks filesystem capacity, dust visualizes directory usage; GNU variants scoped where needed on macOS |
 | Command help | tlrc (tldr) | Declared Homebrew client |
 | Git tools | Git, lazygit, Delta, gh, git-lfs | Declared; Git UI, diff, GitHub workflows |
 | CLI database clients | Harlequin, psql, harlequin-profile-generator | Configured; Harlequin installation separate, libpq optional, Go profile generator managed |
 | Containers | OrbStack, lazydocker | Declared; runtime/GUI and Docker TUI |
 | Kubernetes TUI | — | Gap; only adopt for a recurring Kubernetes workflow |
 | HTTP / API clients | curl (system utility) | Gap for dedicated interactive API workflow |
-| System monitors | fastfetch | Declared for system summary; no primary interactive monitor confirmed |
+| System monitors | fastfetch, btop | Declared; fastfetch for a quick summary, btop for interactive resource monitoring |
 | Log monitoring | tailspin (tspin) | Declared for highlighting and following log files or streams; not an interactive log explorer |
 | Structured data exploration | jq | Declared; interactive JSON/YAML navigation is a possible extension |
 | Code quality | prek, ShellCheck, shfmt, Stylua, typos | Configured or declared; global/repository checks, typos manual |
@@ -62,10 +63,10 @@ that separate installations are needed.
 ## Workflow ownership
 
 ```text
-Terminal                 Ghostty
+Terminal                 Ghostty; Herdr as a separate multiplexer trial
 Session / remote         tmux + sesh / SSH + xxh
 Shell                    Fish / Nushell (optional) / Zsh / Bash / PowerShell
-Interactive navigation   fzf / Atuin / zoxide / Yazi
+Interactive navigation   fzf / Atuin / zoxide / navi / Yazi
 Applications             Neovim / lazygit / Harlequin / lazydocker
 Cross-cutting theme      Tinty
 Cross-cutting setup      chezmoi + package/runtime manifests
@@ -78,10 +79,11 @@ without a distinct workflow that is not served by the existing stack.
 ## Next areas
 
 See [recommendations.md](recommendations.md) for the adoption backlog and
-verification tasks. The principal gaps are interactive HTTP requests, system
-monitoring and structured-data browsing. Tailspin highlights logs; interactive
-log exploration remains a separate candidate. Nix and NixOS are separate
-learning experiments rather than required replacements for chezmoi.
+verification tasks. The principal gaps are interactive HTTP requests and
+structured-data browsing; btop covers interactive resource monitoring.
+Tailspin highlights logs; interactive log exploration remains a separate
+candidate. Nix and NixOS are separate learning experiments rather than
+required replacements for chezmoi.
 
 ## Updating this inventory
 

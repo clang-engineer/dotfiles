@@ -15,18 +15,36 @@ One command to set up a reproducible, keyboard-driven development environment wi
 - **Native-first configuration** — LazyVim, Oh My Tmux, and Oh My Bash, with upstream configuration preserved for comparison.
 - **Public/private separation** — public configuration here; credentials and machine-specific secrets stay outside Git.
 
-## Stack
+## How the tools fit together
 
-| Layer | Tools |
-|---|---|
-| Terminal | Ghostty, Oh My Tmux, sesh |
-| Shell | Fish, Nushell (optional), Zsh, Bash (Oh My Bash), PowerShell |
-| Editor | LazyVim / Neovim; optional managed Vim profile for servers |
-| Navigation | fzf, ripgrep, fd, Atuin, zoxide, Yazi |
-| Git | lazygit, Delta |
-| Database | Harlequin |
-| Desktop (macOS) | AeroSpace, Hammerspoon, JankyBorders |
-| Setup | chezmoi, Homebrew, Scoop, mise |
+```mermaid
+flowchart LR
+  setup["chezmoi + Homebrew/Scoop + mise<br/>Provision packages, runtimes, and config"] --> terminal["Ghostty<br/>Local terminal"]
+  terminal --> session["tmux + sesh<br/>Persistent sessions and project switching"]
+  terminal --> trial["Herdr<br/>Separate multiplexer trial"]
+  session --> shell["Fish + fzf + Atuin + zoxide + navi<br/>Find files, recall history, choose commands"]
+  shell --> apps["LazyVim · Yazi · lazygit · Harlequin<br/>Edit, browse, review, query"]
+  session --> remote["SSH + xxh<br/>Opt-in isolated remote shell"]
+  theme["Tinty<br/>Shared color schemes"] -.-> terminal
+  theme -.-> apps
+```
+
+The diagram shows the local workflow, not a required install order. Herdr is
+being evaluated alongside tmux, not replacing it; xxh is optional and does not
+change the remote login setup. Other shells and Windows paths are documented in
+[setup](docs/setup.md).
+
+| Purpose | Tools | How they are used |
+| --- | --- | --- |
+| Repeatable environment | chezmoi, Homebrew/Scoop, mise | Manage configuration, packages, and language runtimes separately; keep secrets outside Git. |
+| Sessions and remote work | tmux + Oh My Tmux, sesh, Herdr (trial), SSH + xxh | Keep local sessions, pick projects, trial alternative panes, or carry an isolated shell to a remote host. |
+| Finding and recalling | fzf, fd, ripgrep, zoxide, Atuin, navi | Search files/content, jump to directories, recall history, and insert reviewable command templates. |
+| Editing and inspection | LazyVim/Neovim, Yazi, lazygit, Harlequin | Work with code, files, Git, and databases in the terminal. |
+| System inspection | duf, dust, btop, fastfetch | Check filesystem capacity, directory size, live resources, or a quick system summary. |
+| Consistent appearance | Tinty | Apply shared schemes to supported terminal and application configurations. |
+
+See the [tool inventory](docs/tool-inventory.md) for platform/status distinctions
+and [integration notes](docs/tooling.md) for the actual bindings and setup.
 
 ## One-command setup
 
