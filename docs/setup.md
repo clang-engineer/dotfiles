@@ -684,9 +684,9 @@ configured language server supports semantic tokens. Without such a server,
 grammar-based highlighting remains available; this does not add Treesitter to Vim.
 
 Vim uses the same CP949/EUC-KR detection order as Neovim and recognizes chezmoi
-source names such as `dot_zshrc` and `dot_tmux.conf.local.tmpl`. Its vim-lsp
-disables diagnostics for Markdown buffers and prioritizes errors in the sign
-column, but vim-lsp cannot restrict signs, underlines, virtual text, and popups
+source names such as `dot_zshrc` and `dot_tmux.conf.local`. Its vim-lsp disables
+diagnostics for Markdown buffers and prioritizes errors in the sign column, but
+vim-lsp cannot restrict signs, underlines, virtual text, and popups
 to errors only; warnings may still appear. `Ctrl+N` starts vim-visual-multi
 selection. Normal/Visual delete and change operators (`x`, `d`, `c`, `s`, and
 their uppercase variants where applicable) preserve the previous yank unless

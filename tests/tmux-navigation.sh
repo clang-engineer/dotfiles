@@ -8,7 +8,7 @@ tmp=$(mktemp -d /tmp/tmux-navigation.XXXXXX)
 socket="$tmp/socket"
 trap 'tmux -S "$socket" kill-server 2>/dev/null || :; rm -rf "$tmp"' EXIT
 unset TMUX
-awk '/^set -g @vim_navigator_/' "$root/chezmoi/dot_tmux.conf.local.tmpl" >"$tmp/tmux.conf"
+awk '/^set -g @vim_navigator_/' "$root/chezmoi/dot_tmux.conf.local" >"$tmp/tmux.conf"
 printf 'set -g default-shell /bin/sh\n' >>"$tmp/tmux.conf"
 # Native input receivers exercise the real upstream ps check and terminal input.
 # macOS kills relocated platform binaries, so build rather than copy /bin/cat.

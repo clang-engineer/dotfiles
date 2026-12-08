@@ -65,5 +65,5 @@ augroup portable_vim_chezmoi_filetypes
   autocmd BufRead,BufNewFile dot_zshrc setlocal filetype=zsh
   autocmd BufRead,BufNewFile dot_bashrc,dot_bash_profile setlocal filetype=bash
   autocmd BufRead,BufNewFile dot_gitconfig setlocal filetype=gitconfig
-  autocmd BufRead,BufNewFile dot_tmux.conf,dot_tmux.conf.local.tmpl setlocal filetype=tmux
+  autocmd BufRead,BufNewFile dot_tmux.conf.local setlocal filetype=tmux
 augroup END

@@ -6,7 +6,7 @@ call mkdir(s:directory . '/_posts', 'p')
 try
   for [s:name, s:type] in [
         \ ['dot_zshrc', 'zsh'], ['dot_bashrc', 'bash'], ['dot_bash_profile', 'bash'],
-        \ ['dot_gitconfig', 'gitconfig'], ['dot_tmux.conf.local.tmpl', 'tmux'],
+        \ ['dot_gitconfig', 'gitconfig'], ['dot_tmux.conf.local', 'tmux'],
         \ ]
     execute 'edit ' . fnameescape(s:directory . '/' . s:name)
     call assert_equal(s:type, &filetype, s:name . ' filetype')
