@@ -1,7 +1,5 @@
-# shellcheck shell=bash
-# Clear variables listed as `export NAME=value` without executing the env file.
+# env_unset FILE: clear file-listed variables.
 # This removes current values; it does not restore values from before sourcing.
-# Pass a file path explicitly; selection is separate from shell-state mutation.
 env_unset() {
   if [ "$#" -ne 1 ]; then
     printf '%s\n' 'Usage: env_unset FILE' >&2

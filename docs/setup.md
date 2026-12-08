@@ -212,8 +212,8 @@ bash
 ```
 
 These commands do not install missing packages, change the login shell, or
-update existing tmux panes. The shared `~/.local/bin/rg.fzf` and
-`~/.config/shell/env_unset.sh` helpers come from the normal full setup. Back up
+update existing tmux panes. The shared `~/.local/bin/rg.fzf` helper and rendered
+`env_unset` shell function come from the normal full setup. Back up
 any previous local `~/.oh-my-bash` customizations first: the archive is an exact
 managed tree, so apply can remove files not present upstream. Do not run OMB's
 `install.sh` or updater; change the archive revision in
