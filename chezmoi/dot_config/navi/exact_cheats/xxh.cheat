@@ -3,8 +3,6 @@
 # Reinstall the remote xxh package and open a Fish shell
 xxh <host> +s fish +if
 
-$ host: fish -c 'complete -C "ssh " | string split -f1 \t'
-
 # Open a remote Fish shell
 xxh <host> +s fish
 

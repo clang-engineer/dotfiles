@@ -3,13 +3,11 @@
 # Connect using a Harlequin profile
 harlequin -P <profile>
 
-$ profile: harlequin-profile-generator --complete-harlequin-profiles 2>/dev/null --- --prevent-extra
+# Connect through an SSH host and select a configured forward (or enter one)
+harlequin --ssh-host <ssh_host> --ssh-forward <forward> -P <profile>
 
 # Regenerate Harlequin profiles from the registered SOPS catalog
 harlequin-profile-generator
-
-# Connect through an SSH host and select a configured forward (or enter one)
-harlequin --ssh-host <ssh_host> --ssh-forward <forward> -P <profile>
 
 $ profile: harlequin-profile-generator --complete-harlequin-profiles 2>/dev/null --- --prevent-extra
 $ ssh_host: fish -c 'complete -C "ssh " | string split -f1 \t'
