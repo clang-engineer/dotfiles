@@ -6,6 +6,6 @@ docker compose -f <compose_file> up -d --wait
 $ compose_file: rg --files-with-matches --glob '*.yml' --glob '*.yaml' '^services:' ---
 
 # Stop a Compose stack (preserve volumes)
-docker compose -f <compose_file> down
+docker compose -f <compose_file> down -v
 
 $ compose_file: rg --files-with-matches --glob '*.yml' --glob '*.yaml' '^services:' ---
