@@ -53,10 +53,10 @@ chezmoi diff     # preview what will change
 chezmoi apply    # link, copy, install, and generate in one pass
 ```
 
-> **Skipping the slow parts.** `chezmoi apply` also installs packages, TPM plugins,
-> and mise runtimes automatically. To place the configs
-> only and defer those, run `chezmoi apply --exclude=scripts`, then a plain
-> `chezmoi apply` later when you want them. Package and runtime installation is the
+> **Skipping the slow parts.** `chezmoi apply` also installs packages and mise
+> runtimes automatically. Oh My Tmux installs TPM plugins when tmux launches.
+> To place configs only and defer scripts, run `chezmoi apply --exclude=scripts`,
+> then a plain `chezmoi apply` later. Package and runtime installation is the
 > slowest part. Steps 7–8 are optional; run them anytime.
 
 What `chezmoi apply` runs, in order — file placement (source→target, managed vs
@@ -70,14 +70,14 @@ of truth. This section lists only the scripts that run:
 | `run_once_before_00-migrate-claude-home.sh` | migrate the legacy Claude symlink (macOS/Linux) |
 | `run_onchange_after_05-brew-bundle.sh` | install Homebrew formulae and macOS-only casks |
 | `run_onchange_after_06-install-yazi-plugins.sh` | restore locked Yazi plugins from `package.toml` (macOS/Linux) |
-| `run_onchange_after_10-install-shell-tools.sh` | install TPM plugins and mise runtimes (macOS/Linux) |
+| `run_onchange_after_10-install-shell-tools.sh` | install mise runtimes (macOS/Linux) |
 | `run_onchange_after_11-build-harlequin-profile-generator.sh` | build the database configuration generator and retire owned legacy `db` installations (macOS/Linux) |
 | `run_onchange_after_12-install-npm-global.sh` | install global npm CLIs (macOS/Linux) |
 | `run_onchange_after_15-windows-install.ps1` | install Scoop packages and mise runtimes (Windows) |
 
 > Required dependency or install failures stop the apply instead of being recorded
 > as successful. Fix the reported problem and retry `chezmoi apply`; successful
-> unchanged scripts do not rerun. TPM installs also track changes to the tmux config.
+> unchanged scripts do not rerun.
 
 > Edit managed configs with `chezmoi edit --apply <target>` (edit source + apply
 > immediately). Neovim, Hammerspoon, Vim and Claude configuration are managed
@@ -1201,7 +1201,7 @@ turns it into your home directory:
 | `dot_hammerspoon/` | `~/.hammerspoon/` | managed files |
 | `dot_sops.yaml` | `~/.sops.yaml` | managed file; public age recipient rules, private identity stays outside Git |
 | `dot_claude/` | selected files in `~/.claude/` | managed files |
-| `run_once_*` / `run_onchange_*` | packages, TPM plugins, and mise runtimes | scripts |
+| `run_once_*` / `run_onchange_*` | packages and mise runtimes | scripts |
 
 **Managed vs symlink:** ordinary settings are managed files; use links for shared
 assets or a platform path alias. Runtime and private data stay local. Edit with
