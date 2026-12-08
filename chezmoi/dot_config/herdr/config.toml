@@ -44,7 +44,7 @@ resize_mode = "prefix+shift+r"
 [[keys.command]]
 key = "prefix+shift+e"
 type = "plugin_action"
-command = "local.tmux-equalize.equalize"
+command = "clang-engineer.spread-panes.spread"
 description = "spread adjacent panes"
 
 # Herdr only confirms workspace closure; prompt before closing a tab or pane like tmux.
