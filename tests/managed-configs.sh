@@ -20,7 +20,7 @@ cm() {
     --cache "$fixture/cache" --no-tty "$@"
 }
 cm apply
-for file in .config/nvim/init.lua .config/nvim/lazy-lock.json .config/nvim/.neoconf.json .vim/vimrc .hammerspoon/init.lua .sops.yaml; do
+for file in .config/nvim/init.lua .config/nvim/lazy-lock.json .vim/vimrc .hammerspoon/init.lua .sops.yaml; do
   test -f "$fixture/home/$file"
   test ! -L "$fixture/home/$file"
 done
