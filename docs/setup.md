@@ -969,6 +969,11 @@ host before the local public key. The xxh reinstall entry uses `+if`, which
 removes and reinstalls the remote xxh package; use the ordinary Fish-shell
 entry when no reinstall is needed.
 
+Within each navi cheat block, commands follow the usual workflow: inspect and
+connect first, maintenance next, destructive cleanup or stopping last. Without a
+query, entries retain their source order; searches still rank by relevance,
+with `--tiebreak=index` preserving source order when scores tie.
+
 On macOS, the Brewfile installs fastfetch for manual use (`fastfetch`).
 Zsh and Bash share the local ASCII greeting in
 [`assets/greeting/local.txt`](../assets/greeting/local.txt), linked at

@@ -6,11 +6,11 @@ ssh <host>
 # Connect with an explicit IP or hostname, user, and port
 ssh -p <port> <user>@<ip>
 
-# Open a DB-tagged SSH tunnel (keep running; Ctrl+C to stop)
-ssh -N -P db <host>
-
 # Install a local public key on an SSH host
 ssh-copy-id -i "<public_key>" <host>
+
+# Open a DB-tagged SSH tunnel (keep running; Ctrl+C to stop)
+ssh -N -P db <host>
 
 $ public_key: : <host>; for file in "$HOME"/.ssh/*.pub; do [ -f "$file" ] && printf '%s\n' "$file"; done --- --prevent-extra
 $ host: fish -c 'complete -C "ssh " | string split -f1 \t'

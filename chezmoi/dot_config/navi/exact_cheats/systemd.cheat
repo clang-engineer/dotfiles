@@ -1,19 +1,19 @@
 % linux, systemd, service
 
+# List failed units before choosing a service to inspect
+systemctl --failed
+
 # Inspect a service and its current state
 systemctl status <service>
 
 # Inspect a service's startup setting
 systemctl is-enabled <service>
 
-# List failed units before choosing a service to inspect
-systemctl --failed
+# Restart a service after checking its status
+sudo systemctl restart <service>
 
 # Stop a service after checking its status
 sudo systemctl stop <service>
-
-# Restart a service after checking its status
-sudo systemctl restart <service>
 
 $ service: systemctl list-unit-files --type=service --no-legend | awk '{print $1}' ---
 
