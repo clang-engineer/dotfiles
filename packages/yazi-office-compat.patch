@@ -22,6 +22,13 @@ diff --git a/main.lua b/main.lua
 +		ya.emit("peek", { math.max(0, cx.active.preview.skip + step), only_if = job.file.url })
  	end
  end
+@@ -41,5 +41,5 @@ function M:doc2pdf(job)
+ 	  3.1 Regarding double quotes and Lua strings, see https://www.lua.org/manual/5.1/manual.html#2.1 --]]
+-	local libreoffice = Command("libreoffice")
++	local libreoffice = Command("soffice")
+ 		:arg({
+ 			"--headless",
+ 			"--convert-to",
 @@ -103,6 +103,6 @@ function M:preload(job)
  	elseif not output.status.success then
  		local pages = tonumber(output.stderr:match("the last page %((%d+)%)")) or 0
