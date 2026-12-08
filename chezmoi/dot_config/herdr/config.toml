@@ -88,6 +88,13 @@ type = "plugin_action"
 command = "vim-herdr-navigation.down"
 description = "navigate down (vim/herdr)"
 
+# Match tmux's legacy encoding for Ctrl+Shift+J without intercepting Ctrl+j navigation.
+[[keys.command]]
+key = "ctrl+shift+j"
+type = "shell"
+command = '''"$HERDR_BIN_PATH" pane send-keys "$HERDR_ACTIVE_PANE_ID" ctrl+j'''
+description = "forward Ctrl+J to the application"
+
 [[keys.command]]
 key = "ctrl+k"
 type = "plugin_action"
