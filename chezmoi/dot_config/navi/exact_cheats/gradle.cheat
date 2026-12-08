@@ -1,0 +1,13 @@
+% gradle, build
+
+# Build without the webapp task
+./gradlew -x webapp
+
+# Clean Gradle outputs
+./gradlew clean
+
+# Run the application without the webapp task
+./gradlew bootRun -x webapp
+
+# Build for production without the webapp task
+./gradlew -Pprod -x webapp

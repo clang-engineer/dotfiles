@@ -1,0 +1,7 @@
+% xxh, ssh, remote
+
+# Open a remote Fish shell with refreshed packages
+xxh <host> +s fish +if
+
+# Open a remote Fish shell
+xxh <host> +s fish

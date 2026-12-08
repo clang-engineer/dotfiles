@@ -666,7 +666,8 @@ the generated shell files.
 ### navi command catalog
 
 Fish Ctrl+G inserts a navi command for review before execution. Chezmoi
-manages personal cheats in `~/.config/navi/cheats/`; no tldr pages are imported
+manages personal cheats in the exact directory `~/.config/navi/cheats/`;
+cheats absent from the source are removed on apply. No tldr pages are imported
 into navi. Use the separate `tlrc` client for tldr examples.
 `~/.config/navi/config.yaml` points navi at the managed cheats, so direct
 `navi` and the Fish widget use the same entries. Previous `navi repo add`
@@ -674,7 +675,7 @@ imports remain outside the active search path. xxh bundles the navi binary
 without cheats.
 Harlequin profile selection, profile regeneration, and the Planit Vertica
 SSH tunnel command with selectable forwarding targets live in
-`chezmoi/dot_config/navi/cheats/harlequin.cheat`.
+`chezmoi/dot_config/navi/exact_cheats/harlequin.cheat`.
 
 Zsh keeps native completion on Tab and uses Homebrew's `fzf-tab` on Shift+Tab
 to search command options, paths, and Harlequin profiles. Shift+Tab replaces
