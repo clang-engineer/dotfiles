@@ -13,6 +13,8 @@ Radar / Rankings에서 발견한 도구를 비교하고 실제 사용 환경에 
 
 ## 평가 기준
 
+- 모든 도구 추천 및 경쟁 비교에서 누적 Stars와 생성일 대비 월평균 Stars를 함께 표시한다. 계획 문서에도 도구별 두 지표와 기준일을 기록하고, 확인할 수 없는 값은 미확인으로 표시한다.
+
 - 누적 Stars, 생성일 대비 월평균 Stars(누적 Stars / 경과 월), 실제 7·30·90일 증가량, 최근 업데이트 및 유지보수.
 - 월평균은 최근 한 달 증가량과 구분한다. 기록이 없으면 미집계로 표시한다. Stars는 관심도이지 품질이나 사용량의 보증이 아니다.
 - 기존 도구와의 중복, 실제 해결할 문제, 기능 차별성, 기술적 가치, 설치 및 운영 비용, 플랫폼·에이전트 호환성.
@@ -34,6 +36,13 @@ Radar / Rankings에서 발견한 도구를 비교하고 실제 사용 환경에 
 | [CodeGraph](https://github.com/colbymchenry/codegraph) | 코드 인덱싱 | 79,921 | 7.5k | 709 | 비교 후보 |
 | [Serena](https://github.com/oraios/serena) | 심볼 기반 코드 탐색 | 미확인 | 미확인 | 미확인 | 비교 후보 |
 | [Orca](https://github.com/stablyai/orca) | 에이전트 관리 | 168,428 | 18.8k | 22,166 | 보류: tmux/Herdr와 역할 중복 |
+| [Mole](https://github.com/tw93/Mole) | macOS 시스템 관리 | 77,653 | 5.3k | 1,861 | 검토 중 |
+
+## Mole
+
+- 목적: macOS 디스크 분석, 앱 제거 및 시스템 정리.
+- 비교: btop, ncdu, AppCleaner 등과 기능 중복 및 대체 가능성 확인.
+- 검증: 삭제 대상과 dry-run 지원, 안전성, 기존 도구 대비 실용성. 아직 도입 승인 전.
 
 ## RTK
 
