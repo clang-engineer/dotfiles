@@ -135,10 +135,11 @@ Lazygit's base `config.yml` is managed as static YAML: under
 macOS. Edit the corresponding source file in `chezmoi/`; `chezmoi apply`
 replaces the whole file rather than merging individual settings.
 
-The base configuration includes Delta, side-by-side Delta, raw Git rendering,
-and a fallback theme. When Tinty's generated `lazygit.yml` exists, the shell
-loads it after the base configuration through `LG_CONFIG_FILE`, overriding
-the theme fields it defines.
+The base configuration includes Delta, side-by-side Delta, and raw Git
+rendering, but no color overrides. Tinty owns custom colors: when its generated
+`lazygit.yml` exists, the shell loads it after the base configuration through
+`LG_CONFIG_FILE`. Without that file, Lazygit uses its built-in theme defaults;
+theme fields not supplied by Tinty also retain Lazygit's defaults.
 
 ### Network profile switching (optional)
 
