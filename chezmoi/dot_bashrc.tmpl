@@ -9,27 +9,25 @@ if [ -f "$HOME/.secrets" ]; then
   source "$HOME/.secrets"
 fi
 
-# 공통 값만 shell.yaml에서 가져오고 실행 로직은 이 셸에 둔다.
 if [ -d "$HOME/.local/bin" ]; then
   case ":$PATH:" in
     *:"$HOME/.local/bin":*) ;;
     *) export PATH="$HOME/.local/bin:$PATH" ;;
   esac
 fi
-{{ range $name, $value := .shell.environment }}
-export {{ $name }}='{{ $value | replace "'" "'\\''" }}'
-{{ end }}
+export HERDR_NAV_PASSTHROUGH_RE='^harlequin$'
+export OPENCODE_EXPERIMENTAL_BACKGROUND_SUBAGENTS='true'
 if [ -n "${SSH_CONNECTION:-}" ]; then
-  export EDITOR='{{ .shell.editor.remote | replace "'" "'\\''" }}'
+  export EDITOR='vim'
 else
-  export EDITOR='{{ .shell.editor.local | replace "'" "'\\''" }}'
+  export EDITOR='nvim'
 fi
 
-if [ -f "${XDG_CONFIG_HOME:-$HOME/.config}/{{ .shell.configFiles.HARLEQUIN_CONFIG_PATH }}" ]; then
-  export HARLEQUIN_CONFIG_PATH="${HARLEQUIN_CONFIG_PATH:-${XDG_CONFIG_HOME:-$HOME/.config}/{{ .shell.configFiles.HARLEQUIN_CONFIG_PATH }}}"
+if [ -f "${XDG_CONFIG_HOME:-$HOME/.config}/db/harlequin.toml" ]; then
+  export HARLEQUIN_CONFIG_PATH="${HARLEQUIN_CONFIG_PATH:-${XDG_CONFIG_HOME:-$HOME/.config}/db/harlequin.toml}"
 fi
-if [ -f "${XDG_CONFIG_HOME:-$HOME/.config}/{{ .shell.configFiles.VERTICAINI }}" ]; then
-  export VERTICAINI="${VERTICAINI:-${XDG_CONFIG_HOME:-$HOME/.config}/{{ .shell.configFiles.VERTICAINI }}}"
+if [ -f "${XDG_CONFIG_HOME:-$HOME/.config}/db/vertica.ini" ]; then
+  export VERTICAINI="${VERTICAINI:-${XDG_CONFIG_HOME:-$HOME/.config}/db/vertica.ini}"
 fi
 
 # Scoop shims — keep Windows-installed CLI tools available in Git Bash.
@@ -112,14 +110,15 @@ source "$OSH/oh-my-bash.sh" || return
 # OMB loads plugins before completions. Defer fzf so it wraps system candidates.
 _omb_module_require_plugin fzf || return
 
-# Shared aliases take precedence over OMB's defaults.
-{{ range $name, $command := .shell.aliases }}
-if command -v '{{ $command | replace "'" "'\\''" }}' >/dev/null 2>&1; then
-  alias {{ $name }}='{{ $command | replace "'" "'\\''" }}'
+# Aliases take precedence over OMB's defaults.
+if command -v 'bat' >/dev/null 2>&1; then
+  alias cat='bat'
 fi
-{{ end }}
-alias g++='g++ -std={{ .shell.cppStandard }}'
-alias clang++='clang++ -std={{ .shell.cppStandard }}'
+if command -v 'eza' >/dev/null 2>&1; then
+  alias ls='eza'
+fi
+alias g++='g++ -std=c++17'
+alias clang++='clang++ -std=c++17'
 
 if command -v rg-fzf >/dev/null 2>&1; then
   _rg_fzf_widget() {

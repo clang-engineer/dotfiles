@@ -86,6 +86,21 @@ of truth. This section lists only the scripts that run:
 
 ### Shell initialization
 
+Edit each shell's own source file for aliases, environment variables, editor
+selection, connection-config paths, and compiler flags:
+
+| Shell | Source |
+| --- | --- |
+| Fish | `chezmoi/dot_config/fish/config.fish.tmpl` |
+| Bash | `chezmoi/dot_bashrc.tmpl` |
+| Zsh | `chezmoi/dot_zshrc.tmpl` |
+| PowerShell | `chezmoi/Documents/PowerShell/profile.ps1` |
+
+These small values are deliberately explicit in each profile rather than
+generated from shared data. Update the relevant profiles together when a
+change should apply across shells. Bash, Zsh, and Fish retain templates for
+platform branches and shared fzf initialization; PowerShell is a static file.
+
 Zsh reuses `HOMEBREW_PREFIX` when it matches the selected Homebrew executable;
 custom paths, function overrides, and aliases retain prefix discovery.
 PowerShell imports PSReadLine 2.2+ without forcing a reload of an already

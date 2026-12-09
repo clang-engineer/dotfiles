@@ -7,27 +7,25 @@ fi
 # Load secrets before tmux so the server and directly launched commands inherit project paths.
 [ -f ~/.secrets ] && source ~/.secrets
 
-# 공통 값만 shell.yaml에서 가져오고 실행 로직은 이 셸에 둔다.
 if [ -d "$HOME/.local/bin" ]; then
   case ":$PATH:" in
     *:"$HOME/.local/bin":*) ;;
     *) export PATH="$HOME/.local/bin:$PATH" ;;
   esac
 fi
-{{ range $name, $value := .shell.environment }}
-export {{ $name }}='{{ $value | replace "'" "'\\''" }}'
-{{ end }}
+export HERDR_NAV_PASSTHROUGH_RE='^harlequin$'
+export OPENCODE_EXPERIMENTAL_BACKGROUND_SUBAGENTS='true'
 if [[ -n $SSH_CONNECTION ]]; then
-  export EDITOR='{{ .shell.editor.remote | replace "'" "'\\''" }}'
+  export EDITOR='vim'
 else
-  export EDITOR='{{ .shell.editor.local | replace "'" "'\\''" }}'
+  export EDITOR='nvim'
 fi
 
-if [[ -f "${XDG_CONFIG_HOME:-$HOME/.config}/{{ .shell.configFiles.HARLEQUIN_CONFIG_PATH }}" ]]; then
-  export HARLEQUIN_CONFIG_PATH="${HARLEQUIN_CONFIG_PATH:-${XDG_CONFIG_HOME:-$HOME/.config}/{{ .shell.configFiles.HARLEQUIN_CONFIG_PATH }}}"
+if [[ -f "${XDG_CONFIG_HOME:-$HOME/.config}/db/harlequin.toml" ]]; then
+  export HARLEQUIN_CONFIG_PATH="${HARLEQUIN_CONFIG_PATH:-${XDG_CONFIG_HOME:-$HOME/.config}/db/harlequin.toml}"
 fi
-if [[ -f "${XDG_CONFIG_HOME:-$HOME/.config}/{{ .shell.configFiles.VERTICAINI }}" ]]; then
-  export VERTICAINI="${VERTICAINI:-${XDG_CONFIG_HOME:-$HOME/.config}/{{ .shell.configFiles.VERTICAINI }}}"
+if [[ -f "${XDG_CONFIG_HOME:-$HOME/.config}/db/vertica.ini" ]]; then
+  export VERTICAINI="${VERTICAINI:-${XDG_CONFIG_HOME:-$HOME/.config}/db/vertica.ini}"
 fi
 
 {{ template "env-unset" . }}
@@ -69,13 +67,14 @@ fi
 # if command -v tmux &>/dev/null && [[ -z "$TMUX" && "$TERMINAL_EMULATOR" != JetBrains-JediTerm ]]; then
 #   command tmux attach || command tmux new -s default
 # fi
-{{ range $name, $command := .shell.aliases }}
-if command -v '{{ $command | replace "'" "'\\''" }}' &>/dev/null; then
-  alias {{ $name }}='{{ $command | replace "'" "'\\''" }}'
+if command -v 'bat' &>/dev/null; then
+  alias cat='bat'
 fi
-{{ end }}
-alias g++='g++ -std={{ .shell.cppStandard }}'
-alias clang++='clang++ -std={{ .shell.cppStandard }}'
+if command -v 'eza' &>/dev/null; then
+  alias ls='eza'
+fi
+alias g++='g++ -std=c++17'
+alias clang++='clang++ -std=c++17'
 
 if command -v mise &>/dev/null; then
   eval "$(mise activate zsh)"

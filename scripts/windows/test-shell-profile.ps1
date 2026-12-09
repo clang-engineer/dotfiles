@@ -1,12 +1,11 @@
-# Requires PowerShell 7, chezmoi, and g++.exe or clang++.exe on PATH.
-# Tests rendered compiler functions without loading machine-specific profile setup.
+# Requires PowerShell 7 and g++.exe or clang++.exe on PATH.
+# Tests compiler functions without loading machine-specific profile setup.
 $ErrorActionPreference = 'Stop'
 $PSNativeCommandUseErrorActionPreference = $false
 
 $repoRoot = (Resolve-Path "$PSScriptRoot/../..").Path
-$profileSource = Join-Path $repoRoot 'chezmoi/Documents/PowerShell/profile.ps1.tmpl'
-$rendered = & chezmoi --source $repoRoot execute-template --file $profileSource
-if ($LASTEXITCODE -ne 0) { throw 'Profile template rendering failed' }
+$profileSource = Join-Path $repoRoot 'chezmoi/Documents/PowerShell/profile.ps1'
+$rendered = Get-Content -LiteralPath $profileSource -Raw
 $tokens = $null
 $parseErrors = $null
 $ast = [System.Management.Automation.Language.Parser]::ParseInput(
