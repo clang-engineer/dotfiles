@@ -43,10 +43,10 @@ GitHub Stars는 **저장소 단위**다. 공식 `yazi-rs/plugins`는 여러 플�
 | [x] | [ndtoan96/ouch.yazi](https://github.com/ndtoan96/ouch.yazi) | 압축·압축 파일 미리보기 | 사용 |
 | [x] | [dedukun/bookmarks.yazi](https://github.com/dedukun/bookmarks.yazi) | 영속 북마크 | 사용 |
 | [x] | [wylie102/duckdb.yazi](https://github.com/wylie102/duckdb.yazi) | 데이터 파일 미리보기 | 사용 |
-| [ ] | [imsi32/yatline.yazi](https://github.com/imsi32/yatline.yazi) | 헤더·상태줄 꾸미기 | 우선순위 낮음: 외형 변경 필요 미확인 |
-| [ ] | [Rolv-Apneseth/starship.yazi](https://github.com/Rolv-Apneseth/starship.yazi) | Yazi에 Starship 프롬프트 표시 | 검토: 터미널 프롬프트와 별도 필요 확인 |
+| [ ] | ~~[imsi32/yatline.yazi](https://github.com/imsi32/yatline.yazi)~~ | 탭·선택 파일 정보가 표시되는 헤더·상태줄 | **제외**: 꾸민 헤더·상태줄이 취향에 맞지 않아 기본 UI 사용 |
+| [ ] | ~~[Rolv-Apneseth/starship.yazi](https://github.com/Rolv-Apneseth/starship.yazi)~~ | Yazi에 Starship 프롬프트 표시 | **제외**: 탭 헤더를 프롬프트로 대체하고 기존 셸 프롬프트와 역할 중복; 기본 UI 사용 |
 | [ ] | ~~[KKV9/compress.yazi](https://github.com/KKV9/compress.yazi)~~ | 선택 파일 압축 | **제외**: `ouch` 사용 중 |
-| [ ] | [dedukun/relative-motions.yazi](https://github.com/dedukun/relative-motions.yazi) | 상대 이동 | 검토: 기본 이동 대비 필요 확인 |
+| [ ] | ~~[dedukun/relative-motions.yazi](https://github.com/dedukun/relative-motions.yazi)~~ | 상대 번호·Vim식 이동 | **제외**: 상대 번호만을 위해 목록 그리기·이동 키를 덮어쓰고 싶지 않음 |
 | [ ] | ~~[Reledia/glow.yazi](https://github.com/Reledia/glow.yazi)~~ | Markdown 미리보기 | **제외**: `piper + glow` 사용 중 |
 | [ ] | ~~[h-hg/yamb.yazi](https://github.com/h-hg/yamb.yazi)~~ | 북마크·fzf 이동 | **제외**: `bookmarks` 사용 중; fzf 이동 필요 시 재검토 |
 | [ ] | [uhs-robert/sshfs.yazi](https://github.com/uhs-robert/sshfs.yazi) | SSHFS 원격 탐색 | 검토: 원격 마운트 사용 시 |
