@@ -9,7 +9,7 @@ run = "plugin bookmarks save"
 desc = "Save a bookmark"
 
 [[mgr.prepend_keymap]]
-on = "'"
+on = "`"
 run = "plugin bookmarks jump"
 desc = "Jump to a bookmark"
 
@@ -47,3 +47,8 @@ desc = "Maximize or restore preview"
 on = "l"
 run = "plugin smart-enter"
 desc = "Enter directory or open file"
+
+[[mgr.prepend_keymap]]
+on = "V"
+run = "visual_mode"
+desc = "Select a range of files"

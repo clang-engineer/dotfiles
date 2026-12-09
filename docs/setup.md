@@ -84,6 +84,12 @@ of truth. This section lists only the scripts that run:
 > as real files. Existing symlink installations must follow the
 > [migration guide](migrate-managed-configs.md) before switching.
 
+### Local Yazi keymaps
+
+In `chezmoi/dot_config/yazi/keymap.toml`, `m` saves a bookmark and the backtick
+key opens bookmark jumps. Both `v` and `V` start range selection; `V` overrides
+Yazi's default range-deselection mode. Other navigation bindings are unchanged.
+
 ### Network profile switching (optional)
 
 On macOS, chezmoi installs `~/.local/bin/net`. Network profiles are **not**
