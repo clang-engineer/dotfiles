@@ -1,0 +1,60 @@
+# Yazi 플러그인 검토 체크리스트
+
+현재 사용·제외 결정은 이 문서에서 관리한다. **설치 상태의 원본**은 [`package.toml`](../chezmoi/dot_config/yazi/package.toml), 단축키·미리보기 연결은 [`keymap.toml`](../chezmoi/dot_config/yazi/keymap.toml)·[`yazi.toml`](../chezmoi/dot_config/yazi/yazi.toml)·[`init.lua`](../chezmoi/dot_config/yazi/init.lua)다. 사용법은 [Yazi cheatsheet](https://github.com/clang-engineer/devkit/blob/main/reference/cheatsheets/yazi.md)를 참고한다.
+
+- `[x] 사용`: 패키지가 잠겨 있으며 실제로 사용 중. 변경 시 설정·의존성도 함께 확인한다.
+- `[ ] 검토`: 아직 채택하지 않음. 필요와 기존 기능과의 차이를 확인하고 결정한다.
+- `[ ] 제외`: 검토했지만 현재 구성에서 쓰지 않기로 결정. 이유가 바뀌면 다시 검토한다.
+- `[ ] 우선순위 낮음`: 이미 비슷한 기능이 있거나 현재 필요가 확인되지 않음. 설치 상태는 아님.
+
+GitHub Stars는 **저장소 단위**다. 공식 `yazi-rs/plugins`는 여러 플러그인을 담은 하나의 저장소이므로 하위 플러그인끼리 Stars 순위를 매기지 않는다. 아래 목록은 대화에서 검토한 [공식 묶음](https://github.com/yazi-rs/plugins) 21개와 Radar의 Yazi Ecosystem 독립 프로젝트 12개(2026-12-08 기준)를 포괄한다. Radar의 `yazi-rs/plugins` 행은 공식 묶음이므로 중복 기재하지 않았다. 순위와 Stars는 변동하므로 결정 기준으로 고정하지 않는다.
+
+## 공식 `yazi-rs/plugins` (21개)
+
+| 체크 | 플러그인 | 역할 | 현재 판단 |
+|---|---|---|---|
+| [x] | [smart-enter](https://github.com/yazi-rs/plugins/tree/main/smart-enter.yazi) | 폴더 진입·파일 열기를 `l`로 통합 | 사용 |
+| [ ] | [full-border](https://github.com/yazi-rs/plugins/tree/main/full-border.yazi) | 패널 테두리 | 우선순위 낮음: 외형 변경 필요 미확인 |
+| [x] | [toggle-pane](https://github.com/yazi-rs/plugins/tree/main/toggle-pane.yazi) | `T`로 미리보기 패널 최대화·복원 | 사용; 이미지 자체 배율은 변경하지 않음 |
+| [ ] | [jump-to-char](https://github.com/yazi-rs/plugins/tree/main/jump-to-char.yazi) | 파일명 첫 글자로 이동 | 검토: 기본 탐색 대비 필요 확인 |
+| [ ] | [compress](https://github.com/yazi-rs/plugins/tree/main/compress.yazi) | 선택 파일 압축 | 우선순위 낮음: `ouch` 사용 중 |
+| [x] | [git](https://github.com/yazi-rs/plugins/tree/main/git.yazi) | 목록에 Git 상태 표시 | 사용 |
+| [ ] | [mount](https://github.com/yazi-rs/plugins/tree/main/mount.yazi) | 디스크 마운트·해제 | 검토: 사용 사례 미확인 |
+| [ ] | [rclone](https://github.com/yazi-rs/plugins/tree/main/rclone.yazi) | 원격 저장소 관리 | 검토: rclone 기반 작업 필요 시 |
+| [ ] | [vcs-files](https://github.com/yazi-rs/plugins/tree/main/vcs-files.yazi) | Git 변경 파일 탐색 | 검토: `git` 상태 표시와 역할 다름 |
+| [x] | [piper](https://github.com/yazi-rs/plugins/tree/main/piper.yazi) | 외부 명령을 미리보기로 연결 | 사용: Markdown에 `glow` 연결 |
+| [ ] | [types](https://github.com/yazi-rs/plugins/tree/main/types.yazi) | Lua API 타입 정의 | 우선순위 낮음: 플러그인 개발 시 필요 |
+| [x] | [zoom](https://github.com/yazi-rs/plugins/tree/main/zoom.yazi) | 작은 이미지 확대 (`+`) | 사용; 큰 이미지가 이미 패널을 채우면 확대 불가, 축소 키 없음 |
+| [ ] | [smart-filter](https://github.com/yazi-rs/plugins/tree/main/smart-filter.yazi) | 필터 결과가 유일한 폴더면 자동 진입 | **제외**: 찾기만 할 때 자동 이동이 불편함. `f`는 기본 필터로 복원 |
+| [x] | [chmod](https://github.com/yazi-rs/plugins/tree/main/chmod.yazi) | 파일 권한 변경 | 사용 |
+| [x] | [mime-ext](https://github.com/yazi-rs/plugins/tree/main/mime-ext.yazi) | 확장자로 MIME 판별 | 사용; 미확인 로컬 확장자는 `file(1)`로 처리 |
+| [x] | [smart-paste](https://github.com/yazi-rs/plugins/tree/main/smart-paste.yazi) | 커서 아래 폴더 또는 현재 폴더에 붙여넣기 | 사용: `p` 대체, `P` 유지 |
+| [ ] | [diff](https://github.com/yazi-rs/plugins/tree/main/diff.yazi) | 파일 비교·패치 복사 | 검토: 비교 작업 빈도 확인 |
+| [ ] | [no-status](https://github.com/yazi-rs/plugins/tree/main/no-status.yazi) | 상태줄 숨기기 | 우선순위 낮음: 외형 변경 필요 미확인 |
+| [ ] | [mactag](https://github.com/yazi-rs/plugins/tree/main/mactag.yazi) | macOS 태그 연동 | 검토: 태그 사용 여부 확인 |
+| [ ] | [visual-pivot](https://github.com/yazi-rs/plugins/tree/main/visual-pivot.yazi) | 범위 선택의 반대쪽 끝으로 커서 이동 | 검토: 범위 선택 UX 필요 시 |
+| [ ] | [term-cwd](https://github.com/yazi-rs/plugins/tree/main/term-cwd.yazi) | 터미널에 현재 폴더 전달 | 검토: 터미널 연동 필요 시 |
+
+## 독립 프로젝트 (Radar 목록, 공식 묶음 제외)
+
+| 체크 | 프로젝트 | 역할 | 현재 판단 |
+|---|---|---|---|
+| [ ] | [mikavilpas/yazi.nvim](https://github.com/mikavilpas/yazi.nvim) | Neovim에서 Yazi 열기 | 검토: **Yazi 패키지가 아닌 Neovim 플러그인** |
+| [x] | [ndtoan96/ouch.yazi](https://github.com/ndtoan96/ouch.yazi) | 압축·압축 파일 미리보기 | 사용 |
+| [x] | [dedukun/bookmarks.yazi](https://github.com/dedukun/bookmarks.yazi) | 영속 북마크 | 사용 |
+| [x] | [wylie102/duckdb.yazi](https://github.com/wylie102/duckdb.yazi) | 데이터 파일 미리보기 | 사용 |
+| [ ] | [imsi32/yatline.yazi](https://github.com/imsi32/yatline.yazi) | 헤더·상태줄 꾸미기 | 우선순위 낮음: 외형 변경 필요 미확인 |
+| [ ] | [Rolv-Apneseth/starship.yazi](https://github.com/Rolv-Apneseth/starship.yazi) | Yazi에 Starship 프롬프트 표시 | 검토: 터미널 프롬프트와 별도 필요 확인 |
+| [ ] | [KKV9/compress.yazi](https://github.com/KKV9/compress.yazi) | 선택 파일 압축 | 우선순위 낮음: `ouch` 사용 중 |
+| [ ] | [dedukun/relative-motions.yazi](https://github.com/dedukun/relative-motions.yazi) | 상대 이동 | 검토: 기본 이동 대비 필요 확인 |
+| [ ] | [Reledia/glow.yazi](https://github.com/Reledia/glow.yazi) | Markdown 미리보기 | 우선순위 낮음: `piper + glow` 사용 중 |
+| [ ] | [h-hg/yamb.yazi](https://github.com/h-hg/yamb.yazi) | 북마크·fzf 이동 | 우선순위 낮음: `bookmarks` 사용 중; fzf 이동 필요 시 재검토 |
+| [ ] | [uhs-robert/sshfs.yazi](https://github.com/uhs-robert/sshfs.yazi) | SSHFS 원격 탐색 | 검토: 원격 마운트 사용 시 |
+| [ ] | [AnirudhG07/rich-preview.yazi](https://github.com/AnirudhG07/rich-preview.yazi) | Rich 기반 미리보기 | 검토: 현재 미리보기에서 빠진 형식 확인 |
+
+## 변경할 때
+
+1. 목적·기존 기능과의 차이·의존성·Yazi 버전 호환성을 확인하고 위의 판단과 이유를 갱신한다.
+2. 채택 시 `ya pkg add`로 버전·해시를 생성한 뒤 `package.toml`에 잠그고 필요한 초기화·키맵·외부 도구를 등록한다. 제외 시 잠금·키맵·연동을 함께 제거한다.
+3. `chezmoi diff`로 배포 차이를 보고 `chezmoi apply`로 적용한다. 이 저장소의 Yazi 설치 훅은 bookmarks·duckdb 로컬 패치도 적용하므로 잠긴 전체 패키지를 재설치할 때는 훅을 사용한다.
+4. 실제 Yazi에서 바뀐 키나 미리보기를 확인하고, [cheatsheet](https://github.com/clang-engineer/devkit/blob/main/reference/cheatsheets/yazi.md)의 사용법도 동기화한다.

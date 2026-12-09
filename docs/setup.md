@@ -124,9 +124,33 @@ remain separate from global options so other pickers keep their own behavior.
 
 ### Local Yazi keymaps
 
+Plugin selection and rejected candidates are tracked in the
+[Yazi plugin checklist](yazi-plugins.md); the locked installed set remains in
+`chezmoi/dot_config/yazi/package.toml`.
+
 In `chezmoi/dot_config/yazi/keymap.toml`, `m` saves a bookmark and the backtick
 key opens bookmark jumps. Both `v` and `V` start range selection; `V` overrides
-Yazi's default range-deselection mode. Other navigation bindings are unchanged.
+Yazi's default range-deselection mode.
+
+`f` retains Yazi's default list filter without automatically entering a directory.
+`p` runs `smart-paste`: paste into the hovered directory, or into the current
+directory when hovering a file or when the directory is empty. `P` retains the
+upstream overwrite-paste behavior.
+
+`T` maximizes/restores the preview pane; `+` enlarges small images using
+ImageMagick (>= 7.1.1), installed by the Brewfile. No zoom-out key is bound.
+The zoom plugin respects Yazi's preview size and pane limits, so large images
+that already fill the preview cannot be enlarged.
+
+`mime-ext` detects MIME types from names/extensions. Unknown local names and
+extensions fall back to `file(1)`; known but misleading extensions can still
+produce inaccurate MIME types. Plugin versions and hashes are locked in
+`package.toml`; the existing installation hook restores them and applies the
+bookmarks/DuckDB compatibility patches.
+
+MIME providers are registered declaratively in `yazi.toml` (with directory MIME
+handling preserved), rather than using the upstream setup helper that does not
+activate them on the installed stable Yazi 26.9.1 API.
 
 ### Local Lazygit configuration
 

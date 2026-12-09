@@ -1,3 +1,22 @@
+# Register MIME providers declaratively for stable Yazi's fetcher API.
+[[plugin.prepend_fetchers]]
+url = "*/"
+run = "mime.dir"
+prio = "high"
+group = "mime"
+
+[[plugin.prepend_fetchers]]
+url = "local://*"
+run = "mime-ext.local"
+prio = "high"
+group = "mime"
+
+[[plugin.prepend_fetchers]]
+url = "remote://*"
+run = "mime-ext.remote"
+prio = "high"
+group = "mime"
+
 [[plugin.prepend_fetchers]]
 url = "*"
 run = "git"

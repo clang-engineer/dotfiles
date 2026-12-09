@@ -52,3 +52,13 @@ desc = "Enter directory or open file"
 on = "V"
 run = "visual_mode"
 desc = "Select a range of files"
+
+[[mgr.prepend_keymap]]
+on = "p"
+run = "plugin smart-paste"
+desc = "Paste into hovered directory or current directory"
+
+[[mgr.prepend_keymap]]
+on = "+"
+run = "plugin zoom 1"
+desc = "Zoom in image"

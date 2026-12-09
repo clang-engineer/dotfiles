@@ -88,5 +88,6 @@ needs; local Vim and Neovim read the shared dashboard directory directly.
 - [Setup and security](docs/setup.md) — installation, platform notes, and recovery.
 - [Migration guide](docs/migrate-managed-configs.md) — required for existing symlink installations.
 - [Native-first constraints](docs/native-first-simplification.md) — repository-specific review rules.
+- [Yazi plugin checklist](docs/yazi-plugins.md) — current choices, rejected behavior, and candidates.
 
 The previous symlink-based bootstrap is preserved at the `pre-chezmoi` tag.
