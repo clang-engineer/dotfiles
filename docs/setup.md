@@ -73,11 +73,33 @@ of truth. This section lists only the scripts that run:
 | `run_onchange_after_10-install-shell-tools.sh` | install mise runtimes (macOS/Linux) |
 | `run_onchange_after_11-build-harlequin-profile-generator.sh` | build the database configuration generator and retire owned legacy `db` installations (macOS/Linux) |
 | `run_onchange_after_12-install-npm-global.sh` | install global npm CLIs (macOS/Linux) |
+| `run_onchange_after_13-install-agent-tools.sh` | install pinned local Graphify CLI and official RTK/Graphify OMP integrations (macOS/Linux) |
 | `run_onchange_after_15-windows-install.ps1` | install Scoop packages and mise runtimes (Windows) |
 
 > Required dependency or install failures stop the apply instead of being recorded
 > as successful. Fix the reported problem and retry `chezmoi apply`; successful
 > unchanged scripts do not rerun.
+
+RTK comes from the Brewfile. The agent-tools step installs `graphifyy` in an
+isolated `uv tool` environment and installs Graphify's Pi skill. If OMP is
+already installed, it also registers RTK's OMP bash extension and links
+Graphify's native Pi guard as an OMP plugin; chezmoi links the skill into OMP.
+If OMP is absent, those integrations are skipped. Because this is a
+`run_onchange` script, installing OMP later does not rerun it automatically;
+run `rtk init --agent omp --global --no-patch` and
+`omp plugin install "$(graphify pi guard path)"` after installing OMP.
+The integrations become active in a new OMP session. OMP exposes the skill
+as `/skill:graphify`; it appears in `omp skill list`, while the guard appears
+in `omp plugin list`. RTK is an OMP extension, not a Graphify plugin. RTK filters
+CLI output, not OMP's dedicated file/search tools; use
+`rtk bypass <command>` for the full output. Graphify is **local CLI**, not the
+hosted Graphify account/MCP service. In sensitive repositories use
+`graphify extract . --code-only` and `graphify cluster-only . --no-label` rather
+than asking `/skill:graphify` to run the full pipeline, which may send document
+content through the configured model. `graphify-out/` can contain source content;
+this repository ignores it; other repositories need their own ignore or storage
+policy.
+Do not register the optional Graphify git hook or send private graphs to a host.
 
 > Edit managed configs with `chezmoi edit --apply <target>` (edit source + apply
 > immediately). Neovim, Hammerspoon, Vim and Claude configuration are managed

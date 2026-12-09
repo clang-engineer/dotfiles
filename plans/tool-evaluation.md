@@ -29,8 +29,8 @@ Radar / Rankings에서 발견한 도구를 비교하고 실제 사용 환경에 
 
 | 도구 | 분야 | Stars | 월평균(약) | 7일 증가 | 상태 |
 |---|---|---:|---:|---:|---|
-| [RTK](https://github.com/rtk-ai/rtk) | 명령 출력 압축 | 89,259 | 8.5k | 미집계 | 제한적 실험 후보: OMP 프로젝트 한정 |
-| [Graphify](https://github.com/Graphify-Labs/graphify) | 코드 관계 분석 | 158,896 | 19.4k | 3,719 | 비교 후보: 로컬 그래프 효용 미검증 |
+| [RTK](https://github.com/rtk-ai/rtk) | 명령 출력 압축 | 89,259 | 8.5k | 미집계 | 설치·OMP 연동됨: 효과 검증 중 |
+| [Graphify](https://github.com/Graphify-Labs/graphify) | 코드 관계 분석 | 158,896 | 19.4k | 3,719 | 로컬 CLI·OMP 연동됨: 대형 저장소 비교 전 |
 | [Headroom](https://github.com/headroomlabs-ai/headroom) | 컨텍스트 압축 | 81,781 | 7.3k | 600 | 비교 후보 |
 | [Caveman](https://github.com/JuliusBrussee/caveman) | 출력·도구 응답 압축 | 125,744 | 15.2k | 1,951 | 보류: 프록시·기존 간결 규칙 중복 |
 | [CodeGraph](https://github.com/colbymchenry/codegraph) | 코드 인덱싱 | 79,921 | 7.5k | 709 | 비교 후보: Graphify와 대조 |
@@ -42,19 +42,19 @@ Radar / Rankings에서 발견한 도구를 비교하고 실제 사용 환경에 
 
 ## 재검토 (2026-12-10)
 
-위 지표는 2026-12-09 랭킹 스냅샷이며 월평균은 생성일 대비 누적값이다. [GitHub 저장소 메타데이터](https://api.github.com/repos/rtk-ai/rtk), [Graphify](https://api.github.com/repos/Graphify-Labs/graphify), [Mole](https://api.github.com/repos/tw93/Mole)에서 세 저장소의 최근 push 및 라이선스를 확인했다. Stars만으로 도입을 승인하지 않는다. 설치·연동·삭제 명령은 실행하지 않았다.
+위 지표는 2026-12-09 랭킹 스냅샷이며 월평균은 생성일 대비 누적값이다. [GitHub 저장소 메타데이터](https://api.github.com/repos/rtk-ai/rtk), [Graphify](https://api.github.com/repos/Graphify-Labs/graphify), [Mole](https://api.github.com/repos/tw93/Mole)에서 세 저장소의 최근 push 및 라이선스를 확인했다. Stars만으로 도입을 승인하지 않는다.
 
-### RTK — 제한된 실험 후보
+### RTK — OMP 전역 연동, 효과 검증 중
 
-- 목적: 에이전트가 실행한 CLI 명령의 출력을 압축한다. 기존 셸 도구는 유지한다. [공식 OMP 연동](https://www.rtk-ai.app/docs/getting-started/supported-agents/#oh-my-pi-omp)은 `rtk init --agent omp`로 프로젝트의 `.omp/extensions/rtk.ts`를 생성한다. 전역 설치는 `--global`을 추가하며 기본 OMP 프로필만 자동 탐지한다.
-- 이 환경은 전용 read/grep/find 도구를 사용하므로 bash 출력 압축의 실제 혜택은 별도 측정이 필요하다. 명령 재작성으로 오류 세부 정보가 누락되거나 승인·감사 경계가 달라질 수 있다. [절감 지표](https://www.rtk-ai.app/docs/getting-started/embedding/#what-the-numbers-mean)는 출력 바이트 기반 추정치이지 청구 비용이 아니다.
-- 다음 단계: 설치 승인 후 한 프로젝트에서 `rtk init --agent omp --dry-run`으로 생성 파일·기존 설정 충돌을 확인한다. 실제 git/rg/테스트 실패 출력과 원본을 비교하고 `rtk gain` 및 원본 출력 복구 경로를 확인한 뒤 전역 활성화·chezmoi 관리 여부를 판단한다. [텔레메트리](https://www.rtk-ai.app/docs/resources/telemetry/)는 기본 꺼짐이며 실험 시에도 동의하지 않는다.
+- Homebrew `rtk` 1.3.0을 설치하고 공식 `rtk init --agent omp --global`로 OMP 확장을 등록했다. Brewfile과 chezmoi 설치 단계가 이를 재현한다. 텔레메트리는 `rtk telemetry status`에서 비활성으로 확인했다.
+- `rtk rewrite -- 'git status'`는 `rtk git status`와 종료 코드 3(허용되는 advisory 재작성)을 반환했다. 직접 `rtk git status`의 출력 추정량은 127→37 토큰이었다. 별도 OMP 비대화형 세션에서 bash로 `git status --short` 실행 후 RTK 기록 명령 수가 1→2로 증가했다. 단 두 명령의 출력 추정량이지 전체 비용 절감의 증거는 아니다.
+- OMP의 전용 read/grep/find 도구는 대상이 아니다. 테스트 실패·진단 출력의 원본과 비교하고 필요 시 `rtk bypass`로 전체 출력을 확인한다. [공식 연동과 기본 프로필 제약](https://www.rtk-ai.app/docs/getting-started/supported-agents/#oh-my-pi-omp)을 유지한다.
 
-### Graphify — 로컬 비교 후보
+### Graphify — 로컬 CLI·OMP 플러그인 연동, 효용 검증 중
 
-- 코드 관계 그래프는 현재의 rg/LSP 탐색과 일부 겹친다. [공식 CLI](https://docs.graphify.com/open-source/installation.md)는 `graphifyy`를 `uv tool install`로 설치한다. **이전 검토의 OMP 미지원 판단은 잘못됐다.** [공식 Pi/OMP 안내](https://docs.graphify.com/open-source/agents/other.md#pi-and-oh-my-pi)에 `graphify install --platform pi`, `graphify pi guard install`, OMP의 `omp plugin install "$(graphify pi guard path)"`가 명시돼 있다. 설치 후 Python 환경 변경 시 플러그인 경로를 갱신해야 한다.
-- [로컬 코드 전용 추출](https://docs.graphify.com/open-source/quickstart.md#keep-everything-on-your-machine)은 `graphify extract . --code-only` 및 `graphify cluster-only . --no-label`로 가능하다. 기본 문서·미디어 의미 분석은 모델로 내용이 전송될 수 있으며 생성된 `graphify-out/`에도 소스 정보가 남는다. 회사·비밀 저장소는 출력 저장 위치와 전송 경로 검증 전 제외한다.
-- 다음 단계: 큰 공개 프로젝트에서 우선 CLI만 실행해 기존 탐색·CodeGraph와 경로 정확성 및 갱신 비용을 비교한다. 우세할 때만 Pi/OMP 가드·Git Hook을 별도로 검토한다. 호스팅 Graphify는 계정·원격 인덱싱을 사용하는 별개 제품이다.
+- `uv tool`의 `graphifyy==0.9.129`를 설치하고 Pi용 공식 스킬을 설치해 chezmoi symlink로 OMP에 노출했다. [공식 Pi/OMP 안내](https://docs.graphify.com/open-source/agents/other.md#pi-and-oh-my-pi)의 `graphify pi guard path`를 OMP 플러그인으로 연결했다. Pi의 관리되는 `settings.json`에는 동적 경로를 추가하지 않는다. Python 환경 변경 시 chezmoi 설치 단계를 다시 실행해 플러그인 링크를 갱신한다.
+- 임시 Python 코드에서 `graphify extract . --code-only`, `graphify cluster-only . --no-label`, `graphify explain 'source()'`를 실행해 호출 관계(3 nodes, 3 edges)와 소스 행을 확인했다. `omp plugin doctor`는 플러그인 정상·패키지 manifest 부재 경고 1개, OMP 비대화형 실행은 정상 종료했다. 대규모 실제 프로젝트 정확성은 아직 비교하지 않았다.
+- 기본 문서·미디어 의미 분석은 모델로 내용을 보낼 수 있고 `graphify-out/`에도 소스 정보가 남는다. 회사·비밀 저장소는 전송 경로와 보관 정책 검증 전 제외한다. 이 저장소는 `graphify-out/`을 무시한다. [로컬 코드 전용 실행법](https://docs.graphify.com/open-source/quickstart.md#keep-everything-on-your-machine)을 우선하고 Git Hook·호스팅 Graphify는 활성화하지 않았다.
 
 ### Mole — 분석 한정 실험 후보
 
@@ -64,7 +64,7 @@ Radar / Rankings에서 발견한 도구를 비교하고 실제 사용 환경에 
 
 ## 다음 검토
 
-우선 기존 도구로 저장 공간 원인을 확인하고 Mole 분석의 추가 가치를 비교한다. RTK는 프로젝트 한정으로 실제 절감과 실패 출력 보존을 확인한다. 새 후보는 OpenSpec의 중간 규모 변경 기록, agent-browser의 격리된 상호작용, Trivy의 공개 설정 검사를 각각 필요가 생긴 한 경로에서만 시험한다. Graphify는 큰 공개 프로젝트에서 CodeGraph와 로컬 CLI를 비교한다. 성장세만으로 중복 도입하지 않는다.
+RTK는 대표 테스트 실패의 진단 정보 보존과 실제 OMP 세션 절감 효과를 확인한다. Graphify는 공개 대형 프로젝트에서 기존 탐색·CodeGraph와 경로 정확도, 생성물과 갱신 비용을 비교한다. 그 외 새 후보는 OpenSpec의 중간 규모 변경 기록, agent-browser의 격리된 상호작용, Trivy의 공개 설정 검사를 필요 시 각각 별도로 시험한다. Mole은 기존 도구로 디스크 공간 원인을 먼저 확인한다.
 
 ## 전체 랭킹 탐색 목록 (50개)
 
@@ -93,8 +93,8 @@ Radar / Rankings에서 발견한 도구를 비교하고 실제 사용 환경에 
 
 | 도구 | 종합 순위 | 누적 Stars | 월평균 Stars | 역할 | 상태 |
 |---|---:|---:|---:|---|---|
-| [graphify](https://github.com/Graphify-Labs/graphify) | 14 | 158,896 | 19,356 | 코드 지식 그래프 | 비교: 큰 공개 프로젝트 로컬 CLI |
-| [rtk](https://github.com/rtk-ai/rtk) | 82 | 89,259 | 8,468 | CLI 출력 압축 | 제한적 실험: OMP 프로젝트 한정 |
+| [graphify](https://github.com/Graphify-Labs/graphify) | 14 | 158,896 | 19,356 | 코드 지식 그래프 | 로컬 CLI·OMP 연동: 비교 전 |
+| [rtk](https://github.com/rtk-ai/rtk) | 82 | 89,259 | 8,468 | CLI 출력 압축 | 설치·OMP 연동: 효과 검증 중 |
 | [headroom](https://github.com/headroomlabs-ai/headroom) | 101 | 81,781 | 7,415 | 컨텍스트 압축 | 비교: 모델 프록시 부담 확인 |
 | [codegraph](https://github.com/colbymchenry/codegraph) | 105 | 79,921 | 7,494 | 코드 인덱싱 | 비교: Graphify와 로컬 정확도 |
 | [codebase-memory-mcp](https://github.com/DeusData/codebase-memory-mcp) | 275 | 49,847 | 5,275 | 코드 관계 저장 | 비교: 대규모 영향 분석 시 |
