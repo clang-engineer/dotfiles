@@ -14,7 +14,7 @@ GitHub Stars는 **저장소 단위**다. 공식 `yazi-rs/plugins`는 여러 플�
 | 체크 | 플러그인 | 역할 | 현재 판단 |
 |---|---|---|---|
 | [x] | [smart-enter](https://github.com/yazi-rs/plugins/tree/main/smart-enter.yazi) | 폴더 진입·파일 열기를 `l`로 통합 | 사용 |
-| [ ] | [full-border](https://github.com/yazi-rs/plugins/tree/main/full-border.yazi) | 패널 테두리 | 우선순위 낮음: 외형 변경 필요 미확인 |
+| [x] | [full-border](https://github.com/yazi-rs/plugins/tree/main/full-border.yazi) | 패널 테두리 | 사용: 기본 둥근 테두리; `init.lua`에서 활성화 |
 | [x] | [toggle-pane](https://github.com/yazi-rs/plugins/tree/main/toggle-pane.yazi) | `T`로 미리보기 패널 최대화·복원 | 사용; 이미지 자체 배율은 변경하지 않음 |
 | [ ] | [jump-to-char](https://github.com/yazi-rs/plugins/tree/main/jump-to-char.yazi) | 파일명 첫 글자로 이동 | 검토: 기본 탐색 대비 필요 확인 |
 | [ ] | [compress](https://github.com/yazi-rs/plugins/tree/main/compress.yazi) | 선택 파일 압축 | 우선순위 낮음: `ouch` 사용 중 |
