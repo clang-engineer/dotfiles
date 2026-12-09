@@ -57,8 +57,3 @@ desc = "Select a range of files"
 on = "p"
 run = "plugin smart-paste"
 desc = "Paste into hovered directory or current directory"
-
-[[mgr.prepend_keymap]]
-on = "+"
-run = "plugin zoom 1"
-desc = "Zoom in image"

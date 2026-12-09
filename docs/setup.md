@@ -137,10 +137,8 @@ Yazi's default range-deselection mode.
 directory when hovering a file or when the directory is empty. `P` retains the
 upstream overwrite-paste behavior.
 
-`T` maximizes/restores the preview pane; `+` enlarges small images using
-ImageMagick (>= 7.1.1), installed by the Brewfile. No zoom-out key is bound.
-The zoom plugin respects Yazi's preview size and pane limits, so large images
-that already fill the preview cannot be enlarged.
+`T` maximizes/restores the preview pane. Large images can be opened in an
+external image viewer when the built-in preview is too small.
 
 `mime-ext` detects MIME types from names/extensions. Unknown local names and
 extensions fall back to `file(1)`; known but misleading extensions can still

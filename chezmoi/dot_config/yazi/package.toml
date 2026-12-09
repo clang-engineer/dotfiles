@@ -44,11 +44,6 @@ rev = "bebf713"
 hash = "5be02722d97561b6f7aec22429aa00be"
 
 [[plugin.deps]]
-use = "yazi-rs/plugins:zoom"
-rev = "bebf713"
-hash = "558bbb58e3dd36d488280a8f10e7b904"
-
-[[plugin.deps]]
 use = "yazi-rs/plugins:mime-ext"
 rev = "bebf713"
 hash = "606a2b2f306ad947de3fc805ad9ecee3"
