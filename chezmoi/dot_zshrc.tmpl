@@ -79,7 +79,7 @@ alias clang++='clang++ -std=c++17'
 if command -v mise &>/dev/null; then
   eval "$(mise activate zsh)"
 fi
-{{ template "fzf-init" (dict "fzf" .fzf "os" .chezmoi.os "shell" "zsh") }}
+{{ template "fzf-init" (dict "shell" "zsh" "configDir" "$HOME/.config/fzf") }}
 if command -v rg-fzf &>/dev/null; then
   _rg_fzf_widget() {
     emulate -L zsh

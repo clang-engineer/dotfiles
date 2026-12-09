@@ -100,7 +100,7 @@ alias clang++ 'clang++ -std=c++17'
 if command --query mise
     mise activate fish | source
 end
-{{ template "fzf-init" (dict "fzf" .fzf "os" .chezmoi.os "shell" "fish") }}
+{{ template "fzf-init" (dict "shell" "fish" "configDir" "$HOME/.config/fzf") }}
 # navi는 공식 Ctrl+G 위젯으로 명령 템플릿을 삽입한다.
 if command --query navi; and command --query fzf
     navi widget fish | source

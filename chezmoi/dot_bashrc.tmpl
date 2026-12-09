@@ -97,7 +97,7 @@ if [ -n "${HOMEBREW_PREFIX:-}" ] \
 fi
 {{ end }}
 
-{{ template "fzf-init" (dict "fzf" .fzf "os" .chezmoi.os "shell" "bash") }}
+{{ template "fzf-init" (dict "shell" "bash" "configDir" "$HOME/.config/fzf") }}
 
 # Chezmoi owns the pinned archive; OMB must not update itself or own the prompt.
 DISABLE_AUTO_UPDATE=true

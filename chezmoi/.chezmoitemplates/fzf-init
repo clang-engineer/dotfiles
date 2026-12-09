@@ -1,22 +1,12 @@
-{{ $header := printf "%s%s" .fzf.ctrlTHeader (get .fzf.ctrlTHeaderByOS .os | default "") | trim }}
-{{ $toggleHidden := .fzf.toggleBinding | replace "@key@" "H" | replace "@fileCommand@" .fzf.fileCommand }}
-{{ $toggleIgnored := .fzf.toggleBinding | replace "@key@" "I" | replace "@fileCommand@" .fzf.fileCommand }}
-{{ $options := printf "%s %s %s %s" .fzf.ctrlT $toggleHidden $toggleIgnored (get .fzf.ctrlTByOS .os | default "") | trim }}
-{{ if eq .shell "fish" }}
-{{ $headerAction := printf "start:transform-header:printf '%%b' %s" (printf "%q" $header) }}
-{{ $options = printf "%s --bind '%s'" $options ($headerAction | replace "'" "'\\''") | trim }}
-{{ else }}
-{{ $options = printf "%s --header '%s'" $options ($header | replace "'" "'\\''") | trim }}
-{{ end }}
 {{ if eq .shell "fish" }}
 if command --query fzf
-    if test -f "$HOME/.config/fzf/options"
-        set -gx FZF_DEFAULT_OPTS_FILE "$HOME/.config/fzf/options"
-    end
-    set -gx FZF_DEFAULT_COMMAND '{{ .fzf.fileCommand | replace "\\" "\\\\" | replace "'" "\\'" }} --strip-cwd-prefix'
+    set -l fzf_config_dir "{{ .configDir }}"
+    set -l fzf_file_command (string collect < "$fzf_config_dir/file-command")
+    set -gx FZF_DEFAULT_OPTS_FILE "$fzf_config_dir/options"
+    set -gx FZF_DEFAULT_COMMAND "$fzf_file_command --strip-cwd-prefix"
     # fd cannot combine --strip-cwd-prefix with an explicit search path.
-    set -gx FZF_CTRL_T_COMMAND '{{ .fzf.fileCommand | replace "\\" "\\\\" | replace "'" "\\'" }} . (string unescape -- $dir)'
-    set -gx FZF_CTRL_T_OPTS '{{ $options | replace "\\" "\\\\" | replace "'" "\\'" }}'
+    set -gx FZF_CTRL_T_COMMAND "$fzf_file_command . (string unescape -- \$dir)"
+    set -gx FZF_CTRL_T_OPTS (string collect < "$fzf_config_dir/ctrl-t-options")
     fzf --fish | source
     # fzf's native Ctrl+T widget keeps the parsed path in a local variable.
     # Export it for the reload bindings without replacing the widget itself.
@@ -29,14 +19,12 @@ if command --query fzf
 end
 {{ else }}
 if command -v fzf >/dev/null 2>&1; then
-  fzf_theme="$HOME/.config/fzf/options"
-  if [ -f "$fzf_theme" ]; then
-    export FZF_DEFAULT_OPTS_FILE="$fzf_theme"
-  fi
-  unset fzf_theme
-  export FZF_DEFAULT_COMMAND='{{ .fzf.fileCommand | replace "'" "'\\''" }} --strip-cwd-prefix'
+  fzf_config_dir="{{ .configDir }}"
+  export FZF_DEFAULT_OPTS_FILE="$fzf_config_dir/options"
+  export FZF_DEFAULT_COMMAND="$(cat "$fzf_config_dir/file-command") --strip-cwd-prefix"
   export FZF_CTRL_T_COMMAND="$FZF_DEFAULT_COMMAND"
-  export FZF_CTRL_T_OPTS='{{ $options | replace "'" "'\\''" }}'
+  export FZF_CTRL_T_OPTS="$(cat "$fzf_config_dir/ctrl-t-options")"
+  unset fzf_config_dir
 {{ if eq .shell "zsh" }}
   source <(fzf --zsh)
 {{ end }}

@@ -106,6 +106,22 @@ custom paths, function overrides, and aliases retain prefix discovery.
 PowerShell imports PSReadLine 2.2+ without forcing a reload of an already
 loaded module, then applies the configured history predictions.
 
+### Local fzf configuration
+
+Edit `chezmoi/dot_config/fzf/` for the local Bash, Zsh, and Fish search behavior:
+
+| Source | Purpose |
+| --- | --- |
+| `options` | Global fzf appearance, including completion and history pickers |
+| `file-command` | File search command shared by initial search and toggle reloads |
+| `ctrl-t-options.tmpl` | Ctrl+T layout, preview, key bindings, hidden/ignored toggles, and macOS clipboard action |
+
+Chezmoi renders `ctrl-t-options` as native fzf option text. The shared shell
+bridge reads these files from `~/.config/fzf/` at startup and connects them to
+the native widgets; it does not own the picker options. After changing the
+source, apply the whole fzf directory and start a new shell. Ctrl+T options
+remain separate from global options so other pickers keep their own behavior.
+
 ### Local Yazi keymaps
 
 In `chezmoi/dot_config/yazi/keymap.toml`, `m` saves a bookmark and the backtick
@@ -518,6 +534,8 @@ are bundled. Fish config initializes fzf, navi (Ctrl+G), Atuin, zoxide, and
 Starship when available.
 Ctrl+T shares the local fd-based search, hidden/ignored toggles, and bat preview;
 its options are rendered for **Linux**, without macOS clipboard bindings.
+The Fish upload tree includes `fish/fzf/` wrappers of the same three source
+files; the remote bridge reads them under `$XDG_CONFIG_HOME/fish/fzf`.
 Ctrl+F uses the same `rg-fzf` script and Fish path-insertion widget as the local
 shell. chezmoi renders both from their existing sources rather than maintaining
 separate copies.
