@@ -53,7 +53,7 @@ if (Get-Command mise -ErrorAction SilentlyContinue) {
 # ──────────────────────────────────────────────────────────────────
 if (-not [Console]::IsOutputRedirected -and -not [Console]::IsInputRedirected) {
     # Predictive input requires PSReadLine 2.2 or newer.
-    Import-Module PSReadLine -MinimumVersion 2.2.0 -Force -ErrorAction SilentlyContinue
+    Import-Module PSReadLine -MinimumVersion 2.2.0 -ErrorAction SilentlyContinue
     if ((Get-Module PSReadLine).Version -ge [version]'2.2.0') {
         Set-PSReadLineOption -PredictionSource History
         Set-PSReadLineOption -PredictionViewStyle ListView

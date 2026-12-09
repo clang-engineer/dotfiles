@@ -84,6 +84,13 @@ of truth. This section lists only the scripts that run:
 > as real files. Existing symlink installations must follow the
 > [migration guide](migrate-managed-configs.md) before switching.
 
+### Shell initialization
+
+Zsh reuses `HOMEBREW_PREFIX` when it matches the selected Homebrew executable;
+custom paths, function overrides, and aliases retain prefix discovery.
+PowerShell imports PSReadLine 2.2+ without forcing a reload of an already
+loaded module, then applies the configured history predictions.
+
 ### Local Yazi keymaps
 
 In `chezmoi/dot_config/yazi/keymap.toml`, `m` saves a bookmark and the backtick

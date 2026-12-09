@@ -32,9 +32,14 @@ fi
 
 {{ template "env-unset" . }}
 
-# Cache the brew prefix (brew --prefix is slow, so call it only once)
+# Reuse shellenv's prefix only while it still identifies the selected brew.
 if command -v brew >/dev/null 2>&1; then
-  BREW_PREFIX="$(brew --prefix)"
+  if [[ -n ${HOMEBREW_PREFIX:-} && ${commands[brew]:-} == "$HOMEBREW_PREFIX/bin/brew" ]] &&
+    (( ! $+functions[brew] && ! $+aliases[brew] )); then
+    BREW_PREFIX=$HOMEBREW_PREFIX
+  else
+    BREW_PREFIX="$(brew --prefix)"
+  fi
   # Homebrew completions (must be on fpath before compinit)
   fpath=("$BREW_PREFIX/share/zsh/site-functions" $fpath)
 fi
