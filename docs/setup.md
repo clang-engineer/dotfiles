@@ -129,8 +129,8 @@ Plugin selection and rejected candidates are tracked in the
 `chezmoi/dot_config/yazi/package.toml`.
 
 In `chezmoi/dot_config/yazi/keymap.toml`, `m` saves a bookmark and the backtick
-key opens bookmark jumps. Both `v` and `V` start range selection; `V` overrides
-Yazi's default range-deselection mode.
+key opens bookmark jumps. The default `v` selects a range and `V` deselects a
+range.
 
 `f` retains Yazi's default list filter without automatically entering a directory.
 `p` runs `smart-paste`: paste into the hovered directory, or into the current
