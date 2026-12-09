@@ -1,0 +1,39 @@
+git:
+  diffRenderers:
+    - name: delta
+      command: delta --paging=never
+      colorArg: always
+    - name: side-by-side
+      command: delta --paging=never --side-by-side
+      colorArg: always
+    - name: default
+      type: rawGit
+gui:
+  theme:
+    activeBorderColor:
+      - "#cba6f7"
+      - bold
+    authorColors:
+      "*": "#b4befe"
+    cherryPickedCommitBgColor:
+      - "#45475a"
+    cherryPickedCommitFgColor:
+      - "#cba6f7"
+    defaultFgColor:
+      - "#cdd6f4"
+    inactiveBorderColor:
+      - "#a6adc8"
+    inactiveViewSelectedLineBgColor:
+      - "#6c7086"
+    markedBaseCommitBgColor:
+      - "#f9e2af"
+    markedBaseCommitFgColor:
+      - "#89b4fa"
+    optionsTextColor:
+      - "#89b4fa"
+    searchingActiveBorderColor:
+      - "#f9e2af"
+    selectedLineBgColor:
+      - "#313244"
+    unstagedChangesColor:
+      - "#f38ba8"

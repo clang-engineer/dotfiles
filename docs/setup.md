@@ -90,6 +90,18 @@ In `chezmoi/dot_config/yazi/keymap.toml`, `m` saves a bookmark and the backtick
 key opens bookmark jumps. Both `v` and `V` start range selection; `V` overrides
 Yazi's default range-deselection mode. Other navigation bindings are unchanged.
 
+### Local Lazygit configuration
+
+Lazygit's base `config.yml` is managed as static YAML: under
+`~/.config/lazygit/` on Linux and `~/Library/Application Support/lazygit/` on
+macOS. Edit the corresponding source file in `chezmoi/`; `chezmoi apply`
+replaces the whole file rather than merging individual settings.
+
+The base configuration includes Delta, side-by-side Delta, raw Git rendering,
+and a fallback theme. When Tinty's generated `lazygit.yml` exists, the shell
+loads it after the base configuration through `LG_CONFIG_FILE`, overriding
+the theme fields it defines.
+
 ### Network profile switching (optional)
 
 On macOS, chezmoi installs `~/.local/bin/net`. Network profiles are **not**
