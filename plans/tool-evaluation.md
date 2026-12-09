@@ -30,19 +30,19 @@ Radar / Rankings에서 발견한 도구를 비교하고 실제 사용 환경에 
 | 도구 | 분야 | Stars | 월평균(약) | 7일 증가 | 상태 |
 |---|---|---:|---:|---:|---|
 | [RTK](https://github.com/rtk-ai/rtk) | 명령 출력 압축 | 89,259 | 8.5k | 미집계 | 도입 후보 |
-| [Graphify](https://github.com/Graphify-Labs/graphify) | 코드 관계 분석 | 158,896 | 19.1k | 3,719 | 도입 후보 |
+| [Graphify](https://github.com/Graphify-Labs/graphify) | 코드 관계 분석 | 158,896 | 19.4k | 3,719 | 도입 후보 |
 | [Headroom](https://github.com/headroomlabs-ai/headroom) | 컨텍스트 압축 | 81,781 | 7.3k | 600 | 비교 후보 |
 | [Caveman](https://github.com/JuliusBrussee/caveman) | 응답 압축 | 125,744 | 15.2k | 1,951 | 후순위 |
 | [CodeGraph](https://github.com/colbymchenry/codegraph) | 코드 인덱싱 | 79,921 | 7.5k | 709 | 비교 후보 |
 | [Serena](https://github.com/oraios/serena) | 심볼 기반 코드 탐색 | 미확인 | 미확인 | 미확인 | 비교 후보 |
-| [Orca](https://github.com/stablyai/orca) | 에이전트 관리 | 168,428 | 18.8k | 22,166 | 보류: tmux/Herdr와 역할 중복 |
-| [Mole](https://github.com/tw93/Mole) | macOS 시스템 관리 | 77,653 | 5.3k | 1,861 | 검토 중 |
+| [Orca](https://github.com/stablyai/orca) | 에이전트 관리 | 168,428 | 19.2k | 22,166 | 보류: tmux/Herdr와 역할 중복 |
+| [Mole](https://github.com/tw93/Mole) | macOS 시스템 관리 | 77,653 | 5.3k | 1,861 | 도입 후보 |
 
 ## Mole
 
 - 목적: macOS 디스크 분석, 앱 제거 및 시스템 정리.
 - 비교: btop, ncdu, AppCleaner 등과 기능 중복 및 대체 가능성 확인.
-- 검증: 삭제 대상과 dry-run 지원, 안전성, 기존 도구 대비 실용성. 아직 도입 승인 전.
+- 검증: 삭제 대상과 dry-run 지원, 안전성, 기존 도구 대비 실용성. 도입 후보이며 실제 설치 전.
 
 ## RTK
 
@@ -62,3 +62,94 @@ Radar / Rankings에서 발견한 도구를 비교하고 실제 사용 환경에 
 ## 다음 검토
 
 RTK와 Graphify의 비교 및 연동 검증을 진행하면서 전체 랭킹에서 분야를 가리지 않고 새로운 후보를 하나씩 추가한다. 이미 충분한 도구가 있는 분야는 성장세만으로 중복 도입하지 않는다.
+
+## 전체 랭킹 탐색 목록 (50개)
+
+기준: 2026-12-09T12:44:21.968Z; 월평균은 Radar와 동일하게 최소 1개월, 30.4375일/월 기준. 종합 순위는 누적 순위와 월평균 순위의 평균(동점 누적 Stars 우선). 수집 대상 전체에서 산정 후 선별한다. Infisical은 수집 외 예외 후보이며 지표 미확인. 아래는 설치 승인 목록이 아니다.
+
+블로그에는 검토 가치가 있는 도구를 소개하고 보류 이유도 기록한다. 이미 정착된 기반 기술과 무관한 프로젝트는 생략 가능하다. 개인 설정 계획은 이 문서에 유지한다.
+
+### AI 에이전트 및 개발 방법론
+
+| 도구 | 종합 순위 | 누적 Stars | 월평균 Stars | 역할 | 상태 |
+|---|---:|---:|---:|---|---|
+| [superpowers](https://github.com/obra/superpowers) | 6 | 335,264 | 23,971 | 개발 방법론 | 미검토 |
+| [ECC](https://github.com/affaan-m/ECC) | 5 | 319,880 | 29,912 | 에이전트 최적화 | 미검토 |
+| [ponytail](https://github.com/DietrichGebert/ponytail) | 8 | 207,613 | 35,011 | 코드 간소화 | 미검토 |
+| [spec-kit](https://github.com/github/spec-kit) | 24 | 154,704 | 9,922 | 명세 기반 개발 | 미검토 |
+| [OpenSpec](https://github.com/Fission-AI/OpenSpec) | 144 | 76,750 | 4,757 | 명세 기반 개발 | 미검토 |
+| [pi](https://github.com/earendil-works/pi) | 36 | 126,375 | 7,899 | 에이전트 프레임워크 | 미검토 |
+| [orca](https://github.com/stablyai/orca) | 13 | 168,428 | 19,173 | 에이전트 관리 | 보류 |
+| [openclaw](https://github.com/openclaw/openclaw) | 2 | 395,912 | 31,703 | 개인 AI | 미검토 |
+
+### AI 컨텍스트 및 코드 분석
+
+| 도구 | 종합 순위 | 누적 Stars | 월평균 Stars | 역할 | 상태 |
+|---|---:|---:|---:|---|---|
+| [graphify](https://github.com/Graphify-Labs/graphify) | 14 | 158,896 | 19,356 | 코드 지식 그래프 | 도입 후보 |
+| [rtk](https://github.com/rtk-ai/rtk) | 82 | 89,259 | 8,468 | CLI 출력 압축 | 도입 후보 |
+| [headroom](https://github.com/headroomlabs-ai/headroom) | 101 | 81,781 | 7,415 | 컨텍스트 압축 | 비교 후보 |
+| [codegraph](https://github.com/colbymchenry/codegraph) | 105 | 79,921 | 7,494 | 코드 인덱싱 | 비교 후보 |
+| [codebase-memory-mcp](https://github.com/DeusData/codebase-memory-mcp) | 275 | 49,847 | 5,275 | 코드 관계 저장 | 미검토 |
+| [GitNexus](https://github.com/abhigyanpatwari/GitNexus) | 328 | 49,114 | 3,029 | 코드 관계 분석 | 미검토 |
+| [context7](https://github.com/upstash/context7) | 206 | 66,161 | 3,235 | 기술 문서 조회 | 추천·검증 전 |
+| [open-code-review](https://github.com/alibaba/open-code-review) | 188 | 59,036 | 8,747 | 코드 리뷰 | 미검토 |
+
+### 웹 자동화 및 정보 수집
+
+| 도구 | 종합 순위 | 누적 Stars | 월평균 Stars | 역할 | 상태 |
+|---|---:|---:|---:|---|---|
+| [firecrawl](https://github.com/firecrawl/firecrawl) | 21 | 218,539 | 6,874 | 웹 추출 | 미검토 |
+| [agent-browser](https://github.com/vercel-labs/agent-browser) | 230 | 55,947 | 5,125 | 브라우저 조작 | 추천·검증 전 |
+| [chrome-devtools-mcp](https://github.com/ChromeDevTools/chrome-devtools-mcp) | 208 | 62,612 | 4,197 | 브라우저 디버깅 | 미검토 |
+| [last30days-skill](https://github.com/mvanhorn/last30days-skill) | 97 | 82,627 | 7,867 | 트렌드 조사 | 미검토 |
+| [crawl4ai](https://github.com/unclecode/crawl4ai) | 146 | 88,680 | 2,859 | 웹 크롤링 | 미검토 |
+| [changedetection.io](https://github.com/dgtlmoon/changedetection.io) | 840 | 36,301 | 516 | 웹 변경 감지 | 미검토 |
+| [searxng](https://github.com/searxng/searxng) | 717 | 40,356 | 594 | 통합 검색 | 미검토 |
+
+### 시스템 및 개발 환경
+
+| 도구 | 종합 순위 | 누적 Stars | 월평균 Stars | 역할 | 상태 |
+|---|---:|---:|---:|---|---|
+| [Mole](https://github.com/tw93/Mole) | 133 | 77,653 | 5,344 | 시스템 유지관리 | 도입 후보 |
+| [herdr](https://github.com/herdrdev/herdr) | 224 | 54,945 | 6,513 | 에이전트 작업 환경 | 기존 실험 |
+| [omarchy](https://github.com/omacom/omarchy) | 344 | 48,343 | 2,645 | 통합 Linux 환경 | 설계 참고 |
+| [mise](https://github.com/jdx/mise) | 742 | 36,902 | 786 | 도구 버전 관리 | 미검토 |
+| [Pake](https://github.com/tw93/Pake) | 307 | 64,347 | 1,291 | 웹 앱 패키징 | 보류 |
+| [zx](https://github.com/google/zx) | 575 | 45,892 | 683 | 스크립팅 | 미검토 |
+
+### 인프라 및 보안
+
+| 도구 | 종합 순위 | 누적 Stars | 월평균 Stars | 역할 | 상태 |
+|---|---:|---:|---:|---|---|
+| [container](https://github.com/apple/container) | 301 | 52,276 | 2,853 | 컨테이너 실행 | 관찰 |
+| [coolify](https://github.com/coollabsio/coolify) | 320 | 68,102 | 967 | 배포 플랫폼 | 미검토 |
+| [uptime-kuma](https://github.com/louislam/uptime-kuma) | 180 | 95,369 | 1,462 | 가용성 감시 | 미검토 |
+| [dive](https://github.com/wagoodman/dive) | 541 | 54,800 | 533 | 이미지 분석 | 미검토 |
+| [sniffnet](https://github.com/GyulyVGC/sniffnet) | 562 | 43,773 | 837 | 네트워크 분석 | 미검토 |
+| [trivy](https://github.com/aquasecurity/trivy) | 805 | 40,113 | 436 | 취약점 검사 | 미검토 |
+| [infisical](https://github.com/Infisical/infisical) | — | 미확인 | 미확인 | 비밀정보 관리 | 개인 보류 |
+| [n8n](https://github.com/n8n-io/n8n) | 79 | 213,614 | 2,384 | 워크플로 자동화 | 미검토 |
+
+### 데이터베이스 및 API
+
+| 도구 | 종합 순위 | 누적 Stars | 월평균 Stars | 역할 | 상태 |
+|---|---:|---:|---:|---|---|
+| [drawdb](https://github.com/drawdb-io/drawdb) | 598 | 40,503 | 993 | ERD | 웹 활용 |
+| [duckdb](https://github.com/duckdb/duckdb) | 749 | 43,901 | 433 | 임베디드 분석 DB | 미검토 |
+| [ClickHouse](https://github.com/ClickHouse/ClickHouse) | 657 | 51,487 | 408 | 분석 DB | 미검토 |
+| [bruno](https://github.com/usebruno/bruno) | 446 | 48,803 | 969 | API 테스트 | 미검토 |
+| [hoppscotch](https://github.com/hoppscotch/hoppscotch) | 284 | 81,074 | 925 | API 테스트 | 미검토 |
+| [appsmith](https://github.com/appsmithorg/appsmith) | 729 | 41,355 | 535 | 내부 업무 도구 | 미검토 |
+| [streamlit](https://github.com/streamlit/streamlit) | 640 | 46,708 | 534 | 데이터 앱 | 미검토 |
+
+### 문서·UI·시각화
+
+| 도구 | 종합 순위 | 누적 Stars | 월평균 Stars | 역할 | 상태 |
+|---|---:|---:|---:|---|---|
+| [archify](https://github.com/tt-a1i/archify) | 37 | 106,596 | 13,615 | 아키텍처 시각화 | 미검토 |
+| [impeccable](https://github.com/pbakaus/impeccable) | 32 | 124,359 | 9,744 | UI 디자인 | 미검토 |
+| [MinerU](https://github.com/opendatalab/MinerU) | 158 | 84,933 | 2,549 | 문서 추출 | 미검토 |
+| [Recordly](https://github.com/webadderallorg/Recordly) | 473 | 38,243 | 4,287 | 시연 영상 | 필요시 활용 |
+| [bubbletea](https://github.com/charmbracelet/bubbletea) | 628 | 46,111 | 556 | Go TUI | 미검토 |
+| [devdocs](https://github.com/freeCodeCamp/devdocs) | 926 | 39,706 | 252 | 기술 문서 탐색 | 북마크 |
