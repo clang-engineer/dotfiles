@@ -36,7 +36,7 @@ Radar / Rankings에서 발견한 도구를 비교하고 실제 사용 환경에 
 | [CodeGraph](https://github.com/colbymchenry/codegraph) | 코드 인덱싱 | 79,921 | 7.5k | 709 | 비교 후보: Graphify와 대조 |
 | [Serena](https://github.com/oraios/serena) | 심볼 기반 코드 탐색 | 32,087¹ | 약 1.6k¹ | 미집계 | 필요시: 현재 LSP와 중복 |
 | [Orca](https://github.com/stablyai/orca) | 에이전트 관리 | 168,428 | 19.2k | 22,166 | 보류: tmux/Herdr와 역할 중복 |
-| [Mole](https://github.com/tw93/Mole) | macOS 시스템 관리 | 77,653 | 5.3k | 1,861 | 실험 후보: 분석만, 삭제 보류 |
+| [Mole](https://github.com/tw93/Mole) | macOS 시스템 관리 | 77,653 | 5.3k | 1,861 | macOS CLI 도입: 수동 정리·삭제 전 검토 |
 
 ¹ Serena는 랭킹 스냅샷에 없던 비교 대상으로 [2026-12-10 GitHub 메타데이터](https://api.github.com/repos/oraios/serena)의 Stars와 생성일(2025-03-23) 기준 월평균을 별도로 산정했다.
 
@@ -56,15 +56,15 @@ Radar / Rankings에서 발견한 도구를 비교하고 실제 사용 환경에 
 - 임시 Python 코드에서 `graphify extract . --code-only`, `graphify cluster-only . --no-label`, `graphify explain 'source()'`를 실행해 호출 관계(3 nodes, 3 edges)와 소스 행을 확인했다. `omp plugin doctor`는 플러그인 정상·패키지 manifest 부재 경고 1개, OMP 비대화형 실행은 정상 종료했다. 대규모 실제 프로젝트 정확성은 아직 비교하지 않았다.
 - 기본 문서·미디어 의미 분석은 모델로 내용을 보낼 수 있고 `graphify-out/`에도 소스 정보가 남는다. 회사·비밀 저장소는 전송 경로와 보관 정책 검증 전 제외한다. 이 저장소는 `graphify-out/`을 무시한다. [로컬 코드 전용 실행법](https://docs.graphify.com/open-source/quickstart.md#keep-everything-on-your-machine)을 우선하고 Git Hook·호스팅 Graphify는 활성화하지 않았다.
 
-### Mole — 분석 한정 실험 후보
+### Mole — macOS CLI 도입, 수동 정리
 
-- `duf --only local` 실행 결과 시스템 APFS의 가용 공간은 8.6G(사용률 96.2%)로 저장 공간 압박이 실제 있다. `dust`, `duf`, `btop`은 이미 설치됐고 `dust -d 1 .`로 현재 프로젝트 디스크 분석도 확인했다. `mo analyze`가 더 유용한 원인 탐색을 제공하는지 비교할 가치가 있지만 청소가 필요한 파일은 아직 확인되지 않았다.
-- [공식 README](https://github.com/tw93/Mole#preview-safely)는 삭제 전 `--dry-run`을 안내한다. `clean`, `purge`, `installer`는 영구 삭제하고 `uninstall`은 기본적으로 휴지통을 사용한다. [자체 보안 검토](https://github.com/tw93/Mole/blob/main/SECURITY_AUDIT.md)는 독립 인증이 아니며 경합 중 경로 교체 위험을 남겨 둔다.
-- 저장 공간 원인을 기존 `dust`로 먼저 확인한다. 부족할 때 macOS에서만 `brew install mole`로 CLI를 수동 시험하고 `mo analyze`와 `mo clean --dry-run`의 후보를 검토한다. 실제 삭제는 별도 승인 전 실행하지 않고 macOS/Linux/Windows 공통 필수 패키지에도 추가하지 않는다.
+- Mole을 수동 디스크 정리 도구로 도입하며 기존 개인 정리 스크립트를 제거했다. 스크립트의 Docker 볼륨 정리와 Outlook 프로필 보고는 Mole의 `clean`으로 자동 대체되지 않는다. 필요하면 해당 데이터를 별도로 검토한다.
+- macOS Brewfile로 Mole 1.76.0을 설치했다. `mo analyze --json /private/tmp`는 경로·용량 등의 JSON 결과를 반환했고 `mo clean --dry-run`은 실제 삭제 없이 약 3.63GB·411개 항목을 제안했다. 이 미리보기에서 Chrome, Gradle, Claude, Codex는 제외되었고 Docker 데이터는 12.58GB로 보고되었지만 삭제 대상으로 선택하지 않았다. `chezmoi apply`에서도 삭제 기능을 실행하지 않는다.
+- [공식 README](https://github.com/tw93/Mole#preview-safely)에 따르면 `clean`, `purge`, `installer`는 영구 삭제하고 `uninstall`은 기본적으로 휴지통을 사용한다. `mo clean --dry-run`도 실제 삭제의 안전성을 보장하지 않으며 정리 전 현재 앱·캐시 상태를 확인해야 한다.
 
 ## 다음 검토
 
-RTK는 대표 테스트 실패의 진단 정보 보존과 실제 OMP 세션 절감 효과를 확인한다. Graphify는 공개 대형 프로젝트에서 기존 탐색·CodeGraph와 경로 정확도, 생성물과 갱신 비용을 비교한다. 그 외 새 후보는 OpenSpec의 중간 규모 변경 기록, agent-browser의 격리된 상호작용, Trivy의 공개 설정 검사를 필요 시 각각 별도로 시험한다. Mole은 기존 도구로 디스크 공간 원인을 먼저 확인한다.
+RTK는 대표 테스트 실패의 진단 정보 보존과 실제 OMP 세션 절감 효과를 확인한다. Graphify는 공개 대형 프로젝트에서 기존 탐색·CodeGraph와 경로 정확도, 생성물과 갱신 비용을 비교한다. 그 외 새 후보는 OpenSpec의 중간 규모 변경 기록, agent-browser의 격리된 상호작용, Trivy의 공개 설정 검사를 필요 시 각각 별도로 시험한다. Mole은 수동 분석과 사전 검토 후 정리에만 사용한다.
 
 ## 전체 랭킹 탐색 목록 (50개)
 
@@ -122,7 +122,7 @@ RTK는 대표 테스트 실패의 진단 정보 보존과 실제 OMP 세션 절�
 
 | 도구 | 종합 순위 | 누적 Stars | 월평균 Stars | 역할 | 상태 |
 |---|---:|---:|---:|---|---|
-| [Mole](https://github.com/tw93/Mole) | 133 | 77,653 | 5,344 | 시스템 유지관리 | 실험 후보: 분석만, 삭제 보류 |
+| [Mole](https://github.com/tw93/Mole) | 133 | 77,653 | 5,344 | 시스템 유지관리 | macOS CLI 도입: 수동 정리 |
 | [herdr](https://github.com/herdrdev/herdr) | 224 | 54,945 | 6,513 | 터미널 멀티플렉서 | 기존 실험: 설치·설정됨 |
 | [omarchy](https://github.com/omacom/omarchy) | 344 | 48,343 | 2,645 | 통합 Linux 환경 | 도입 제외: macOS와 플랫폼 불일치 |
 | [mise](https://github.com/jdx/mise) | 742 | 36,902 | 786 | 도구 버전 관리 | 사용 중: Brewfile·설정 존재 |

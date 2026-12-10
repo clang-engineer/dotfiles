@@ -40,7 +40,7 @@ change the remote login setup. Other shells and Windows paths are documented in
 | Sessions and remote work | tmux + Oh My Tmux, sesh, Herdr (trial), SSH + xxh | Keep local sessions, pick projects, trial alternative panes, or carry an isolated shell to a remote host. |
 | Finding and recalling | fzf, fd, ripgrep, zoxide, Atuin, navi | Search files/content, jump to directories, recall history, and insert reviewable command templates. |
 | Editing and inspection | LazyVim/Neovim, Yazi, lazygit, Harlequin | Work with code, files, Git, and databases in the terminal. |
-| System inspection | duf, dust, btop, fastfetch | Check filesystem capacity, directory size, live resources, or a quick system summary. |
+| System inspection and cleanup | duf, dust, btop, fastfetch, Mole (macOS) | Check disk and system usage; preview and manually run cleanup when needed. |
 | Consistent appearance | Tinty | Apply shared schemes to supported terminal and application configurations. |
 
 ## One-command setup

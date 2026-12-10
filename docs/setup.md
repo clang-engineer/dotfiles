@@ -101,6 +101,15 @@ this repository ignores it; other repositories need their own ignore or storage
 policy.
 Do not register the optional Graphify git hook or send private graphs to a host.
 
+Mole is a macOS-only CLI installed through the Brewfile. Run `mo analyze` to
+inspect disk usage and `mo clean --dry-run` to review candidates before
+manually choosing any cleanup. `mo clean`, `mo purge`, and `mo installer`
+permanently delete files; `chezmoi apply` never invokes them. Mole does not
+replace Docker volume cleanup or the manual review of Outlook profiles; handle
+those separately. See the
+[Mole cheatsheet](https://github.com/clang-engineer/devkit/blob/main/reference/cheatsheets/mole.md)
+for command patterns and safety boundaries.
+
 > Edit managed configs with `chezmoi edit --apply <target>` (edit source + apply
 > immediately). Neovim, Hammerspoon, Vim and Claude configuration are managed
 > as real files. Existing symlink installations must follow the
