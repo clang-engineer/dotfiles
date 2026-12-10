@@ -70,6 +70,12 @@ Radar / Rankings에서 발견한 도구를 비교하고 실제 사용 환경에 
 - Impeccable 텔레메트리는 영구 설정에서 off를 확인했다. OpenSpec 명령에는 텔레메트리 opt-out 환경변수를 지정한다. 자동 편집 훅·live 모드·호스팅 서비스는 활성화하지 않았다. 자동 선택은 에이전트 지침이지 강제 실행 훅이 아니다.
 - 검증: 임시 HTML의 `h1 → h3`를 Impeccable 탐지기가 `skipped-heading`으로 보고하고 종료 코드 2(발견 있음)를 반환했다. OpenSpec은 임시 변경 생성과 JSON 상태 조회에 성공했다. 새 OMP 세션에서 관련 스킬을 읽고 UI→Impeccable, 복잡한 권한 변경→OpenSpec, 설정 오타→생략을 선택했다. 설치 스크립트의 재실행·shfmt·ShellCheck도 통과했다. 실제 화면의 시각적 품질 향상이나 완전한 기능 변경의 명세 준수까지 검증한 것은 아니다.
 
+### UI UX Pro Max — 격리 시험, 도입 보류 (2026-12-10)
+
+- `ui-ux-pro-max-cli@2.15.0`의 `universal --global --offline` 설치를 임시 HOME에서 실행했다. Python 3 표준 라이브러리로 검색이 동작했지만 스킬 1개가 아니라 `ui-ux-pro-max`와 보조 스킬 6개가 생성된다. `--dry-run`은 설치기 도움말과 실제 실행에서 지원하지 않았다.
+- 랭킹 분야 선택 UI를 대상으로 `category picker discoverability rankings` 검색은 결과 0개, `filter selection visible state` 재검색은 일반적인 선택 상태·칩 접근성 지침 3개를 반환했다. 기존 Impeccable의 인지 부하·활성 상태 점검과 비교해 이 사례의 추가 가치는 확인되지 않았다. 공유 브라우저 프로필 점유와 독립 Chrome 캡처 시간 초과로 실제 화면의 시각 비교도 수행하지 못했다.
+- OMP 전역 설치·자동 선택 규칙은 추가하지 않았다. 실제 UI 작업에서 한 화면을 시각적으로 비교하기 전까지 보류한다.
+
 ## 다음 검토
 
 RTK는 대표 테스트 실패의 진단 정보 보존과 실제 OMP 세션 절감 효과를 확인한다. Graphify는 공개 대형 프로젝트에서 기존 탐색·CodeGraph와 경로 정확도, 생성물과 갱신 비용을 비교한다. OpenSpec·Impeccable은 위 설치·스모크 검증을 마쳤으며 실제 변경에서 명세 유지 비용·UI 비평 효용을 확인한다. agent-browser의 격리된 상호작용과 Trivy의 공개 설정 검사는 필요 시 별도로 시험한다. Mole은 수동 분석과 사전 검토 후 정리에만 사용한다.
@@ -94,7 +100,7 @@ RTK는 대표 테스트 실패의 진단 정보 보존과 실제 OMP 세션 절�
 | 11 | [Anthropic Skills](https://github.com/anthropics/skills) | 206,174 | 14,170 | 문서 생성·편집 등 작업별 스킬; PDF·DOCX·PPTX·XLSX 포함 | 도입 후보: 지식 문서의 보고서·발표자료 변환; 현재 에이전트 호환성·의존성 확인 |
 | 13 | [orca](https://github.com/stablyai/orca) | 168,428 | 19,173 | 여러 코딩 에이전트를 데스크톱·모바일·원격에서 관리 | 보류: tmux/workmux와 중복 |
 | 14 | [graphify](https://github.com/Graphify-Labs/graphify) | 158,896 | 19,356 | 코드·문서·스키마 관계를 지식 그래프로 만들고 경로·영향 관계 조회 | 로컬 CLI·OMP 연동: 비교 전 |
-| 16 | [UI UX Pro Max](https://github.com/nextlevelbuilder/ui-ux-pro-max-skill) | 161,479 | 13,140 | UI 색상·타이포그래피·레이아웃·접근성 가이드와 디자인 시스템 제안 | 도입 후보: 랭킹·도구 탐색기 UI 작업 때; 기존 UI 규칙·컴포넌트 우선 |
+| 16 | [UI UX Pro Max](https://github.com/nextlevelbuilder/ui-ux-pro-max-skill) | 161,479 | 13,140 | UI 색상·타이포그래피·레이아웃·접근성 가이드와 디자인 시스템 제안 | 격리 CLI 시험 후 보류: 실제 화면·Impeccable 대비 효용 미검증 |
 | 17 | [MarkItDown](https://github.com/microsoft/markitdown) | 200,549 | 8,078 | PDF·Word·PowerPoint·Excel 등의 내용을 Markdown으로 변환 | 도입 후보: 외부 자료를 지식 문서·Graphify 입력으로 준비; 스캔 PDF는 별도 OCR 필요 |
 | 18 | [Build Your Own X](https://github.com/codecrafters-io/build-your-own-x) | 568,251 | 5,515 | Git·DB·셸·검색엔진 등을 직접 구현하는 단계별 학습자료 모음 | 학습 후보: 한 주제씩 구현·기술 글로 정리; 설치 도구가 아님 |
 | 21 | [firecrawl](https://github.com/firecrawl/firecrawl) | 218,539 | 6,874 | 웹페이지·사이트 내용을 Markdown·구조화 데이터로 추출 | 비교: 사이트 단위 추출 요구 시; 단일 URL 조회로 충분하면 추가 불필요 |
@@ -150,7 +156,7 @@ RTK는 대표 테스트 실패의 진단 정보 보존과 실제 OMP 세션 절�
 ### 이번 추천의 적용 범위
 
 - Matt Pocock Skills는 `grill-me`·`grilling`·`retro`·`writing-for-agents`만 선별 설치한다. 사용자가 요청할 때 인터뷰 또는 작업 회고를 수행한다. 합의한 복잡한 변경만 OpenSpec에 기록하며, 회고의 환경 개선 제안은 검토 후 적용한다. OMP에는 업스트림 진입점이 호출하는 Skill 도구가 없어 해당 보조 스킬을 직접 읽도록 규칙을 둔다. 나머지 스킬은 설치하지 않는다.
-- UI UX Pro Max는 기존 `UI_DESIGN` 규칙과 컴포넌트를 대체하지 않는다. Impeccable 등 UI 스킬을 동시에 추가하기보다 실제 UI 작업 하나에서 비교한다.
+- UI UX Pro Max는 임시 환경의 CLI 검색만 시험했다. 보조 스킬 6개가 함께 설치되고 기존 Impeccable과 지침이 겹치므로 OMP 상시 연동은 보류한다. 실제 UI 작업 하나에서 시각적 결과를 비교한 뒤 재판단한다.
 - [MarkItDown](https://github.com/microsoft/markitdown)은 고충실도 문서 복제보다 모델 입력·텍스트 분석용 변환에 적합하다. 기본 PDF 변환은 텍스트 계층을 읽으므로 스캔 PDF는 별도 OCR이 필요하다. 이미지 설명·OCR 등 선택 기능의 외부 모델 전송 여부를 확인하고 원본을 유지한다.
 - Build Your Own X와 System Design Primer는 설치할 프로그램이 아니라 학습자료다. 전자는 한 가지 기술의 구현 실습, 후자는 기술사 개념·설계 판단의 보충자료로 활용한다.
 - Firecrawl은 Context7의 라이브러리 문서 조회와 달리 일반 웹 콘텐츠 수집용이다. Local·Cloud·자체 호스팅의 기능·전송 범위·운영 부담을 구분한다. n8n은 짧은 스크립트로 충분한 작업을 옮기지 않으며, 실제 반복 자동화 요구가 생길 때 자격증명·실행 기록 관리까지 검토한다.

@@ -21,7 +21,7 @@ GitHub Stars는 **저장소 단위**다. 공식 `yazi-rs/plugins`는 여러 플�
 | [x] | [git](https://github.com/yazi-rs/plugins/tree/main/git.yazi) | 목록에 Git 상태 표시 | 사용 |
 | [ ] | [mount](https://github.com/yazi-rs/plugins/tree/main/mount.yazi) | 디스크 마운트·해제 | 검토: 사용 사례 미확인 |
 | [ ] | [rclone](https://github.com/yazi-rs/plugins/tree/main/rclone.yazi) | 원격 저장소 관리 | 검토: rclone 기반 작업 필요 시 |
-| [ ] | [vcs-files](https://github.com/yazi-rs/plugins/tree/main/vcs-files.yazi) | Git 변경 파일 탐색 | 검토: `git` 상태 표시와 역할 다름 |
+| [x] | [vcs-files](https://github.com/yazi-rs/plugins/tree/main/vcs-files.yazi) | Git 변경 파일 탐색 | 사용: `g` → `s`로 변경·미추적 파일 모아 보기 (`git` 상태 표시와 역할 다름) |
 | [x] | [piper](https://github.com/yazi-rs/plugins/tree/main/piper.yazi) | 외부 명령을 미리보기로 연결 | 사용: Markdown에 `glow` 연결 |
 | [ ] | [types](https://github.com/yazi-rs/plugins/tree/main/types.yazi) | Lua API 타입 정의 | 우선순위 낮음: 플러그인 개발 시 필요 |
 | [ ] | ~~[zoom](https://github.com/yazi-rs/plugins/tree/main/zoom.yazi)~~ | 작은 이미지 확대 | **제외**: 큰 이미지는 패널 크기 제한으로 확대되지 않아 활용도 낮음 |
