@@ -3,6 +3,11 @@ on:
   push:
     paths:
       - 'chezmoi/dot_vim/**'
+      - 'chezmoi/private_dot_omp/**'
+      - 'chezmoi/private_dot_pi/agent/**'
+      - 'chezmoi/.chezmoiignore.tmpl'
+      - 'chezmoi/run_onchange_after_13-install-agent-tools.sh'
+      - 'tests/agent-configs.sh'
       - 'tests/managed-configs.sh'
       - 'tests/rg-fzf.py'
       - 'chezmoi/dot_local/bin/executable_rg-fzf'
@@ -16,6 +21,10 @@ on:
       - 'chezmoi/dot_config/nvim/**'
       - 'chezmoi/dot_hammerspoon/**'
       - 'chezmoi/dot_vim/**'
+      - 'chezmoi/private_dot_omp/**'
+      - 'chezmoi/private_dot_pi/agent/**'
+      - 'chezmoi/run_onchange_after_13-install-agent-tools.sh'
+      - 'tests/agent-configs.sh'
       - 'chezmoi/dot_sops.yaml'
       - 'chezmoi/.chezmoiignore.tmpl'
       - 'tests/managed-configs.sh'
@@ -40,6 +49,7 @@ jobs:
           curl -fsSL https://get.chezmoi.io | sh -s -- -b "$RUNNER_TEMP/bin"
           echo "$RUNNER_TEMP/bin" >> "$GITHUB_PATH"
       - run: python3 tests/rg-fzf.py
+      - run: sh tests/agent-configs.sh
       - run: bash tests/managed-configs.sh
       - run: vim -Nu NONE -i NONE -n -es -S tests/vim-dashboard.vim
       - run: vim -Nu NONE -i NONE -n -es -S tests/vim-modules.vim
