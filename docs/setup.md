@@ -139,6 +139,13 @@ needed. Chezmoi links only Impeccable into `~/.omp/agent/skills/` and manages
   commands use `OPENSPEC_TELEMETRY=0 DO_NOT_TRACK=1`. Proposals are reviewed before
   implementation unless the requirements and plan are already explicitly approved.
 
+Matt Pocock's `grill-me` and `grilling` skills are installed globally for Pi
+and discovered by OMP. In OMP, a user request for `grill-me` reads `grilling`
+directly because the upstream entrypoint references a Skill tool not exposed by
+OMP. The interview asks the user to settle decisions; OpenSpec records the
+agreed requirements only for eligible changes. Neither skill runs automatically
+for every request.
+
 Start a new OMP session to load the skills and routing rule. This is agent-guided
 selection, not an automatic edit hook. Impeccable live mode, hosted services and
 report uploads remain disabled; neither tool replaces runtime verification.
