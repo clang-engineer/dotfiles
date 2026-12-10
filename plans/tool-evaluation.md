@@ -23,20 +23,20 @@ Radar / Rankings에서 발견한 도구를 비교하고 실제 사용 환경에 
 
 상태: 발견 → 검토 → 도입 후보 → 실험 → 유지 / 보류 / 제거. 후보 확정은 설치 완료를 의미하지 않는다.
 
-## 후보 목록
+## 초기 후보 추적 기록
 
-기준: 2026-12-09 [랭킹 수집 데이터](https://github.com/clang-engineer/clang-engineer.github.io/blob/main/data/rankings.json).
+기준: 2026-12-09 [랭킹 수집 데이터](https://github.com/clang-engineer/clang-engineer.github.io/blob/main/data/rankings.json). 초기 후보의 7일 증가량과 검토 기록을 보존하며, 전체 후보는 아래 통합 목록에서 종합 순위순으로 확인한다. 순위 미확인 항목은 끝에 둔다.
 
-| 도구 | 분야 | Stars | 월평균(약) | 7일 증가 | 상태 |
-|---|---|---:|---:|---:|---|
-| [RTK](https://github.com/rtk-ai/rtk) | 명령 출력 압축 | 89,259 | 8.5k | 미집계 | 설치·OMP 연동됨: 효과 검증 중 |
-| [Graphify](https://github.com/Graphify-Labs/graphify) | 코드 관계 분석 | 158,896 | 19.4k | 3,719 | 로컬 CLI·OMP 연동됨: 대형 저장소 비교 전 |
-| [Headroom](https://github.com/headroomlabs-ai/headroom) | 컨텍스트 압축 | 81,781 | 7.3k | 600 | 비교 후보 |
-| [Caveman](https://github.com/JuliusBrussee/caveman) | 출력·도구 응답 압축 | 125,744 | 15.2k | 1,951 | 보류: 프록시·기존 간결 규칙 중복 |
-| [CodeGraph](https://github.com/colbymchenry/codegraph) | 코드 인덱싱 | 79,921 | 7.5k | 709 | 비교 후보: Graphify와 대조 |
-| [Serena](https://github.com/oraios/serena) | 심볼 기반 코드 탐색 | 32,087¹ | 약 1.6k¹ | 미집계 | 필요시: 현재 LSP와 중복 |
-| [Orca](https://github.com/stablyai/orca) | 에이전트 관리 | 168,428 | 19.2k | 22,166 | 보류: tmux/Herdr와 역할 중복 |
-| [Mole](https://github.com/tw93/Mole) | macOS 시스템 관리 | 77,653 | 5.3k | 1,861 | macOS CLI 도입: 수동 정리·삭제 전 검토 |
+| 종합 순위 | 도구 | 주요 기능 | Stars | 월평균(약) | 7일 증가 | 상태 |
+|---:|---|---|---:|---:|---:|---|
+| 13 | [Orca](https://github.com/stablyai/orca) | 여러 코딩 에이전트를 데스크톱·모바일·원격에서 관리 | 168,428 | 19,173 | 22,166 | 보류: tmux/Herdr와 역할 중복 |
+| 14 | [Graphify](https://github.com/Graphify-Labs/graphify) | 코드·문서 관계를 지식 그래프로 만들고 조회 | 158,896 | 19,356 | 3,719 | 로컬 CLI·OMP 연동됨: 대형 저장소 비교 전 |
+| 25 | [Caveman](https://github.com/JuliusBrussee/caveman) | 답변·도구 출력을 줄이는 스킬과 로컬 프록시 | 125,744 | 15,364 | 1,951 | 보류: 프록시·기존 간결 규칙 중복 |
+| 82 | [RTK](https://github.com/rtk-ai/rtk) | 개발 명령 출력을 압축해 모델에 전달하는 CLI 프록시 | 89,259 | 8,468 | 미집계 | 설치·OMP 연동됨: 효과 검증 중 |
+| 101 | [Headroom](https://github.com/headroomlabs-ai/headroom) | 도구 출력·로그·파일을 모델 입력 전에 압축 | 81,781 | 7,415 | 600 | 비교 후보 |
+| 105 | [CodeGraph](https://github.com/colbymchenry/codegraph) | 코드를 미리 인덱싱하고 변경에 맞춰 관계 그래프 갱신 | 79,921 | 7,494 | 709 | 비교 후보: Graphify와 대조 |
+| 133 | [Mole](https://github.com/tw93/Mole) | 디스크 사용량 분석·캐시 정리·앱 제거 | 77,653 | 5,344 | 1,861 | macOS CLI 도입: 수동 정리·삭제 전 검토 |
+| — | [Serena](https://github.com/oraios/serena) | LSP 기반 심볼 조회·코드 탐색·편집을 MCP로 제공 | 32,087¹ | 약 1.6k¹ | 미집계 | 필요시: 현재 LSP와 중복 |
 
 ¹ Serena는 랭킹 스냅샷에 없던 비교 대상으로 [2026-12-10 GitHub 메타데이터](https://api.github.com/repos/oraios/serena)의 Stars와 생성일(2025-03-23) 기준 월평균을 별도로 산정했다.
 
@@ -66,107 +66,117 @@ Radar / Rankings에서 발견한 도구를 비교하고 실제 사용 환경에 
 
 RTK는 대표 테스트 실패의 진단 정보 보존과 실제 OMP 세션 절감 효과를 확인한다. Graphify는 공개 대형 프로젝트에서 기존 탐색·CodeGraph와 경로 정확도, 생성물과 갱신 비용을 비교한다. 그 외 새 후보는 OpenSpec의 중간 규모 변경 기록, agent-browser의 격리된 상호작용, Trivy의 공개 설정 검사를 필요 시 각각 별도로 시험한다. Mole은 수동 분석과 사전 검토 후 정리에만 사용한다.
 
-## 전체 랭킹 탐색 목록 (50개)
+## 전체 랭킹 탐색 목록 (60개)
 
-기준: 2026-12-09T12:44:21.968Z; 월평균은 Radar와 동일하게 최소 1개월, 30.4375일/월 기준. 종합 순위는 누적 순위와 월평균 순위의 평균(동점 누적 Stars 우선). 수집 대상 전체에서 산정 후 선별한다. Infisical은 수집 외 예외 후보이며 지표 미확인. 아래는 설치 승인 목록이 아니다.
+기준: 2026-12-09T12:44:21.968Z의 `github-top-stars` 분야 1,002개. 월평균은 Radar와 동일하게 누적 Stars를 운영 개월 수로 나누며 최소 1개월, 30.4375일/월을 적용한다. 종합 순위는 누적 순위와 월평균 순위의 평균으로 정렬하고, 동점이면 누적 Stars, 저장소 ID 순으로 정렬한다. 전체 1,002개에서 순위를 산정한 뒤 후보만 선별하므로 번호가 연속하지 않는다. Infisical·Serena는 이 집계 밖의 비교 후보로 끝에 두며 순위를 추정하지 않는다. 아래는 설치 승인 목록이 아니다.
 
 블로그에는 검토 가치가 있는 도구를 소개하고 보류 이유도 기록한다. 이미 정착된 기반 기술과 무관한 프로젝트는 생략 가능하다. 개인 설정 계획은 이 문서에 유지한다.
 
 2026-12-10 상태는 공식 README·문서와 현재 dotfiles 구성을 비교한 **1차 적합성 판단**이다. 기존 설치 확인 외에 후보의 기능·성능·정확성을 실행 검증한 결과가 아니며, 필요시/비교/실험 후보는 자동 설치 승인이 아니다.
 
+기존 50개에 초기 후보에만 있던 Caveman·Serena와 이번 추천 중 미기록 8개를 합쳤다. Firecrawl·n8n은 기존 항목을 유지하고 활용 조건을 보완했다. 분야별 표 대신 **종합 순위 오름차순**으로 읽으며, 기능과 개인 환경에서의 도입 판단을 구분한다. 기능 설명은 수집된 저장소 소개·기존 평가 근거를 바탕으로 하고, 이번 추천 10개는 공식 README·문서도 확인했다. Context7은 사용자 도입 확인과 이번 세션의 문서 조회 성공, Ponytail은 현재 세션 활성 상태를 반영했다.
+
+| 종합 순위 | 도구 | 누적 Stars | 월평균 Stars(약) | 주요 기능 | 상태·활용 조건 |
+|---:|---|---:|---:|---|---|
+| 2 | [openclaw](https://github.com/openclaw/openclaw) | 395,912 | 31,703 | 외부 채널과 도구를 연결해 개인 AI 에이전트 작업 실행 | 부적합: 상주·외부 채널 요구 없음 |
+| 4 | [Matt Pocock Skills](https://github.com/mattpocock/skills) | 343,368 | 33,816 | 요구사항 인터뷰·버그 진단·TDD·작업 회고를 위한 스킬 모음 | 도입 후보: `grill-me`·`retro`부터 선별; 기존 Ponytail·리뷰 규칙과 중복 검토 |
+| 5 | [ECC](https://github.com/affaan-m/ECC) | 319,880 | 29,912 | 스킬·메모리·보안·조사 절차를 묶어 에이전트 작업체계 구성 | 보류: 광범위한 훅·메모리 중복 |
+| 6 | [superpowers](https://github.com/obra/superpowers) | 335,264 | 23,971 | 개발 방법론을 에이전트 스킬로 제공해 작업 절차 안내 | 필요시: 현 OMP 절차와 중복 |
+| 8 | [ponytail](https://github.com/DietrichGebert/ponytail) | 207,613 | 35,011 | 불필요한 코드·추상화를 줄이고 최소한의 완결된 변경 유도 | 현재 세션 활성; 초기 평가는 필요시였으며 별도 중복 도입 불필요 |
+| 11 | [Anthropic Skills](https://github.com/anthropics/skills) | 206,174 | 14,170 | 문서 생성·편집 등 작업별 스킬; PDF·DOCX·PPTX·XLSX 포함 | 도입 후보: 지식 문서의 보고서·발표자료 변환; 현재 에이전트 호환성·의존성 확인 |
+| 13 | [orca](https://github.com/stablyai/orca) | 168,428 | 19,173 | 여러 코딩 에이전트를 데스크톱·모바일·원격에서 관리 | 보류: tmux/workmux와 중복 |
+| 14 | [graphify](https://github.com/Graphify-Labs/graphify) | 158,896 | 19,356 | 코드·문서·스키마 관계를 지식 그래프로 만들고 경로·영향 관계 조회 | 로컬 CLI·OMP 연동: 비교 전 |
+| 16 | [UI UX Pro Max](https://github.com/nextlevelbuilder/ui-ux-pro-max-skill) | 161,479 | 13,140 | UI 색상·타이포그래피·레이아웃·접근성 가이드와 디자인 시스템 제안 | 도입 후보: 랭킹·도구 탐색기 UI 작업 때; 기존 UI 규칙·컴포넌트 우선 |
+| 17 | [MarkItDown](https://github.com/microsoft/markitdown) | 200,549 | 8,078 | PDF·Word·PowerPoint·Excel 등의 내용을 Markdown으로 변환 | 도입 후보: 외부 자료를 지식 문서·Graphify 입력으로 준비; 스캔 PDF는 별도 OCR 필요 |
+| 18 | [Build Your Own X](https://github.com/codecrafters-io/build-your-own-x) | 568,251 | 5,515 | Git·DB·셸·검색엔진 등을 직접 구현하는 단계별 학습자료 모음 | 학습 후보: 한 주제씩 구현·기술 글로 정리; 설치 도구가 아님 |
+| 21 | [firecrawl](https://github.com/firecrawl/firecrawl) | 218,539 | 6,874 | 웹페이지·사이트 내용을 Markdown·구조화 데이터로 추출 | 비교: 사이트 단위 추출 요구 시; 단일 URL 조회로 충분하면 추가 불필요 |
+| 24 | [spec-kit](https://github.com/github/spec-kit) | 154,704 | 9,922 | 명세 기반 개발을 위한 문서·작업 절차 제공 | 비교: 큰 변경 때 OpenSpec과 |
+| 25 | [Caveman](https://github.com/JuliusBrussee/caveman) | 125,744 | 15,364 | 답변·도구 출력을 줄이는 스킬과 로컬 프록시 제공 | 보류: 프록시·기존 간결 규칙·RTK와 중복 |
+| 32 | [impeccable](https://github.com/pbakaus/impeccable) | 124,359 | 9,744 | 코딩 에이전트에 UI 비평·감사·디자인 개선 지침 제공 | 제한적 실험: UI 수정 시 |
+| 36 | [pi](https://github.com/earendil-works/pi) | 126,375 | 7,899 | 모델 API·에이전트 루프·TUI·코딩 CLI를 제공하는 도구 모음 | 사용 중: pi·omp 별도 실행 |
+| 37 | [archify](https://github.com/tt-a1i/archify) | 106,596 | 13,615 | 아이디어·계획·코드 구조를 다이어그램과 설명으로 변환하는 스킬 | 필요시: 공개 프로젝트 시각화 |
+| 44 | [System Design Primer](https://github.com/donnemartin/system-design-primer) | 379,837 | 3,236 | 캐시·DB·분산 시스템 설계의 장단점·연습문제·Anki 카드 제공 | 학습 후보: 기술사 개념·설계 사례 보강; 시험 전용 교재는 아님 |
+| 79 | [n8n](https://github.com/n8n-io/n8n) | 213,614 | 2,384 | 시각적 워크플로와 코드로 여러 서비스·AI 작업 연결 | 보류: 상주 자동화 요구 없음; 반복 수집→요약→알림 요구가 생기면 재검토 |
+| 82 | [rtk](https://github.com/rtk-ai/rtk) | 89,259 | 8,468 | Git·테스트 등 개발 명령 출력을 압축해 모델 입력량 감소 | 설치·OMP 연동: 효과 검증 중 |
+| 97 | [last30days-skill](https://github.com/mvanhorn/last30days-skill) | 82,627 | 7,867 | 여러 소셜·커뮤니티 출처에서 주제별 최근 동향 조사 | 보류: 세션·API 접근 부담 |
+| 101 | [headroom](https://github.com/headroomlabs-ai/headroom) | 81,781 | 7,415 | 도구 출력·로그·파일·검색 문맥을 모델 입력 전에 압축 | 비교: 모델 프록시 부담 확인 |
+| 105 | [codegraph](https://github.com/colbymchenry/codegraph) | 79,921 | 7,494 | 코드를 미리 인덱싱하고 변경에 맞춰 관계 그래프 갱신 | 비교: Graphify와 로컬 정확도 |
+| 132 | [Excalidraw](https://github.com/excalidraw/excalidraw) | 137,157 | 1,648 | 손그림 스타일 다이어그램·와이어프레임 편집과 SVG·PNG 내보내기 | 활용 후보: 기술사 개념도·블로그 그림; Mermaid로 충분하면 기존 방식 유지 |
+| 133 | [Mole](https://github.com/tw93/Mole) | 77,653 | 5,344 | 디스크 사용량 분석·캐시 정리·앱 제거·시스템 유지관리 | macOS CLI 도입: 수동 정리 |
+| 141 | [LocalSend](https://github.com/localsend/localsend) | 103,001 | 2,155 | 로컬 네트워크의 다른 OS 기기끼리 파일·텍스트 전송 | 활용 후보: Mac↔Windows·Android 자료 이동; AirDrop으로 충분하면 추가 불필요 |
+| 144 | [OpenSpec](https://github.com/Fission-AI/OpenSpec) | 76,750 | 4,757 | AI 코딩 작업의 요구사항·변경을 명세 중심으로 기록 | 제한적 실험: 중간 규모 변경 |
+| 146 | [crawl4ai](https://github.com/unclecode/crawl4ai) | 88,680 | 2,859 | 웹페이지를 크롤링하고 AI 처리용 콘텐츠 추출 | 비교: 로컬 다중 페이지 수집 시 |
+| 158 | [MinerU](https://github.com/opendatalab/MinerU) | 84,933 | 2,549 | 복잡한 PDF·Office 문서를 Markdown·JSON으로 구조화 | 필요시: 복잡한 PDF/OCR |
+| 180 | [uptime-kuma](https://github.com/louislam/uptime-kuma) | 95,369 | 1,462 | 서비스 가용성을 지속 감시하는 자체 호스팅 도구 | 필요시: 상시 감시 대상 없음 |
+| 188 | [open-code-review](https://github.com/alibaba/open-code-review) | 59,036 | 8,747 | 정적 규칙과 LLM을 결합해 코드 변경 검토·행 단위 의견 생성 | 필요시: 큰 PR 별도 검토 |
+| 206 | [context7](https://github.com/upstash/context7) | 66,161 | 3,235 | 라이브러리를 식별하고 최신·버전별 문서와 코드 예제 조회 | 도입됨: 사용자 확인; 이번 OMP 세션에서 MarkItDown 문서 조회 성공 |
+| 208 | [chrome-devtools-mcp](https://github.com/ChromeDevTools/chrome-devtools-mcp) | 62,612 | 4,197 | Chrome DevTools를 에이전트에 연결해 성능·네트워크·브라우저 상태 진단 | 필요시: 성능·네트워크 진단 |
+| 224 | [herdr](https://github.com/herdrdev/herdr) | 54,945 | 6,513 | 터미널 멀티플렉싱과 코딩 에이전트 실행 환경 제공 | 기존 실험: 설치·설정됨 |
+| 230 | [agent-browser](https://github.com/vercel-labs/agent-browser) | 55,947 | 5,125 | 에이전트가 CLI로 브라우저 페이지를 탐색·조작 | 조건부 실험: 격리·종료 검증 |
+| 275 | [codebase-memory-mcp](https://github.com/DeusData/codebase-memory-mcp) | 49,847 | 5,275 | 코드·문서·인프라 관계를 영속 그래프로 저장하고 MCP로 조회 | 비교: 대규모 영향 분석 시 |
+| 284 | [hoppscotch](https://github.com/hoppscotch/hoppscotch) | 81,074 | 925 | 웹·데스크톱·CLI에서 API 요청 작성·실행·테스트 | 비교: 협업·웹 UI 필요 시 |
+| 301 | [container](https://github.com/apple/container) | 52,276 | 2,853 | Mac의 경량 가상머신에서 Linux 컨테이너 생성·실행 | 보류: macOS 26 이상 필요 |
+| 307 | [Pake](https://github.com/tw93/Pake) | 64,347 | 1,291 | 웹사이트를 macOS·Windows·Linux 데스크톱 앱으로 패키징 | 보류: 대상 웹앱 없음 |
+| 320 | [coolify](https://github.com/coollabsio/coolify) | 68,102 | 967 | 자체 서버에 정적 사이트·애플리케이션·DB 배포·관리 | 부적합: 운영 서버 없음 |
+| 328 | [GitNexus](https://github.com/abhigyanpatwari/GitNexus) | 49,114 | 3,029 | 코드 관계를 분석해 탐색·이해를 돕는 코드 인텔리전스 도구 | 보류: 비상업 라이선스·중복 |
+| 344 | [omarchy](https://github.com/omacom/omarchy) | 48,343 | 2,645 | 미리 구성된 Linux 데스크톱·개발 환경 제공 | 도입 제외: macOS와 플랫폼 불일치 |
+| 446 | [bruno](https://github.com/usebruno/bruno) | 48,803 | 969 | API 요청 모음을 파일로 관리하고 요청·테스트 실행 | 필요시: 로컬 API 요청 모음 |
+| 473 | [Recordly](https://github.com/webadderallorg/Recordly) | 38,243 | 4,287 | 제품·작업 과정을 보여 주는 시연 영상 제작 | 필요시 활용: 비밀 화면 제외 |
+| 541 | [dive](https://github.com/wagoodman/dive) | 54,800 | 533 | Docker 이미지의 계층별 내용을 탐색·분석 | 필요시: 최적화할 이미지 없음 |
+| 562 | [sniffnet](https://github.com/GyulyVGC/sniffnet) | 43,773 | 837 | 네트워크 트래픽을 관찰·분석하는 모니터링 도구 | 필요시: 패킷 진단 문제 발생 시 |
+| 575 | [zx](https://github.com/google/zx) | 45,892 | 683 | JavaScript로 셸 명령을 조합하는 스크립트 작성 지원 | 필요시: Node 스크립트 한정 |
+| 598 | [drawdb](https://github.com/drawdb-io/drawdb) | 40,503 | 993 | 브라우저에서 DB 관계 다이어그램을 편집하고 SQL 생성 | 기존 웹 활용 |
+| 628 | [bubbletea](https://github.com/charmbracelet/bubbletea) | 46,111 | 556 | Go로 대화형 터미널 UI를 만드는 프레임워크 | 부적합: 새 TUI 개발 계획 없음 |
+| 640 | [streamlit](https://github.com/streamlit/streamlit) | 46,708 | 534 | Python으로 데이터 앱·대시보드를 작성·공유 | 필요시: 공유용 Python 앱 발생 시 |
+| 657 | [ClickHouse](https://github.com/ClickHouse/ClickHouse) | 51,487 | 408 | 대규모 데이터의 실시간 분석 쿼리를 처리하는 DBMS | 부적합: 서버형 분석 DB 불필요 |
+| 717 | [searxng](https://github.com/searxng/searxng) | 40,356 | 594 | 여러 검색 서비스·DB의 결과를 한곳에 모으는 메타 검색엔진 | 보류: 검색 서버 운영 부담 |
+| 729 | [appsmith](https://github.com/appsmithorg/appsmith) | 41,355 | 535 | DB·API와 연결한 관리 화면·내부 업무 도구·대시보드 제작 | 부적합: 운영할 내부 앱 없음 |
+| 742 | [mise](https://github.com/jdx/mise) | 36,902 | 786 | 언어·개발 도구 버전, 환경변수와 프로젝트 작업 실행 관리 | 사용 중: Brewfile·설정 존재 |
+| 749 | [duckdb](https://github.com/duckdb/duckdb) | 43,901 | 433 | 프로세스 안에 내장해 데이터 분석 쿼리를 실행하는 DB | 사용 중: Yazi 데이터 미리보기 |
+| 805 | [trivy](https://github.com/aquasecurity/trivy) | 40,113 | 436 | 이미지·저장소·설정에서 취약점·비밀정보·잘못된 설정 검사 | 제한적 실험: 공개 설정 수동 검사 |
+| 840 | [changedetection.io](https://github.com/dgtlmoon/changedetection.io) | 36,301 | 516 | 웹페이지 변경을 감지하고 알림 전송 | 필요시: 지속 감시 URL 발생 시 |
+| 926 | [devdocs](https://github.com/freeCodeCamp/devdocs) | 39,706 | 252 | 여러 기술·API 문서를 한 화면에서 검색·열람 | 기존 북마크 |
+| — | [infisical](https://github.com/Infisical/infisical) | 미확인 | 미확인 | 애플리케이션·환경별 비밀정보를 관리하는 플랫폼 | 보류: 현재 sops/age로 충분 |
+| — | [Serena](https://github.com/oraios/serena) | 32,087¹ | 약 1.6k¹ | LSP 기반 심볼 조회·코드 탐색·편집을 MCP로 제공 | 필요시: 현재 LSP와 중복 |
+
+### 이번 추천의 적용 범위
+
+- Matt Pocock Skills는 전체 작업체계를 추가하기보다 요구사항 인터뷰·회고처럼 필요한 스킬만 검토한다. Anthropic Skills는 문서 스킬부터 확인하고 현재 에이전트의 실행 환경·의존성을 검증한다.
+- UI UX Pro Max는 기존 `UI_DESIGN` 규칙과 컴포넌트를 대체하지 않는다. Impeccable 등 UI 스킬을 동시에 추가하기보다 실제 UI 작업 하나에서 비교한다.
+- [MarkItDown](https://github.com/microsoft/markitdown)은 고충실도 문서 복제보다 모델 입력·텍스트 분석용 변환에 적합하다. 기본 PDF 변환은 텍스트 계층을 읽으므로 스캔 PDF는 별도 OCR이 필요하다. 이미지 설명·OCR 등 선택 기능의 외부 모델 전송 여부를 확인하고 원본을 유지한다.
+- Build Your Own X와 System Design Primer는 설치할 프로그램이 아니라 학습자료다. 전자는 한 가지 기술의 구현 실습, 후자는 기술사 개념·설계 판단의 보충자료로 활용한다.
+- Firecrawl은 Context7의 라이브러리 문서 조회와 달리 일반 웹 콘텐츠 수집용이다. Local·Cloud·자체 호스팅의 기능·전송 범위·운영 부담을 구분한다. n8n은 짧은 스크립트로 충분한 작업을 옮기지 않으며, 실제 반복 자동화 요구가 생길 때 자격증명·실행 기록 관리까지 검토한다.
+- Excalidraw는 자유 배치·주석이 필요한 개념도·와이어프레임에 활용한다. LocalSend는 서로 다른 OS 기기 사이의 로컬 전송에 적합하며, 같은 네트워크의 방화벽·기기 격리 설정을 확인한다.
+
+## 분야별 비교 근거
+
 ### AI 에이전트 및 개발 방법론
 
-| 도구 | 종합 순위 | 누적 Stars | 월평균 Stars | 역할 | 상태 |
-|---|---:|---:|---:|---|---|
-| [superpowers](https://github.com/obra/superpowers) | 6 | 335,264 | 23,971 | 개발 방법론 | 필요시: 현 OMP 절차와 중복 |
-| [ECC](https://github.com/affaan-m/ECC) | 5 | 319,880 | 29,912 | 에이전트 작업체계 | 보류: 광범위한 훅·메모리 중복 |
-| [ponytail](https://github.com/DietrichGebert/ponytail) | 8 | 207,613 | 35,011 | 간결한 구현 유도 스킬 | 필요시: 기존 범위 규칙과 중복 |
-| [spec-kit](https://github.com/github/spec-kit) | 24 | 154,704 | 9,922 | 명세 기반 개발 | 비교: 큰 변경 때 OpenSpec과 |
-| [OpenSpec](https://github.com/Fission-AI/OpenSpec) | 144 | 76,750 | 4,757 | 명세 기반 개발 | 제한적 실험: 중간 규모 변경 |
-| [pi](https://github.com/earendil-works/pi) | 36 | 126,375 | 7,899 | 에이전트 프레임워크 | 사용 중: pi·omp 별도 실행 |
-| [orca](https://github.com/stablyai/orca) | 13 | 168,428 | 19,173 | 에이전트 관리 | 보류: tmux/workmux와 중복 |
-| [openclaw](https://github.com/openclaw/openclaw) | 2 | 395,912 | 31,703 | 개인 AI 게이트웨이 | 부적합: 상주·외부 채널 요구 없음 |
 
 [spec-kit](https://github.github.io/spec-kit/integrations/omp.html)과 [OpenSpec](https://openspec.dev/docs/supported-tools)은 모두 OMP를 지원한다. 작은 dotfiles 수정에 전체 명세 절차를 강제하지 않는다. 중간 규모 변경에 가벼운 OpenSpec을 한 번 시험하고, spec-kit의 산출물·운영 부담과 비교한다. Superpowers/ECC는 기존 OMP 작업 규칙과 역할이 겹친다.
 
 ### AI 컨텍스트 및 코드 분석
 
-| 도구 | 종합 순위 | 누적 Stars | 월평균 Stars | 역할 | 상태 |
-|---|---:|---:|---:|---|---|
-| [graphify](https://github.com/Graphify-Labs/graphify) | 14 | 158,896 | 19,356 | 코드 지식 그래프 | 로컬 CLI·OMP 연동: 비교 전 |
-| [rtk](https://github.com/rtk-ai/rtk) | 82 | 89,259 | 8,468 | CLI 출력 압축 | 설치·OMP 연동: 효과 검증 중 |
-| [headroom](https://github.com/headroomlabs-ai/headroom) | 101 | 81,781 | 7,415 | 컨텍스트 압축 | 비교: 모델 프록시 부담 확인 |
-| [codegraph](https://github.com/colbymchenry/codegraph) | 105 | 79,921 | 7,494 | 코드 인덱싱 | 비교: Graphify와 로컬 정확도 |
-| [codebase-memory-mcp](https://github.com/DeusData/codebase-memory-mcp) | 275 | 49,847 | 5,275 | 코드 관계 저장 | 비교: 대규모 영향 분석 시 |
-| [GitNexus](https://github.com/abhigyanpatwari/GitNexus) | 328 | 49,114 | 3,029 | 코드 관계 분석 | 보류: 비상업 라이선스·중복 |
-| [context7](https://github.com/upstash/context7) | 206 | 66,161 | 3,235 | 기술 문서 조회 | 필요시: 버전별 API 문서 수요 |
-| [open-code-review](https://github.com/alibaba/open-code-review) | 188 | 59,036 | 8,747 | 코드 리뷰 | 필요시: 큰 PR 별도 검토 |
 
-코드 그래프 계열은 현재 LSP·검색과 다른 복잡한 관계 질의가 필요한 저장소에서만 **한 번에 하나씩** 비교한다. [Serena](https://github.com/oraios/serena)는 심볼 조회·편집용 LSP 기반 MCP로 현재 LSP와 겹친다. [CodeGraph 텔레메트리](https://github.com/colbymchenry/codegraph/blob/main/TELEMETRY.md)는 기본 활성이라 시험 전 비활성화 여부를 확인한다. [GitNexus](https://github.com/abhigyanpatwari/GitNexus)는 비상업 라이선스를 확인해야 한다. [Context7](https://github.com/upstash/context7/blob/master/docs/clients/pi.mdx)은 외부 서비스의 문서를 읽으므로 버전별 문서 조회가 반복될 때만 연결한다. [Open Code Review](https://github.com/alibaba/open-code-review)는 네이티브 LLM 모드에서 변경 코드를 모델 엔드포인트로 전송한다. [Headroom](https://github.com/headroomlabs-ai/headroom#agent-compatibility)은 `omp` 래퍼를 제공하지만 모델 프록시·인증 경계를 추가한다. [Caveman](https://github.com/JuliusBrussee/caveman#six-rocks-one-install)은 짧은 응답뿐 아니라 도구 결과·모델 선택까지 다루므로 기존 간결 규칙·RTK와 겹친다.
+코드 그래프 계열은 현재 LSP·검색과 다른 복잡한 관계 질의가 필요한 저장소에서만 **한 번에 하나씩** 비교한다. [Serena](https://github.com/oraios/serena)는 심볼 조회·편집용 LSP 기반 MCP로 현재 LSP와 겹친다. [CodeGraph 텔레메트리](https://github.com/colbymchenry/codegraph/blob/main/TELEMETRY.md)는 기본 활성이라 시험 전 비활성화 여부를 확인한다. [GitNexus](https://github.com/abhigyanpatwari/GitNexus)는 비상업 라이선스를 확인해야 한다. [Context7](https://github.com/upstash/context7/blob/master/docs/clients/pi.mdx)은 외부 서비스의 문서를 읽는다. 초기에는 버전별 문서 조회 수요가 있을 때 연결하는 후보였으나, 현재는 도입되어 이번 세션에서 MarkItDown 문서 조회에 사용했다. [Open Code Review](https://github.com/alibaba/open-code-review)는 네이티브 LLM 모드에서 변경 코드를 모델 엔드포인트로 전송한다. [Headroom](https://github.com/headroomlabs-ai/headroom#agent-compatibility)은 `omp` 래퍼를 제공하지만 모델 프록시·인증 경계를 추가한다. [Caveman](https://github.com/JuliusBrussee/caveman#six-rocks-one-install)은 짧은 응답뿐 아니라 도구 결과·모델 선택까지 다루므로 기존 간결 규칙·RTK와 겹친다.
 
 ### 웹 자동화 및 정보 수집
 
-| 도구 | 종합 순위 | 누적 Stars | 월평균 Stars | 역할 | 상태 |
-|---|---:|---:|---:|---|---|
-| [firecrawl](https://github.com/firecrawl/firecrawl) | 21 | 218,539 | 6,874 | 웹 추출 | 비교: 사이트 단위 추출 요구 시 |
-| [agent-browser](https://github.com/vercel-labs/agent-browser) | 230 | 55,947 | 5,125 | 브라우저 조작 | 조건부 실험: 격리·종료 검증 |
-| [chrome-devtools-mcp](https://github.com/ChromeDevTools/chrome-devtools-mcp) | 208 | 62,612 | 4,197 | 브라우저 디버깅 | 필요시: 성능·네트워크 진단 |
-| [last30days-skill](https://github.com/mvanhorn/last30days-skill) | 97 | 82,627 | 7,867 | 트렌드 조사 | 보류: 세션·API 접근 부담 |
-| [crawl4ai](https://github.com/unclecode/crawl4ai) | 146 | 88,680 | 2,859 | 웹 크롤링 | 비교: 로컬 다중 페이지 수집 시 |
-| [changedetection.io](https://github.com/dgtlmoon/changedetection.io) | 840 | 36,301 | 516 | 웹 변경 감지 | 필요시: 지속 감시 URL 발생 시 |
-| [searxng](https://github.com/searxng/searxng) | 717 | 40,356 | 594 | 통합 검색 | 보류: 검색 서버 운영 부담 |
 
 기존 `pi-web-access`는 검색·URL 조회를 맡는다. Firecrawl/Crawl4AI는 **사이트 단위 수집** 요구가 있을 때 비교한다. [agent-browser](https://agent-browser.dev/sessions)는 세션을 유지하므로 브라우저 격리·소유 프로세스 종료를 검증해야 한다. [Chrome DevTools MCP](https://github.com/ChromeDevTools/chrome-devtools-mcp#disclaimers)는 브라우저 내용을 MCP에 노출하고 사용 통계·CrUX 전송 옵션이 있어 상시 등록하지 않는다. 개인 Chrome 프로필과 디버깅 포트 취급은 기존 OMP 안전 규칙을 따른다.
 
-### 시스템 및 개발 환경
-
-| 도구 | 종합 순위 | 누적 Stars | 월평균 Stars | 역할 | 상태 |
-|---|---:|---:|---:|---|---|
-| [Mole](https://github.com/tw93/Mole) | 133 | 77,653 | 5,344 | 시스템 유지관리 | macOS CLI 도입: 수동 정리 |
-| [herdr](https://github.com/herdrdev/herdr) | 224 | 54,945 | 6,513 | 터미널 멀티플렉서 | 기존 실험: 설치·설정됨 |
-| [omarchy](https://github.com/omacom/omarchy) | 344 | 48,343 | 2,645 | 통합 Linux 환경 | 도입 제외: macOS와 플랫폼 불일치 |
-| [mise](https://github.com/jdx/mise) | 742 | 36,902 | 786 | 도구 버전 관리 | 사용 중: Brewfile·설정 존재 |
-| [Pake](https://github.com/tw93/Pake) | 307 | 64,347 | 1,291 | 웹 앱 패키징 | 보류: 대상 웹앱 없음 |
-| [zx](https://github.com/google/zx) | 575 | 45,892 | 683 | 스크립팅 | 필요시: Node 스크립트 한정 |
 
 ### 인프라 및 보안
 
-| 도구 | 종합 순위 | 누적 Stars | 월평균 Stars | 역할 | 상태 |
-|---|---:|---:|---:|---|---|
-| [container](https://github.com/apple/container) | 301 | 52,276 | 2,853 | 컨테이너 실행 | 보류: macOS 26 이상 필요 |
-| [coolify](https://github.com/coollabsio/coolify) | 320 | 68,102 | 967 | 배포 플랫폼 | 부적합: 운영 서버 없음 |
-| [uptime-kuma](https://github.com/louislam/uptime-kuma) | 180 | 95,369 | 1,462 | 가용성 감시 | 필요시: 상시 감시 대상 없음 |
-| [dive](https://github.com/wagoodman/dive) | 541 | 54,800 | 533 | 이미지 분석 | 필요시: 최적화할 이미지 없음 |
-| [sniffnet](https://github.com/GyulyVGC/sniffnet) | 562 | 43,773 | 837 | 네트워크 분석 | 필요시: 패킷 진단 문제 발생 시 |
-| [trivy](https://github.com/aquasecurity/trivy) | 805 | 40,113 | 436 | 취약점 검사 | 제한적 실험: 공개 설정 수동 검사 |
-| [infisical](https://github.com/Infisical/infisical) | — | 미확인 | 미확인 | 비밀정보 관리 | 보류: 현재 sops/age로 충분 |
-| [n8n](https://github.com/n8n-io/n8n) | 79 | 213,614 | 2,384 | 워크플로 자동화 | 보류: 상주 자동화 요구 없음 |
 
 [Apple container](https://github.com/apple/container#requirements)는 이 머신보다 높은 macOS 26 이상을 요구한다. [Trivy](https://trivy.dev/latest/docs/target/filesystem/)는 기존 shellcheck·prek와 달리 파일시스템의 취약점·비밀정보를 검사하므로 공개 dotfiles 한정 수동 실험 가치가 있다. 결과에 비밀값이 포함될 수 있어 로그 공개·자동 업로드는 하지 않는다. Infisical/n8n은 운영 서비스와 자격증명 저장 경계를 추가하므로 현재 설정에 기본 도입하지 않는다.
 
 ### 데이터베이스 및 API
 
-| 도구 | 종합 순위 | 누적 Stars | 월평균 Stars | 역할 | 상태 |
-|---|---:|---:|---:|---|---|
-| [drawdb](https://github.com/drawdb-io/drawdb) | 598 | 40,503 | 993 | ERD | 기존 웹 활용 |
-| [duckdb](https://github.com/duckdb/duckdb) | 749 | 43,901 | 433 | 임베디드 분석 DB | 사용 중: Yazi 데이터 미리보기 |
-| [ClickHouse](https://github.com/ClickHouse/ClickHouse) | 657 | 51,487 | 408 | 분석 DB | 부적합: 서버형 분석 DB 불필요 |
-| [bruno](https://github.com/usebruno/bruno) | 446 | 48,803 | 969 | API 테스트 | 필요시: 로컬 API 요청 모음 |
-| [hoppscotch](https://github.com/hoppscotch/hoppscotch) | 284 | 81,074 | 925 | API 테스트 | 비교: 협업·웹 UI 필요 시 |
-| [appsmith](https://github.com/appsmithorg/appsmith) | 729 | 41,355 | 535 | 내부 업무 도구 | 부적합: 운영할 내부 앱 없음 |
-| [streamlit](https://github.com/streamlit/streamlit) | 640 | 46,708 | 534 | 데이터 앱 | 필요시: 공유용 Python 앱 발생 시 |
 
 DuckDB는 이미 Brewfile·Yazi에서 사용 중이다. 반복할 API 요청 모음이 생기면 [파일 기반 Bruno](https://github.com/usebruno/bruno)를 `curl`과 비교한다. [Hoppscotch](https://github.com/hoppscotch/hoppscotch)는 협업 기능이 필요한 경우에만 비교하고, 내부 API 요청이 호스팅 프록시를 경유하는 설정인지 확인한다. 토큰을 공유·커밋하지 않는다.
 
 ### 문서·UI·시각화
 
-| 도구 | 종합 순위 | 누적 Stars | 월평균 Stars | 역할 | 상태 |
-|---|---:|---:|---:|---|---|
-| [archify](https://github.com/tt-a1i/archify) | 37 | 106,596 | 13,615 | 에이전트 다이어그램 스킬 | 필요시: 공개 프로젝트 시각화 |
-| [impeccable](https://github.com/pbakaus/impeccable) | 32 | 124,359 | 9,744 | 에이전트 UI 설계·비평 스킬 | 제한적 실험: UI 수정 시 |
-| [MinerU](https://github.com/opendatalab/MinerU) | 158 | 84,933 | 2,549 | 문서 추출 | 필요시: 복잡한 PDF/OCR |
-| [Recordly](https://github.com/webadderallorg/Recordly) | 473 | 38,243 | 4,287 | 시연 영상 | 필요시 활용: 비밀 화면 제외 |
-| [bubbletea](https://github.com/charmbracelet/bubbletea) | 628 | 46,111 | 556 | Go TUI 프레임워크 | 부적합: 새 TUI 개발 계획 없음 |
-| [devdocs](https://github.com/freeCodeCamp/devdocs) | 926 | 39,706 | 252 | 기술 문서 탐색 | 기존 북마크 |
 
 Archify는 다이어그램 생성 **스킬**, Impeccable은 UI 비평 **스킬·탐지기**, Bubble Tea는 Go **라이브러리**라 설치형 사용자 도구와 다르다. [Impeccable](https://github.com/pbakaus/impeccable#live-mode)은 실제 UI 변경 시 단일 컴포넌트 비평부터 시험하고 자동 훅·소스 수정은 보류한다. MinerU는 Poppler 미리보기로 해결되지 않는 구조화 문서가 생길 때만 로컬 처리와 외부 업로드를 구분해 비교한다.
