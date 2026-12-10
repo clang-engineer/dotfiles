@@ -139,12 +139,28 @@ needed. Chezmoi links only Impeccable into `~/.omp/agent/skills/` and manages
   commands use `OPENSPEC_TELEMETRY=0 DO_NOT_TRACK=1`. Proposals are reviewed before
   implementation unless the requirements and plan are already explicitly approved.
 
-Matt Pocock's `grill-me` and `grilling` skills are installed globally for Pi
-and discovered by OMP. In OMP, a user request for `grill-me` reads `grilling`
-directly because the upstream entrypoint references a Skill tool not exposed by
-OMP. The interview asks the user to settle decisions; OpenSpec records the
-agreed requirements only for eligible changes. Neither skill runs automatically
-for every request.
+Matt Pocock's `grill-me`, `grilling`, `retro`, and `writing-for-agents` skills
+are installed globally for Pi and discovered by OMP. In OMP, user requests for
+`grill-me` or `retro` read their companion skills directly because the upstream
+entrypoints reference a Skill tool not exposed by OMP. The interview asks the
+user to settle decisions; OpenSpec records agreed requirements only for eligible
+changes. Retrospectives suggest agent-environment improvements for user review.
+Neither workflow runs automatically for every request.
+
+```mermaid
+flowchart LR
+  request["User request"] --> interview{"User requests grill-me?"}
+  interview -- Yes --> grill["grilling: ask user for decisions"]
+  interview -- No --> spec
+  grill --> spec{"OpenSpec eligible?"}
+  spec -- Yes --> plan["Record agreed requirements in OpenSpec"]
+  spec -- No --> work
+  plan --> work["Implement and verify"]
+  work --> retrospective{"User requests retro?"}
+  retrospective -- Yes --> retro["Review session; propose harness improvements"]
+  retrospective -- No --> done["Done"]
+  retro --> done
+```
 
 Start a new OMP session to load the skills and routing rule. This is agent-guided
 selection, not an automatic edit hook. Impeccable live mode, hosted services and

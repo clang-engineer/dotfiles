@@ -32,9 +32,9 @@ if command -v omp >/dev/null 2>&1; then
   rtk init --agent omp --global --no-patch
   omp plugin install "$(graphify pi guard path)"
   omp plugin install @upstash/context7-pi@0.2.0
-  # Install only the interview skills; do not import the upstream workflow suite.
+  # Install only the interview and retrospective skills, not the workflow suite.
   DO_NOT_TRACK=1 npm exec --yes --package=skills@latest -- skills add mattpocock/skills \
-    -g -a pi -s grill-me grilling -y
+    -g -a pi -s grill-me grilling retro writing-for-agents -y
 
   # Marketplace add/install reject existing entries rather than acting as upserts.
   marketplace_present=false

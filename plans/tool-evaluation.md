@@ -87,7 +87,7 @@ RTK는 대표 테스트 실패의 진단 정보 보존과 실제 OMP 세션 절�
 | 종합 순위 | 도구 | 누적 Stars | 월평균 Stars(약) | 주요 기능 | 상태·활용 조건 |
 |---:|---|---:|---:|---|---|
 | 2 | [openclaw](https://github.com/openclaw/openclaw) | 395,912 | 31,703 | 외부 채널과 도구를 연결해 개인 AI 에이전트 작업 실행 | 부적합: 상주·외부 채널 요구 없음 |
-| 4 | [Matt Pocock Skills](https://github.com/mattpocock/skills) | 343,368 | 33,816 | 요구사항 인터뷰·버그 진단·TDD·작업 회고를 위한 스킬 모음 | `grill-me`·`grilling`만 OMP에 연동: 사용자 요청 시 질문, 합의 후 필요하면 OpenSpec 기록; 실제 효용 검증 전 |
+| 4 | [Matt Pocock Skills](https://github.com/mattpocock/skills) | 343,368 | 33,816 | 요구사항 인터뷰·버그 진단·TDD·작업 회고를 위한 스킬 모음 | `grill-me`·`grilling`·`retro`·`writing-for-agents`를 OMP에 연동: 사용자 요청 시 인터뷰·회고; 실제 효용 검증 전 |
 | 5 | [ECC](https://github.com/affaan-m/ECC) | 319,880 | 29,912 | 스킬·메모리·보안·조사 절차를 묶어 에이전트 작업체계 구성 | 보류: 광범위한 훅·메모리 중복 |
 | 6 | [superpowers](https://github.com/obra/superpowers) | 335,264 | 23,971 | 개발 방법론을 에이전트 스킬로 제공해 작업 절차 안내 | 필요시: 현 OMP 절차와 중복 |
 | 8 | [ponytail](https://github.com/DietrichGebert/ponytail) | 207,613 | 35,011 | 불필요한 코드·추상화를 줄이고 최소한의 완결된 변경 유도 | 현재 세션 활성; 초기 평가는 필요시였으며 별도 중복 도입 불필요 |
@@ -149,7 +149,7 @@ RTK는 대표 테스트 실패의 진단 정보 보존과 실제 OMP 세션 절�
 
 ### 이번 추천의 적용 범위
 
-- Matt Pocock Skills는 `grill-me`·`grilling`만 선별 설치한다. 사용자가 인터뷰를 요청하면 결정을 확인하고, 합의한 복잡한 변경만 OpenSpec에 기록한다. OMP에는 업스트림 `grill-me`가 호출하는 Skill 도구가 없어 `grilling`을 직접 읽도록 규칙을 둔다. 버그 진단·TDD·회고 등 나머지 스킬은 설치하지 않는다.
+- Matt Pocock Skills는 `grill-me`·`grilling`·`retro`·`writing-for-agents`만 선별 설치한다. 사용자가 요청할 때 인터뷰 또는 작업 회고를 수행한다. 합의한 복잡한 변경만 OpenSpec에 기록하며, 회고의 환경 개선 제안은 검토 후 적용한다. OMP에는 업스트림 진입점이 호출하는 Skill 도구가 없어 해당 보조 스킬을 직접 읽도록 규칙을 둔다. 나머지 스킬은 설치하지 않는다.
 - UI UX Pro Max는 기존 `UI_DESIGN` 규칙과 컴포넌트를 대체하지 않는다. Impeccable 등 UI 스킬을 동시에 추가하기보다 실제 UI 작업 하나에서 비교한다.
 - [MarkItDown](https://github.com/microsoft/markitdown)은 고충실도 문서 복제보다 모델 입력·텍스트 분석용 변환에 적합하다. 기본 PDF 변환은 텍스트 계층을 읽으므로 스캔 PDF는 별도 OCR이 필요하다. 이미지 설명·OCR 등 선택 기능의 외부 모델 전송 여부를 확인하고 원본을 유지한다.
 - Build Your Own X와 System Design Primer는 설치할 프로그램이 아니라 학습자료다. 전자는 한 가지 기술의 구현 실습, 후자는 기술사 개념·설계 판단의 보충자료로 활용한다.
