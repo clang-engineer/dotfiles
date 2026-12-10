@@ -148,6 +148,30 @@ RTK는 대표 테스트 실패의 진단 정보 보존과 실제 OMP 세션 절�
 - Firecrawl은 Context7의 라이브러리 문서 조회와 달리 일반 웹 콘텐츠 수집용이다. Local·Cloud·자체 호스팅의 기능·전송 범위·운영 부담을 구분한다. n8n은 짧은 스크립트로 충분한 작업을 옮기지 않으며, 실제 반복 자동화 요구가 생길 때 자격증명·실행 기록 관리까지 검토한다.
 - Excalidraw는 자유 배치·주석이 필요한 개념도·와이어프레임에 활용한다. LocalSend는 서로 다른 OS 기기 사이의 로컬 전송에 적합하며, 같은 네트워크의 방화벽·기기 격리 설정을 확인한다.
 
+## TUI·CLI 추천
+
+전체 후보 중 터미널에서 직접 실행·조작하는 도구 13개를 별도로 추렸다. **TUI는 대화형 터미널 화면, CLI는 명령·옵션·파이프로 사용하는 인터페이스**를 뜻한다. AI 스킬 모음, 웹·GUI 중심 앱, TUI 개발 라이브러리는 이 목록에서 제외한다. 독립 CLI 도구가 아닌 Context7 같은 문서 조회 연동도 전체 목록에서 관리한다.
+
+순위·Stars·월평균은 위 전체 목록과 같은 2026-12-09 수집본 기준이며, TUI·CLI 안에서 순위를 다시 매기지 않는다. **사용 중·실험 중 항목과 신규 검토 후보를 구분**하고, 필요시 후보는 해당 작업이 생겼을 때만 도입한다. 기존 전체 목록의 보안·운영 제약과 검증 기록도 함께 적용한다.
+
+| 종합 순위 | 도구 | 인터페이스 | 누적 Stars | 월평균 Stars(약) | 주요 기능 | 추천·사용 상태 |
+|---:|---|---|---:|---:|---|---|
+| 14 | [Graphify](https://github.com/Graphify-Labs/graphify) | CLI | 158,896 | 19,356 | 코드·문서 관계 그래프 생성과 호출·영향 관계 탐색 | 연동됨: 큰 공개 저장소에서 기존 검색 대비 효용 검증 |
+| 17 | [MarkItDown](https://github.com/microsoft/markitdown) | CLI | 200,549 | 8,078 | PDF·Office 파일을 Markdown으로 변환하고 파이프 입력 처리 | 신규 도입 후보: 외부 자료 정리에 활용; 스캔 PDF는 별도 OCR 필요 |
+| 21 | [Firecrawl](https://github.com/firecrawl/firecrawl) | CLI | 218,539 | 6,874 | 웹 콘텐츠를 Markdown·구조화 데이터로 추출 | 필요시 비교: 사이트 단위 수집; Local·Cloud 전송 범위 구분 |
+| 36 | [pi](https://github.com/earendil-works/pi) | TUI·CLI | 126,375 | 7,899 | 터미널에서 모델과 대화하며 코딩 에이전트 작업 실행 | 사용 중: pi·OMP를 별도로 실행하며 중복 도입 불필요 |
+| 82 | [RTK](https://github.com/rtk-ai/rtk) | CLI | 89,259 | 8,468 | 개발 명령 출력을 압축해 모델 입력량 감소 | 연동됨: 실패·진단 정보 보존과 실제 절감 효과 검증 |
+| 133 | [Mole](https://github.com/tw93/Mole) | TUI·CLI | 77,653 | 5,344 | 디스크 사용량을 탐색하고 캐시·앱·빌드 산출물 정리 | 도입됨: 분석·미리보기 후 수동 정리; 삭제 자동화 금지 |
+| 224 | [Herdr](https://github.com/herdrdev/herdr) | 터미널 멀티플렉서 | 54,945 | 6,513 | 터미널 작업과 코딩 에이전트 실행 환경 관리 | 실험 중: 기존 tmux와 비교; 기본 환경 교체는 별도 판단 |
+| 230 | [agent-browser](https://github.com/vercel-labs/agent-browser) | CLI | 55,947 | 5,125 | 명령으로 브라우저 페이지 탐색·조작 | 조건부 실험: 기존 브라우저 도구로 부족할 때; 세션 격리·종료 검증 |
+| 541 | [dive](https://github.com/wagoodman/dive) | TUI·CLI | 54,800 | 533 | Docker·OCI 이미지 계층별 파일 변경·공간 낭비 분석 | 필요시: 이미지 용량 최적화 작업이 생길 때 |
+| 575 | [zx](https://github.com/google/zx) | CLI·스크립팅 | 45,892 | 683 | JavaScript에서 셸 명령과 비동기 작업 조합 | 필요시: Node 기반 자동화가 복잡할 때; 단순 셸 스크립트는 유지 |
+| 742 | [mise](https://github.com/jdx/mise) | CLI | 36,902 | 786 | 도구·런타임 버전, 환경변수와 프로젝트 작업 관리 | 사용 중: 기존 버전 관리와 작업 실행에 활용 |
+| 749 | [DuckDB](https://github.com/duckdb/duckdb) | CLI·SQL 셸 | 43,901 | 433 | 서버 없이 로컬 데이터를 SQL로 분석 | 사용 중: Yazi 미리보기와 로컬 데이터 분석에 활용 |
+| 805 | [Trivy](https://github.com/aquasecurity/trivy) | CLI | 40,113 | 436 | 저장소·컨테이너의 취약점·비밀정보·설정 오류 검사 | 제한적 실험: 공개 dotfiles 수동 검사; 결과 로그 외부 공개 금지 |
+
+이 분류는 기존 60개 평가 목록의 추천 보기다. 설치 여부만으로 기능의 효과를 검증했다고 보지 않으며, 이미 정착된 fzf·Yazi·lazygit 등 터미널 기반 도구를 새 도입 후보로 중복 추천하지 않는다. 일반적인 사용법은 [devkit](https://github.com/clang-engineer/devkit)의 도구 지도·치트시트를 따른다.
+
 ## 분야별 비교 근거
 
 ### AI 에이전트 및 개발 방법론
