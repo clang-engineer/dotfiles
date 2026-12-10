@@ -180,6 +180,24 @@ RTK는 대표 테스트 실패의 진단 정보 보존과 실제 OMP 세션 절�
 
 이 분류는 기존 60개 평가 목록의 추천 보기다. 설치 여부만으로 기능의 효과를 검증했다고 보지 않으며, 이미 정착된 fzf·Yazi·lazygit 등 터미널 기반 도구를 새 도입 후보로 중복 추천하지 않는다. 일반적인 사용법은 [devkit](https://github.com/clang-engineer/devkit)의 도구 지도·치트시트를 따른다.
 
+## 사용 주체별 도구 평가
+
+종합 순위는 발견 지표이며, 실제 도입 우선순위는 사용 주체와 기존 환경에서의 활용처를 기준으로 판단한다. 아래 분류는 실제 사용량 통계가 아니라 설계 목적과 개인 환경에 따른 분류이며, 한 도구가 여러 역할을 가질 수 있다.
+
+| 분류 | 판단 기준 | 기존 환경의 예시 | 추가 검토 후보 |
+|---|---|---|---|
+| User-facing Tools | 사람이 터미널에서 직접 탐색·편집·조작 | Harlequin, Neovim, Yazi, lazygit, lazydocker, btop, Herdr | dive, Mole(도입됨) |
+| Backend / Composable Tools | 다른 프로그램·스크립트·에이전트에서 호출하는 처리 기능 | DuckDB, rg, fd, jq, Poppler | MarkItDown, Trivy, Firecrawl, MinerU, Crawl4AI |
+| Agent Tools | 에이전트의 실행·조회·분석 능력 확장 | RTK, Graphify, Context7 | agent-browser, Chrome DevTools MCP, CodeGraph |
+| Agent Skills | 에이전트의 작업 절차와 판단 지침 확장 | OpenSpec, Impeccable, Matt Pocock Skills | Anthropic Skills, Archify, Last30Days |
+
+### 도입 원칙
+
+- 직접 사용하는 도구는 반복적인 터미널 작업의 편의성, 키맵, 탐색 및 편집 경험을 우선한다.
+- 기반 도구는 구체적인 소비 주체(Yazi, Neovim, 셸 스크립트, 에이전트 등)와 연동 목적이 있을 때 도입한다. 단순히 설치하거나 Stars가 높다는 이유만으로 추가하지 않는다.
+- 에이전트 도구·스킬은 기존 기능과 중복 여부, 호출 인터페이스, 자동 선택 조건, 보안 및 관리 비용을 확인한다. 설치만으로 자동 활용을 보장하지 않는다.
+- DB 작업의 주력 TUI는 Harlequin으로 유지한다. DuckDB는 Yazi 미리보기와 로컬 데이터 처리에 활용하며, Harlequin의 DuckDB 어댑터는 자체 Python DuckDB 엔진을 사용한다. 다른 DBMS 전용 어댑터가 모두 DuckDB를 거치는 것은 아니다. 원격 DB 접속을 DuckDB로 통합하는 변경은 별도 검증 전 적용하지 않는다.
+
 ## 분야별 비교 근거
 
 ### AI 에이전트 및 개발 방법론
