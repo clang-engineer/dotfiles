@@ -147,6 +147,9 @@ user to settle decisions; OpenSpec records agreed requirements only for eligible
 changes. Retrospectives suggest agent-environment improvements for user review.
 Neither workflow runs automatically for every request.
 
+In OMP, enter `retro` to review the current session; add a session description
+after `retro:` to review a different one.
+
 ```mermaid
 flowchart LR
   request["User request"] --> interview{"User requests grill-me?"}
