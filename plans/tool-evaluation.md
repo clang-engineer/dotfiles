@@ -193,17 +193,17 @@ RTK는 대표 테스트 실패의 진단 정보 보존과 실제 OMP 세션 절�
 
 ### 에이전트 구성 요소별 평가
 
-[Radar](https://clang-engineer.github.io/rankings/)의 분야 및 [Devkit 확장 생태계 지도](https://github.com/clang-engineer/devkit/blob/main/reference/tool-ecosystem.md)와 용어를 맞춘다. 아래는 사용 주체 분류와 별개인 확장 역할 분류다.
+[Radar](https://clang-engineer.github.io/radar/)의 분야 및 [Devkit 확장 생태계 지도](https://github.com/clang-engineer/devkit/blob/main/reference/tool-ecosystem.md)와 용어를 맞춘다. 아래는 사용 주체 분류와 별개인 확장 역할 분류다.
 
 | 분야 | 기존 도입·실험 | 추가 비교 후보 |
 |---|---|---|
 | Agent Runtimes | Pi, OMP | OpenClaw |
-| Agent Skills | Impeccable, Matt Pocock Skills, Ponytail | Anthropic Skills, Superpowers, Archify |
-| Agent Tools | RTK, Graphify | agent-browser, CodeGraph, Headroom |
-| MCP Servers | Context7 기능(현재 Pi/OMP 확장 방식) | Serena, Chrome DevTools MCP |
-| Agent Extensions | RTK·Graphify 연동 확장 | 런타임별 플러그인 및 Memory |
-| Agent Bundles | OpenSpec(CLI·Skills 복합) | ECC, spec-kit |
-| Agent Orchestration | workmux, Herdr 실험 | Orca |
+| Agent Skills | Impeccable, Matt Pocock Skills, OpenSpec의 워크플로 Skills | Anthropic Skills, Superpowers, Archify |
+| Agent Tools | RTK, Graphify, Context7(문서 조회) | agent-browser, CodeGraph, Headroom |
+| MCP Servers | Context7은 네이티브 확장으로 도입(MCP 미등록) | Serena, Chrome DevTools MCP |
+| Agent Extensions | RTK·Graphify 연동 확장, Ponytail(Rules & Prompts) | 런타임별 플러그인 및 Memory |
+| Agent Bundles | 별도 범용 Bundle 도입 없음 | ECC |
+| Agent Orchestration | Herdr는 멀티플렉서 실험으로 별도 관리 | workmux, Orca(도입 상태 별도 확인) |
 
 분류는 프로젝트의 주목적과 제공 인터페이스를 구분한다. MCP 서버를 제공하는 프로젝트라도 현재 설치 방식이 네이티브 확장일 수 있다. 범용 DuckDB·MarkItDown·Trivy 등은 기존 기능 분야에 두며, 에이전트에서 호출할 수 있다는 이유만으로 AI 전용 도구로 분류하지 않는다. 후보 상태와 설치 승인 여부는 위 평가 기록을 따른다.
 
