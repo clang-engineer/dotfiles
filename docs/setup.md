@@ -73,7 +73,7 @@ of truth. This section lists only the scripts that run:
 | `run_onchange_after_10-install-shell-tools.sh` | install mise runtimes (macOS/Linux) |
 | `run_onchange_after_11-build-harlequin-profile-generator.sh` | build the database configuration generator and retire owned legacy `db` installations (macOS/Linux) |
 | `run_onchange_after_12-install-npm-global.sh` | install global npm CLIs (macOS/Linux) |
-| `run_onchange_after_13-install-agent-tools.sh` | install pinned local Graphify CLI and official RTK/Graphify/Context7/Ponytail OMP integrations (macOS/Linux) |
+| `run_onchange_after_13-install-agent-tools.sh` | install Graphify CLI, Impeccable/OpenSpec skills, and official RTK/Graphify/Context7/Ponytail OMP integrations (macOS/Linux) |
 | `run_onchange_after_15-windows-install.ps1` | install Scoop packages and mise runtimes (Windows) |
 
 > Required dependency or install failures stop the apply instead of being recorded
@@ -89,7 +89,7 @@ Graphify's native Pi guard as an OMP plugin; chezmoi links the skill into OMP.
 If OMP is absent, those integrations are skipped. Because this is a
 `run_onchange` script, installing OMP later does not rerun it automatically;
 run `sh chezmoi/run_onchange_after_13-install-agent-tools.sh` from this repository
-after installing OMP to provision all four integrations.
+after installing OMP to provision the integrations and upstream skills.
 The integrations become active in a new OMP session. OMP exposes the skill
 as `/skill:graphify`; it appears in `omp skill list`, while the guard appears
 in `omp plugin list`. RTK is an OMP extension, not a Graphify plugin. RTK filters
@@ -119,6 +119,29 @@ ruleset and supplies review/audit skills. Do not also register Context7 MCP,
 which would duplicate the documentation tools. Context7 recommends an optional
 `CONTEXT7_API_KEY` for higher limits; keep it in private secrets, never here.
 Documentation queries go to Context7's hosted API.
+
+OpenSpec comes from the Brewfile. The same installer uses a disposable project
+to install its seven core workflow skills globally, without initializing this
+dotfiles repository. It also installs Impeccable's official Pi skill using npm
+installer 4.13.6, with hooks disabled and telemetry off. The installer version
+is pinned; its downloaded skill release is not fully pinned. The verified
+versions are OpenSpec 2.3.0, Impeccable skill 4.13.2 and engine 0.1.36.
+OMP discovers OpenSpec directly in `~/.agents/skills/`; no per-workflow links are
+needed. Chezmoi links only Impeccable into `~/.omp/agent/skills/` and manages
+`~/.omp/agent/rules/agent-workflows.md` for automatic selection:
+
+- UI design, changes and review use Impeccable; backend-only work does not.
+- Complex, cross-subsystem or multi-session implementation, and sensitive behavior
+  needing explicit scenarios, use OpenSpec. Questions, investigations, typos and
+  simple configuration fixes do not create specs. Existing change records and
+  approved plans are reused rather than duplicated for each prompt.
+- New OpenSpec projects are initialized only for an eligible change. OpenSpec
+  commands use `OPENSPEC_TELEMETRY=0 DO_NOT_TRACK=1`. Proposals are reviewed before
+  implementation unless the requirements and plan are already explicitly approved.
+
+Start a new OMP session to load the skills and routing rule. This is agent-guided
+selection, not an automatic edit hook. Impeccable live mode, hosted services and
+report uploads remain disabled; neither tool replaces runtime verification.
 
 Mole is a macOS-only CLI installed through the Brewfile. Run `mo analyze` to
 inspect disk usage and `mo clean --dry-run` to review candidates before

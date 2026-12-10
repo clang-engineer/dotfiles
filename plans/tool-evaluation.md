@@ -62,9 +62,17 @@ Radar / Rankings에서 발견한 도구를 비교하고 실제 사용 환경에 
 - macOS Brewfile로 Mole 1.76.0을 설치했다. `mo analyze --json /private/tmp`는 경로·용량 등의 JSON 결과를 반환했고 `mo clean --dry-run`은 실제 삭제 없이 약 3.63GB·411개 항목을 제안했다. 이 미리보기에서 Chrome, Gradle, Claude, Codex는 제외되었고 Docker 데이터는 12.58GB로 보고되었지만 삭제 대상으로 선택하지 않았다. `chezmoi apply`에서도 삭제 기능을 실행하지 않는다.
 - [공식 README](https://github.com/tw93/Mole#preview-safely)에 따르면 `clean`, `purge`, `installer`는 영구 삭제하고 `uninstall`은 기본적으로 휴지통을 사용한다. `mo clean --dry-run`도 실제 삭제의 안전성을 보장하지 않으며 정리 전 현재 앱·캐시 상태를 확인해야 한다.
 
+### OpenSpec·Impeccable — OMP 조건부 자동 선택 (2026-12-10)
+
+- 사용자 승인으로 OpenSpec 2.3.0을 Brewfile에 추가하고, 공식 전역 설치로 core 스킬 7개를 등록했다. 설치 단계의 임시 프로젝트는 종료 시 제거하며, 실제 저장소에는 해당 변경이 필요할 때만 `openspec/`을 만든다.
+- Impeccable은 npm 설치기 4.13.6으로 공식 Pi 스킬을 설치했다(설치된 스킬 표기 4.13.2, 엔진 0.1.36). Impeccable만 chezmoi 링크로 OMP에 노출하고, OpenSpec은 `~/.agents/skills/`에서 직접 발견하므로 개별 링크를 만들지 않는다. 업스트림 파일은 복제·수정하지 않는다. 설치기는 고정했지만 내려받는 스킬 릴리스 전체가 고정되는 것은 아니다.
+- `~/.omp/agent/rules/agent-workflows.md`는 UI 설계·수정·비평에 Impeccable을, 복잡하거나 여러 세션·서브시스템에 걸치는 구현 및 명시적 시나리오가 필요한 민감한 변경에 OpenSpec을 선택한다. 질문·조사·오타·단순 설정 수정은 OpenSpec을 생략한다. 프롬프트마다 새 변경을 만들지 않고 기존 명세·승인된 계획을 재사용한다.
+- Impeccable 텔레메트리는 영구 설정에서 off를 확인했다. OpenSpec 명령에는 텔레메트리 opt-out 환경변수를 지정한다. 자동 편집 훅·live 모드·호스팅 서비스는 활성화하지 않았다. 자동 선택은 에이전트 지침이지 강제 실행 훅이 아니다.
+- 검증: 임시 HTML의 `h1 → h3`를 Impeccable 탐지기가 `skipped-heading`으로 보고하고 종료 코드 2(발견 있음)를 반환했다. OpenSpec은 임시 변경 생성과 JSON 상태 조회에 성공했다. 새 OMP 세션에서 관련 스킬을 읽고 UI→Impeccable, 복잡한 권한 변경→OpenSpec, 설정 오타→생략을 선택했다. 설치 스크립트의 재실행·shfmt·ShellCheck도 통과했다. 실제 화면의 시각적 품질 향상이나 완전한 기능 변경의 명세 준수까지 검증한 것은 아니다.
+
 ## 다음 검토
 
-RTK는 대표 테스트 실패의 진단 정보 보존과 실제 OMP 세션 절감 효과를 확인한다. Graphify는 공개 대형 프로젝트에서 기존 탐색·CodeGraph와 경로 정확도, 생성물과 갱신 비용을 비교한다. 그 외 새 후보는 OpenSpec의 중간 규모 변경 기록, agent-browser의 격리된 상호작용, Trivy의 공개 설정 검사를 필요 시 각각 별도로 시험한다. Mole은 수동 분석과 사전 검토 후 정리에만 사용한다.
+RTK는 대표 테스트 실패의 진단 정보 보존과 실제 OMP 세션 절감 효과를 확인한다. Graphify는 공개 대형 프로젝트에서 기존 탐색·CodeGraph와 경로 정확도, 생성물과 갱신 비용을 비교한다. OpenSpec·Impeccable은 위 설치·스모크 검증을 마쳤으며 실제 변경에서 명세 유지 비용·UI 비평 효용을 확인한다. agent-browser의 격리된 상호작용과 Trivy의 공개 설정 검사는 필요 시 별도로 시험한다. Mole은 수동 분석과 사전 검토 후 정리에만 사용한다.
 
 ## 전체 랭킹 탐색 목록 (60개)
 
@@ -92,7 +100,7 @@ RTK는 대표 테스트 실패의 진단 정보 보존과 실제 OMP 세션 절�
 | 21 | [firecrawl](https://github.com/firecrawl/firecrawl) | 218,539 | 6,874 | 웹페이지·사이트 내용을 Markdown·구조화 데이터로 추출 | 비교: 사이트 단위 추출 요구 시; 단일 URL 조회로 충분하면 추가 불필요 |
 | 24 | [spec-kit](https://github.com/github/spec-kit) | 154,704 | 9,922 | 명세 기반 개발을 위한 문서·작업 절차 제공 | 비교: 큰 변경 때 OpenSpec과 |
 | 25 | [Caveman](https://github.com/JuliusBrussee/caveman) | 125,744 | 15,364 | 답변·도구 출력을 줄이는 스킬과 로컬 프록시 제공 | 보류: 프록시·기존 간결 규칙·RTK와 중복 |
-| 32 | [impeccable](https://github.com/pbakaus/impeccable) | 124,359 | 9,744 | 코딩 에이전트에 UI 비평·감사·디자인 개선 지침 제공 | 제한적 실험: UI 수정 시 |
+| 32 | [impeccable](https://github.com/pbakaus/impeccable) | 124,359 | 9,744 | 코딩 에이전트에 UI 비평·감사·디자인 개선 지침 제공 | 설치·OMP 연동: UI 작업 자동 선택; 훅·클라우드 비활성 |
 | 36 | [pi](https://github.com/earendil-works/pi) | 126,375 | 7,899 | 모델 API·에이전트 루프·TUI·코딩 CLI를 제공하는 도구 모음 | 사용 중: pi·omp 별도 실행 |
 | 37 | [archify](https://github.com/tt-a1i/archify) | 106,596 | 13,615 | 아이디어·계획·코드 구조를 다이어그램과 설명으로 변환하는 스킬 | 필요시: 공개 프로젝트 시각화 |
 | 44 | [System Design Primer](https://github.com/donnemartin/system-design-primer) | 379,837 | 3,236 | 캐시·DB·분산 시스템 설계의 장단점·연습문제·Anki 카드 제공 | 학습 후보: 기술사 개념·설계 사례 보강; 시험 전용 교재는 아님 |
@@ -104,7 +112,7 @@ RTK는 대표 테스트 실패의 진단 정보 보존과 실제 OMP 세션 절�
 | 132 | [Excalidraw](https://github.com/excalidraw/excalidraw) | 137,157 | 1,648 | 손그림 스타일 다이어그램·와이어프레임 편집과 SVG·PNG 내보내기 | 활용 후보: 기술사 개념도·블로그 그림; Mermaid로 충분하면 기존 방식 유지 |
 | 133 | [Mole](https://github.com/tw93/Mole) | 77,653 | 5,344 | 디스크 사용량 분석·캐시 정리·앱 제거·시스템 유지관리 | macOS CLI 도입: 수동 정리 |
 | 141 | [LocalSend](https://github.com/localsend/localsend) | 103,001 | 2,155 | 로컬 네트워크의 다른 OS 기기끼리 파일·텍스트 전송 | 활용 후보: Mac↔Windows·Android 자료 이동; AirDrop으로 충분하면 추가 불필요 |
-| 144 | [OpenSpec](https://github.com/Fission-AI/OpenSpec) | 76,750 | 4,757 | AI 코딩 작업의 요구사항·변경을 명세 중심으로 기록 | 제한적 실험: 중간 규모 변경 |
+| 144 | [OpenSpec](https://github.com/Fission-AI/OpenSpec) | 76,750 | 4,757 | AI 코딩 작업의 요구사항·변경을 명세 중심으로 기록 | 설치·OMP 연동: 복잡한 구현에 선택 적용; 작은 수정 생략 |
 | 146 | [crawl4ai](https://github.com/unclecode/crawl4ai) | 88,680 | 2,859 | 웹페이지를 크롤링하고 AI 처리용 콘텐츠 추출 | 비교: 로컬 다중 페이지 수집 시 |
 | 158 | [MinerU](https://github.com/opendatalab/MinerU) | 84,933 | 2,549 | 복잡한 PDF·Office 문서를 Markdown·JSON으로 구조화 | 필요시: 복잡한 PDF/OCR |
 | 180 | [uptime-kuma](https://github.com/louislam/uptime-kuma) | 95,369 | 1,462 | 서비스 가용성을 지속 감시하는 자체 호스팅 도구 | 필요시: 상시 감시 대상 없음 |
@@ -177,7 +185,7 @@ RTK는 대표 테스트 실패의 진단 정보 보존과 실제 OMP 세션 절�
 ### AI 에이전트 및 개발 방법론
 
 
-[spec-kit](https://github.github.io/spec-kit/integrations/omp.html)과 [OpenSpec](https://openspec.dev/docs/supported-tools)은 모두 OMP를 지원한다. 작은 dotfiles 수정에 전체 명세 절차를 강제하지 않는다. 중간 규모 변경에 가벼운 OpenSpec을 한 번 시험하고, spec-kit의 산출물·운영 부담과 비교한다. Superpowers/ECC는 기존 OMP 작업 규칙과 역할이 겹친다.
+[spec-kit](https://github.github.io/spec-kit/integrations/omp.html)과 [OpenSpec](https://openspec.dev/docs/supported-tools)은 모두 OMP를 지원한다. OpenSpec은 설치·OMP 자동 선택 규칙을 적용했으며, 복잡한 변경의 명세와 작업 기록에 사용한다. 작은 dotfiles 수정에 전체 명세 절차를 강제하지 않는다. 실제 변경에서 산출물·유지 비용을 확인하며 spec-kit을 중복 설치하지 않는다. Superpowers/ECC는 기존 OMP 작업 규칙과 역할이 겹친다.
 
 ### AI 컨텍스트 및 코드 분석
 
@@ -203,4 +211,4 @@ DuckDB는 이미 Brewfile·Yazi에서 사용 중이다. 반복할 API 요청 모
 ### 문서·UI·시각화
 
 
-Archify는 다이어그램 생성 **스킬**, Impeccable은 UI 비평 **스킬·탐지기**, Bubble Tea는 Go **라이브러리**라 설치형 사용자 도구와 다르다. [Impeccable](https://github.com/pbakaus/impeccable#live-mode)은 실제 UI 변경 시 단일 컴포넌트 비평부터 시험하고 자동 훅·소스 수정은 보류한다. MinerU는 Poppler 미리보기로 해결되지 않는 구조화 문서가 생길 때만 로컬 처리와 외부 업로드를 구분해 비교한다.
+Archify는 다이어그램 생성 **스킬**, Impeccable은 UI 비평 **스킬·탐지기**, Bubble Tea는 Go **라이브러리**라 설치형 사용자 도구와 다르다. [Impeccable](https://github.com/pbakaus/impeccable#live-mode)은 설치 후 OMP의 UI 작업에 자동 선택하도록 연결했다. 요청된 UI 수정은 허용하되 자동 편집 훅·live 모드·호스팅 연동은 켜지 않는다. MinerU는 Poppler 미리보기로 해결되지 않는 구조화 문서가 생길 때만 로컬 처리와 외부 업로드를 구분해 비교한다.

@@ -14,6 +14,7 @@ brew "herdr"           # Terminal multiplexer; keep the tmux setup during evalua
 brew "raine/workmux/workmux" # tmux sidebar and OMP agent status; worktree commands are optional
 brew "can1357/tap/omp" # Native OMP binary; installed before the agent-tools integrations.
 brew "rtk"             # Agent CLI output compression; OMP integration is installed separately.
+brew "openspec"        # Selective spec-driven changes; global skills installed separately.
 brew "tmux-fingers"     # Native binary; TPM loads the plugin.
 brew "fish"            # Interactive shell; suggestions and syntax highlighting are built in
 brew "nushell"         # Optional structured-data shell; keep Fish as the default

@@ -1,8 +1,8 @@
 #!/bin/sh
-# Install local Graphify and official integrations for the optional OMP runtime.
+# Install upstream agent skills and official integrations for the optional OMP runtime.
 set -eu
 
-for tool in uv rtk jq; do
+for tool in uv rtk jq npm openspec; do
   command -v "$tool" >/dev/null 2>&1 || {
     printf '%s is required; install packages and retry chezmoi apply\n' "$tool" >&2
     exit 1
@@ -16,6 +16,18 @@ command -v graphify >/dev/null 2>&1 || {
 }
 
 graphify install --platform pi
+
+# Install upstream skills without enabling provider hooks or cloud reporting.
+DO_NOT_TRACK=1 npm exec --yes --package=impeccable@4.13.6 -- \
+  impeccable install --providers=pi --scope=global --no-hooks --yes
+DO_NOT_TRACK=1 npm exec --yes --package=impeccable@4.13.6 -- impeccable telemetry off
+
+# init also creates project files: keep those in a disposable directory, not cwd.
+openspec_setup=$(mktemp -d)
+trap 'rm -rf "$openspec_setup"' EXIT
+OPENSPEC_TELEMETRY=0 DO_NOT_TRACK=1 openspec init "$openspec_setup" \
+  --scope global --tools oh-my-pi,pi --profile core --no-animation --no-copilot-cloud
+
 if command -v omp >/dev/null 2>&1; then
   rtk init --agent omp --global --no-patch
   omp plugin install "$(graphify pi guard path)"
