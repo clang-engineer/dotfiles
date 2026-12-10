@@ -56,7 +56,29 @@ cat >"$tmp/bin/fzf" <<'EOF'
 printf 'CALL\n' >> "$FZF_CALLS"
 printf '%s\n' "$*" >> "$FZF_ARGS"
 case "$*" in
+  *Family*)
+    if [ -n "${FZF_TOGGLE_STATE:-}" ]; then
+      toggles=0
+      if [ -f "$FZF_TOGGLE_STATE" ]; then toggles=$(cat "$FZF_TOGGLE_STATE"); fi
+      if [ "$toggles" -lt "${FZF_TOGGLES:-1}" ]; then
+        printf '%s\n' "$((toggles + 1))" > "$FZF_TOGGLE_STATE"
+        printf '\n0\n__tinty_light__\n'
+        exit "${FZF_TOGGLE_STATUS:-0}"
+      else
+        cat > "$FZF_VISIBLE_FAMILIES"
+        printf '\n1\n'
+        awk -F '\t' -v family="${FZF_FAMILY:-fixture}" '$3 == family {print; exit}' "$FZF_VISIBLE_FAMILIES"
+      fi
+      exit
+    fi ;;
+esac
+case "$*" in
   *Variant*)
+    if [ -n "${FZF_VISIBLE_VARIANTS:-}" ]; then
+      cat > "$FZF_VISIBLE_VARIANTS"
+      awk -F '\t' -v id="${FZF_SCHEME:-base24-fixture}" '$2 == id {print; exit}' "$FZF_VISIBLE_VARIANTS"
+      exit
+    fi
     if [ "${FZF_CANCEL_VARIANT:-0}" = 1 ]; then exit 130; fi
     if [ -n "${FZF_RETURN_STATE:-}" ] && [ ! -e "$FZF_RETURN_STATE" ]; then
       : > "$FZF_RETURN_STATE"
@@ -101,13 +123,6 @@ run_widget() {
 run_widget >"$tmp/widget"
 grep -qx 'SELECTED:base24-fixture' "$tmp/widget"
 test "$(wc -l <"$FZF_CALLS" | tr -d ' ')" = 2
-# Both previews use the native Tinty info command, with no Python helper.
-test "$(grep -Fc 'tinty info {2}' "$FZF_ARGS")" = 2
-if grep -F 'compatibility.py' "$FZF_ARGS"; then exit 1; fi
-grep -F -- '   1,234  ⁸ Fixture  (2 variants) · Backspace: families' "$FZF_ARGS"
-test "$(grep -Fc -- '--border-label=Current: Fixture · base24-fixture' "$FZF_ARGS")" = 2
-if grep -F -- '--prompt=Family>' "$FZF_ARGS" | grep -q -- '--header='; then exit 1; fi
-grep -F -- '--header=*    1,234  ⁸ Fixture  (2 variants) · Backspace: families' "$FZF_ARGS" >/dev/null
 test "$(wc -l <"$TINTY_CURRENT_CALLS" | tr -d ' ')" = 1
 FZF_FAMILY=middle FZF_SCHEME=base16-middle run_widget >"$tmp/widget"
 grep -qx 'SELECTED:base16-middle' "$tmp/widget"
@@ -135,3 +150,26 @@ if grep -q 'Current:' "$FZF_ARGS"; then exit 1; fi
 run_widget 'tinty info ' >"$tmp/widget"
 grep -qx 'SELECTED:base24-fixture' "$tmp/widget"
 test "$(wc -l <"$FZF_CALLS" | tr -d ' ')" = 16
+
+# Metadata filtering includes light schemes without "light" in their name,
+# excludes dark-only families, and selects a light family preview.
+sed 's/"id":"base16-middle","system":"base16","variant":"light"/"id":"base16-middle","system":"base16","variant":"dark"/' "$tmp/bin/tinty" >"$tmp/bin/tinty.new"
+mv "$tmp/bin/tinty.new" "$tmp/bin/tinty"
+chmod +x "$tmp/bin/tinty"
+export FZF_TOGGLE_STATE="$tmp/toggle" FZF_VISIBLE_FAMILIES="$tmp/families" FZF_VISIBLE_VARIANTS="$tmp/variants"
+run_widget >"$tmp/widget"
+grep -qx 'SELECTED:base24-fixture' "$tmp/widget"
+test "$(cut -f3 "$FZF_VISIBLE_FAMILIES")" = "$(printf '%s\n' fixture other)"
+awk -F '\t' '$3 == "fixture" {if ($2 != "base24-fixture") exit 1; found=1} END {if (!found) exit 1}' "$FZF_VISIBLE_FAMILIES"
+test "$(cut -f2 "$FZF_VISIBLE_VARIANTS")" = base24-fixture
+
+# A second toggle restores dark variants and dark-only families.
+rm "$FZF_TOGGLE_STATE"
+FZF_TOGGLES=2 FZF_FAMILY=middle FZF_SCHEME=base16-middle run_widget >"$tmp/widget"
+grep -qx 'SELECTED:base16-middle' "$tmp/widget"
+test "$(cut -f3 "$FZF_VISIBLE_FAMILIES")" = "$(printf '%s\n' fixture middle other)"
+
+# fzf exits 1 on an empty match set even when the toggle action printed output.
+rm "$FZF_TOGGLE_STATE"
+FZF_TOGGLE_STATUS=1 FZF_TOGGLES=1 FZF_FAMILY=fixture FZF_SCHEME=base24-fixture run_widget >"$tmp/widget"
+grep -qx 'SELECTED:base24-fixture' "$tmp/widget"

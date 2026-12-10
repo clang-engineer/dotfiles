@@ -127,6 +127,6 @@ function __tinty_ranked_schemes --argument-names current_id
         | "F\t\($group.rows[0].id)\t\($group.family)\t\(any($group.rows[]; .id == $current) | current_mark)\($group.stars | stars_label)  \($t8) \($label)  (\($variants) variant\(if $variants == 1 then "" else "s" end))\t\($repo)\t\($activity.createdAt | date)\t\($activity.pushedAt | date)\t\($label)",
           ($group.rows[]
             | scheme_slug(.id; .system) as $slug
-            | "V\t\(.id)\t\(.family)\t\((.id == $current) | current_mark)\(.system | system_label)  \(if .variant == "light" then "󰖨" else " " end) \(if ($native | index($slug)) != null then "" else " " end)  \(variant_name)")
+            | "V\t\(.id)\t\(.family)\t\((.id == $current) | current_mark)\(.system | system_label)  \(if .variant == "light" then "󰖨" else " " end) \(if ($native | index($slug)) != null then "" else " " end)  \(variant_name)\t\(.variant)")
     '
 end
