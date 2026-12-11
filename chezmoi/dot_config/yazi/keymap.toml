@@ -46,7 +46,7 @@ desc = "Scroll DuckDB preview one column right"
 [[mgr.prepend_keymap]]
 on = ["<Space>", "u", "Z"]
 run = "plugin toggle-pane max-preview"
-desc = "Maximize or restore preview"
+desc = "Zoom preview"
 
 [[mgr.prepend_keymap]]
 on = ["<Space>", "u", "0"]
@@ -66,37 +66,37 @@ desc = "Paste into hovered directory or current directory"
 [[mgr.prepend_keymap]]
 on = ["<Space>", "g", "g"]
 run = "shell --block -- lazygit"
-desc = "Open lazygit"
+desc = "Lazygit"
 
 [[mgr.prepend_keymap]]
 on = ["<Space>", "g", "s"]
 run = "plugin vcs-files"
-desc = "Show Git changes"
+desc = "Git changes"
 
 [[mgr.prepend_keymap]]
 on = ["<Space>", "<Space>"]
 run = "plugin fzf"
-desc = "Find files or directories in current directory"
+desc = "Fuzzy find (cwd)"
 
 [[mgr.prepend_keymap]]
 on = ["<Space>", "f", "F"]
 run = "search --via=fd"
-desc = "Search file names in current directory"
+desc = "Find files (cwd)"
 
 [[mgr.prepend_keymap]]
 on = ["<Space>", "f", "f"]
 run = "search --via=fd"
-desc = "Search file names in current directory"
+desc = "Find files (cwd)"
 
 [[mgr.prepend_keymap]]
 on = ["<Space>", "s", "G"]
 run = "search --via=rg"
-desc = "Search file contents in current directory"
+desc = "Grep (cwd)"
 
 [[mgr.prepend_keymap]]
 on = ["<Space>", "s", "g"]
 run = "search --via=rg"
-desc = "Search file contents in current directory"
+desc = "Grep (cwd)"
 
 [[mgr.prepend_keymap]]
 on = ["<Space>", "q", "q"]
@@ -112,7 +112,7 @@ desc = "Cancel quit"
 [[mgr.prepend_keymap]]
 on = ["<Space>", "b", "d"]
 run = "close"
-desc = "Close current tab or quit if last"
+desc = "Close tab / last: quit"
 
 [[mgr.prepend_keymap]]
 on = ["<Space>", "b", "0"]
@@ -122,27 +122,27 @@ desc = "Cancel tab close"
 [[mgr.prepend_keymap]]
 on = ["<Space>", "s", "k"]
 run = "help"
-desc = "Show keymaps"
+desc = "Keymaps"
 
 [[mgr.prepend_keymap]]
 on = ["<Space>", "s", "m"]
 run = "plugin bookmarks jump"
-desc = "Jump to a bookmark"
+desc = "Bookmarks"
 
 [[mgr.prepend_keymap]]
 on = ["<Space>", "f", "n"]
 run = "create"
-desc = "Create a file or directory"
+desc = "New file / directory"
 
 [[mgr.prepend_keymap]]
 on = ["<Space>", "<Tab>", "<Tab>"]
 run = "tab_create --current"
-desc = "New tab in current directory"
+desc = "New tab (cwd)"
 
 [[mgr.prepend_keymap]]
 on = ["<Space>", "<Tab>", "d"]
 run = "close"
-desc = "Close current tab or quit if last"
+desc = "Close tab / last: quit"
 
 [[mgr.prepend_keymap]]
 on = ["<Space>", "<Tab>", "["]

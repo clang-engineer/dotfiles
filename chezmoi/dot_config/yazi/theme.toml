@@ -1,3 +1,6 @@
 [flavor]
 dark = "tinted-scheme"
 light = "tinted-scheme"
+
+[which]
+cols = 2
