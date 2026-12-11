@@ -1190,12 +1190,12 @@ banner with its hostname. Fastfetch remains manual. No additional package is req
 Run `tinty sync` once to download schemes. In Fish, type `tinty apply ` and press
 Tab to complete a scheme ID. With `tinty`, `fzf`, and `jq` installed, Shift+Tab
 opens a ranked family → variant picker for `tinty apply` and `tinty info`;
-elsewhere it retains standard fzf completion. At `Family>`, Ctrl+L toggles
+elsewhere it retains standard fzf completion. At `Family>`, Ctrl+T toggles
 All / Light only using scheme metadata, including light themes such as Latte
 whose names do not contain "light". Light-only mode hides dark-only families
 and dark variants; family previews use a light scheme. Family variant counts
 still describe the full family. Backspace from an empty `Variant>` query returns
-to families and keeps the filter; Ctrl+L there restores All. Each new picker
+to families and keeps the filter; Ctrl+T there restores All. Each new picker
 starts with All. Enter applies the selected command. After `chezmoi apply`,
 start a new Fish session to load updated completion and bindings.
 

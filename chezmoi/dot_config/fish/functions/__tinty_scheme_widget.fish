@@ -62,8 +62,8 @@ function __tinty_scheme_widget
             set focus_args --bind "load:pos($family_position)"
         end
         set -l family_selection (printf '%s\n' $visible_families | fzf $picker_args $focus_args --prompt='Family> ' \
-            --header="$filter_label · Ctrl-L: all/light" \
-            --bind 'ctrl-l:print(0)+print(__tinty_light__)+accept' \
+            --header="$filter_label · Ctrl-T: all/light" \
+            --bind 'ctrl-t:print(0)+print(__tinty_light__)+accept' \
             --with-shell='sh -c' --print-query --query="$family_query" \
             --bind "enter:$family_accept" --bind "double-click:$family_accept" \
             --preview='printf "Repository: %s\nCreated: %s\nLast push: %s\nScheme ID: %s\n\n" {5} {6} {7} {2}; CLICOLOR_FORCE=1 tinty info {2}')
