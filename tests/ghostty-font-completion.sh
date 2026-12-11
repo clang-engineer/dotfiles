@@ -35,9 +35,9 @@ completions() {
     "$repo/chezmoi/dot_config/fish/completions/ghostty-font.fish"
 }
 printf '%s\t%s\n' \
-  'FiraCode Nerd Font' '#1 · 9000 Stars · tonsky/FiraCode' \
-  "Developer's Mono" '#3 · 200 Stars · dev/DevelopersMono' \
-  'JetBrains Mono' '#4 · 100 Stars · JetBrains/JetBrainsMono' \
+  'FiraCode Nerd Font' '#1 ·  9,000 Stars · tonsky/FiraCode' \
+  "Developer's Mono" '#3 ·  200 Stars · dev/DevelopersMono' \
+  'JetBrains Mono' '#4 ·  100 Stars · JetBrains/JetBrainsMono' \
   'IBM Plex Mono' '순위 미확인' \
   'PT Mono' '순위 미확인' >"$fixture/expected"
 completions >"$fixture/result"

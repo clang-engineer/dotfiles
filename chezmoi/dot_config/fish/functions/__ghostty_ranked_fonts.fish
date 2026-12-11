@@ -28,6 +28,7 @@ function __ghostty_ranked_fonts
     end
     printf '%s\n' $fonts | awk '/^[^[:space:]]/' | jq -Rrs --argjson ranks "$ranks" '
         def key: ascii_downcase | gsub("[^a-z0-9]"; "");
+        def commas: tostring | gsub("(?<digit>[0-9])(?=([0-9]{3})+$)"; "\(.digit),");
         def font_key:
             ascii_downcase
             | sub(" nerd font( mono| propo)?$"; "")
@@ -54,6 +55,6 @@ function __ghostty_ranked_fonts
             | {font: $font, match: (if ($matches | length) == 1 then $matches[0] else null end)})
         | sort_by((if .match == null then 1 else 0 end), -(.match.stars // 0), .font)[]
         | [.font, (if .match == null then "순위 미확인"
-            else "#\(.match.rank) · \(.match.stars) Stars · \(.match.id)" end)] | @tsv
+            else "#\(.match.rank) ·  \(.match.stars | commas) Stars · \(.match.id)" end)] | @tsv
     '
 end
