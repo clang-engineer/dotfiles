@@ -1,3 +1,5 @@
+notARepository: quit
+
 git:
   diffRenderers:
     - name: delta
