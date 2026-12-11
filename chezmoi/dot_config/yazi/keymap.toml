@@ -69,19 +69,14 @@ run = "plugin vcs-files"
 desc = "Show Git changes"
 
 [[mgr.prepend_keymap]]
-on = ['\', "f", "f"]
+on = ['\', "f", "F"]
 run = "search --via=fd"
 desc = "Search file names in current directory"
 
 [[mgr.prepend_keymap]]
-on = ['\', "s", "g"]
+on = ['\', "s", "G"]
 run = "search --via=rg"
 desc = "Search file contents in current directory"
-
-[[mgr.prepend_keymap]]
-on = ['\', "f", "p"]
-run = "plugin bookmarks jump"
-desc = "Jump to a bookmarked project"
 
 [[mgr.prepend_keymap]]
 on = ['\', "q", "q"]
