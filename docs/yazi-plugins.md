@@ -82,7 +82,7 @@ cp ~/.config/yazi/keymap-lazyvim.toml ~/.config/yazi/keymap.toml
 |---|---|
 | `gg` / `gs` | lazygit / Git 변경 파일; Git 저장소 밖에서 `gg`는 생성 질문 없이 Yazi로 복귀 |
 | `Space` | fzf로 현재 디렉터리 아래 파일·디렉터리 찾기; 리더까지 `Space Space` |
-| `sg` | 현재 디렉터리 기준 내용 검색 |
+| `/` / `sg` | 현재 디렉터리 기준 내용 검색 |
 | `ff` | `Space Space`와 동일한 fzf 파일·디렉터리 찾기 |
 | `fn` | 파일 생성; 이름 끝에 `/`를 붙이면 디렉터리 |
 | `sk` | 키맵 도움말 |

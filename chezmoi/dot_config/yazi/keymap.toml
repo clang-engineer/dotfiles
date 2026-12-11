@@ -89,6 +89,11 @@ run = "search --via=rg"
 desc = "Grep (cwd)"
 
 [[mgr.prepend_keymap]]
+on = ["<Space>", "/"]
+run = "search --via=rg"
+desc = "Grep (cwd)"
+
+[[mgr.prepend_keymap]]
 on = ["<Space>", "q", "q"]
 run = "quit"
 desc = "Quit Yazi"
