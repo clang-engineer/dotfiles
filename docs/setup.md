@@ -1157,13 +1157,27 @@ connect first, maintenance next, destructive cleanup or stopping last. Without a
 query, entries retain their source order; searches still rank by relevance,
 with `--tiebreak=index` preserving source order when scores tie.
 
-In navi (Ctrl+G), search `Ghostty font` to list installed fonts or change the
-primary font. Select a family, review the inserted `ghostty-font` command, and
-press Enter. D2Coding's Korean mapping and the other fallback fonts are preserved.
+In Fish, type `ghostty-font ` and press Tab for native completions or Shift+Tab
+for the existing fzf completion picker. Installed font families are ordered by
+cumulative GitHub Stars from Radar's coding-font category, with ranks shown as
+completion descriptions. Selecting a candidate only inserts its escaped name;
+press Enter to apply it. Rankings are cached for one day under
+`${XDG_CACHE_HOME:-~/.cache}/ghostty/font-ranks.json`; offline completion uses cached
+rankings, or lists every family as unranked without a cache.
+Unique repository-name matches ignore case, spaces, punctuation and Nerd Font
+suffixes. Known renamed families (such as SauceCodePro and Meslo) map to their
+upstream projects; unmatched or ambiguous names remain at the bottom as `순위 미확인`.
+Stars measure repository popularity, not readability.
+
+In navi (Ctrl+G), search `Ghostty font` to list installed fonts or select a family.
+`ghostty-font "IBM Plex Mono"` sets a family directly; quote names containing
+spaces. The command only saves the selected font and does not open a picker.
+D2Coding's Korean mapping and the other fallback fonts are preserved.
+Escape cancels fzf without applying a font.
 Reload Ghostty's configuration (Cmd+Shift+, on macOS), then open a new tab/window.
 The selection lives in `~/.config/ghostty/font.conf` (or under `XDG_CONFIG_HOME`);
 this local override is not managed or overwritten by chezmoi.
-The picker lists names, not previews rendered in each font.
+The picker lists names and Stars, not previews rendered in each font.
 
 On macOS, the Brewfile installs fastfetch for manual use (`fastfetch`).
 Zsh and Bash share the local ASCII greeting in
