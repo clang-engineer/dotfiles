@@ -1,0 +1,9 @@
+% ghostty, font, terminal
+
+# List installed Ghostty font families and styles
+ghostty +list-fonts
+
+# Change Ghostty primary font (reload config, then open a new tab/window)
+ghostty-font <font>
+
+$ font: ghostty +list-fonts | awk '/^[^[:space:]]/' --- --prevent-extra --map "jq -Rr @sh"

@@ -1157,6 +1157,14 @@ connect first, maintenance next, destructive cleanup or stopping last. Without a
 query, entries retain their source order; searches still rank by relevance,
 with `--tiebreak=index` preserving source order when scores tie.
 
+In navi (Ctrl+G), search `Ghostty font` to list installed fonts or change the
+primary font. Select a family, review the inserted `ghostty-font` command, and
+press Enter. D2Coding's Korean mapping and the other fallback fonts are preserved.
+Reload Ghostty's configuration (Cmd+Shift+, on macOS), then open a new tab/window.
+The selection lives in `~/.config/ghostty/font.conf` (or under `XDG_CONFIG_HOME`);
+this local override is not managed or overwritten by chezmoi.
+The picker lists names, not previews rendered in each font.
+
 On macOS, the Brewfile installs fastfetch for manual use (`fastfetch`).
 Zsh and Bash share the local ASCII greeting in
 [`assets/greeting/local.txt`](../assets/greeting/local.txt), linked at

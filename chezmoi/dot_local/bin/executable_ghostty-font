@@ -1,0 +1,33 @@
+#!/bin/sh
+set -eu
+
+if [ "$#" -ne 1 ] || [ -z "$1" ]; then
+  printf '%s\n' 'Usage: ghostty-font FONT_FAMILY' >&2
+  exit 1
+fi
+font=$1
+case "$font" in
+  *'"'* | *\\* | *'
+'* | *"$(printf '\r')"*)
+    printf '%s\n' 'Font names cannot contain quotes, backslashes or line breaks.' >&2
+    exit 1
+    ;;
+esac
+fonts=$(ghostty +list-fonts)
+if ! printf '%s\n' "$fonts" | grep -Fx -- "$font" >/dev/null; then
+  printf 'Font family not installed: %s\n' "$font" >&2
+  exit 1
+fi
+
+config="${XDG_CONFIG_HOME:-$HOME/.config}/ghostty/font.conf"
+if [ ! -f "${config%/*}/config" ]; then
+  printf '%s\n' 'Missing Ghostty config; deploy it with chezmoi first.' >&2
+  exit 1
+fi
+tmp=$(mktemp "$config.XXXXXX")
+trap 'rm -f -- "$tmp"' EXIT
+trap 'exit 1' HUP INT TERM
+printf 'font-family = ""\nfont-family = "%s"\n' "$font" >"$tmp"
+mv -f -- "$tmp" "$config"
+printf 'Saved Ghostty font: %s\n' "$font"
+printf '%s\n' 'Reload Ghostty configuration (macOS: Cmd+Shift+,), then open a new tab/window.'

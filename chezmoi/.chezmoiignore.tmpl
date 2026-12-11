@@ -25,6 +25,7 @@ Library
 11-build-harlequin-profile-generator.sh
 .local/bin/harlequin-profile-generator
 .local/bin/rg-fzf
+.local/bin/ghostty-font
 .local/bin/repos
 .local/bin/net
 12-install-npm-global.sh
@@ -60,3 +61,6 @@ Library
 .config/nvim/lua/plugins/.colorscheme.*
 .config/nvim/lua/user/vim-dadbod-connection-picker/connections/**
 .config/nvim/lua/user/db/**
+
+# Runtime font choice; keep it local and out of chezmoi imports.
+.config/ghostty/font.conf
