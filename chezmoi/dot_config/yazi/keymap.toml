@@ -57,3 +57,79 @@ desc = "Enter directory or open file"
 on = "p"
 run = "plugin smart-paste"
 desc = "Paste into hovered directory or current directory"
+
+[[mgr.prepend_keymap]]
+on = ['\', "g", "g"]
+run = "shell --block -- lazygit"
+desc = "Open lazygit"
+
+[[mgr.prepend_keymap]]
+on = ['\', "g", "s"]
+run = "plugin vcs-files"
+desc = "Show Git changes"
+
+[[mgr.prepend_keymap]]
+on = ['\', "f", "f"]
+run = "search --via=fd"
+desc = "Search file names in current directory"
+
+[[mgr.prepend_keymap]]
+on = ['\', "s", "g"]
+run = "search --via=rg"
+desc = "Search file contents in current directory"
+
+[[mgr.prepend_keymap]]
+on = ['\', "f", "p"]
+run = "plugin bookmarks jump"
+desc = "Jump to a bookmarked project"
+
+[[mgr.prepend_keymap]]
+on = ['\', "q", "q"]
+run = "quit"
+desc = "Quit Yazi"
+
+# The argument keeps noop from being filtered out, so \q waits for a final key.
+[[mgr.prepend_keymap]]
+on = ['\', "q", "0"]
+run = "noop --keep"
+desc = "Cancel quit"
+
+[[mgr.prepend_keymap]]
+on = ['\', "b", "d"]
+run = "close"
+desc = "Close current tab or quit if last"
+
+[[mgr.prepend_keymap]]
+on = ['\', "b", "0"]
+run = "noop --keep"
+desc = "Cancel tab close"
+
+[[mgr.prepend_keymap]]
+on = ['\', "s", "k"]
+run = "help"
+desc = "Show keymaps"
+
+[[mgr.prepend_keymap]]
+on = ['\', "f", "n"]
+run = "create"
+desc = "Create a file or directory"
+
+[[mgr.prepend_keymap]]
+on = ['\', "<Tab>", "<Tab>"]
+run = "tab_create --current"
+desc = "New tab in current directory"
+
+[[mgr.prepend_keymap]]
+on = ['\', "<Tab>", "d"]
+run = "close"
+desc = "Close current tab or quit if last"
+
+[[mgr.prepend_keymap]]
+on = ['\', "<Tab>", "["]
+run = "tab_switch -1 --relative"
+desc = "Previous tab"
+
+[[mgr.prepend_keymap]]
+on = ['\', "<Tab>", "]"]
+run = "tab_switch 1 --relative"
+desc = "Next tab"
