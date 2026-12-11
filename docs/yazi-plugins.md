@@ -15,13 +15,13 @@ GitHub Stars는 **저장소 단위**다. 공식 `yazi-rs/plugins`는 여러 플�
 |---|---|---|---|
 | [x] | [smart-enter](https://github.com/yazi-rs/plugins/tree/main/smart-enter.yazi) | 폴더 진입·파일 열기를 `l`로 통합 | 사용 |
 | [x] | [full-border](https://github.com/yazi-rs/plugins/tree/main/full-border.yazi) | 패널 테두리 | 사용: 기본 둥근 테두리; `init.lua`에서 활성화 |
-| [x] | [toggle-pane](https://github.com/yazi-rs/plugins/tree/main/toggle-pane.yazi) | `T`로 미리보기 패널 최대화·복원 | 사용; 이미지 자체 배율은 변경하지 않음 |
+| [x] | [toggle-pane](https://github.com/yazi-rs/plugins/tree/main/toggle-pane.yazi) | `\uZ`로 미리보기 패널 최대화·복원 | 사용; 이미지 자체 배율은 변경하지 않음 |
 | [ ] | [jump-to-char](https://github.com/yazi-rs/plugins/tree/main/jump-to-char.yazi) | 파일명 첫 글자로 이동 | 검토: 기본 탐색 대비 필요 확인 |
 | [ ] | ~~[compress](https://github.com/yazi-rs/plugins/tree/main/compress.yazi)~~ | 선택 파일 압축 | **제외**: 압축·미리보기를 모두 제공하는 `ouch` 사용 중 |
 | [x] | [git](https://github.com/yazi-rs/plugins/tree/main/git.yazi) | 목록에 Git 상태 표시 | 사용 |
 | [ ] | [mount](https://github.com/yazi-rs/plugins/tree/main/mount.yazi) | 디스크 마운트·해제 | 검토: 사용 사례 미확인 |
 | [ ] | [rclone](https://github.com/yazi-rs/plugins/tree/main/rclone.yazi) | 원격 저장소 관리 | 검토: rclone 기반 작업 필요 시 |
-| [x] | [vcs-files](https://github.com/yazi-rs/plugins/tree/main/vcs-files.yazi) | Git 변경 파일 탐색 | 사용: `g` → `s`로 변경·미추적 파일 모아 보기 (`git` 상태 표시와 역할 다름) |
+| [x] | [vcs-files](https://github.com/yazi-rs/plugins/tree/main/vcs-files.yazi) | Git 변경 파일 탐색 | 사용: `\` → `g` → `s`로 변경·미추적 파일 모아 보기 (`git` 상태 표시와 역할 다름) |
 | [x] | [piper](https://github.com/yazi-rs/plugins/tree/main/piper.yazi) | 외부 명령을 미리보기로 연결 | 사용: Markdown에 `glow` 연결 |
 | [ ] | [types](https://github.com/yazi-rs/plugins/tree/main/types.yazi) | Lua API 타입 정의 | 우선순위 낮음: 플러그인 개발 시 필요 |
 | [ ] | ~~[zoom](https://github.com/yazi-rs/plugins/tree/main/zoom.yazi)~~ | 작은 이미지 확대 | **제외**: 큰 이미지는 패널 크기 제한으로 확대되지 않아 활용도 낮음 |
@@ -55,6 +55,8 @@ GitHub Stars는 **저장소 단위**다. 공식 `yazi-rs/plugins`는 여러 플�
 ## LazyVim식 보조 단축키
 
 기본 키와 `H`/`L` 방문 기록 이동은 유지한다. `\` 뒤에 아래 키를 순서대로 누른다.
+기존 커스텀 `gs`는 `\gs`, `T`는 `\uZ`로 통일했다. 백틱 북마크 이동은 Vim식 마크 이동에 익숙한 조작으로 유지하며, `\sm`(Marks)과 `\fp`에서도 같은 목록을 연다.
+권한 변경·압축·DuckDB 미리보기·북마크 관리 등 나머지 커스텀은 유지한다.
 
 | 조합 | Yazi 동작 |
 |---|---|
@@ -63,6 +65,8 @@ GitHub Stars는 **저장소 단위**다. 공식 `yazi-rs/plugins`는 여러 플�
 | `fp` | 기존 bookmarks 목록에서 이동; LazyVim 프로젝트 목록과 별개 |
 | `fn` | 파일 생성; 이름 끝에 `/`를 붙이면 디렉터리 |
 | `sk` | 키맵 도움말 |
+| `sm` | 북마크 목록; Vim 마크 대신 Yazi 북마크 |
+| `uZ` | 미리보기 패널 최대화·복원; LazyVim의 편집 창 Zoom에 대응 |
 | `Tab` → `Tab` | 현재 디렉터리로 새 탭 |
 | `Tab` → `[` / `]` | 이전 / 다음 탭 |
 | `Tab` → `d` / `bd` | 현재 탭 닫기; 마지막 탭이면 종료 |
@@ -71,6 +75,7 @@ GitHub Stars는 **저장소 단위**다. 공식 `yazi-rs/plugins`는 여러 플�
 Yazi는 후보가 하나만 남으면 즉시 실행한다. `\s`는 검색과 도움말 중 다음 키를
 기다린다. `\q0`는 아무 동작 없이 취소하는 후보로, `\qq`를 끝까지 입력해야 종료된다.
 `\b0`도 같은 방식으로 취소 후보를 제공하므로, 탭을 닫으려면 `\bd`를 끝까지 입력한다.
+`\u0`는 최대화 취소 후보이며, `\uZ`를 끝까지 입력해야 미리보기를 최대화·복원한다.
 LazyVim의 세션·버퍼 관리 기능을 재현하기 위한 별도 스크립트나 플러그인은 추가하지 않는다.
 
 ## 변경할 때

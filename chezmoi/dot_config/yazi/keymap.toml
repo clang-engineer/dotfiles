@@ -29,11 +29,6 @@ run = "plugin ouch"
 desc = "Compress selected files with ouch"
 
 [[mgr.prepend_keymap]]
-on = ["g", "s"]
-run = "plugin vcs-files"
-desc = "Show Git changes"
-
-[[mgr.prepend_keymap]]
 on = ["g", "H"]
 run = "plugin duckdb -1"
 desc = "Scroll DuckDB preview one column left"
@@ -44,9 +39,14 @@ run = "plugin duckdb +1"
 desc = "Scroll DuckDB preview one column right"
 
 [[mgr.prepend_keymap]]
-on = "T"
+on = ['\', "u", "Z"]
 run = "plugin toggle-pane max-preview"
 desc = "Maximize or restore preview"
+
+[[mgr.prepend_keymap]]
+on = ['\', "u", "0"]
+run = "noop --keep"
+desc = "Cancel zoom"
 
 [[mgr.prepend_keymap]]
 on = "l"
@@ -108,6 +108,11 @@ desc = "Cancel tab close"
 on = ['\', "s", "k"]
 run = "help"
 desc = "Show keymaps"
+
+[[mgr.prepend_keymap]]
+on = ['\', "s", "m"]
+run = "plugin bookmarks jump"
+desc = "Jump to a bookmark"
 
 [[mgr.prepend_keymap]]
 on = ['\', "f", "n"]
