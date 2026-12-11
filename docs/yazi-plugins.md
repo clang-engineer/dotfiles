@@ -52,6 +52,26 @@ GitHub Stars는 **저장소 단위**다. 공식 `yazi-rs/plugins`는 여러 플�
 | [ ] | [uhs-robert/sshfs.yazi](https://github.com/uhs-robert/sshfs.yazi) | SSHFS 원격 탐색 | 검토: 원격 마운트 사용 시 |
 | [ ] | [AnirudhG07/rich-preview.yazi](https://github.com/AnirudhG07/rich-preview.yazi) | Rich 기반 미리보기 | 검토: 현재 미리보기에서 빠진 형식 확인 |
 
+## 키맵 버전 전환
+
+- `keymap-yazi.toml`: Space 리더 도입 전의 개인 설정. Yazi 순정 키맵이 아니라 기존 플러그인 단축키를 포함한다.
+- `keymap-lazyvim.toml`: Space 리더와 `\` 파일 선택 버전.
+- `keymap.toml`: Yazi가 실제로 읽는 파일. 현재는 Space 버전이다.
+
+두 보관본을 배포한 뒤, 원하는 버전을 활성 파일에 복사하고 Yazi를 다시 시작한다.
+
+```sh
+# 원본으로 전환
+cp ~/.config/yazi/keymap-yazi.toml ~/.config/yazi/keymap.toml
+
+# Space 버전으로 전환
+cp ~/.config/yazi/keymap-lazyvim.toml ~/.config/yazi/keymap.toml
+```
+
+선택을 다음 배포에도 유지하려면 `chezmoi re-add ~/.config/yazi/keymap.toml`로 반영한다.
+그렇지 않으면 다음 `chezmoi apply`가 저장소의 활성 버전으로 되돌린다.
+키를 수정할 때는 해당 보관본도 함께 갱신해야 전환 시 수정 내용이 사라지지 않는다.
+
 ## LazyVim식 보조 단축키
 
 `Space`를 리더로 사용하고, 파일 선택 토글·다음 파일 이동은 `\`로 옮겼다. 그 외 기본 키와 `H`/`L` 방문 기록 이동은 유지한다. `Space` 뒤에 아래 키를 순서대로 누른다.
@@ -61,6 +81,7 @@ GitHub Stars는 **저장소 단위**다. 공식 `yazi-rs/plugins`는 여러 플�
 | 조합 | Yazi 동작 |
 |---|---|
 | `gg` / `gs` | lazygit / Git 변경 파일 |
+| `Space` | fzf로 현재 디렉터리 아래 파일·디렉터리 찾기; 리더까지 `Space Space` |
 | `fF` / `sG` | 현재 디렉터리 기준 파일 이름 / 내용 검색; LazyVim의 cwd 검색 조합에 대응 |
 | `ff` / `sg` | 위 cwd 검색의 별칭; LazyVim과 달리 프로젝트 루트를 자동 탐색하지 않음 |
 | `fn` | 파일 생성; 이름 끝에 `/`를 붙이면 디렉터리 |

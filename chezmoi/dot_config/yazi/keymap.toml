@@ -74,6 +74,11 @@ run = "plugin vcs-files"
 desc = "Show Git changes"
 
 [[mgr.prepend_keymap]]
+on = ["<Space>", "<Space>"]
+run = "plugin fzf"
+desc = "Find files or directories in current directory"
+
+[[mgr.prepend_keymap]]
 on = ["<Space>", "f", "F"]
 run = "search --via=fd"
 desc = "Search file names in current directory"

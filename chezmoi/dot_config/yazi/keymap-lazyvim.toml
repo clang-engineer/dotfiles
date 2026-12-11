@@ -1,0 +1,155 @@
+[[mgr.prepend_keymap]]
+on = '\'
+run = ["toggle", "arrow 1"]
+desc = "Toggle selection and move down"
+
+[[mgr.prepend_keymap]]
+on = ["c", "m"]
+run = "plugin chmod"
+desc = "Change permissions of selected files"
+
+[[mgr.prepend_keymap]]
+on = "m"
+run = "plugin bookmarks save"
+desc = "Save a bookmark"
+
+[[mgr.prepend_keymap]]
+on = "`"
+run = "plugin bookmarks jump"
+desc = "Jump to a bookmark"
+
+[[mgr.prepend_keymap]]
+on = ["b", "d"]
+run = "plugin bookmarks delete"
+desc = "Delete a bookmark"
+
+[[mgr.prepend_keymap]]
+on = ["b", "D"]
+run = "plugin bookmarks delete_all"
+desc = "Delete all bookmarks"
+
+[[mgr.prepend_keymap]]
+on = "C"
+run = "plugin ouch"
+desc = "Compress selected files with ouch"
+
+[[mgr.prepend_keymap]]
+on = ["g", "H"]
+run = "plugin duckdb -1"
+desc = "Scroll DuckDB preview one column left"
+
+[[mgr.prepend_keymap]]
+on = ["g", "L"]
+run = "plugin duckdb +1"
+desc = "Scroll DuckDB preview one column right"
+
+[[mgr.prepend_keymap]]
+on = ["<Space>", "u", "Z"]
+run = "plugin toggle-pane max-preview"
+desc = "Maximize or restore preview"
+
+[[mgr.prepend_keymap]]
+on = ["<Space>", "u", "0"]
+run = "noop --keep"
+desc = "Cancel zoom"
+
+[[mgr.prepend_keymap]]
+on = "l"
+run = "plugin smart-enter"
+desc = "Enter directory or open file"
+
+[[mgr.prepend_keymap]]
+on = "p"
+run = "plugin smart-paste"
+desc = "Paste into hovered directory or current directory"
+
+[[mgr.prepend_keymap]]
+on = ["<Space>", "g", "g"]
+run = "shell --block -- lazygit"
+desc = "Open lazygit"
+
+[[mgr.prepend_keymap]]
+on = ["<Space>", "g", "s"]
+run = "plugin vcs-files"
+desc = "Show Git changes"
+
+[[mgr.prepend_keymap]]
+on = ["<Space>", "<Space>"]
+run = "plugin fzf"
+desc = "Find files or directories in current directory"
+
+[[mgr.prepend_keymap]]
+on = ["<Space>", "f", "F"]
+run = "search --via=fd"
+desc = "Search file names in current directory"
+
+[[mgr.prepend_keymap]]
+on = ["<Space>", "f", "f"]
+run = "search --via=fd"
+desc = "Search file names in current directory"
+
+[[mgr.prepend_keymap]]
+on = ["<Space>", "s", "G"]
+run = "search --via=rg"
+desc = "Search file contents in current directory"
+
+[[mgr.prepend_keymap]]
+on = ["<Space>", "s", "g"]
+run = "search --via=rg"
+desc = "Search file contents in current directory"
+
+[[mgr.prepend_keymap]]
+on = ["<Space>", "q", "q"]
+run = "quit"
+desc = "Quit Yazi"
+
+# The argument keeps noop from being filtered out, so Space q waits for a final key.
+[[mgr.prepend_keymap]]
+on = ["<Space>", "q", "0"]
+run = "noop --keep"
+desc = "Cancel quit"
+
+[[mgr.prepend_keymap]]
+on = ["<Space>", "b", "d"]
+run = "close"
+desc = "Close current tab or quit if last"
+
+[[mgr.prepend_keymap]]
+on = ["<Space>", "b", "0"]
+run = "noop --keep"
+desc = "Cancel tab close"
+
+[[mgr.prepend_keymap]]
+on = ["<Space>", "s", "k"]
+run = "help"
+desc = "Show keymaps"
+
+[[mgr.prepend_keymap]]
+on = ["<Space>", "s", "m"]
+run = "plugin bookmarks jump"
+desc = "Jump to a bookmark"
+
+[[mgr.prepend_keymap]]
+on = ["<Space>", "f", "n"]
+run = "create"
+desc = "Create a file or directory"
+
+[[mgr.prepend_keymap]]
+on = ["<Space>", "<Tab>", "<Tab>"]
+run = "tab_create --current"
+desc = "New tab in current directory"
+
+[[mgr.prepend_keymap]]
+on = ["<Space>", "<Tab>", "d"]
+run = "close"
+desc = "Close current tab or quit if last"
+
+[[mgr.prepend_keymap]]
+on = ["<Space>", "<Tab>", "["]
+run = "tab_switch -1 --relative"
+desc = "Previous tab"
+
+[[mgr.prepend_keymap]]
+on = ["<Space>", "<Tab>", "]"]
+run = "tab_switch 1 --relative"
+desc = "Next tab"
