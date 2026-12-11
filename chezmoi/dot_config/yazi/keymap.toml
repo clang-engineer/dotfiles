@@ -79,19 +79,9 @@ run = "plugin fzf"
 desc = "Fuzzy find (cwd)"
 
 [[mgr.prepend_keymap]]
-on = ["<Space>", "f", "F"]
-run = "search --via=fd"
-desc = "Find files (cwd)"
-
-[[mgr.prepend_keymap]]
 on = ["<Space>", "f", "f"]
 run = "plugin fzf"
 desc = "Fuzzy find (cwd)"
-
-[[mgr.prepend_keymap]]
-on = ["<Space>", "s", "G"]
-run = "search --via=rg"
-desc = "Grep (cwd)"
 
 [[mgr.prepend_keymap]]
 on = ["<Space>", "s", "g"]
@@ -109,15 +99,6 @@ on = ["<Space>", "q", "0"]
 run = "noop --keep"
 desc = "Cancel quit"
 
-[[mgr.prepend_keymap]]
-on = ["<Space>", "b", "d"]
-run = "close"
-desc = "Close tab / last: quit"
-
-[[mgr.prepend_keymap]]
-on = ["<Space>", "b", "0"]
-run = "noop --keep"
-desc = "Cancel tab close"
 
 [[mgr.prepend_keymap]]
 on = ["<Space>", "s", "k"]

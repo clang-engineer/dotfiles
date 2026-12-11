@@ -82,7 +82,7 @@ cp ~/.config/yazi/keymap-lazyvim.toml ~/.config/yazi/keymap.toml
 |---|---|
 | `gg` / `gs` | lazygit / Git 변경 파일; Git 저장소 밖에서 `gg`는 생성 질문 없이 Yazi로 복귀 |
 | `Space` | fzf로 현재 디렉터리 아래 파일·디렉터리 찾기; 리더까지 `Space Space` |
-| `fF` / `sG` | 현재 디렉터리 기준 파일 이름 / 내용 검색; LazyVim의 cwd 검색 조합에 대응 |
+| `sg` | 현재 디렉터리 기준 내용 검색 |
 | `ff` | `Space Space`와 동일한 fzf 파일·디렉터리 찾기 |
 | `fn` | 파일 생성; 이름 끝에 `/`를 붙이면 디렉터리 |
 | `sk` | 키맵 도움말 |
@@ -90,7 +90,7 @@ cp ~/.config/yazi/keymap-lazyvim.toml ~/.config/yazi/keymap.toml
 | `uZ` | 미리보기 패널 최대화·복원; LazyVim의 편집 창 Zoom에 대응 |
 | `Tab` → `Tab` | 현재 디렉터리로 새 탭 |
 | `Tab` → `[` / `]` | 이전 / 다음 탭 |
-| `Tab` → `d` / `bd` | 현재 탭 닫기; 마지막 탭이면 종료 |
+| `Tab` → `d` | 현재 탭 닫기; 마지막 탭이면 종료 |
 | `qq` | Yazi 종료 |
 
 Yazi는 후보가 하나만 남으면 즉시 실행한다. `Space s`는 검색과 도움말·북마크 중 다음 키를
