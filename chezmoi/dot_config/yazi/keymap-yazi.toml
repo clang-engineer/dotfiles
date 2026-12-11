@@ -57,3 +57,8 @@ desc = "Enter directory or open file"
 on = "p"
 run = "plugin smart-paste"
 desc = "Paste into hovered directory or current directory"
+
+[[mgr.prepend_keymap]]
+on = "a"
+run = "plugin smart-create"
+desc = "Create in hovered directory or current directory"
