@@ -83,7 +83,7 @@ cp ~/.config/yazi/keymap-lazyvim.toml ~/.config/yazi/keymap.toml
 | `gg` / `gs` | lazygit / Git 변경 파일; Git 저장소 밖에서 `gg`는 생성 질문 없이 Yazi로 복귀 |
 | `Space` | fzf로 현재 디렉터리 아래 파일·디렉터리 찾기; 리더까지 `Space Space` |
 | `fF` / `sG` | 현재 디렉터리 기준 파일 이름 / 내용 검색; LazyVim의 cwd 검색 조합에 대응 |
-| `ff` / `sg` | 위 cwd 검색의 별칭; LazyVim과 달리 프로젝트 루트를 자동 탐색하지 않음 |
+| `ff` | `Space Space`와 동일한 fzf 파일·디렉터리 찾기 |
 | `fn` | 파일 생성; 이름 끝에 `/`를 붙이면 디렉터리 |
 | `sk` | 키맵 도움말 |
 | `sm` | 북마크 목록; Vim 마크 대신 Yazi 북마크 |
