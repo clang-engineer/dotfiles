@@ -74,7 +74,17 @@ run = "search --via=fd"
 desc = "Search file names in current directory"
 
 [[mgr.prepend_keymap]]
+on = ['\', "f", "f"]
+run = "search --via=fd"
+desc = "Search file names in current directory"
+
+[[mgr.prepend_keymap]]
 on = ['\', "s", "G"]
+run = "search --via=rg"
+desc = "Search file contents in current directory"
+
+[[mgr.prepend_keymap]]
+on = ['\', "s", "g"]
 run = "search --via=rg"
 desc = "Search file contents in current directory"
 

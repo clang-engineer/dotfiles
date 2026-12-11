@@ -62,6 +62,7 @@ GitHub Stars는 **저장소 단위**다. 공식 `yazi-rs/plugins`는 여러 플�
 |---|---|
 | `gg` / `gs` | lazygit / Git 변경 파일 |
 | `fF` / `sG` | 현재 디렉터리 기준 파일 이름 / 내용 검색; LazyVim의 cwd 검색 조합에 대응 |
+| `ff` / `sg` | 위 cwd 검색의 별칭; LazyVim과 달리 프로젝트 루트를 자동 탐색하지 않음 |
 | `fn` | 파일 생성; 이름 끝에 `/`를 붙이면 디렉터리 |
 | `sk` | 키맵 도움말 |
 | `sm` | 북마크 목록; Vim 마크 대신 Yazi 북마크 |
