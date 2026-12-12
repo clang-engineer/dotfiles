@@ -492,6 +492,32 @@ Base16/Base24 schemes. Tinted8 does not render a Vim theme file; Vim retains
 its previously applied theme (or default colors on a fresh installation).
 Restart Vim to load an applied Base16/Base24 theme.
 
+### Optional remote access (Tailscale and Mosh)
+
+The package manifests include Mosh (macOS/Linux) and the Tailscale GUI app
+(macOS). Installation does not enroll a device, enable SSH, or change network
+access policies.
+
+On a Mac that will accept remote connections:
+
+1. Apply dotfiles, launch Tailscale, sign in, and approve the VPN configuration.
+2. Enable System Settings → General → Sharing → Remote Login, limiting access
+   to the intended users.
+3. Check power and sleep settings if unattended access is required.
+4. Optionally select Fish as the login shell using the instructions below.
+
+On the connecting device, install Tailscale and an SSH client, join the
+authorized tailnet, and connect to the host's Tailscale IP or MagicDNS name.
+Verify SSH before enabling Mosh. Check remote executable discovery with
+`ssh user@host 'command -v mosh-server'` (replace the example user and host).
+The managed shell initialization provides Homebrew paths; no additional
+server startup script is required.
+
+For mobile client setup, connection diagnostics and the observed Termius
+Mosh scrolling limitation, see [Remote development](https://github.com/clang-engineer/clang-engineer.github.io/blob/main/_posts/terminal/2026-12-12-remote-development.md).
+Linux Tailscale enrollment and Windows remote access are not automated here.
+Obtain authorization before enabling remote access on organization-owned devices.
+
 ### Optional portable remote shells (xxh)
 
 Use [xxh](https://github.com/xxh/xxh) to bring portable Fish, selected settings,
