@@ -1,0 +1,12 @@
+# Executable paths needed by non-interactive SSH commands (e.g. mosh-server).
+# Do not run brew or interactive initialization here.
+typeset -U path PATH
+if [[ -x /opt/homebrew/bin/brew ]]; then
+  path=(/opt/homebrew/bin /opt/homebrew/sbin $path)
+elif [[ -x /home/linuxbrew/.linuxbrew/bin/brew ]]; then
+  path=(/home/linuxbrew/.linuxbrew/bin /home/linuxbrew/.linuxbrew/sbin $path)
+fi
+if [[ -d "$HOME/.local/bin" ]]; then
+  path=("$HOME/.local/bin" $path)
+fi
+export PATH
