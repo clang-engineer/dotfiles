@@ -36,5 +36,6 @@ cask "ghostty"
 cask "google-chrome"
 cask "hammerspoon"
 cask "jetbrains-toolbox"
+cask "tailscale-app"    # Mesh VPN; sign in and approve devices manually
 cask "raycast"
 # cask "tinycast"    # Requires macOS 26+; revisit after upgrading
