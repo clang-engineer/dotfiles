@@ -7,11 +7,9 @@ fi
 # Load secrets before tmux so the server and directly launched commands inherit project paths.
 [ -f ~/.secrets ] && source ~/.secrets
 
-if [ -d "$HOME/.local/bin" ]; then
-  case ":$PATH:" in
-    *:"$HOME/.local/bin":*) ;;
-    *) export PATH="$HOME/.local/bin:$PATH" ;;
-  esac
+# Login initialization or brew shellenv may reorder PATH; keep local tools first.
+if [[ -d "$HOME/.local/bin" ]]; then
+  path=("$HOME/.local/bin" $path)
 fi
 export HERDR_NAV_PASSTHROUGH_RE='^harlequin$'
 export OPENCODE_EXPERIMENTAL_BACKGROUND_SUBAGENTS='true'
