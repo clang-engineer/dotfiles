@@ -15,3 +15,5 @@ alwaysApply: true
 - Use `ast-grep` (`sg`) for syntax-aware code search and narrowly scoped structural rewrites when useful; prefer ripgrep for plain text. Review diffs and run relevant tests after rewrites.
 - Use `hurl` for reproducible HTTP API assertions when appropriate; prefer existing project tests and avoid sending credentials or private data to external endpoints.
 - Use `agent-browser` for local web UI verification when appropriate. Use only an isolated, disposable browser session with standalone headless Chromium; never attach to the user's browser or reuse its profile. Close the owned session after testing. If isolation cannot be ensured, skip browser automation and report the limitation.
+
+- For GitHub Actions workflow changes, run `actionlint` first. Use `act -l` to inspect jobs and `act -j <job>` for local verification only when Docker is available and the job is safe to run locally. Inspect workflows for deployment, publishing, destructive steps and secret access before execution; do not execute such steps without explicit approval. Local success does not replace GitHub Actions verification.
