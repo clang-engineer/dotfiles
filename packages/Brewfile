@@ -74,6 +74,9 @@ brew "agent-browser"
 brew "ast-grep"
 brew "hurl"
 
+brew "act"
+brew "actionlint"
+
 # General-purpose development utilities
 brew "watchexec"        # Re-run arbitrary commands when files change
 brew "hyperfine"        # Reproducible command/CLI benchmarks
