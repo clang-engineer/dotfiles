@@ -69,6 +69,11 @@ brew "typos-cli"        # Fast source/config/document typo checker (`typos` comm
 brew "stylua"           # Lua formatter/checker for Neovim/Hammerspoon configuration
 brew "prek"             # Fast pre-commit-compatible hook runner
 
+# Agent execution and verification utilities
+brew "agent-browser"
+brew "ast-grep"
+brew "hurl"
+
 # General-purpose development utilities
 brew "watchexec"        # Re-run arbitrary commands when files change
 brew "hyperfine"        # Reproducible command/CLI benchmarks
