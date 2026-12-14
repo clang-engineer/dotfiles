@@ -3,6 +3,9 @@
 # Insert a database connection command (server → connection → database; password visible)
 <harlequin_command>
 
+# Insert a database connection command via SSH (password visible)
+<harlequin_ssh_command>
+
 # Validate the registered SOPS catalog and clear obsolete profiles
 harlequin-profile-generator
 
@@ -10,3 +13,5 @@ $ server: harlequin-profile-generator --list-groups --- --prevent-extra --fzf-ov
 $ connection: harlequin-profile-generator --list-connections <server> --- --prevent-extra --fzf-overrides '--select-1'
 $ database_token: harlequin-profile-generator --list-databases <server> <connection> --- --column 1 --delimiter '\t' --prevent-extra --fzf-overrides '--with-nth=2.. --select-1'
 $ harlequin_command: harlequin-profile-generator --render-command <server> <connection> <database_token> --- --fzf-overrides '--select-1'
+$ ssh_host: ssh-config-hosts | grep -E '^[A-Za-z0-9_][A-Za-z0-9_.-]*$' --- --prevent-extra --fzf-overrides '--select-1'
+$ harlequin_ssh_command: harlequin-profile-generator --render-ssh-command <server> <connection> <database_token> <ssh_host> --- --prevent-extra --fzf-overrides '--select-1'

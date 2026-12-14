@@ -4,8 +4,11 @@ package app
 import (
 	"crypto/sha256"
 	"fmt"
+	"net"
 	"path/filepath"
+	"regexp"
 	"sort"
+	"strconv"
 	"strings"
 
 	"github.com/clang-engineer/dotfiles/tools/harlequin-profile-generator/internal/catalog"
@@ -25,6 +28,7 @@ func usage() {
 	fmt.Println("       harlequin-profile-generator --list-connections GROUP")
 	fmt.Println("       harlequin-profile-generator --list-databases GROUP CONNECTION")
 	fmt.Println("       harlequin-profile-generator --render-command GROUP CONNECTION TOKEN")
+	fmt.Println("       harlequin-profile-generator --render-ssh-command GROUP CONNECTION TOKEN SSH_HOST")
 	fmt.Println()
 	fmt.Println("Generate Harlequin profiles from the registered connection catalog.")
 }
@@ -100,7 +104,8 @@ func Run(args []string) (int, error) {
 	if len(args) != 0 && ((args[0] == "--list-groups" && len(args) == 1) ||
 		(args[0] == "--list-connections" && len(args) == 2) ||
 		(args[0] == "--list-databases" && len(args) == 3) ||
-		(args[0] == "--render-command" && len(args) == 4)) {
+		(args[0] == "--render-command" && len(args) == 4) ||
+		(args[0] == "--render-ssh-command" && len(args) == 5)) {
 		path, err := sourcePath()
 		if err != nil {
 			return 1, err
@@ -151,6 +156,14 @@ func Run(args []string) (int, error) {
 			Driver: group.Driver, Host: group.Host, Port: group.Port,
 			Database: database, Username: account.Username, Password: account.Password, Params: group.Params,
 		}
+		command := "harlequin"
+		if args[0] == "--render-ssh-command" {
+			var err error
+			command, err = sshCommand(&conn, args[4])
+			if err != nil {
+				return 1, err
+			}
+		}
 		adapter := group.Driver
 		if adapter == "vertica" {
 			adapter = "odbc-vertica"
@@ -158,9 +171,9 @@ func Run(args []string) (int, error) {
 			adapter = "odbc"
 		}
 		if adapter == "h2" {
-			fmt.Printf("harlequin --adapter h2 --user %s --password %s %s\n", shellQuote(account.Username), shellQuote(account.Password), shellQuote(database))
+			fmt.Printf("%s --adapter h2 --user %s --password %s %s\n", command, shellQuote(account.Username), shellQuote(account.Password), shellQuote(database))
 		} else {
-			fmt.Printf("harlequin --adapter %s %s\n", adapter, shellQuote(catalog.URL(conn)))
+			fmt.Printf("%s --adapter %s %s\n", command, adapter, shellQuote(catalog.URL(conn)))
 		}
 		return 0, nil
 	}
@@ -173,6 +186,39 @@ func Run(args []string) (int, error) {
 	}
 	fmt.Printf("Generated Harlequin config: %s\n", filepath.Join(configBase(), "db", "harlequin.toml"))
 	return 0, nil
+}
+
+var sshAlias = regexp.MustCompile(`^[A-Za-z0-9_][A-Za-z0-9_.-]*$`)
+
+func sshCommand(conn *connection, host string) (string, error) {
+	if conn.Driver == "h2" {
+		return "", configError("SSH forwarding is not supported for H2 JDBC URLs")
+	}
+	if !sshAlias.MatchString(host) {
+		return "", configError("invalid SSH host alias")
+	}
+	if !sshAlias.MatchString(conn.Host) && net.ParseIP(conn.Host) == nil {
+		return "", configError("invalid SSH forwarding destination")
+	}
+	// shortcut: one local tunnel at a time; make the port selectable if concurrent tunnels are needed.
+	const loopback, localPort = "127.0.0.1", 15432
+	forward := net.JoinHostPort(loopback, strconv.Itoa(localPort)) + ":" + net.JoinHostPort(conn.Host, strconv.Itoa(conn.Port))
+	conn.Port = localPort
+	if conn.Driver == "postgres" {
+		for _, key := range []string{"host", "hostaddr", "port"} {
+			if _, ok := conn.Params[key]; ok {
+				return "", configError("PostgreSQL address overrides are not supported with SSH forwarding")
+			}
+		}
+		if conn.Params == nil {
+			conn.Params = make(map[string]string)
+		}
+		// Connect to loopback without changing the hostname used for TLS verification.
+		conn.Params["hostaddr"] = loopback
+	} else {
+		conn.Host = loopback
+	}
+	return "harlequin --ssh-host " + shellQuote(host) + " --ssh-forward " + shellQuote(forward), nil
 }
 
 // POSIX single quotes and backslash-escaped apostrophes work in Bash, Zsh, and Fish.

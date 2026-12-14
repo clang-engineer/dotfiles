@@ -89,6 +89,13 @@ password; it is visible in terminal scrollback and may enter shell history
 after execution and process arguments. Use care when inserting or executing it;
 the former `harlequin -P` catalog IDs disappear after group migration.
 
+For PostgreSQL, Oracle, and Vertica, the separate navi entry **Insert a database
+connection command via SSH** takes the same choices plus an SSH config alias.
+Harlequin manages the tunnel using `--ssh-host` and `--ssh-forward`; the database
+host must be reachable from that SSH host. The entry uses `127.0.0.1:15432`,
+so close any other tunnel using that port first. PostgreSQL retains the original
+hostname for TLS checks. This entry also inserts the existing literal password.
+
 H2 groups use a full JDBC URL as each connection's database value and may use
 an empty password:
 
@@ -117,9 +124,11 @@ entry prefixed with `sid:` or `service:` (for example, `sid:TEST` or
 `service:orclpdb`). The generator selects Harlequin's generic `odbc` adapter and
 builds an Oracle Net descriptor, preserving SID versus SERVICE_NAME. Install
 Oracle Instant Client ODBC for your OS and register its unixODBC driver under
-`Oracle` (`odbcinst -q -d`); this is not the JDBC driver. Without that native
-driver, the generated command cannot connect. As with other grouped connections,
-the command includes the password in shell/process arguments.
+`Oracle` (`odbcinst -q -d`); this is not the JDBC driver. On macOS ARM64,
+`./install-oracle-odbc.sh` installs the pinned official Basic/ODBC packages
+locally and registers the driver. Without that native driver, the generated
+command cannot connect. As with other grouped connections, the command includes
+the password in shell/process arguments.
 
 Vertica connections use the `harlequin-odbc-vertica` plug-in (`odbc-vertica`),
 which fixes Vertica catalog metadata that the generic `odbc` adapter cannot

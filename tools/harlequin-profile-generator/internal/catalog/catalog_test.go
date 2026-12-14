@@ -65,7 +65,7 @@ func TestOracleURL(t *testing.T) {
 		{"service:mics", "SERVICE_NAME=mics"},
 	} {
 		c.Database = tc.target
-		want := "DRIVER={Oracle};DBQ={(DESCRIPTION=(ADDRESS=(PROTOCOL=TCP)(HOST=db.example.invalid)(PORT=1522))(CONNECT_DATA=(" + tc.connectData + ")))};UID={a;b}}};PWD={x;y}}}"
+		want := "DRIVER={Oracle};DBQ=(DESCRIPTION=(ADDRESS=(PROTOCOL=TCP)(HOST=db.example.invalid)(PORT=1522))(CONNECT_DATA=(" + tc.connectData + ")));UID={a;b}}};PWD={x;y}}}"
 		if got := catalog.URL(c); got != want {
 			t.Fatal("incorrect Oracle descriptor or ODBC escaping")
 		}

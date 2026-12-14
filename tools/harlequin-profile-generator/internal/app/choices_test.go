@@ -142,6 +142,40 @@ func TestGroupCandidatesAreAccountScopedAndReadOnly(t *testing.T) {
 	}
 }
 
+func TestRenderSSHCommand(t *testing.T) {
+	groupSource(t, groupFixture+h2GroupFixture+`oracle-fixture:
+  driver: oracle
+  host: oracle.invalid
+  port: 1521
+  connections:
+    first-account:
+      username: example
+      password: example-password
+      databases: [service:EXAMPLE]
+`)
+	for _, tc := range []struct {
+		group, database, forward, target string
+	}{
+		{"alpha-group", "shared db", "127.0.0.1:15432:example.invalid:5432", "@example.invalid:15432/shared%20db?hostaddr=127.0.0.1&sslmode=disable"},
+		{"zeta-group", "warehouse", "127.0.0.1:15432:vertica.invalid:5433", "SERVER={127.0.0.1};PORT=15432;DATABASE={warehouse}"},
+		{"oracle-fixture", "service:EXAMPLE", "127.0.0.1:15432:oracle.invalid:1521", "(HOST=127.0.0.1)(PORT=15432))(CONNECT_DATA=(SERVICE_NAME=EXAMPLE))"},
+	} {
+		output, code, err := commandOutput(t, "--render-ssh-command", tc.group, "first-account", databaseToken(tc.database), "test-bastion")
+		prefix := "harlequin --ssh-host 'test-bastion' --ssh-forward '" + tc.forward + "' --adapter "
+		if err != nil || code != 0 || !strings.HasPrefix(output, prefix) || !strings.Contains(output, tc.target) {
+			t.Fatalf("fixture %s: code=%d err=%v output=%q", tc.group, code, err, output)
+		}
+	}
+	for _, args := range [][]string{
+		{"--render-ssh-command", "alpha-group", "first-account", databaseToken("shared db"), "-oProxyCommand=unsafe"},
+		{"--render-ssh-command", "h2-group", "other-account", databaseToken("jdbc:h2:mem:other"), "test-bastion"},
+	} {
+		if output, code, err := commandOutput(t, args...); code != 1 || err == nil || output != "" {
+			t.Fatalf("invalid tunnel: code=%d err=%v output=%q", code, err, output)
+		}
+	}
+}
+
 func TestH2CandidateIsolation(t *testing.T) {
 	groupSource(t, h2GroupFixture)
 	for _, tc := range []struct{ account, want string }{

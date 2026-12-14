@@ -332,7 +332,7 @@ func URL(c Connection) string {
 		}
 		dbq := fmt.Sprintf("(DESCRIPTION=(ADDRESS=(PROTOCOL=TCP)(HOST=%s)(PORT=%d))(CONNECT_DATA=(%s=%s)))",
 			c.Host, c.Port, kind, target[1])
-		return fmt.Sprintf("DRIVER={Oracle};DBQ=%s;UID=%s;PWD=%s", escape(dbq), escape(c.Username), escape(c.Password))
+		return fmt.Sprintf("DRIVER={Oracle};DBQ=%s;UID=%s;PWD=%s", dbq, escape(c.Username), escape(c.Password))
 	}
 	u := url.URL{Scheme: "postgresql", Host: net.JoinHostPort(c.Host, strconv.Itoa(c.Port)), Path: "/" + c.Database}
 	u.User = url.User(c.Username)
