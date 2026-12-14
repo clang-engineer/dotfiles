@@ -105,12 +105,21 @@ local-h2:
 
 Edit an encrypted source with `sops connections/local.sops.yaml`; do not save
 decrypted copies in the repository. Supported drivers: `postgres`, `vertica`,
-and `h2`. Put H2 parameters in the JDBC URL. Harlequin needs the corresponding
+`h2`, and `oracle`. Put H2 parameters in the JDBC URL. Harlequin needs the corresponding
 installed adapter.
 
 If an age private key is tracked alongside the encrypted catalogs, repository
 readers can decrypt them. The private companion intentionally tracks its key;
 there SOPS removes plaintext source files but does not restrict repository readers.
+
+Oracle groups use `driver: oracle`, a host and port, and a connection `databases`
+entry prefixed with `sid:` or `service:` (for example, `sid:TEST` or
+`service:orclpdb`). The generator selects Harlequin's generic `odbc` adapter and
+builds an Oracle Net descriptor, preserving SID versus SERVICE_NAME. Install
+Oracle Instant Client ODBC for your OS and register its unixODBC driver under
+`Oracle` (`odbcinst -q -d`); this is not the JDBC driver. Without that native
+driver, the generated command cannot connect. As with other grouped connections,
+the command includes the password in shell/process arguments.
 
 Vertica connections use the `harlequin-odbc-vertica` plug-in (`odbc-vertica`),
 which fixes Vertica catalog metadata that the generic `odbc` adapter cannot

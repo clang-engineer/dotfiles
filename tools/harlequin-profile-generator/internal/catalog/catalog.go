@@ -230,7 +230,7 @@ func validateGroup(id string, g Group) error {
 	if !slug.MatchString(id) {
 		return invalid("ID")
 	}
-	if g.Driver != "postgres" && g.Driver != "vertica" && g.Driver != "h2" {
+	if g.Driver != "postgres" && g.Driver != "vertica" && g.Driver != "h2" && g.Driver != "oracle" {
 		return invalid("driver")
 	}
 	if g.Driver == "h2" {
@@ -239,6 +239,9 @@ func validateGroup(id string, g Group) error {
 		}
 	} else if g.Host == "" || g.Port < 1 || g.Port > 65535 {
 		return invalid("host/port")
+	}
+	if g.Driver == "oracle" && (len(g.Params) != 0 || strings.ContainsAny(g.Host, "();{}=")) {
+		return invalid("Oracle host/params")
 	}
 	if len(g.Connections) == 0 {
 		return invalid("connections")
@@ -260,13 +263,23 @@ func validateGroup(id string, g Group) error {
 		}
 		seen := map[string]bool{}
 		for _, database := range account.Databases {
-			if database == "" || hasControl(database) || seen[database] || (g.Driver == "h2" && (!strings.HasPrefix(database, "jdbc:h2:") || len(database) == len("jdbc:h2:"))) {
+			if database == "" || hasControl(database) || seen[database] || (g.Driver == "h2" && (!strings.HasPrefix(database, "jdbc:h2:") || len(database) == len("jdbc:h2:"))) || (g.Driver == "oracle" && !validOracleTarget(database)) {
 				return invalid("database")
 			}
 			seen[database] = true
 		}
 	}
 	return nil
+}
+
+func validOracleTarget(target string) bool {
+	for _, prefix := range []string{"sid:", "service:"} {
+		if strings.HasPrefix(target, prefix) {
+			name := strings.TrimPrefix(target, prefix)
+			return name != "" && !strings.ContainsAny(name, "/();{}=")
+		}
+	}
+	return false
 }
 
 func hasControl(s string) bool {
@@ -284,7 +297,7 @@ func validateConnection(id string, c Connection) error {
 		}
 	}
 	switch c.Driver {
-	case "postgres", "vertica", "h2":
+	case "postgres", "vertica", "h2", "oracle":
 	default:
 		return invalid("driver")
 	}
@@ -294,6 +307,9 @@ func validateConnection(id string, c Connection) error {
 		}
 	} else if c.Host == "" || c.Database == "" || c.Port < 1 || c.Port > 65535 {
 		return invalid("host/database/port")
+	}
+	if c.Driver == "oracle" && (!validOracleTarget(c.Database) || len(c.Params) != 0 || strings.ContainsAny(c.Host, "();{}=")) {
+		return invalid("Oracle host/target/params")
 	}
 	return nil
 }
@@ -306,6 +322,17 @@ func URL(c Connection) string {
 	if c.Driver == "vertica" {
 		escape := func(s string) string { return "{" + strings.ReplaceAll(s, "}", "}}") + "}" }
 		return fmt.Sprintf("DRIVER={Vertica};SERVER=%s;PORT=%d;DATABASE=%s;UID=%s;PWD=%s", escape(c.Host), c.Port, escape(c.Database), escape(c.Username), escape(c.Password))
+	}
+	if c.Driver == "oracle" {
+		escape := func(s string) string { return "{" + strings.ReplaceAll(s, "}", "}}") + "}" }
+		target := strings.SplitN(c.Database, ":", 2)
+		kind := "SID"
+		if target[0] == "service" {
+			kind = "SERVICE_NAME"
+		}
+		dbq := fmt.Sprintf("(DESCRIPTION=(ADDRESS=(PROTOCOL=TCP)(HOST=%s)(PORT=%d))(CONNECT_DATA=(%s=%s)))",
+			c.Host, c.Port, kind, target[1])
+		return fmt.Sprintf("DRIVER={Oracle};DBQ=%s;UID=%s;PWD=%s", escape(dbq), escape(c.Username), escape(c.Password))
 	}
 	u := url.URL{Scheme: "postgresql", Host: net.JoinHostPort(c.Host, strconv.Itoa(c.Port)), Path: "/" + c.Database}
 	u.User = url.User(c.Username)

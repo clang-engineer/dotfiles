@@ -154,6 +154,8 @@ func Run(args []string) (int, error) {
 		adapter := group.Driver
 		if adapter == "vertica" {
 			adapter = "odbc-vertica"
+		} else if adapter == "oracle" {
+			adapter = "odbc"
 		}
 		if adapter == "h2" {
 			fmt.Printf("harlequin --adapter h2 --user %s --password %s %s\n", shellQuote(account.Username), shellQuote(account.Password), shellQuote(database))

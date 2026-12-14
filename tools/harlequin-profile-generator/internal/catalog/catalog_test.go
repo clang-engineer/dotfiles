@@ -58,6 +58,57 @@ func TestURL(t *testing.T) {
 	}
 }
 
+func TestOracleURL(t *testing.T) {
+	c := catalog.Connection{Driver: "oracle", Host: "db.example.invalid", Port: 1522, Database: "sid:MICS", Username: "a;b}", Password: "x;y}"}
+	for _, tc := range []struct{ target, connectData string }{
+		{"sid:MICS", "SID=MICS"},
+		{"service:mics", "SERVICE_NAME=mics"},
+	} {
+		c.Database = tc.target
+		want := "DRIVER={Oracle};DBQ={(DESCRIPTION=(ADDRESS=(PROTOCOL=TCP)(HOST=db.example.invalid)(PORT=1522))(CONNECT_DATA=(" + tc.connectData + ")))};UID={a;b}}};PWD={x;y}}}"
+		if got := catalog.URL(c); got != want {
+			t.Fatal("incorrect Oracle descriptor or ODBC escaping")
+		}
+	}
+}
+
+func TestReadOracleGroups(t *testing.T) {
+	recipient := testRecipient(t)
+	source := `ods:
+  driver: oracle
+  host: db.example.invalid
+  port: 1522
+  connections:
+    reader:
+      username: reader
+      password: private-marker
+      databases: [sid:MICS, service:mics]
+`
+	for _, tc := range []struct {
+		name, source string
+		valid        bool
+	}{
+		{"sid and service", source, true},
+		{"invalid target", strings.Replace(source, "sid:MICS", "MICS", 1), false},
+		{"empty target", strings.Replace(source, "sid:MICS", "sid:", 1), false},
+		{"descriptor injection", strings.Replace(source, "sid:MICS", "sid:MICS)(ROLE=SYSDBA", 1), false},
+		{"host injection", strings.Replace(source, "db.example.invalid", "db.example.invalid)(ROLE=SYSDBA", 1), false},
+		{"unsupported params", strings.Replace(source, "  connections:", "  params: {sslmode: require}\n  connections:", 1), false},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			dir := t.TempDir()
+			encryptCatalog(t, dir, "oracle", tc.source, recipient)
+			_, err := catalog.ReadGroups(dir)
+			if tc.valid && err != nil {
+				t.Fatal(err)
+			}
+			if !tc.valid && (err == nil || strings.Contains(err.Error(), "private-marker")) {
+				t.Fatal("invalid Oracle entry accepted or leaked credentials")
+			}
+		})
+	}
+}
+
 func TestReadEncryptedConnectionsAndDuplicate(t *testing.T) {
 	recipient := testRecipient(t)
 	dir := t.TempDir()

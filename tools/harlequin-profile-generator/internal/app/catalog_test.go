@@ -249,6 +249,7 @@ func TestRenderDriversAndEscaping(t *testing.T) {
 	catalog := map[string]connection{
 		"test-h2":      {Driver: "h2", URL: "jdbc:h2:mem:test", Username: "sa", Password: "h2-secret"},
 		"test-vertica": {Driver: "vertica", Host: "localhost", Port: 5433, Database: "demo", Password: "a;b}"},
+		"test-oracle":  {Driver: "oracle", Host: "localhost", Port: 1521, Database: "sid:TEST", Username: "reader", Password: "a;b}"},
 	}
 	output, err := renderCatalog(catalog)
 	if err != nil {
@@ -268,6 +269,10 @@ func TestRenderDriversAndEscaping(t *testing.T) {
 	}
 	h2 := parsed.Profiles["test-h2"]
 	vertica := parsed.Profiles["test-vertica"]
+	oracle := parsed.Profiles["test-oracle"]
+	if oracle.Adapter != "odbc" || len(oracle.ConnStr) != 1 || !strings.Contains(oracle.ConnStr[0], "CONNECT_DATA=(SID=TEST)") {
+		t.Fatal("incorrect Oracle profile")
+	}
 	if h2.Adapter != "h2" || h2.User != "sa" || h2.Password != "h2-secret" || h2.Limit != 1000 || len(h2.ConnStr) != 1 || h2.ConnStr[0] != "jdbc:h2:mem:test" {
 		t.Fatal("incorrect H2 profile")
 	}
