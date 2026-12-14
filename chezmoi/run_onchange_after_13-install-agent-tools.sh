@@ -32,3 +32,6 @@ OPENSPEC_TELEMETRY=0 DO_NOT_TRACK=1 openspec init "$openspec_setup" \
 # Install only the interview and retrospective skills, not the workflow suite.
 DO_NOT_TRACK=1 npm exec --yes --package=skills@latest -- skills add mattpocock/skills \
   -g -a pi -s grill-me grilling retro writing-for-agents -y
+
+DO_NOT_TRACK=1 npm exec --yes --package=unslop-anything@4.0.0 -- \
+  unslop-anything --dir "$HOME/.agents/skills"

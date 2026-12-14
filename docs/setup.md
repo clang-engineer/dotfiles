@@ -96,6 +96,9 @@ after installing it. Pi keeps its default preferences and shared
 instructions/skills. Registration uses `pi install` for Context7 and Ponytail;
 Pi owns its settings and package cache.
 It does not restore the old Pi-only package bundle, prompts, or UI settings.
+The installer places [unslop-anything](https://github.com/erkamyaman/unslop-anything)
+4.0.0 in `~/.agents/skills/` for both Pi and OMP. It is a shared skill, not
+a Pi-only `git:` package or an OMP plugin; its detector hook is not enabled.
 `agent-browser` is a shared CLI, not
 a Pi extension; the shared instructions select it when no built-in browser is
 available. Use an isolated session and standalone headless shell, not the user's Chrome.
