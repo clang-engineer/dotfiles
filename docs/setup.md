@@ -73,7 +73,9 @@ of truth. This section lists only the scripts that run:
 | `run_onchange_after_10-install-shell-tools.sh` | install mise runtimes (macOS/Linux) |
 | `run_onchange_after_11-build-harlequin-profile-generator.sh` | build the database configuration generator and retire owned legacy `db` installations (macOS/Linux) |
 | `run_onchange_after_12-install-npm-global.sh` | install global npm CLIs (macOS/Linux) |
-| `run_onchange_after_13-install-agent-tools.sh` | install Graphify CLI and shared skills, then register Pi/OMP integrations (macOS/Linux) |
+| `run_onchange_after_13-install-agent-tools.sh` | install Graphify CLI and shared skills (macOS/Linux) |
+| `run_onchange_after_14-register-pi.sh.tmpl` | register Pi RTK, Graphify, and Context7 integrations (macOS/Linux) |
+| `run_onchange_after_15-register-omp.sh.tmpl` | register OMP RTK, Graphify, Context7, and Ponytail integrations (macOS/Linux) |
 | `run_onchange_after_15-windows-install.ps1` | install Scoop packages and mise runtimes (Windows) |
 
 > Required dependency or install failures stop the apply instead of being recorded
@@ -85,14 +87,14 @@ of truth. This section lists only the scripts that run:
 OMP comes from the `can1357/tap/omp` Homebrew formula; no separate npm OMP
 installation is needed. RTK comes from the Brewfile. The agent-tools step
 installs `graphifyy` in an isolated `uv tool` environment and installs shared
-skills (preserving an existing Graphify skill), then registers Pi's RTK command
-rewrite and Graphify guard and OMP's RTK extension and Graphify guard plugin.
-Chezmoi links Graphify's skill into OMP. If OMP is absent, its integrations are
-skipped. Because this is a `run_onchange` script, installing a runtime later
-does not rerun it automatically; run
-`sh chezmoi/run_onchange_after_13-install-agent-tools.sh` from this repository
-after installing it.
-Pi keeps its default preferences and shared instructions/skills. The installer
+skills (preserving an existing Graphify skill). Pi and OMP registration run
+separately afterward; both scripts include the tool installer's checksum, so
+changing its contents reruns both integrations. Chezmoi links Graphify's skill
+into OMP. If OMP is absent, its integrations are skipped. Because the scripts
+are `run_onchange`, installing a runtime later does not rerun them automatically;
+run the install script, then the applicable Pi or OMP registration script from
+this repository after installing it.
+Pi keeps its default preferences and shared instructions/skills. The Pi setup
 uses `pi install` for Context7; Pi owns its settings and package cache.
 It does not restore the old Pi-only package bundle, prompts, or UI settings.
 `agent-browser` is a shared CLI, not
@@ -111,7 +113,7 @@ this repository ignores it; other repositories need their own ignore or storage
 policy.
 Do not register the optional Graphify git hook or send private graphs to a host.
 
-The installer installs the official
+The Pi setup installs the official
 [Context7 Pi extension](https://github.com/upstash/context7/tree/master/packages/pi)
 (`@upstash/context7-pi`, pinned to 0.2.0) through Pi, and registers the
 [Ponytail OMP marketplace integration](https://github.com/DietrichGebert/ponytail/blob/main/INSTALL.md#oh-my-pi-omp).
