@@ -39,6 +39,9 @@ end
 if test -d "$HOME/.local/bin"; and not contains -- "$HOME/.local/bin" $PATH
     set --global --export PATH "$HOME/.local/bin" $PATH
 end
+if test -x "$HOMEBREW_PREFIX/opt/libpq/bin/psql"; and not contains -- "$HOMEBREW_PREFIX/opt/libpq/bin" $PATH
+    set --global --export PATH "$HOMEBREW_PREFIX/opt/libpq/bin" $PATH
+end
 set --global --export HERDR_NAV_PASSTHROUGH_RE '^harlequin$'
 set --global --export OPENCODE_EXPERIMENTAL_BACKGROUND_SUBAGENTS 'true'
 if test -n "$SSH_CONNECTION"
