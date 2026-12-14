@@ -74,7 +74,7 @@ of truth. This section lists only the scripts that run:
 | `run_onchange_after_11-build-harlequin-profile-generator.sh` | build the database configuration generator and retire owned legacy `db` installations (macOS/Linux) |
 | `run_onchange_after_12-install-npm-global.sh` | install global npm CLIs (macOS/Linux) |
 | `run_onchange_after_13-install-agent-tools.sh` | install Graphify CLI and shared skills (macOS/Linux) |
-| `run_onchange_after_14-register-pi.sh.tmpl` | register Pi RTK, Graphify, and Context7 integrations (macOS/Linux) |
+| `run_onchange_after_14-register-pi.sh.tmpl` | register Pi RTK, Graphify, Context7, and Ponytail integrations (macOS/Linux) |
 | `run_onchange_after_15-register-omp.sh.tmpl` | register OMP RTK, Graphify, Context7, and Ponytail integrations (macOS/Linux) |
 | `run_onchange_after_15-windows-install.ps1` | install Scoop packages and mise runtimes (Windows) |
 
@@ -95,7 +95,7 @@ are `run_onchange`, installing a runtime later does not rerun them automatically
 run the install script, then the applicable Pi or OMP registration script from
 this repository after installing it.
 Pi keeps its default preferences and shared instructions/skills. The Pi setup
-uses `pi install` for Context7; Pi owns its settings and package cache.
+uses `pi install` for Context7 and Ponytail; Pi owns its settings and package cache.
 It does not restore the old Pi-only package bundle, prompts, or UI settings.
 `agent-browser` is a shared CLI, not
 a Pi extension; the shared instructions select it when no built-in browser is
@@ -115,15 +115,16 @@ Do not register the optional Graphify git hook or send private graphs to a host.
 
 The Pi setup installs the official
 [Context7 Pi extension](https://github.com/upstash/context7/tree/master/packages/pi)
-(`@upstash/context7-pi`, pinned to 0.2.0) through Pi, and registers the
-[Ponytail OMP marketplace integration](https://github.com/DietrichGebert/ponytail/blob/main/INSTALL.md#oh-my-pi-omp).
-Ponytail is installed from the marketplace on first setup; existing registrations
-and installations are preserved on repeat runs rather than force-reinstalled.
+(`@upstash/context7-pi`, pinned to 0.2.0) through Pi. Ponytail uses its
+[official Pi package](https://github.com/DietrichGebert/ponytail/blob/main/INSTALL.md#pi-agent-harness)
+and [OMP marketplace integration](https://github.com/DietrichGebert/ponytail/blob/main/INSTALL.md#oh-my-pi-omp).
+Pi installs the current Git revision; OMP installs the marketplace release on
+first setup, preserving existing registrations and installations on repeat runs.
 OMP owns the generated plugin manifests and caches under `~/.omp/`; chezmoi
 owns the provisioning script, not copies of those machine-specific files.
 The verified combination is OMP 18.16.0, Context7 0.2.0 and Ponytail 5.3.3;
 new Ponytail installations use the release currently offered by its marketplace.
-Start a new OMP session after installation: Context7 supplies documentation
+Start a new Pi or OMP session after installation: Context7 supplies documentation
 lookup tools and the `context7-docs` skill; Ponytail injects its default `full`
 ruleset and supplies review/audit skills. Do not also register Context7 MCP,
 which would duplicate the documentation tools. Context7 recommends an optional
