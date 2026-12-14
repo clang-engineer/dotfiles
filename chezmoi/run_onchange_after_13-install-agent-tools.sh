@@ -14,13 +14,13 @@ command -v graphify >/dev/null 2>&1 || {
   printf 'graphify is not on PATH; add uv tool binaries and retry chezmoi apply\n' >&2
   exit 1
 }
-if [ ! -f "$HOME/.pi/agent/skills/graphify/SKILL.md" ]; then
-  graphify install --platform pi
+if [ ! -f "$HOME/.agents/skills/graphify/SKILL.md" ]; then
+  graphify install --platform agents
 fi
 
 # Install upstream skills without enabling provider hooks or cloud reporting.
 DO_NOT_TRACK=1 npm exec --yes --package=impeccable@4.13.6 -- \
-  impeccable install --providers=pi --scope=global --no-hooks --yes
+  impeccable install --providers=codex --scope=global --no-hooks --yes
 DO_NOT_TRACK=1 npm exec --yes --package=impeccable@4.13.6 -- impeccable telemetry off
 
 # init also creates project files: keep those in a disposable directory, not cwd.

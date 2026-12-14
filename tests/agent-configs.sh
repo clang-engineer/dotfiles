@@ -4,12 +4,11 @@ repo=$(cd "$(dirname "$0")/.." && pwd)
 src="$repo/chezmoi"
 fixture=$(mktemp -d)
 trap 'rm -rf "$fixture"' EXIT
-mkdir -p "$fixture/source/private_dot_omp/private_agent/rules" "$fixture/home/.omp/agent"
-cp "$src/private_dot_omp/private_agent/modify_private_config.yml" "$fixture/source/private_dot_omp/private_agent/"
-cp "$src/private_dot_omp/private_agent/rules/agent-workflows.md" "$fixture/source/private_dot_omp/private_agent/rules/"
+mkdir -p "$fixture/source" "$fixture/home/.omp/agent"
 cp "$src/.chezmoiignore.tmpl" "$src/run_onchange_after_13-install-agent-tools.sh" \
   "$src/run_onchange_after_14-register-agent-integrations.sh.tmpl" "$fixture/source/"
-printf 'customSetting: retained\n' >"$fixture/home/.omp/agent/config.yml"
+printf 'customSetting: retained\n' >"$fixture/expected-config.yml"
+cp "$fixture/expected-config.yml" "$fixture/home/.omp/agent/config.yml"
 : >"$fixture/config.toml"
 cm() {
   chezmoi --source "$fixture/source" --destination "$fixture/home" \
@@ -18,9 +17,11 @@ cm() {
 }
 cm apply --exclude=scripts,externals
 test ! -e "$fixture/home/.pi/agent/settings.json"
-grep -qx 'defaultThinkingLevel: auto' "$fixture/home/.omp/agent/config.yml"
-grep -qx 'customSetting: retained' "$fixture/home/.omp/agent/config.yml"
-test -f "$fixture/home/.omp/agent/rules/agent-workflows.md"
+cmp "$fixture/expected-config.yml" "$fixture/home/.omp/agent/config.yml"
+test ! -e "$fixture/home/.omp/agent/rules/agent-workflows.md"
+rm "$fixture/home/.omp/agent/config.yml"
+cm apply --exclude=scripts,externals
+test ! -e "$fixture/home/.omp/agent/config.yml"
 registration=$(cm execute-template --file "$fixture/source/run_onchange_after_14-register-agent-integrations.sh.tmpl")
 printf '%s\n' "$registration" | sh -n
 printf '# updated\n' >>"$fixture/source/run_onchange_after_13-install-agent-tools.sh"

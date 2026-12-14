@@ -83,13 +83,31 @@ of truth. This section lists only the scripts that run:
 > installs but does not uninstall an existing Pi package or OMP plugin; use the
 > respective native removal command when retiring one.
 
+### Agent tool connections
+
+| Layer | Where it lives | How the agent uses it | Examples |
+|---|---|---|---|
+| Instructions and skills | `AGENTS.md` or a discovered `SKILL.md` directory, often `~/.agents/skills/` | Reads guidance when relevant; a skill may also include scripts and references | unslop-anything, OpenSpec skills |
+| Shared CLI | Installed once on `PATH` | Runs a shell command; instructions or a skill tell the agent when to use it | `agent-browser`, `graphify`, `rtk`, `openspec` |
+| Agent integration | Pi package/extension or OMP plugin/extension, registered per agent | Adds internal tools or automatic behavior | Context7 lookup, RTK command rewrite, Graphify guard, Ponytail rules |
+
+A hook is **event-triggered behavior**, configured by an integration or an
+agent's native hook settings, not a fourth installation layer. MCP is another
+way to expose an internal tool. A product can
+span layers: Graphify has a CLI, a skill, and a guard; RTK has a CLI and
+agent-specific command rewriting. `pi list` shows Pi packages, not shared CLIs
+or every discovered skill. The installer scripts own registration; Pi and OMP
+own the resulting machine-specific settings and caches.
+
 OMP comes from the `can1357/tap/omp` Homebrew formula; no separate npm OMP
 installation is needed. RTK comes from the Brewfile. The agent-tools step
 installs `graphifyy` in an isolated `uv tool` environment and installs shared
-skills (preserving an existing Graphify skill). The next script groups each
-tool's Pi and OMP registration together; it includes the tool installer's
-checksum, so changing the installer reruns registration. Chezmoi links
-Graphify's skill into OMP. If OMP is absent, its integrations are skipped.
+skills (preserving an existing Graphify skill). Both Pi and OMP discover
+Graphify and Impeccable in `~/.agents/skills/`; the customized Graphify source
+lives in the private `secrets/agents/skills/` repository and is linked there
+by its setup. The next script groups each tool's Pi and OMP registration
+together; it includes the tool installer's checksum, so changing the installer
+reruns registration. If OMP is absent, its integrations are skipped.
 Because these are `run_onchange` scripts, installing OMP later does not rerun
 registration automatically; rerun the registration script from this repository
 after installing it. Pi keeps its default preferences and shared
@@ -135,52 +153,22 @@ Documentation queries go to Context7's hosted API.
 
 OpenSpec comes from the Brewfile. The same installer uses a disposable project
 to install its seven core workflow skills globally, without initializing this
-dotfiles repository. It also installs Impeccable's official Pi skill using npm
-installer 4.13.6, with hooks disabled and telemetry off. The installer version
-is pinned; its downloaded skill release is not fully pinned. The verified
-versions are OpenSpec 2.3.0, Impeccable skill 4.13.2 and engine 0.1.36.
-OMP discovers OpenSpec directly in `~/.agents/skills/`; no per-workflow links are
-needed. Chezmoi links only Impeccable into `~/.omp/agent/skills/` and manages
-`~/.omp/agent/rules/agent-workflows.md` for automatic selection:
-
-- UI design, changes and review use Impeccable; backend-only work does not.
-- Complex, cross-subsystem or multi-session implementation, and sensitive behavior
-  needing explicit scenarios, use OpenSpec. Questions, investigations, typos and
-  simple configuration fixes do not create specs. Existing change records and
-  approved plans are reused rather than duplicated for each prompt.
-- New OpenSpec projects are initialized only for an eligible change. OpenSpec
-  commands use `OPENSPEC_TELEMETRY=0 DO_NOT_TRACK=1`. Proposals are reviewed before
-  implementation unless the requirements and plan are already explicitly approved.
+dotfiles repository. It also installs Impeccable's official shared skill using
+its Codex provider into `~/.agents/skills/`, with hooks disabled and telemetry
+off. The installer version is pinned; its downloaded skill release is not fully
+pinned. Pi and OMP discover these shared skills directly. Both read
+`secrets/agents/AGENTS.md` through their own `~/.pi/agent/AGENTS.md` and
+`~/.omp/agent/AGENTS.md` links; that one file selects Impeccable and OpenSpec
+workflows for both agents. Chezmoi does not manage OMP's `config.yml`: deleting
+its former modifier leaves existing values in place and stops overwriting
+future OMP changes.
 
 Matt Pocock's `grill-me`, `grilling`, `retro`, and `writing-for-agents` skills
-are installed globally for Pi and discovered by OMP. In OMP, user requests for
-`grill-me` or `retro` read their companion skills directly because the upstream
-entrypoints reference a Skill tool not exposed by OMP. The interview asks the
-user to settle decisions; OpenSpec records agreed requirements only for eligible
-changes. Retrospectives suggest agent-environment improvements for user review.
-Neither workflow runs automatically for every request.
-
-In OMP, enter `retro` to review the current session; add a session description
-after `retro:` to review a different one.
-
-```mermaid
-flowchart LR
-  request["User request"] --> interview{"User requests grill-me?"}
-  interview -- Yes --> grill["grilling: ask user for decisions"]
-  interview -- No --> spec
-  grill --> spec{"OpenSpec eligible?"}
-  spec -- Yes --> plan["Record agreed requirements in OpenSpec"]
-  spec -- No --> work
-  plan --> work["Implement and verify"]
-  work --> retrospective{"User requests retro?"}
-  retrospective -- Yes --> retro["Review session; propose harness improvements"]
-  retrospective -- No --> done["Done"]
-  retro --> done
-```
-
-Start a new OMP session to load the skills and routing rule. This is agent-guided
-selection, not an automatic edit hook. Impeccable live mode, hosted services and
-report uploads remain disabled; neither tool replaces runtime verification.
+are installed globally for Pi and discovered by OMP. Their upstream entrypoints
+may refer to a Skill tool that OMP does not expose; the shared instructions
+read the companion skills directly. Start a new Pi or OMP session to load the
+shared instructions. This is agent-guided selection, not an automatic edit
+hook; neither tool replaces runtime verification.
 
 Mole is a macOS-only CLI installed through the Brewfile. Run `mo analyze` to
 inspect disk usage and `mo clean --dry-run` to review candidates before
