@@ -4,6 +4,7 @@ import (
 	"os"
 	"os/exec"
 	"path/filepath"
+	"reflect"
 	"strings"
 	"testing"
 
@@ -131,6 +132,202 @@ func TestReadRejectsInvalidEncryptedSources(t *testing.T) {
 				t.Fatal("invalid catalog accepted or error exposed a secret")
 			}
 		})
+	}
+}
+
+func TestReadGroupsAndLegacyEntries(t *testing.T) {
+	recipient := testRecipient(t)
+	dir := t.TempDir()
+	group := `shared:
+  driver: postgres
+  host: db.example.invalid
+  port: 5432
+  params: {sslmode: require}
+  connections:
+    reporter:
+      username: "report user"
+      password: private-marker
+      databases: ["reports v1", finance]
+    writer:
+      username: write-user
+      password: second-marker
+      databases: [finance]
+`
+	encryptCatalog(t, dir, "groups", group, recipient)
+	connections, err := catalog.Read(dir)
+	if err != nil || len(connections) != 0 {
+		t.Fatal("group-only source should produce no legacy profiles", err)
+	}
+	groups, err := catalog.ReadGroups(dir)
+	if err != nil {
+		t.Fatal(err)
+	}
+	want := catalog.Group{
+		Driver: "postgres", Host: "db.example.invalid", Port: 5432,
+		Params: map[string]string{"sslmode": "require"},
+		Connections: map[string]catalog.Account{
+			"reporter": {Username: "report user", Password: "private-marker", Databases: []string{"reports v1", "finance"}},
+			"writer":   {Username: "write-user", Password: "second-marker", Databases: []string{"finance"}},
+		},
+	}
+	if !reflect.DeepEqual(groups, map[string]catalog.Group{"shared": want}) {
+		t.Fatal("group fields or account-specific databases changed")
+	}
+	encryptCatalog(t, dir, "passwordless", `passwordless:
+  driver: postgres
+  host: localhost
+  port: 5432
+  connections:
+    local:
+      username: local-user
+      password: ""
+      databases: [local]
+`, recipient)
+	groups, err = catalog.ReadGroups(dir)
+	if err != nil || groups["passwordless"].Connections["local"].Password != "" {
+		t.Fatal("passwordless network group did not load", err)
+	}
+	if err := os.Remove(filepath.Join(dir, "passwordless.sops.yaml")); err != nil {
+		t.Fatal(err)
+	}
+	encryptCatalog(t, dir, "legacy", `standalone:
+  driver: h2
+  url: jdbc:h2:mem:test
+`, recipient)
+	connections, err = catalog.Read(dir)
+	if err != nil || len(connections) != 1 || connections["standalone"].URL != "jdbc:h2:mem:test" {
+		t.Fatal("mixed catalog did not preserve legacy profiles", err)
+	}
+	groups, err = catalog.ReadGroups(dir)
+	if err != nil || !reflect.DeepEqual(groups, map[string]catalog.Group{"shared": want}) {
+		t.Fatal("legacy records changed group selection", err)
+	}
+	if err := os.Remove(filepath.Join(dir, "groups.sops.yaml")); err != nil {
+		t.Fatal(err)
+	}
+	groups, err = catalog.ReadGroups(dir)
+	if err != nil || len(groups) != 0 {
+		t.Fatal("legacy-only source should produce no group choices", err)
+	}
+	connections, err = catalog.Read(dir)
+	if err != nil || len(connections) != 1 {
+		t.Fatal("legacy-only source changed", err)
+	}
+}
+
+func TestReadRejectsInvalidGroupsBeforeReturningConnections(t *testing.T) {
+	recipient := testRecipient(t)
+	const valid = `shared:
+  driver: postgres
+  host: db.example.invalid
+  port: 5432
+  connections:
+    reporter:
+      username: report-user
+      password: private-marker
+      databases: [reports]
+`
+	for _, tc := range []struct{ name, source string }{
+		{"missing host", strings.Replace(valid, "  host: db.example.invalid\n", "", 1)},
+		{"missing port", strings.Replace(valid, "  port: 5432\n", "", 1)},
+		{"unsupported driver", strings.Replace(valid, "driver: postgres", "driver: sqlite", 1)},
+		{"stale accounts", strings.Replace(valid, "  connections:", "  accounts:", 1)},
+		{"mixed stale accounts", strings.Replace(valid, "  connections:", "  accounts: {reporter: {username: private-marker, databases: [reports]}}\n  connections:", 1)},
+		{"no connections", strings.Replace(valid, "  connections:\n    reporter:\n      username: report-user\n      password: private-marker\n      databases: [reports]\n", "  connections: {}\n", 1)},
+		{"missing username", strings.Replace(valid, "      username: report-user\n", "", 1)},
+		{"empty database list", strings.Replace(valid, "databases: [reports]", "databases: []", 1)},
+		{"duplicate database", strings.Replace(valid, "databases: [reports]", "databases: [reports, reports]", 1)},
+		{"empty database", strings.Replace(valid, "databases: [reports]", `databases: [""]`, 1)},
+		{"bad connection alias", strings.Replace(valid, "    reporter:", "    bad_alias:", 1)},
+		{"bad group ID", strings.Replace(valid, "shared:", "bad_id:", 1)},
+		{"invalid database type", strings.Replace(valid, "databases: [reports]", "databases: private-marker", 1)},
+		{"invalid params type", strings.Replace(valid, "  connections:", "  params: {sslmode: 3}\n  connections:", 1)},
+		{"null connections", strings.Replace(valid, "  connections:\n    reporter:\n      username: report-user\n      password: private-marker\n      databases: [reports]\n", "  connections: null\n", 1)},
+		{"mixed legacy fields", strings.Replace(valid, "  connections:", "  database: private-marker\n  connections:", 1)},
+		{"mixed URL", strings.Replace(valid, "  connections:", "  url: private-marker\n  connections:", 1)},
+		{"control character", strings.Replace(valid, "databases: [reports]", `databases: ["private-marker\n"]`, 1)},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			dir := t.TempDir()
+			encryptCatalog(t, dir, "legacy", "standalone:\n  driver: h2\n  url: jdbc:h2:mem:test\n", recipient)
+			encryptCatalog(t, dir, "group", tc.source, recipient)
+			for _, read := range []func(string) error{
+				func(path string) error { _, err := catalog.Read(path); return err },
+				func(path string) error { _, err := catalog.ReadGroups(path); return err },
+			} {
+				if err := read(dir); err == nil || strings.Contains(err.Error(), "private-marker") {
+					t.Fatal("invalid group accepted or error exposed credentials")
+				}
+			}
+		})
+	}
+}
+
+func TestReadH2Groups(t *testing.T) {
+	recipient := testRecipient(t)
+	const source = `h2-group:
+  driver: h2
+  connections:
+    sa:
+      username: sa
+      password: ""
+      databases: ['jdbc:h2:mem:report;MODE=PostgreSQL']
+`
+	for _, tc := range []struct {
+		name, source string
+		valid        bool
+	}{
+		{"empty password", source, true},
+		{"missing password", strings.Replace(source, "      password: \"\"\n", "", 1), true},
+		{"missing URL target", strings.Replace(source, "jdbc:h2:mem:report;MODE=PostgreSQL", "jdbc:h2:", 1), false},
+		{"invalid URL prefix", strings.Replace(source, "jdbc:h2:mem:report;MODE=PostgreSQL", "jdbc:other:mem:report", 1), false},
+		{"host", strings.Replace(source, "  connections:", "  host: example.invalid\n  connections:", 1), false},
+		{"port", strings.Replace(source, "  connections:", "  port: 9092\n  connections:", 1), false},
+		{"params", strings.Replace(source, "  connections:", "  params: {MODE: PostgreSQL}\n  connections:", 1), false},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			dir := t.TempDir()
+			encryptCatalog(t, dir, "h2", tc.source, recipient)
+			groups, err := catalog.ReadGroups(dir)
+			if tc.valid {
+				if err != nil || groups["h2-group"].Connections["sa"].Password != "" {
+					t.Fatalf("valid H2 group rejected: %v", err)
+				}
+			} else if err == nil || strings.Contains(err.Error(), "jdbc:") {
+				t.Fatal("invalid H2 group accepted or URL exposed")
+			}
+		})
+	}
+}
+
+func TestReadRejectsCrossFormatDuplicateIDsAndInvalidLegacyForGroups(t *testing.T) {
+	recipient := testRecipient(t)
+	dir := t.TempDir()
+	encryptCatalog(t, dir, "one", `shared:
+  driver: vertica
+  host: db.example.invalid
+  port: 5433
+  connections:
+    reporter:
+      username: user
+      password: private-marker
+      databases: [reports]
+`, recipient)
+	encryptCatalog(t, dir, "two", "shared:\n  driver: h2\n  url: jdbc:h2:mem:test\n", recipient)
+	for _, read := range []func(string) error{
+		func(path string) error { _, err := catalog.Read(path); return err },
+		func(path string) error { _, err := catalog.ReadGroups(path); return err },
+	} {
+		if err := read(dir); err == nil || !strings.Contains(err.Error(), "duplicate connection ID") {
+			t.Fatal("group/legacy ID collision accepted")
+		}
+	}
+	if err := os.Remove(filepath.Join(dir, "two.sops.yaml")); err != nil {
+		t.Fatal(err)
+	}
+	encryptCatalog(t, dir, "two", "standalone:\n  driver: unsupported\n  password: private-marker\n", recipient)
+	if _, err := catalog.ReadGroups(dir); err == nil || strings.Contains(err.Error(), "private-marker") {
+		t.Fatal("invalid legacy entry accepted by group selection or leaked secret")
 	}
 }
 

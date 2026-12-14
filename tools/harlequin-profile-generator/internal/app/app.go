@@ -2,9 +2,11 @@
 package app
 
 import (
+	"crypto/sha256"
 	"fmt"
 	"path/filepath"
 	"sort"
+	"strings"
 
 	"github.com/clang-engineer/dotfiles/tools/harlequin-profile-generator/internal/catalog"
 )
@@ -19,6 +21,10 @@ func usage() {
 	fmt.Println("usage: harlequin-profile-generator [--help]")
 	fmt.Println("       harlequin-profile-generator init --source PATH")
 	fmt.Println("       harlequin-profile-generator init zsh")
+	fmt.Println("       harlequin-profile-generator --list-groups")
+	fmt.Println("       harlequin-profile-generator --list-connections GROUP")
+	fmt.Println("       harlequin-profile-generator --list-databases GROUP CONNECTION")
+	fmt.Println("       harlequin-profile-generator --render-command GROUP CONNECTION TOKEN")
 	fmt.Println()
 	fmt.Println("Generate Harlequin profiles from the registered connection catalog.")
 }
@@ -91,6 +97,71 @@ func Run(args []string) (int, error) {
 		fmt.Println("Source saved. Run harlequin-profile-generator to generate Harlequin profiles.")
 		return 0, nil
 	}
+	if len(args) != 0 && ((args[0] == "--list-groups" && len(args) == 1) ||
+		(args[0] == "--list-connections" && len(args) == 2) ||
+		(args[0] == "--list-databases" && len(args) == 3) ||
+		(args[0] == "--render-command" && len(args) == 4)) {
+		path, err := sourcePath()
+		if err != nil {
+			return 1, err
+		}
+		groups, err := catalog.ReadGroups(path)
+		if err != nil {
+			return 1, err
+		}
+		if args[0] == "--list-groups" {
+			for _, id := range sortedKeys(groups) {
+				fmt.Println(id)
+			}
+			return 0, nil
+		}
+		group, ok := groups[args[1]]
+		if !ok {
+			return 1, configError("unknown group")
+		}
+		if args[0] == "--list-connections" {
+			for _, alias := range sortedKeys(group.Connections) {
+				fmt.Println(alias)
+			}
+			return 0, nil
+		}
+		account, ok := group.Connections[args[2]]
+		if !ok {
+			return 1, configError("unknown connection")
+		}
+		if args[0] == "--list-databases" {
+			databases := append([]string(nil), account.Databases...)
+			sort.Strings(databases)
+			for _, database := range databases {
+				fmt.Printf("%x\t%s\n", sha256.Sum256([]byte(database)), database)
+			}
+			return 0, nil
+		}
+		var database string
+		for _, candidate := range account.Databases {
+			if fmt.Sprintf("%x", sha256.Sum256([]byte(candidate))) == args[3] {
+				database = candidate
+				break
+			}
+		}
+		if database == "" {
+			return 1, configError("unknown database")
+		}
+		conn := catalog.Connection{
+			Driver: group.Driver, Host: group.Host, Port: group.Port,
+			Database: database, Username: account.Username, Password: account.Password, Params: group.Params,
+		}
+		adapter := group.Driver
+		if adapter == "vertica" {
+			adapter = "odbc-vertica"
+		}
+		if adapter == "h2" {
+			fmt.Printf("harlequin --adapter h2 --user %s --password %s %s\n", shellQuote(account.Username), shellQuote(account.Password), shellQuote(database))
+		} else {
+			fmt.Printf("harlequin --adapter %s %s\n", adapter, shellQuote(catalog.URL(conn)))
+		}
+		return 0, nil
+	}
 	if len(args) != 0 {
 		usage()
 		return 2, nil
@@ -100,6 +171,11 @@ func Run(args []string) (int, error) {
 	}
 	fmt.Printf("Generated Harlequin config: %s\n", filepath.Join(configBase(), "db", "harlequin.toml"))
 	return 0, nil
+}
+
+// POSIX single quotes and backslash-escaped apostrophes work in Bash, Zsh, and Fish.
+func shellQuote(value string) string {
+	return "'" + strings.ReplaceAll(value, "'", "'\\''") + "'"
 }
 
 func sortedKeys[V any](items map[string]V) []string {

@@ -1,14 +1,12 @@
-% harlequin, database, ssh
+% harlequin, database
 
-# Connect using a Harlequin profile
-harlequin -P <profile>
+# Insert a database connection command (server → connection → database; password visible)
+<harlequin_command>
 
-# Connect through an SSH host and select a configured forward (or enter one)
-harlequin --ssh-host <ssh_host> --ssh-forward <forward> -P <profile>
-
-# Regenerate Harlequin profiles from the registered SOPS catalog
+# Validate the registered SOPS catalog and clear obsolete profiles
 harlequin-profile-generator
 
-$ profile: harlequin-profile-generator --complete-harlequin-profiles 2>/dev/null --- --prevent-extra
-$ ssh_host: ssh-config-hosts
-$ forward: ssh -G -P db <ssh_host> | awk '$1 == "localforward" { print $2 ":" $3 }' | sort -u
+$ server: harlequin-profile-generator --list-groups --- --prevent-extra --fzf-overrides '--select-1'
+$ connection: harlequin-profile-generator --list-connections <server> --- --prevent-extra --fzf-overrides '--select-1'
+$ database_token: harlequin-profile-generator --list-databases <server> <connection> --- --column 1 --delimiter '\t' --prevent-extra --fzf-overrides '--with-nth=2.. --select-1'
+$ harlequin_command: harlequin-profile-generator --render-command <server> <connection> <database_token> --- --fzf-overrides '--select-1'

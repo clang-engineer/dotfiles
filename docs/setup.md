@@ -1172,15 +1172,9 @@ integration provides fzf completion on Shift+Tab for all commands.
 Fish has built-in suggestions and syntax highlighting; it does not load zsh
 plugins. Shell histories are separate; Atuin retains its own shared history.
 
-In navi (Ctrl+G), the Harlequin SSH entry selects an SSH host, then suggests
-its effective `LocalForward` values via `ssh -G -P db`, including `Include`
-and `Match` rules. Forward values use `LOCAL:HOST:REMOTE`; manual input is
-allowed when no configured forward fits. Finally, select a Harlequin profile
-configured for the local end of that tunnel (for example, `localhost:15432`).
-Profiles are not filtered by the selected forward. This entry requires a
-Harlequin release supporting `--ssh-host` and `--ssh-forward`; the installed
-2.11.0 does not accept these options. Supported releases manage the tunnel
-lifetime themselves, so a second terminal is unnecessary.
+Navi's Harlequin entry selects a server group, account, and database and inserts
+the resulting shell-quoted command. The former SSH-plus-profile recipe is
+unavailable after migrating catalog entries away from native profiles.
 
 SSH host pickers in navi use `ssh-config-hosts` to list literal `Host` aliases
 from `~/.ssh/config` and recursively included files. Wildcard and negated patterns
@@ -1290,16 +1284,26 @@ terminal appearance remains configured by each host.
 Machine paths (`WORKSPACE_DIR`, `VAULT_DIR`, …) and any synced credentials are **not**
 in the public scaffold — they live in the private `secrets` repo. If you have access,
 clone it and run its `./setup.sh`: it appends a managed block to `~/.secrets` that
-sources its `env`, overlays real SSH hosts, generates Harlequin profiles, and
+sources its `env`, overlays real SSH hosts, regenerates Harlequin configuration, and
 generates `~/.claude/settings.json` (its own claude overlay owns the settings template
 and private agent rules/skills). That repo's README documents the exact clone command.
 
 The private repo stores project-scoped DB catalogs as SOPS-encrypted YAML. Its
-`setup.sh` requires `sops` and the corresponding age private key to generate
-Harlequin profiles. The local `~/.config/db/harlequin.toml` contains plaintext
-credentials for all profiles (mode 0600). The private repo intentionally tracks
-the age key, so its readers can decrypt the source; encryption does not provide
-an access boundary for that repository or the local generated file.
+`setup.sh` requires `sops` and the corresponding age private key to read
+the catalogs. Only legacy individual connections generate native profiles in
+`~/.config/db/harlequin.toml` (mode 0600); migrated groups do not persist their
+credentials there. The private repo intentionally tracks the age key, so its
+readers can decrypt the source; encryption does not provide an access boundary
+for that repository or any local generated file.
+
+Account groups in the encrypted catalog keep connection settings once and place
+permitted database values under each account's username/password pair. H2
+database values are full JDBC URLs; H2 passwords may be empty. Navi's Harlequin
+recipe inserts a command after selecting server, account, and database; a
+nonempty literal password in that command is exposed to terminal scrollback,
+shell history after execution, and process arguments. Migrating a legacy entry
+removes its generated `-P` profile ID; update its callers. Keep actual values
+and any migration rollback copy in the private repository.
 
 ## 5. Git identity
 
@@ -1517,7 +1521,7 @@ unrelated user data.
 | `chezmoi/dot_hammerspoon/` | macOS automation — managed config |
 | `packages/` | package manifests — Brewfile (macOS/Linux), casks (macOS), Scoop (Windows) |
 | `scripts/` | tooling: key generation, workspace identity, and Windows installers |
-| `tools/harlequin-profile-generator/` | [Go Harlequin configuration generator](../tools/harlequin-profile-generator/README.md) — use native `harlequin -P` profile completion |
+| `tools/harlequin-profile-generator/` | [Go Harlequin configuration generator](../tools/harlequin-profile-generator/README.md) — select account groups through navi |
 
 ### SOPS public recipient
 

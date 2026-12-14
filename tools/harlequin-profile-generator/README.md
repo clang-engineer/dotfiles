@@ -1,7 +1,8 @@
 # harlequin-profile-generator
 
-A Go configuration generator that turns a database connection catalog into native
-Harlequin profiles. It does not select connections, save launch choices, launch
+A Go configuration generator that reads an encrypted database connection catalog.
+Connection groups are selected through navi; only legacy individual connections
+generate native Harlequin profiles. It does not save launch choices, launch
 database clients, or generate Rainfrog/Neovim configuration.
 
 ## Setup
@@ -33,14 +34,14 @@ All `~/.config` paths below honor `XDG_CONFIG_HOME`. Generation ignores obsolete
 launch settings and never persists a last choice.
 
 ```sh
-harlequin-profile-generator           # generate persistent Harlequin profiles
-harlequin-profile-generator init zsh  # print generator and Harlequin profile completion
+harlequin-profile-generator           # validate catalog and remove obsolete native profiles
+harlequin-profile-generator init zsh  # print generator shell completion
 ```
 
 Help and completion do not regenerate files or connect to a database.
 The former `db` executable, `sync`, `--select`, previews, and default/launch
-commands are not supported. Select a connection with native `harlequin -P`
-completion instead.
+commands are not supported. Select a grouped connection through navi's
+server → connection → database picker instead.
 
 To configure Harlequin keymaps, set `harlequin_keymaps = "vscode"` or
 `harlequin_keymaps = ["vscode", "vim"]` in `~/.config/db/config.toml`.
@@ -52,32 +53,66 @@ native default. The former `DB_HARLEQUIN_KEYMAPS` environment override is not us
 
 Each `<project>.sops.yaml` file is one project; connection IDs must be unique
 across files. Project and connection IDs use lowercase letters, digits, and
-hyphens. Every connection becomes a Harlequin profile. SOPS encrypts connection
-values, not the YAML keys or filenames; the generated Harlequin TOML is plaintext.
+hyphens. Legacy individual connections become Harlequin profiles, but the private
+catalogs now use connection groups and generate no native connection profiles. SOPS
+encrypts connection values, not the YAML keys or filenames; any generated
+legacy Harlequin TOML is plaintext.
+
+A group shares connection settings while each connection pairs its username and
+password with the databases it can use. Groups are selected interactively;
+they do not generate native profiles:
 
 ```yaml
-# connections/local.sops.yaml (shown decrypted; never commit this plaintext)
-local-postgres:
+# connections/local.sops.yaml (shown decrypted; fictional values only)
+local-server:
   driver: postgres
   host: localhost
   port: 5432
-  database: example
-  username: example
-  password: example-password
   params:
     sslmode: disable
+  connections:
+    reader:
+      username: example_reader
+      password: example-password
+      databases: [example, reports]
+    writer:
+      username: example_writer
+      password: another-password
+      databases: [example]
+```
+
+Group and connection IDs are unencrypted YAML keys: use neutral aliases, not real
+usernames. Database, username, and password are encrypted values. To insert a
+command through navi, choose the host group, then connection, then one of that
+connection's databases. The inserted Harlequin command includes the literal
+password; it is visible in terminal scrollback and may enter shell history
+after execution and process arguments. Use care when inserting or executing it;
+the former `harlequin -P` catalog IDs disappear after group migration.
+
+H2 groups use a full JDBC URL as each connection's database value and may use
+an empty password:
+
+```yaml
+# connections/local.sops.yaml (shown decrypted; fictional values only)
+local-h2:
+  driver: h2
+  connections:
+    reader:
+      username: example_reader
+      password: ""
+      databases: ["jdbc:h2:mem:example;DB_CLOSE_DELAY=-1"]
 ```
 
 Edit an encrypted source with `sops connections/local.sops.yaml`; do not save
 decrypted copies in the repository. Supported drivers: `postgres`, `vertica`,
-and `h2`. H2 uses `url: "jdbc:h2:..."` instead of host/port/database; put H2
-parameters in the URL. Harlequin needs the corresponding installed adapter.
+and `h2`. Put H2 parameters in the JDBC URL. Harlequin needs the corresponding
+installed adapter.
 
 If an age private key is tracked alongside the encrypted catalogs, repository
 readers can decrypt them. The private companion intentionally tracks its key;
 there SOPS removes plaintext source files but does not restrict repository readers.
 
-Vertica profiles use the `harlequin-odbc-vertica` plug-in (`odbc-vertica`),
+Vertica connections use the `harlequin-odbc-vertica` plug-in (`odbc-vertica`),
 which fixes Vertica catalog metadata that the generic `odbc` adapter cannot
 retrieve. Install it into Harlequin's Python environment. Separately, install
 the native Vertica ODBC driver and register it with unixODBC as `Vertica`.
@@ -136,89 +171,37 @@ reaches the Harlequin Data Catalog.
 
 ## Use Harlequin directly
 
-`harlequin-profile-generator` writes only `~/.config/db/harlequin.toml`. It contains every
-connection as a native Harlequin profile, preserving the catalog ID unchanged
-(for example, `local-postgres`).
+Select a group, connection, and database with navi to insert a shell-quoted
+Harlequin command. Run `harlequin-profile-generator` after editing encrypted
+sources to regenerate configuration. The managed Bash, Zsh, and Fish
+configurations point `HARLEQUIN_CONFIG_PATH` at the generated Harlequin file
+when it exists, preserving an already-set value. Existing native Harlequin
+configs are not automatically overwritten or linked.
 
-```sh
-harlequin --config-path "${XDG_CONFIG_HOME:-$HOME/.config}/db/harlequin.toml" -P local-postgres
-```
+Only legacy individual connections generate native profiles in
+`~/.config/db/harlequin.toml`. Regeneration removes their `-P` IDs when those
+connections migrate to groups; do not rely on the old profile commands or
+completions after migration. Legacy profile themes remain preserved by ID
+while those profiles exist; removed profiles are not retained for their themes.
 
-The managed Bash, Zsh, and Fish configurations point `HARLEQUIN_CONFIG_PATH` at the generated
-Harlequin file when it exists, preserving an already-set value. This lets
-`harlequin -P local-postgres` run directly. Outside the managed shell, export
-`HARLEQUIN_CONFIG_PATH` yourself or link the file into a native config location.
-Existing native Harlequin configs are not automatically overwritten or linked.
-After editing source files, run `harlequin-profile-generator` before launching Harlequin.
-The generator owns connection fields, but preserves each existing profile's
-native `theme` selection by profile ID when regenerating. Newly added profiles
-start with Dracula. Edit native profile-scoped `theme` options directly in the
-generated file; regeneration preserves them without changing connection details.
-Removed profiles are not retained merely to keep their former theme.
+### Select a host-group connection
 
-### Fish profile completion
+The read-only generator commands `--list-groups`, `--list-connections GROUP`,
+and `--list-databases GROUP CONNECTION` supply navi's fzf choices. The database
+list uses a stable opaque selection token; it never passes the database or
+password as an intermediate shell argument. `--render-command GROUP CONNECTION TOKEN`
+validates the selection and emits the complete, shell-quoted Harlequin
+command for insertion, not execution. These commands decrypt the registered
+SOPS catalog without writing it to disk. When a legacy entry migrates to a
+group, its native `-P` profile ID disappears. To roll back a private catalog
+migration, restore the previous encrypted source
+and regenerate the profiles.
 
-Chezmoi installs fish completions for `harlequin` and `harlequin-profile-generator`.
-After generating profiles, type `harlequin -P` and press Tab to search them
-with fzf, with or without a space after `-P`. Enter inserts the selected name;
-a second Enter launches Harlequin.
-Esc cancels without changing the command line. `--profile` and an explicit
-`--config-path` are supported too. Other completion positions keep fish's
-normal completion UI; without fzf, profile completion also uses that UI.
-The picker inherits fzf's managed ANSI options through `FZF_DEFAULT_OPTS_FILE`,
-but clears `FZF_DEFAULT_OPTS` to isolate global actions and output options.
-Single selection and Enter/Esc/Ctrl+C handling use fzf's native defaults.
-
-The picker uses the same names-only generator endpoint as zsh completion.
-It does not generate configuration or connect to a database, and requires no
-fish plug-in manager or zsh plug-ins.
-
-
-### Zsh profile completion
-
-The managed zsh configuration already evaluates `harlequin-profile-generator init zsh`. For another zsh
-setup, load it after `compinit`:
-
-```sh
-eval "$(harlequin-profile-generator init zsh)"
-```
-
-In the managed Zsh shell, type `harlequin -P ` and press Tab to open an fzf picker.
-Type to search, use arrow keys to select a profile, and press Enter to insert its
-name. A second Enter executes the command; Esc cancels the picker without
-changing the command line. `--profile` uses the same picker.
-
-`fzf-tab` is installed through `packages/Brewfile` and loaded after fzf's shell
-integration, before autosuggestions and syntax highlighting. It handles general
-Zsh completion, including Harlequin profiles. Atuin's Ctrl+R history search and
-fzf's Ctrl+T file selection are unchanged. No tmux plugin or tmux session is required.
-
-Without `fzf-tab`, Zsh uses its regular completion UI.
-
-In Fish, `-P` and `--profile` use native Fish completion on Tab. The standard
-`fzf --fish` integration provides Shift+Tab completion through `fzf_complete`
-for all commands, including Harlequin, `cd`, and `kill`. No Harlequin-specific
-key binding or picker is needed.
-
-Completion supports `-P`, `--profile`, and explicit `--config-path` values. It reads
-profile names from Harlequin's current-directory, platform-config, and home config
-files, plus the file selected by `--config-path` or `HARLEQUIN_CONFIG_PATH` (CLI
-takes precedence). `pyproject.toml` uses `[tool.harlequin.profiles]`. Duplicate
-names appear once; `None` is Harlequin's built-in option to bypass the default
-profile. Credentials are not included in the candidates.
-
-Run `harlequin-profile-generator` after changing the source catalog. The next completion reads
-updated files without reloading zsh; completion itself never generates configs.
-After installing a new binary or changing shell setup, reload the completion
-registration with `eval "$(harlequin-profile-generator init zsh)"` or open a new shell.
-
-The generated file is private (0600), replaced atomically, and contains
-plaintext credentials for every connection. Full-catalog decryption and validation
-complete before writing. A failed update leaves the previous output untouched;
-remove that local file explicitly if old credentials must no longer remain
-available. An existing symlink at `harlequin.toml` is replaced without modifying
-its former target. Help and profile completion read existing configuration and
-never decrypt the source catalog.
+Run `harlequin-profile-generator` after changing the encrypted catalog. Its generated
+file remains private (0600) and contains no connection profiles when the catalog
+has groups only. Full-catalog decryption and validation complete before writing;
+a failed update leaves previous output untouched. An existing symlink at
+`harlequin.toml` is replaced without modifying its former target.
 
 ## Migration from generate.py
 
@@ -231,7 +214,8 @@ the old content remains in Git history unless handled separately.
 
 `index.toml` and Python/StyLua are no longer required by this generator. Connection
 `label` and `tools` fields can be removed; any remaining values are ignored, so
-former Rainfrog-only or Neovim-only connections also become Harlequin profiles.
+former Rainfrog-only or Neovim-only individual connections require migration into
+named connection groups to appear in navi.
 
 Generation retires regular `rainfrog_config.toml` and `nvim/*.lua` files under
 `~/.config/db/` only when the first line is exactly the appropriate comment:

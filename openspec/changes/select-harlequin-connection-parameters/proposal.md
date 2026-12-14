@@ -2,13 +2,13 @@
 
 ## Why
 
-The project SOPS catalog repeats host and connection fields for targets on the same server. The desired workflow records a host's driver, address, and port once; each account then owns its username, password, and permitted databases. Navi selects a host group, account, and one of that account's databases before inserting an editable Harlequin command with literal credentials.
+The project SOPS catalog repeats host and connection fields for targets on the same server. The desired workflow records a host's driver, address, and port once; each named connection then owns its username, password, and permitted databases. Navi selects a host group, connection, and one of that connection's databases before inserting an editable Harlequin command with literal credentials.
 
 ## What Changes
 
-- Add opt-in host groups to the encrypted catalog: common host settings and account aliases, each with paired username/password and a list of permitted database values. Keep existing per-connection entries valid.
-- Expose read-only group → account → permitted database candidates from the generator; do not offer a separate password choice or invalid account/database combinations.
-- Add a navi recipe that inserts, but does not execute, the complete Harlequin command. Preserve the existing profile, SSH tunnel, and regeneration recipes for legacy entries.
+- Make groups with `connections` the sole catalog format across all private `databases/*.sops.yaml` files. Network groups share driver/host/port/options; H2 groups carry JDBC URL choices and allow an empty password.
+- Expose read-only group → connection → permitted database candidates from the generator; do not offer a separate password choice or invalid connection/database combinations.
+- Make the navi group → connection → database recipe cover every catalog entry without executing the inserted command. Remove obsolete native-profile and SSH-profile recipes after checking their callers; keep regeneration available.
 - Disclose that the final command exposes its literal password in the editable line, shell history after execution, and process arguments. Keep real values out of the public repository.
 
 ## Capabilities
@@ -24,5 +24,5 @@ None.
 ## Impact
 
 - Public dotfiles: `tools/harlequin-profile-generator/internal/catalog/`, `internal/app/`, tests and README; `chezmoi/dot_config/navi/exact_cheats/harlequin.cheat`; relevant setup guidance.
-- Private SOPS catalog migration is separate because that file belongs to another repository. Confirm which host settings and database permissions actually match without publishing values.
-- Existing individual entries retain their native `harlequin -P` profiles. Host-group choices are interactive, not fixed native profiles; replacing an old entry removes its profile ID unless it is retained or its callers are migrated.
+- Private SOPS catalog migration spans all nine encrypted project files in another repository. Preserve connection fields and encrypted metadata, combine only truly identical network settings, and validate encrypted replacements without printing values.
+- Generated native `-P` profile IDs disappear as their individual entries are removed. Migrate repository callers and document the break for manually used profile IDs; keep encrypted rollback copies until verification.
