@@ -4,12 +4,11 @@ repo=$(cd "$(dirname "$0")/.." && pwd)
 src="$repo/chezmoi"
 fixture=$(mktemp -d)
 trap 'rm -rf "$fixture"' EXIT
-mkdir -p "$fixture/source/private_dot_pi/agent" \
-  "$fixture/source/private_dot_omp/private_agent/rules" "$fixture/home/.omp/agent"
-cp "$src/private_dot_pi/agent/settings.json" "$fixture/source/private_dot_pi/agent/"
+mkdir -p "$fixture/source/private_dot_omp/private_agent/rules" "$fixture/home/.omp/agent"
 cp "$src/private_dot_omp/private_agent/modify_private_config.yml" "$fixture/source/private_dot_omp/private_agent/"
 cp "$src/private_dot_omp/private_agent/rules/agent-workflows.md" "$fixture/source/private_dot_omp/private_agent/rules/"
-cp "$src/.chezmoiignore.tmpl" "$src/run_onchange_after_13-install-agent-tools.sh" "$fixture/source/"
+cp "$src/.chezmoiignore.tmpl" "$src/run_onchange_after_13-install-agent-tools.sh" \
+  "$src/run_onchange_after_14-register-agent-integrations.sh" "$fixture/source/"
 printf 'customSetting: retained\n' >"$fixture/home/.omp/agent/config.yml"
 : >"$fixture/config.toml"
 cm() {
@@ -18,13 +17,14 @@ cm() {
     --cache "$fixture/cache" --no-tty "$@"
 }
 cm apply --exclude=scripts,externals
-python3 -m json.tool "$fixture/home/.pi/agent/settings.json" >/dev/null
+test ! -e "$fixture/home/.pi/agent/settings.json"
 grep -qx 'defaultThinkingLevel: auto' "$fixture/home/.omp/agent/config.yml"
 grep -qx 'customSetting: retained' "$fixture/home/.omp/agent/config.yml"
 test -f "$fixture/home/.omp/agent/rules/agent-workflows.md"
 cm status | grep -q '13-install-agent-tools.sh'
-if cm --override-data '{"chezmoi":{"os":"windows"}}' status | grep -q '13-install-agent-tools.sh'; then
-  echo 'Windows must not run the Unix agent installer' >&2
+cm status | grep -q '14-register-agent-integrations.sh'
+if cm --override-data '{"chezmoi":{"os":"windows"}}' status | grep -Eq '13-install-agent-tools.sh|14-register-agent-integrations.sh'; then
+  echo 'Windows must not run the Unix agent installers' >&2
   exit 1
 fi
-printf '%s\n' 'Agent configuration placement, parsing, and platform gating passed'
+printf '%s\n' 'Agent configuration placement and platform gating passed'

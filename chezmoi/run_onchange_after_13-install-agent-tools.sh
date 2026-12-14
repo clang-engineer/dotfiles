@@ -1,8 +1,8 @@
 #!/bin/sh
-# Install upstream agent skills and official integrations for the optional OMP runtime.
+# Install shared agent tools and skills; native runtime bindings follow separately.
 set -eu
 
-for tool in uv rtk jq npm openspec; do
+for tool in uv npm openspec; do
   command -v "$tool" >/dev/null 2>&1 || {
     printf '%s is required; install packages and retry chezmoi apply\n' "$tool" >&2
     exit 1
@@ -14,8 +14,9 @@ command -v graphify >/dev/null 2>&1 || {
   printf 'graphify is not on PATH; add uv tool binaries and retry chezmoi apply\n' >&2
   exit 1
 }
-
-graphify install --platform pi
+if [ ! -f "$HOME/.pi/agent/skills/graphify/SKILL.md" ]; then
+  graphify install --platform pi
+fi
 
 # Install upstream skills without enabling provider hooks or cloud reporting.
 DO_NOT_TRACK=1 npm exec --yes --package=impeccable@4.13.6 -- \
@@ -28,27 +29,6 @@ trap 'rm -rf "$openspec_setup"' EXIT
 OPENSPEC_TELEMETRY=0 DO_NOT_TRACK=1 openspec init "$openspec_setup" \
   --scope global --tools oh-my-pi,pi --profile core --no-animation --no-copilot-cloud
 
-if command -v omp >/dev/null 2>&1; then
-  rtk init --agent omp --global --no-patch
-  omp plugin install "$(graphify pi guard path)"
-  omp plugin install @upstash/context7-pi@0.2.0
-  # Install only the interview and retrospective skills, not the workflow suite.
-  DO_NOT_TRACK=1 npm exec --yes --package=skills@latest -- skills add mattpocock/skills \
-    -g -a pi -s grill-me grilling retro writing-for-agents -y
-
-  # Marketplace add/install reject existing entries rather than acting as upserts.
-  marketplace_present=false
-  if [ -f "$HOME/.omp/marketplaces.json" ]; then
-    marketplace_present=$(jq 'any(.marketplaces[]; .name == "ponytail")' "$HOME/.omp/marketplaces.json")
-  fi
-  if [ "$marketplace_present" != true ]; then
-    omp plugin marketplace add DietrichGebert/ponytail
-  fi
-  plugins=$(omp plugin list --json)
-  ponytail_installed=$(printf '%s\n' "$plugins" | jq 'any(.marketplace[]; .id == "ponytail@ponytail")')
-  if [ "$ponytail_installed" != true ]; then
-    omp plugin install ponytail@ponytail
-  fi
-else
-  printf 'OMP is not installed; skipped its RTK, Graphify, Context7 and Ponytail integrations\n'
-fi
+# Install only the interview and retrospective skills, not the workflow suite.
+DO_NOT_TRACK=1 npm exec --yes --package=skills@latest -- skills add mattpocock/skills \
+  -g -a pi -s grill-me grilling retro writing-for-agents -y

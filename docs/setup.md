@@ -73,24 +73,31 @@ of truth. This section lists only the scripts that run:
 | `run_onchange_after_10-install-shell-tools.sh` | install mise runtimes (macOS/Linux) |
 | `run_onchange_after_11-build-harlequin-profile-generator.sh` | build the database configuration generator and retire owned legacy `db` installations (macOS/Linux) |
 | `run_onchange_after_12-install-npm-global.sh` | install global npm CLIs (macOS/Linux) |
-| `run_onchange_after_13-install-agent-tools.sh` | install Graphify CLI, Impeccable/OpenSpec skills, and official RTK/Graphify/Context7/Ponytail OMP integrations (macOS/Linux) |
+| `run_onchange_after_13-install-agent-tools.sh` | install Graphify CLI and shared agent skills (macOS/Linux) |
+| `run_onchange_after_14-register-agent-integrations.sh` | register Pi/OMP integrations with their native installers (macOS/Linux) |
 | `run_onchange_after_15-windows-install.ps1` | install Scoop packages and mise runtimes (Windows) |
 
 > Required dependency or install failures stop the apply instead of being recorded
 > as successful. Fix the reported problem and retry `chezmoi apply`; successful
 > unchanged scripts do not rerun.
 
-OMP comes from the `can1357/tap/omp` Homebrew formula, before the agent-tools
-step runs; no separate npm OMP installation is needed. RTK also comes from
-the Brewfile. The agent-tools step installs `graphifyy` in an isolated `uv tool`
-environment and installs Graphify's Pi skill. When OMP is available, it also
-registers RTK's OMP bash extension and links
-Graphify's native Pi guard as an OMP plugin; chezmoi links the skill into OMP.
-If OMP is absent, those integrations are skipped. Because this is a
-`run_onchange` script, installing OMP later does not rerun it automatically;
-run `sh chezmoi/run_onchange_after_13-install-agent-tools.sh` from this repository
-after installing OMP to provision the integrations and upstream skills.
-The integrations become active in a new OMP session. OMP exposes the skill
+OMP comes from the `can1357/tap/omp` Homebrew formula; no separate npm OMP
+installation is needed. RTK comes from the Brewfile. The agent-tools step
+installs `graphifyy` in an isolated `uv tool` environment and installs shared
+skills (preserving an existing Graphify skill). The next step registers native
+Pi/OMP bindings: Pi's RTK command rewrite and Graphify guard, plus OMP's RTK
+extension and Graphify guard plugin.
+Chezmoi links Graphify's skill into OMP. If OMP is absent, its integrations are
+skipped. Because these are `run_onchange` scripts, installing a runtime later
+does not rerun them automatically; run the install step, then the registration
+step from this repository after installing it.
+Pi keeps its default preferences and shared instructions/skills. The integration
+step uses `pi install` for Context7; Pi owns its settings and package cache.
+It does not restore the old Pi-only package bundle, prompts, or UI settings.
+`agent-browser` is a shared CLI, not
+a Pi extension; the shared instructions select it when no built-in browser is
+available. Use an isolated session and standalone headless shell, not the user's Chrome.
+The integrations become active in a new Pi or OMP session. OMP exposes the skill
 as `/skill:graphify`; it appears in `omp skill list`, while the guard appears
 in `omp plugin list`. RTK is an OMP extension, not a Graphify plugin. RTK filters
 CLI output, not OMP's dedicated file/search tools; use
@@ -103,9 +110,9 @@ this repository ignores it; other repositories need their own ignore or storage
 policy.
 Do not register the optional Graphify git hook or send private graphs to a host.
 
-The same chezmoi agent-tools step installs the official
+The integration step installs the official
 [Context7 Pi extension](https://github.com/upstash/context7/tree/master/packages/pi)
-(`@upstash/context7-pi`, pinned to 0.2.0) and registers the
+(`@upstash/context7-pi`, pinned to 0.2.0) through Pi, and registers the
 [Ponytail OMP marketplace integration](https://github.com/DietrichGebert/ponytail/blob/main/INSTALL.md#oh-my-pi-omp).
 Ponytail is installed from the marketplace on first setup; existing registrations
 and installations are preserved on repeat runs rather than force-reinstalled.
