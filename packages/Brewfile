@@ -23,6 +23,7 @@ brew "fzf"              # Generic fuzzy picker (Ctrl+T files, Alt+C directories;
 brew "navi"             # Interactive command templates using fzf
 brew "atuin"            # Structured shell history; replaces fzf Ctrl+R history search
 brew "mosh"             # Roaming remote terminal over SSH bootstrap and UDP
+brew "wireguard-tools"  # WireGuard CLI tunnel management
 brew "xxh"              # Carry an isolated shell environment over SSH without changing the remote login setup
 brew "sshpass"          # xxh password authentication; SSH keys remain preferred
 brew "starship"         # Cross-shell prompt (default preset)
