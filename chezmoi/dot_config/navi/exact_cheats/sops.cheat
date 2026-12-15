@@ -1,0 +1,4 @@
+% sops, secrets
+
+# Run a command with a decrypted temporary file ({} is its path)
+sops exec-file --no-fifo "<encrypted_file>" '<command> "{}"'

@@ -1,0 +1,16 @@
+% vpn, wireguard, network
+
+# Connect to a WireGuard VPN with an installed config
+sudo wg-quick up <name>
+
+# Disconnect from a WireGuard VPN with an installed config
+sudo wg-quick down <name>
+
+# Connect using a SOPS-encrypted WireGuard config
+sops exec-file --no-fifo --filename <name>.conf "<encrypted_file>" 'sudo wg-quick up "{}"'
+
+# Disconnect using a SOPS-encrypted WireGuard config
+sops exec-file --no-fifo --filename <name>.conf "<encrypted_file>" 'sudo wg-quick down "{}"'
+
+# Show active WireGuard interfaces and handshakes
+sudo wg show
