@@ -5,6 +5,7 @@
 node = "24"
 go = "1.25"
 {{ if ne .chezmoi.os "windows" -}}
+rust = "stable"
 ruby = "3.4.2"
 {{ end -}}
 # First entry is the default on PATH; the rest are switchable via `mise use java@temurin-17`.
