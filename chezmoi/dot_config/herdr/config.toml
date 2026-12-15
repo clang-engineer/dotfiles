@@ -115,7 +115,7 @@ description = "restore Herdr snapshot"
 
 # Hint-select visible paths, hashes and URLs for copying.
 [[keys.command]]
-key = "prefix+f"
+key = "prefix+shift+f"
 type = "plugin_action"
 command = "rmarganti.herdr-pluck.pluck"
 description = "copy visible token"
