@@ -113,13 +113,6 @@ type = "plugin_action"
 command = "ntindle.herdr-resurrect.restore"
 description = "restore Herdr snapshot"
 
-# Open the Vim-style copy plugin instead of Herdr's built-in copy mode.
-[[keys.command]]
-key = "prefix+["
-type = "plugin_action"
-command = "copy-search.copy"
-description = "open Vim-style copy mode"
-
 # Save pane snapshots with the same keys as tmux-logging.
 [[keys.command]]
 key = "prefix+alt+p"
