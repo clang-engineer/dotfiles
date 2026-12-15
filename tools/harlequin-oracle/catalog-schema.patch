@@ -1,0 +1,199 @@
+diff --git a/src/adapter.py b/src/adapter.py
+index 1bfb0d6..b0a71b4 100644
+--- a/src/adapter.py
++++ b/src/adapter.py
+@@ -260,7 +260,11 @@ class OracleHarlequinAdapter(HarlequinAdapter):
+             user_display = username if (username and not is_os_auth) else "os"
+             init_msg = f"Connected to Oracle {tns} as {user_display} ({source})"
+             self._conn_info = f"{tns}@{user_display}"
+-            return OracleHarlequinConnection(conn, init_message=init_msg)
++            return OracleHarlequinConnection(
++                conn,
++                init_message=init_msg,
++                catalog_schema=all_options.get("catalog_schema") or "",
++            )
+
+         except HarlequinConnectionError:
+             raise
+diff --git a/src/connection.py b/src/connection.py
+index 1e40386..a620f8c 100644
+--- a/src/connection.py
++++ b/src/connection.py
+@@ -14,6 +14,7 @@ from harlequin.transaction_mode import HarlequinTransactionMode
+
+ from cursor import OracleHarlequinCursor
+ from schema import OracleSchemaCatalogItem
++from selected_schema import selected_schema_catalog
+ from table import OracleTableCatalogItem
+ from view import OracleViewCatalogItem
+ from column import OracleColumnCatalogItem
+@@ -28,8 +29,9 @@ from ddl import _map_oracle_type
+
+
+ class OracleHarlequinConnection(HarlequinConnection):
+-    def __init__(self, conn_oracledb, init_message=""):
++    def __init__(self, conn_oracledb, init_message="", catalog_schema=""):
+         self.conn = conn_oracledb
++        self.catalog_schema = catalog_schema
+         self._cursor = None
+         self.init_message = init_message
+         self._transaction_mode = HarlequinTransactionMode(label="Autocommit")
+@@ -43,6 +45,8 @@ class OracleHarlequinConnection(HarlequinConnection):
+         return self._cursor
+
+     def get_catalog(self) -> Catalog:
++        if self.catalog_schema:
++            return selected_schema_catalog(self.catalog_schema, self)
+         return Catalog(
+             items=[
+                 OracleSchemaCatalogItem.from_connection(self),
+diff --git a/src/options.py b/src/options.py
+index c2f66a8..45355e2 100644
+--- a/src/options.py
++++ b/src/options.py
+@@ -59,7 +59,13 @@ service_name = TextOption(
+     default="pdb1",
+ )
+
+-ORACLE_OPTIONS = [tns, username, password, host, port, service_name]
++catalog_schema = TextOption(
++    name="catalog-schema",
++    description="Browse tables owned by this schema instead of the login schema.",
++    default="",
++)
++
++ORACLE_OPTIONS = [tns, username, password, host, port, service_name, catalog_schema]
+
+ ORACLE_KEYWORDS = [
+     "AND", "AS", "BETWEEN", "BY", "CASE", "CREATE", "SELECT", "FROM",
+diff --git a/src/selected_schema.py b/src/selected_schema.py
+new file mode 100644
+index 0000000..523872d
+--- /dev/null
++++ b/src/selected_schema.py
+@@ -0,0 +1,99 @@
++from __future__ import annotations
++
++from dataclasses import dataclass
++from typing import TYPE_CHECKING
++
++from harlequin.catalog import Catalog, CatalogItem, InteractiveCatalogItem
++
++from ddl import _map_oracle_type
++
++if TYPE_CHECKING:
++    from connection import OracleHarlequinConnection
++
++
++def _identifier(name: str) -> str:
++    return '"' + name.replace('"', '""') + '"'
++
++
++def _preview(item, driver) -> None:
++    driver.run_query(
++        f"SELECT * FROM {item.query_name} WHERE ROWNUM <= 100",
++        title=f"Preview: {item.label}",
++    )
++
++
++@dataclass
++class SelectedTable(InteractiveCatalogItem["OracleHarlequinConnection"]):
++    INTERACTIONS = (("Preview Data", _preview),)
++    owner: str = ""
++
++    def fetch_children(self) -> list[CatalogItem]:
++        if self.connection is None:
++            return []
++        with self.connection.conn.cursor() as cursor:
++            rows = cursor.execute(
++                "SELECT column_name, data_type, nullable, data_precision, data_scale "
++                "FROM all_tab_columns WHERE owner = :owner AND table_name = :table_name "
++                "ORDER BY column_id",
++                owner=self.owner,
++                table_name=self.label,
++            ).fetchall()
++        children = []
++        for name, data_type, nullable, precision, scale in rows:
++            type_name, type_label = _map_oracle_type(data_type, precision, scale, nullable)
++            quoted = _identifier(name)
++            children.append(CatalogItem(
++                qualified_identifier=f"{self.qualified_identifier}.{quoted}",
++                query_name=quoted,
++                label=name,
++                type_label=type_label,
++                type_name=type_name,
++            ))
++        return children
++
++
++@dataclass
++class SelectedTables(InteractiveCatalogItem["OracleHarlequinConnection"]):
++    owner: str = ""
++
++    def fetch_children(self) -> list[CatalogItem]:
++        if self.connection is None:
++            return []
++        with self.connection.conn.cursor() as cursor:
++            rows = cursor.execute(
++                "SELECT table_name FROM all_tables WHERE owner = :owner ORDER BY table_name",
++                owner=self.owner,
++            ).fetchall()
++        return [self._table(name) for (name,) in rows]
++
++    def _table(self, name: str) -> SelectedTable:
++        qualified = f"{_identifier(self.owner)}.{_identifier(name)}"
++        return SelectedTable(
++            qualified_identifier=qualified,
++            query_name=qualified,
++            label=name,
++            type_label="t",
++            type_name="TABLE",
++            connection=self.connection,
++            owner=self.owner,
++        )
++
++
++def selected_schema_catalog(owner: str, connection: OracleHarlequinConnection) -> Catalog:
++    quoted = _identifier(owner)
++    tables = SelectedTables(
++        qualified_identifier=f"{quoted}.Tables",
++        query_name=quoted,
++        label="Tables",
++        type_label="t",
++        connection=connection,
++        owner=owner,
++    )
++    return Catalog(items=[CatalogItem(
++        qualified_identifier=quoted,
++        query_name=quoted,
++        label=owner,
++        type_label="sch",
++        type_name="schema",
++        children=[tables],
++    )])
+diff --git a/src/tree_bindings.py b/src/tree_bindings.py
+index 63c4d7d..36180bb 100644
+--- a/src/tree_bindings.py
++++ b/src/tree_bindings.py
+@@ -17,7 +17,8 @@ from textual.binding import Binding
+ from textual.widgets._tree import TreeNode
+ from textual.events import Click
+
+-from harlequin.catalog import CatalogItem, InteractiveCatalogItem
++from harlequin.catalog import Catalog, CatalogItem, InteractiveCatalogItem
++from schema import OracleSchemaCatalogItem
+ from harlequin.components.data_catalog.database_tree import DatabaseTree
+ from harlequin.components.data_catalog.tree import HarlequinTree
+
+@@ -92,9 +93,9 @@ def _schedule_group_expand_if_ready(tree: DatabaseTree, schema_node: TreeNode) -
+ _database_tree_watch_catalog = DatabaseTree.watch_catalog
+
+
+-async def _new_watch_catalog(self: DatabaseTree, catalog: CatalogItem | None) -> None:
++async def _new_watch_catalog(self: DatabaseTree, catalog: Catalog | None) -> None:
+     global _group_expanded
+     _group_expanded = False
+     await _database_tree_watch_catalog(self, catalog)
+-    if catalog is not None:
++    if catalog is not None and any(isinstance(item, OracleSchemaCatalogItem) for item in catalog.items):
+         self.set_timer(0.05, lambda s=self: _schedule_auto_expand_groups(s))
