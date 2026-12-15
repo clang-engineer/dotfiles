@@ -7,6 +7,9 @@ default_shell = "fish"
 [ui]
 prompt_new_tab_name = false
 
+[ui.toast]
+delivery = "herdr"
+
 # Inherit the Ghostty ANSI palette managed by Tinty.
 [theme]
 name = "terminal"

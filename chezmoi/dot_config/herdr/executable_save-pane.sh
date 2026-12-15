@@ -2,9 +2,15 @@
 set -euo pipefail
 
 case ${1-} in
-  screen) read_args=(--source visible) ;;
+  screen)
+    read_args=(--source visible)
+    title='Visible pane saved'
+    ;;
   # ANSI reads avoid paging through an idle agent's alternate screen.
-  history) read_args=(--source recent-unwrapped --lines 1000 --ansi) ;;
+  history)
+    read_args=(--source recent-unwrapped --lines 1000 --ansi)
+    title='Scrollback saved'
+    ;;
   *) exit 2 ;;
 esac
 
@@ -20,3 +26,6 @@ if ! "$herdr_bin" pane read "$pane_id" "${read_args[@]}" |
   rm -f "$file"
   exit 1
 fi
+
+# A notification failure does not undo a successful save.
+"$herdr_bin" notification show "$title" --body "${file##*/}" --sound none >/dev/null || :
