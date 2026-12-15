@@ -120,6 +120,19 @@ type = "plugin_action"
 command = "copy-search.copy"
 description = "open Vim-style copy mode"
 
+# Save pane snapshots with the same keys as tmux-logging.
+[[keys.command]]
+key = "prefix+alt+p"
+type = "shell"
+command = '"$HOME/.config/herdr/save-pane.sh" screen'
+description = "save visible pane text"
+
+[[keys.command]]
+key = "prefix+alt+shift+p"
+type = "shell"
+command = '"$HOME/.config/herdr/save-pane.sh" history'
+description = "save recent pane scrollback"
+
 # Hint-select visible paths, hashes and URLs for copying.
 [[keys.command]]
 key = "prefix+shift+f"
