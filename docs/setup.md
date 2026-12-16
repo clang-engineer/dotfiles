@@ -117,6 +117,10 @@ It does not restore the old Pi-only package bundle, prompts, or UI settings.
 The installer places [unslop-anything](https://github.com/erkamyaman/unslop-anything)
 4.0.0 in `~/.agents/skills/` for both Pi and OMP. It is a shared skill, not
 a Pi-only `git:` package or an OMP plugin; its detector hook is not enabled.
+On macOS/Linux, chezmoi also deploys a pinned [Hallmark](https://github.com/Nutlope/hallmark)
+skill for Pi only. Use `/skill:hallmark <brief>` for a new landing page;
+Impeccable remains the default for UI work. Hallmark is not selected automatically,
+and its hooks and browser dependencies are not installed by chezmoi.
 `agent-browser` is a shared CLI, not
 a Pi extension; the shared instructions select it when no built-in browser is
 available. Use an isolated session and standalone headless shell, not the user's Chrome.

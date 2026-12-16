@@ -1,0 +1,24 @@
+{{- if or (eq .chezmoi.os "darwin") (eq .chezmoi.os "linux") -}}
+{{- $rev := "04977e15f3dfd6ee4b74c887dac3eb52665d6c92" -}}
+[".pi/agent/skills/hallmark"]
+    type = "archive"
+    url = "https://codeload.github.com/Nutlope/hallmark/tar.gz/{{ $rev }}"
+    stripComponents = 3
+    include = ["*/skills/hallmark/**"]
+    exclude = ["*/skills/hallmark/SKILL.md"]
+
+[".pi/agent/skills/hallmark/SKILL.md"]
+    type = "file"
+    url = "https://raw.githubusercontent.com/Nutlope/hallmark/{{ $rev }}/skills/hallmark/SKILL.md"
+    filter.command = "awk"
+    filter.args = ['''
+        NR == 1 && $0 == "---" { print; print "disable-model-invocation: true"; next }
+        /^# Hallmark$/ {
+            print; print ""
+            print "Local setup: On macOS, run browser scripts only with CHROME_PATH set to an existing standalone chrome-headless-shell executable, never the installed Google Chrome app. If unavailable, run static lint and report the render check as skipped. Follow the browser isolation and cleanup rules in AGENTS.md."
+            print "Do not install hooks or use hosted image generation unless explicitly requested."
+            next
+        }
+        { print }
+    ''']
+{{- end -}}
