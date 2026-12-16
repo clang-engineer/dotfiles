@@ -6,13 +6,6 @@ default_shell = "fish"
 
 [ui]
 prompt_new_tab_name = false
-tab_bar_right = [
-  { type = "zoom" },
-  { type = "hostname" },
-  { type = "datetime", format = "%H:%M" },
-  { type = "command", command = 'if scutil --nc list 2>/dev/null | grep -Eq "\(Connected\).*\[VPN:com\.wireguard\.macos\][[:space:]]*$" || [ -n "$(wg show interfaces 2>/dev/null)" ]; then printf "WG\n"; fi', interval_seconds = 10, timeout_seconds = 2 },
-]
-tab_bar_right_separator = " · "
 
 [ui.toast]
 delivery = "herdr"
