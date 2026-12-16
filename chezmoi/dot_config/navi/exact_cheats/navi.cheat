@@ -1,4 +1,4 @@
-% navi, catalog
+% navi
 
 # Browse cheats by tag
 navi --tag-rules=<tag>

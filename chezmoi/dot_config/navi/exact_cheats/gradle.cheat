@@ -1,4 +1,4 @@
-% gradle, build
+% gradle
 
 # Build without the webapp task
 ./gradlew -x webapp

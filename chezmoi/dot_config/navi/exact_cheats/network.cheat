@@ -1,4 +1,4 @@
-% network, wifi, profile
+% network, profile
 
 # Apply a private network profile
 net <profile> private

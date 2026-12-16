@@ -1,4 +1,4 @@
-% ghostty, font, terminal
+% ghostty, font
 
 # List installed Ghostty font families and styles
 ghostty +list-fonts

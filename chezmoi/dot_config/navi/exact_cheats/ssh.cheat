@@ -1,4 +1,4 @@
-% ssh, keys, remote
+% ssh, keys
 
 # Connect to an SSH host
 ssh <host>

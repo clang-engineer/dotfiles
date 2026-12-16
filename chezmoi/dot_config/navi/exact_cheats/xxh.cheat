@@ -1,4 +1,4 @@
-% xxh, ssh, remote
+% xxh, ssh
 
 # Open a remote Fish shell
 xxh <host> +s fish
