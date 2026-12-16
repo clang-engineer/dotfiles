@@ -1,7 +1,3 @@
-[mgr]
-sort_by = "mtime"
-sort_reverse = true
-
 # Register MIME providers declaratively for stable Yazi's fetcher API.
 [[plugin.prepend_fetchers]]
 url = "*/"
