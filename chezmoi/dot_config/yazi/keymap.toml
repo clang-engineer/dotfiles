@@ -127,8 +127,8 @@ desc = "New file / directory"
 
 [[mgr.prepend_keymap]]
 on = ["<Space>", "<Tab>", "<Tab>"]
-run = "tab_create --current"
-desc = "New tab (cwd)"
+run = "tab_create"
+desc = "New tab in startup directory"
 
 [[mgr.prepend_keymap]]
 on = ["<Space>", "<Tab>", "d"]
