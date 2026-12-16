@@ -12,6 +12,7 @@ git-lfs           # Git Large File Storage. Manage large binaries/images (git lf
 JetBrainsMono-NF  # JetBrains Mono + Nerd Font icons (terminal font)
 jq                # CLI JSON processor (e.g. curl ... | jq '.items[].name')
 lazygit           # Git TUI client. Stage/commit/rebase from the keyboard
+localsend         # Send files between devices on the same network
 mingw             # GCC/G++, GDB and make; do not also install the overlapping gcc package
 mise              # Cross-shell Node/Ruby/Java version manager
 neovim            # Vim-based modern editor. Lua config, async plugins
