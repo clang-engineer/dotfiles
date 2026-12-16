@@ -8,3 +8,5 @@ sudo wg-quick down <name>
 
 # Show active WireGuard interfaces and handshakes
 sudo wg show
+
+$ name: find /opt/homebrew/etc/wireguard -maxdepth 1 -type f -name '*.conf' -exec basename {} .conf \; | grep -Ex '[a-zA-Z0-9_=+.-]{1,15}' --- --prevent-extra
