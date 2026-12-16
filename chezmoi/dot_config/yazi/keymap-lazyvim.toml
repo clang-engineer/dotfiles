@@ -131,6 +131,11 @@ run = "tab_create"
 desc = "New tab in startup directory"
 
 [[mgr.prepend_keymap]]
+on = ["t", "t"]
+run = "tab_create"
+desc = "New tab in startup directory"
+
+[[mgr.prepend_keymap]]
 on = ["<Space>", "<Tab>", "d"]
 run = "close"
 desc = "Close tab / last: quit"
