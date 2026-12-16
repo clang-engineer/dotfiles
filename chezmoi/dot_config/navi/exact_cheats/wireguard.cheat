@@ -6,17 +6,5 @@ sudo wg-quick up <name>
 # Disconnect from a WireGuard VPN with an installed config
 sudo wg-quick down <name>
 
-% vpn, wireguard, sops-up
-
-# Connect using a SOPS-encrypted WireGuard config
-sops exec-file --no-fifo --filename "<name>.conf" "$SECRET_DIR/vpn/<name>.sops.ini" 'sudo wg-quick up "{}"'
-
-% vpn, wireguard, sops-down
-
-# Disconnect using a SOPS-encrypted WireGuard config
-sops exec-file --no-fifo --filename "<name>.conf" "$SECRET_DIR/vpn/<name>.sops.ini" 'sudo wg-quick down "{}"'
-
-% vpn, wireguard
-
 # Show active WireGuard interfaces and handshakes
 sudo wg show
