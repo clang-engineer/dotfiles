@@ -21,6 +21,27 @@ Radar / Rankings에서 발견한 도구를 비교하고 실제 사용 환경에 
 
 상태: 발견 → 검토 → 도입 후보 → 실험 → 유지 / 보류 / 제거. 후보 확정은 설치 완료를 의미하지 않는다.
 
+## Chrome 확장 프로그램 참고 목록 (2026-12-16)
+
+나중에 필요할 때 찾아볼 후보 목록이다. **현재 설치·사용 여부나 채택 결정은 기록하지 않는다.** Chrome 웹 스토어의 사용자 수는 변하므로 순위·수치를 고정하지 않고, 실제 작업에 필요할 때만 설치한다. 설치 전에는 게시자, 권한, 최근 업데이트를 확인하고 Chrome 기본 개발자 도구로 충분한지도 비교한다.
+
+| 확장 프로그램 | 필요한 경우 |
+|---|---|
+| [GoFullPage](https://chromewebstore.google.com/detail/gofullpage-full-page-scre/fdpohaocaechififmbbbbbknoalclacl) | 전체 페이지 캡처 |
+| [React Developer Tools](https://chromewebstore.google.com/detail/react-developer-tools/fmkadmapgofadopljbjfkapdkoienihi) | React 컴포넌트 디버깅 |
+| [ColorZilla](https://chromewebstore.google.com/detail/colorzilla/bhlhnicpbhignbdhedgjhgdocnmhomnp) | 화면 색상 확인 |
+| [Wappalyzer](https://chromewebstore.google.com/detail/wappalyzer-technology-pro/gppongmhjkpfnbhagpmjfkannfbllamg) | 웹사이트 기술 스택 파악 |
+| [WhatFont](https://chromewebstore.google.com/detail/whatfont/jabopobgcpjmedljpbcaablpmlmfcogm) | 화면 글꼴 확인 |
+| [Vue.js devtools](https://chromewebstore.google.com/detail/vuejs-devtools/nhdogjmejiglipccpnnnanhbledajbpd) | Vue 앱 디버깅 |
+| [Redux DevTools](https://chromewebstore.google.com/detail/redux-devtools/lmhkpmbekcpmknklioeibfkpmmfibljd) | Redux 상태 변화 확인 |
+| [Web Developer](https://chromewebstore.google.com/detail/web-developer/bfbameneiokkgbdmiekhjnmfkcnldhhm) | 브라우저 개발 기능 모음 |
+| [axe DevTools](https://chromewebstore.google.com/detail/axe-devtools-web-accessib/lhdoppojpmngadmnindnejefpokejbdd) | 웹 접근성 점검 |
+| [Requestly](https://chromewebstore.google.com/detail/requestly-intercept-modif/mdnleldcmiljblolnjhpnblkcekpdkpa) | HTTP 요청·응답 수정 및 API 모킹; 권한 검토 필요 |
+| [Octotree](https://chromewebstore.google.com/detail/octotree-github-code-tree/bkhaagjahfmjljalopjnoealnfndnagc) | GitHub 저장소의 파일 트리 탐색 |
+| [Refined GitHub](https://chromewebstore.google.com/detail/refined-github/hlepfoohegkhhmjieoechaddaejaokhf) | GitHub 사용성 개선; Octotree와 중복 비교 |
+| [Bookmark Sidebar](https://chromewebstore.google.com/detail/bookmark-sidebar/jdbnofccmhefkmjbkkdkfiicjkgofkdh) | 북마크를 사이드바에서 검색·정리 |
+| [floccus bookmarks sync](https://chromewebstore.google.com/detail/floccus-bookmarks-sync/fnaicdffflnofjppbagibeoednhnbjhg) | 브라우저·기기 간 북마크 동기화 |
+
 ## 종합 랭킹 개선안 (2026-12-16)
 
 [랭킹 스냅샷](https://github.com/clang-engineer/clang-engineer.github.io/blob/main/data/rankings.json)의 `github-top-stars` 1,003개 중 7일 순증은 1,000개가 집계됐고, 30일·90일 순증은 아직 없다. 공개 [Rankings](https://clang-engineer.github.io/rankings/) 페이지는 이미 누적순을 기본으로 열고 7일순을 별도로 제공한다. 기존 30/70 종합은 월평균을 사용한 별도 정렬이며, 아래 과거 순위 기록은 당시 기준을 보존한다.
