@@ -38,6 +38,7 @@ brew "ouch"             # Archive preview and compression in Yazi
 brew "sevenzip"         # 7zz backend required by ouch for 7z/RAR archives
 brew "duckdb"           # Data file previews in Yazi
 brew "ripgrep"          # rg: blazing-fast text search. neovim grep backend
+brew "ripgrep-all"      # rga: search inside PDFs, documents, and archives
 brew "fd"               # fd: intuitive file search (find replacement). Used by neovim file navigation
 brew "lazygit"          # Git TUI client
 brew "lazydocker"       # Docker/Compose TUI; useful when managing containers from tmux
