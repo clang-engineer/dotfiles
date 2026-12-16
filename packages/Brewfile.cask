@@ -1,5 +1,6 @@
 tap "nikitabobko/tap"
 cask "nikitabobko/tap/aerospace"
+cask "bruno"
 cask "claude"
 cask "claude-code"
 cask "orbstack"        # Docker Desktop 대체 — Mac에서 훨씬 빠른 FS·가벼운 RAM. 개인/소규모 무료(상업용은 유료)
