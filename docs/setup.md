@@ -180,7 +180,7 @@ manually choosing any cleanup. `mo clean`, `mo purge`, and `mo installer`
 permanently delete files; `chezmoi apply` never invokes them. Mole does not
 replace Docker volume cleanup or the manual review of Outlook profiles; handle
 those separately. See the
-[Mole cheatsheet](https://github.com/clang-engineer/devkit/blob/main/reference/cheatsheets/mole.md)
+[Mole cheatsheet](https://clang-engineer.github.io/reference/tools/mole/)
 for command patterns and safety boundaries.
 
 > Edit managed configs with `chezmoi edit --apply <target>` (edit source + apply
@@ -360,7 +360,7 @@ Nushell does not read Fish startup files. Fish aliases, prompt, secrets imports,
 and shell integrations do not automatically load in Nu; commands already on
 `PATH` remain available. Keep shell-specific configuration separate rather than
 copying the whole Fish setup for occasional use. For Nu's table/record syntax
-and aliases, see the [Nushell cheatsheet](https://github.com/clang-engineer/devkit/blob/main/reference/cheatsheets/nushell.md).
+and aliases, see the [Nushell cheatsheet](https://clang-engineer.github.io/reference/tools/nushell/).
 
 ### Bash interactive shell (Oh My Bash)
 

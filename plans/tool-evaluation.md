@@ -231,7 +231,7 @@ RTK는 대표 테스트 실패의 진단 정보 보존과 실제 OMP 세션 절�
 
 ### 에이전트 구성 요소별 평가
 
-[Radar](https://clang-engineer.github.io/radar/)의 분야 및 [Devkit 확장 생태계 지도](https://github.com/clang-engineer/devkit/blob/main/reference/tool-ecosystem.md)와 용어를 맞춘다. 아래는 사용 주체 분류와 별개인 확장 역할 분류다.
+[Radar](https://clang-engineer.github.io/radar/)의 분야 및 [Devkit 확장 생태계 지도](https://clang-engineer.github.io/reference/tools/tool-ecosystem/)와 용어를 맞춘다. 아래는 사용 주체 분류와 별개인 확장 역할 분류다.
 
 | 분야 | 기존 도입·실험 | 추가 비교 후보 |
 |---|---|---|

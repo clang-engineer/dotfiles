@@ -1,6 +1,6 @@
 # Yazi 플러그인 검토 체크리스트
 
-현재 사용·제외 결정은 이 문서에서 관리한다. **설치 상태의 원본**은 [`package.toml`](../chezmoi/dot_config/yazi/package.toml), 단축키·미리보기 연결은 [`keymap.toml`](../chezmoi/dot_config/yazi/keymap.toml)·[`yazi.toml`](../chezmoi/dot_config/yazi/yazi.toml)·[`init.lua`](../chezmoi/dot_config/yazi/init.lua)다. 사용법은 [Yazi cheatsheet](https://github.com/clang-engineer/devkit/blob/main/reference/cheatsheets/yazi.md)를 참고한다.
+현재 사용·제외 결정은 이 문서에서 관리한다. **설치 상태의 원본**은 [`package.toml`](../chezmoi/dot_config/yazi/package.toml), 단축키·미리보기 연결은 [`keymap.toml`](../chezmoi/dot_config/yazi/keymap.toml)·[`yazi.toml`](../chezmoi/dot_config/yazi/yazi.toml)·[`init.lua`](../chezmoi/dot_config/yazi/init.lua)다. 사용법은 [Yazi cheatsheet](https://clang-engineer.github.io/reference/tools/yazi/)를 참고한다.
 
 - `[x] 사용`: 패키지가 잠겨 있으며 실제로 사용 중. 변경 시 설정·의존성도 함께 확인한다.
 - `[ ] 검토`: 아직 채택하지 않음. 필요와 기존 기능과의 차이를 확인하고 결정한다.
@@ -104,4 +104,4 @@ LazyVim의 세션·버퍼 관리 기능을 재현하기 위한 별도 스크립�
 1. 목적·기존 기능과의 차이·의존성·Yazi 버전 호환성을 확인하고 위의 판단과 이유를 갱신한다.
 2. 채택 시 `ya pkg add`로 버전·해시를 생성한 뒤 `package.toml`에 잠그고 필요한 초기화·키맵·외부 도구를 등록한다. 제외 시 잠금·키맵·연동을 함께 제거한다.
 3. `chezmoi diff`로 배포 차이를 보고 `chezmoi apply`로 적용한다. 이 저장소의 Yazi 설치 훅은 bookmarks·duckdb 로컬 패치도 적용하므로 잠긴 전체 패키지를 재설치할 때는 훅을 사용한다.
-4. 실제 Yazi에서 바뀐 키나 미리보기를 확인하고, [cheatsheet](https://github.com/clang-engineer/devkit/blob/main/reference/cheatsheets/yazi.md)의 사용법도 동기화한다.
+4. 실제 Yazi에서 바뀐 키나 미리보기를 확인하고, [cheatsheet](https://clang-engineer.github.io/reference/tools/yazi/)의 사용법도 동기화한다.
