@@ -59,31 +59,6 @@ run = "duckdb"
 url = "*.duckdb"
 run = "duckdb"
 
-[[plugin.prepend_preloaders]]
-url = "*.csv"
-run = "duckdb"
-multi = false
-
-[[plugin.prepend_preloaders]]
-url = "*.tsv"
-run = "duckdb"
-multi = false
-
-[[plugin.prepend_preloaders]]
-url = "*.json"
-run = "duckdb"
-multi = false
-
-[[plugin.prepend_preloaders]]
-url = "*.parquet"
-run = "duckdb"
-multi = false
-
-[[plugin.prepend_preloaders]]
-url = "*.xlsx"
-run = "duckdb"
-multi = false
-
 [which]
 sort_by = "key"
 sort_sensitive = false
