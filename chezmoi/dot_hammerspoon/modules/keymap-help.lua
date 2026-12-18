@@ -41,10 +41,15 @@ Rectangle
 ⌃⌥ C               Center
 ]]
 
-local helpCanvas
+local helpCanvas, dismissTap
+
+local function inside(point, frame)
+  return point.x >= frame.x and point.x < frame.x + frame.w and point.y >= frame.y and point.y < frame.y + frame.h
+end
 
 local function toggleHelp()
   if helpCanvas then
+    dismissTap:stop()
     helpCanvas:delete()
     helpCanvas = nil
     return
@@ -77,10 +82,18 @@ local function toggleHelp()
   }
 
   helpCanvas:show()
+  dismissTap = hs.eventtap
+    .new({ hs.eventtap.event.types.leftMouseDown, hs.eventtap.event.types.rightMouseDown }, function(event)
+      local point, menuFrame = event:location(), menu:frame()
+      -- Let the menu-bar click callback handle clicks on its own icon.
+      if not inside(point, helpCanvas:frame()) and not (menuFrame and inside(point, menuFrame)) then
+        toggleHelp()
+      end
+      return false
+    end)
+    :start()
 end
 
-menu:setMenu({
-  { title = "Keymap Help", fn = toggleHelp },
-})
+menu:setClickCallback(toggleHelp)
 
 return menu
