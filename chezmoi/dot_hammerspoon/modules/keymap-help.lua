@@ -1,4 +1,4 @@
--- Menu-bar access to existing window keymaps and Hammerspoon window hints.
+-- Menu-bar access to existing window keymaps.
 -- No additional keyboard shortcut: click the Hammerspoon menu-bar item.
 
 local menu = hs.menubar.new()
@@ -6,7 +6,10 @@ if not menu then
   return
 end
 
-menu:setTitle("⌘?")
+local icon = hs.image.imageFromAppBundle("bobko.aerospace")
+if not (icon and menu:setIcon(icon:size({ w = 20, h = 20 }), false)) then
+  menu:setTitle("⌘?")
+end
 menu:setTooltip("Window keymaps")
 
 local help = [[
@@ -78,7 +81,6 @@ end
 
 menu:setMenu({
   { title = "Keymap Help", fn = toggleHelp },
-  { title = "Window Hints", fn = hs.hints.windowHints },
 })
 
 return menu
