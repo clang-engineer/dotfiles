@@ -3,10 +3,10 @@
 local aero = "/opt/homebrew/bin/aerospace"
 
 local wsIcons = {
-  ["1:Browser"] = "1: 🌐 Browser",
-  ["2:Terminal"] = "2: > Terminal",
-  ["3:Company"] = "3: 💬 Company",
-  ["4:JetBrains"] = "4: ⌨ JetBrains",
+  ["1:Web"] = "1: 🌐 Browser",
+  ["2:Term"] = "2: > Terminal",
+  ["3:Work"] = "3: 💬 Company",
+  ["4:IDE"] = "4: ⌨ JetBrains",
 }
 
 local alertStyle = {
