@@ -13,7 +13,7 @@ cp -R "$src/dot_vim/config" "$fixture/source/dot_vim/"
 mkdir -p "$fixture/source/dot_vim/autoload"
 cp -R "$src/dot_vim/autoload/"* "$fixture/source/dot_vim/autoload/"
 # Isolated fixture: no package downloads, scripts, secrets or real home changes.
-: > "$fixture/config.toml"
+: >"$fixture/config.toml"
 cm() {
   chezmoi --source "$fixture/source" --destination "$fixture/home" \
     --config "$fixture/config.toml" --persistent-state "$fixture/state.boltdb" \
@@ -39,8 +39,10 @@ for file in nerdtree airline startify fzf which-key buffers git lsp markdown; do
 done
 test ! -L "$fixture/home/.hammerspoon"
 test -x "$fixture/home/.hammerspoon/modules/aerospace-move-node.sh"
+test -f "$fixture/home/.hammerspoon/modules/localsend-status.lua"
+test -f "$fixture/home/.hammerspoon/modules/localsend-icon.png"
 lock="$fixture/home/.config/nvim/lazy-lock.json"
-printf '\n' >> "$lock"
+printf '\n' >>"$lock"
 cm status | grep -E '^MM[[:space:]]+.*lazy-lock.json$'
 cm diff "$lock" | grep -q 'lazy-lock.json'
 cm re-add "$lock"
