@@ -19,7 +19,20 @@ cm() {
     --config "$fixture/config.toml" --persistent-state "$fixture/state.boltdb" \
     --cache "$fixture/cache" --no-tty "$@"
 }
+if [[ $(uname -s) == Darwin ]]; then
+  cp "$src/.chezmoiremove.tmpl" "$fixture/source/"
+  legacy_modules=(localsend-{status.lua,icon.png,icon-license.txt} wireguard-{status.lua,icon.png,icon-license.txt,disconnect.sh})
+  mkdir -p "$fixture/home/.hammerspoon/modules"
+  for file in "${legacy_modules[@]}"; do
+    touch "$fixture/home/.hammerspoon/modules/$file"
+  done
+fi
 cm apply
+if [[ $(uname -s) == Darwin ]]; then
+  for file in "${legacy_modules[@]}"; do
+    test ! -e "$fixture/home/.hammerspoon/modules/$file"
+  done
+fi
 for file in .config/nvim/init.lua .config/nvim/lazy-lock.json .vim/vimrc .hammerspoon/init.lua .sops.yaml; do
   test -f "$fixture/home/$file"
   test ! -L "$fixture/home/$file"
@@ -39,8 +52,11 @@ for file in nerdtree airline startify fzf which-key buffers git lsp markdown; do
 done
 test ! -L "$fixture/home/.hammerspoon"
 test -x "$fixture/home/.hammerspoon/modules/aerospace-move-node.sh"
-test -f "$fixture/home/.hammerspoon/modules/localsend-status.lua"
-test -f "$fixture/home/.hammerspoon/modules/localsend-icon.png"
+test -f "$fixture/home/.hammerspoon/modules/localsend/status.lua"
+test -f "$fixture/home/.hammerspoon/modules/localsend/localsend-icon.png"
+test -f "$fixture/home/.hammerspoon/modules/wireguard/status.lua"
+test -f "$fixture/home/.hammerspoon/modules/wireguard/wireguard-icon.png"
+test -f "$fixture/home/.hammerspoon/modules/wireguard/wireguard-disconnect.sh"
 lock="$fixture/home/.config/nvim/lazy-lock.json"
 printf '\n' >>"$lock"
 cm status | grep -E '^MM[[:space:]]+.*lazy-lock.json$'

@@ -7,7 +7,8 @@ local menu = hs.menubar.new(false)
 if not menu then
   return
 end
-local icon = hs.image.imageFromPath(hs.configdir .. "/modules/wireguard-icon.png")
+local moduleDir = hs.configdir .. "/modules/wireguard"
+local icon = hs.image.imageFromPath(moduleDir .. "/wireguard-icon.png")
 if icon then
   icon:size({ w = 22, h = 22 })
 end
@@ -28,7 +29,7 @@ local function disconnect(interface, identity)
   if disconnectTask then
     return
   end
-  local helper = io.open(hs.configdir .. "/modules/wireguard-disconnect.sh", "r")
+  local helper = io.open(moduleDir .. "/wireguard-disconnect.sh", "r")
   local script
   if helper then
     script = helper:read("*a")

@@ -4,7 +4,7 @@ if not menu then
 end
 
 local title = "LocalSend CLI · 수신 대기 중"
-local icon = hs.image.imageFromPath(hs.configdir .. "/modules/localsend-icon.png")
+local icon = hs.image.imageFromPath(hs.configdir .. "/modules/localsend/localsend-icon.png")
 if icon then
   icon:size({ w = 16, h = 16 })
 end

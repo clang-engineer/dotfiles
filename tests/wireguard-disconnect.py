@@ -7,7 +7,7 @@ import subprocess
 import tempfile
 from pathlib import Path
 
-source = Path(__file__).resolve().parents[1] / "chezmoi/dot_hammerspoon/modules/wireguard-disconnect.sh"
+source = Path(__file__).resolve().parents[1] / "chezmoi/dot_hammerspoon/modules/wireguard/wireguard-disconnect.sh"
 with tempfile.TemporaryDirectory() as temporary, socket.socket(socket.AF_UNIX) as tunnel:
     root = Path(temporary)
     runtime, config, alternate, bin_dir = (root / name for name in ("run", "cfg", "alt", "bin"))
