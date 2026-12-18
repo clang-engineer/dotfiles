@@ -32,13 +32,12 @@ F                   Floating / tiling
 Backspace           Close others
 ⌥⇧ H/J/K/L         Join with direction
 
-Rectangle
+Window layouts
 ⌃⌥ ←/→/↑/↓         Halves
 ⌃⌥ U/I/J/K         Corners
 ⌃⌥ D/F/G           Thirds
 ⌃⌥ E/T             Two thirds
 ⌃⌥ Return          Maximize / restore
-⌃⌥ C               Center
 ]]
 
 local helpCanvas, dismissTap

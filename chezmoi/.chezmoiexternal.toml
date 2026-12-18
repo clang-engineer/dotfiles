@@ -14,6 +14,13 @@
     exact = true
     stripComponents = 1
 
+# Hammerspoon window layout hotkeys (pinned official Spoon archive).
+[".hammerspoon/Spoons/WindowHalfsAndThirds.spoon"]
+    type = "archive"
+    url = "https://raw.githubusercontent.com/Hammerspoon/Spoons/5c20bcecc380acff5f0f5df7a718c5679aaaf62a/Spoons/WindowHalfsAndThirds.spoon.zip"
+    stripComponents = 1
+    checksum.sha256 = "bbac13c5f0084af38c2b1d894e9e07298aa42ca30390778fa2ebac1d406e924a"
+
 # Bash's normal Tab uses existing completion candidates through fzf.
 [".config/bash/fzf-bash-completion.sh"]
     type = "file"
