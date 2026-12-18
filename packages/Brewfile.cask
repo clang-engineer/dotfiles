@@ -36,6 +36,7 @@ cask "font-victor-mono-nerd-font"
 cask "ghostty"
 cask "google-chrome"
 cask "hammerspoon"
+cask "jordanbaird-ice" # macOS menu bar organizer
 cask "jetbrains-toolbox"
 cask "localsend"
 cask "open-design"
