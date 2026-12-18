@@ -1,0 +1,13 @@
+% file-transfer, localsend
+
+# Start LocalSend and wait to receive files
+localsend-cli
+
+# Send a file or directory, choosing a discovered device
+localsend-cli send -- "<path>"
+
+# Send a file or directory directly to a device alias or IP
+localsend-cli send --to="<device>" -- "<path>"
+
+# Send text to a device alias or IP (enter text, then press Ctrl+D)
+localsend-cli send --to="<device>" --text -

@@ -1,0 +1,16 @@
+% vpn, tailscale
+
+# Show Tailscale connection status and peers
+tailscale status
+
+# Show this device's Tailscale IPv4 address
+tailscale ip -4
+
+# Connect to Tailscale (log in if required)
+tailscale up
+
+# Disconnect Tailscale without logging out
+tailscale down
+
+# Check the Tailscale route to a peer by hostname or IP
+tailscale ping -- "<peer>"
