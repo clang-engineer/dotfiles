@@ -44,6 +44,37 @@ change the remote login setup. Other shells and Windows paths are documented in
 | Disk space and cleanup | duf, dust, Mole (macOS) | Find space usage, then preview and manually run macOS cleanup when needed. |
 | Consistent appearance | Tinty | Apply shared schemes to supported terminal and application configurations. |
 
+## What dotfiles manages
+
+This map shows what the repository installs or configures, not what's installed
+or running on a particular machine. It shows representative tools; see the
+source links below for the full package lists and configuration files.
+
+```mermaid
+flowchart LR
+  dotfiles["chezmoi dotfiles"] --> both["Install + configure"]
+  dotfiles --> install["Install only"]
+  dotfiles --> config["Configure only"]
+  both --> terminal["Terminal · Ghostty, Fish, tmux, Herdr"]
+  both --> dev["Development · Neovim, Yazi, lazygit, mise"]
+  both --> desktop["macOS · AeroSpace, Hammerspoon"]
+  both --> agents["Agents · Pi and OMP integrations"]
+  install --> packages["Examples · btop, hyperfine, OrbStack"]
+  config --> editors["Examples · Vim, IdeaVim, OpenCode"]
+```
+
+| Tool or group | Installation source | Configuration source |
+| --- | --- | --- |
+| Ghostty, AeroSpace, Hammerspoon | [Homebrew casks](packages/Brewfile.cask) | [Ghostty](chezmoi/dot_config/ghostty), [AeroSpace](chezmoi/dot_aerospace.toml), [Hammerspoon](chezmoi/dot_hammerspoon) |
+| Fish, tmux, Herdr | [Homebrew formulas](packages/Brewfile) | [Fish](chezmoi/dot_config/fish), [tmux](chezmoi/dot_tmux.conf.local), [Herdr](chezmoi/dot_config/herdr) |
+| Neovim, Yazi, lazygit, mise | [Homebrew formulas](packages/Brewfile), [Windows Scoop packages](packages/scoop-packages.txt) | [Neovim](chezmoi/dot_config/nvim), [Yazi](chezmoi/dot_config/yazi), [lazygit](chezmoi/dot_config/lazygit), [mise](chezmoi/dot_config/mise) |
+| Pi, OMP | [npm globals (Pi)](packages/npm-global.txt), [Homebrew formulas (OMP)](packages/Brewfile) | [Agent integration hook](chezmoi/run_onchange_after_14-register-agent-integrations.sh.tmpl) |
+| btop, hyperfine, OrbStack | [Homebrew formulas](packages/Brewfile), [Homebrew casks](packages/Brewfile.cask) | — |
+| Vim, IdeaVim, OpenCode | — | [Vim](chezmoi/dot_vim), [IdeaVim](chezmoi/dot_ideavimrc), [OpenCode](chezmoi/dot_config/opencode) |
+
+Update this map when the repository starts or stops managing installation or
+configuration for a tool shown here.
+
 ## One-command setup
 
 With Git, Homebrew and chezmoi installed on macOS/Linux:
