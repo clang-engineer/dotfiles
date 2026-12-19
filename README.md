@@ -68,6 +68,7 @@ flowchart LR
 | Ghostty, AeroSpace, Hammerspoon | [Homebrew casks](packages/Brewfile.cask) | [Ghostty](chezmoi/dot_config/ghostty), [AeroSpace](chezmoi/dot_aerospace.toml), [Hammerspoon](chezmoi/dot_hammerspoon) |
 | Fish, tmux, Herdr | [Homebrew formulas](packages/Brewfile) | [Fish](chezmoi/dot_config/fish), [tmux](chezmoi/dot_tmux.conf.local), [Herdr](chezmoi/dot_config/herdr) |
 | Neovim, Yazi, lazygit, mise | [Homebrew formulas](packages/Brewfile), [Windows Scoop packages](packages/scoop-packages.txt) | [Neovim](chezmoi/dot_config/nvim), [Yazi](chezmoi/dot_config/yazi), [lazygit](chezmoi/dot_config/lazygit), [mise](chezmoi/dot_config/mise) |
+| Chrome extensions (macOS) | [Chrome Web Store manifest](chezmoi/.chezmoidata/chrome.yaml) | Chrome-managed settings; see [setup](docs/setup.md#chrome-extensions-macos) |
 | Pi, OMP | [npm globals (Pi)](packages/npm-global.txt), [Homebrew formulas (OMP)](packages/Brewfile) | [Agent integration hook](chezmoi/run_onchange_after_14-register-agent-integrations.sh.tmpl) |
 | btop, hyperfine, OrbStack | [Homebrew formulas](packages/Brewfile), [Homebrew casks](packages/Brewfile.cask) | — |
 | Vim, IdeaVim, OpenCode | — | [Vim](chezmoi/dot_vim), [IdeaVim](chezmoi/dot_ideavimrc), [OpenCode](chezmoi/dot_config/opencode) |

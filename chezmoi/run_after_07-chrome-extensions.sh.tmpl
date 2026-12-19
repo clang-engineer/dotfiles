@@ -1,0 +1,22 @@
+#!/bin/sh
+set -eu
+
+dir="$HOME/Library/Application Support/Google/Chrome/External Extensions"
+
+{{ range $name, $id := .chrome.extensions -}}
+{{ if not (regexMatch "^[a-p]{32}$" $id) -}}
+{{ fail (printf "Invalid Chrome extension ID for %s" $name) -}}
+{{ end -}}
+{{ end -}}
+for id in {{ range .chrome.extensions }}{{ . }} {{ end }}; do
+  mkdir -p "$dir"
+  target="$dir/$id.json"
+  # Preserve descriptors already present, including ones managed elsewhere.
+  if [ -e "$target" ] || [ -L "$target" ]; then
+    continue
+  fi
+  (
+    set -C
+    printf '%s\n' '{"external_update_url":"https://clients2.google.com/service/update2/crx"}' >"$target"
+  )
+done

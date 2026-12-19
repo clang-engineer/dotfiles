@@ -1,0 +1,5 @@
+# Install only explicitly adopted Chrome Web Store extensions (macOS).
+# Add a name and its 32-character Web Store extension ID.
+chrome:
+  extensions:
+    floccus: fnaicdffflnofjppbagibeoednhnbjhg

@@ -70,6 +70,7 @@ of truth. This section lists only the scripts that run:
 | `run_once_before_00-migrate-claude-home.sh` | migrate the legacy Claude symlink (macOS/Linux) |
 | `run_onchange_after_05-brew-bundle.sh` | install Homebrew formulae and macOS-only casks |
 | `run_onchange_after_06-install-yazi-plugins.sh` | restore locked Yazi plugins from `package.toml` (macOS/Linux) |
+| `run_after_07-chrome-extensions.sh.tmpl` | generate missing Chrome Web Store extension descriptors (macOS) |
 | `run_onchange_after_10-install-shell-tools.sh` | install mise runtimes (macOS/Linux) |
 | `run_onchange_after_11-build-harlequin-profile-generator.sh` | build the database configuration generator and retire owned legacy `db` installations (macOS/Linux) |
 | `run_onchange_after_12-install-npm-global.sh` | install global npm CLIs (macOS/Linux) |
@@ -79,9 +80,28 @@ of truth. This section lists only the scripts that run:
 
 > Required dependency or install failures stop the apply instead of being recorded
 > as successful. Fix the reported problem and retry `chezmoi apply`; successful
-> unchanged scripts do not rerun. Removing an integration command stops future
+> unchanged `run_onchange` scripts do not rerun. Removing an integration command stops future
 > installs but does not uninstall an existing Pi package or OMP plugin; use the
 > respective native removal command when retiring one.
+
+### Chrome extensions (macOS)
+
+Chrome itself is installed by the existing Homebrew cask. Manage desired Chrome
+Web Store extensions in [chrome.yaml](../chezmoi/.chezmoidata/chrome.yaml).
+Use the extension ID shown in its Web Store URL or in `chrome://extensions`.
+Each apply creates any missing `<id>.json` descriptor in
+`~/Library/Application Support/Google/Chrome/External Extensions/`.
+Chrome fetches the extension from its official update service and may require
+the user to confirm activation; the hook does not launch Chrome, force-install
+extensions or modify browser profiles. See the
+[official installation documentation](https://developer.chrome.com/docs/extensions/how-to/distribute/install-extensions).
+
+Descriptors that already exist are left untouched. To retire an extension,
+remove it from the manifest, inspect and manually remove its corresponding
+descriptor if present, and uninstall it in Chrome if still installed.
+The hook deliberately does not delete descriptors or manage extension settings
+and credentials. The reference candidates in `plans/tool-evaluation.md` are
+not an installation list.
 
 ### Agent tool connections
 

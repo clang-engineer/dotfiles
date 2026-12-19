@@ -22,6 +22,7 @@ Library
 00-migrate-claude-home.sh
 05-brew-bundle.sh
 06-install-yazi-plugins.sh
+07-chrome-extensions.sh
 10-install-shell-tools.sh
 11-build-harlequin-profile-generator.sh
 .local/bin/harlequin-profile-generator
@@ -48,6 +49,7 @@ Documents
 {{ end }}
 {{ if eq .chezmoi.os "linux" }}
 # macOS-only — ignored on Linux
+07-chrome-extensions.sh
 Library
 .aerospace.toml
 .hammerspoon
@@ -66,3 +68,6 @@ Library
 
 # Runtime font choice; keep it local and out of chezmoi imports.
 .config/ghostty/font.conf
+
+# Chrome extension descriptors are generated from the installation manifest.
+Library/Application Support/Google/Chrome/External Extensions
