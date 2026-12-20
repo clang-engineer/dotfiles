@@ -4,6 +4,7 @@ chrome:
   extensions:
     # Navigation, tabs, and bookmarks
     bookmark-sidebar: jdbnofccmhefkmjbkkdkfiicjkgofkdh # Browse bookmarks in a sidebar
+    bookmarks-clean-up: oncbjlgldmiagjophlhobkogeladjijl # Find duplicate bookmarks, dead links, and empty folders
     floccus: fnaicdffflnofjppbagibeoednhnbjhg # Sync bookmarks across browsers
     onetab: chphlpgkkbolifaimnlloiipkdnihall # Save open tabs as a list
     vimium: dbepggeogbaibhgnhhndojpepiihcmeb # Navigate by keyboard
