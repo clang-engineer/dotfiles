@@ -3,30 +3,30 @@
 chrome:
   extensions:
     # Navigation, tabs, and bookmarks
-    bookmark-sidebar: jdbnofccmhefkmjbkkdkfiicjkgofkdh
-    floccus: fnaicdffflnofjppbagibeoednhnbjhg
-    onetab: chphlpgkkbolifaimnlloiipkdnihall
-    vimium: dbepggeogbaibhgnhhndojpepiihcmeb
+    bookmark-sidebar: jdbnofccmhefkmjbkkdkfiicjkgofkdh # Browse bookmarks in a sidebar
+    floccus: fnaicdffflnofjppbagibeoednhnbjhg # Sync bookmarks across browsers
+    onetab: chphlpgkkbolifaimnlloiipkdnihall # Save open tabs as a list
+    vimium: dbepggeogbaibhgnhhndojpepiihcmeb # Navigate by keyboard
 
     # Reading and productivity
-    dark-reader: eimadpbcbfnmbkopoojfekhnkhdbieeh
-    google-docs-offline: ghbmnnjooekpmoecnnnilnnbdlolhkhi
-    google-translate: aapbdbdomjkkjkaonfhkkikfgjllcleb
+    dark-reader: eimadpbcbfnmbkopoojfekhnkhdbieeh # Darken websites
+    google-docs-offline: ghbmnnjooekpmoecnnnilnnbdlolhkhi # Edit Google Workspace files offline
+    google-translate: aapbdbdomjkkjkaonfhkkikfgjllcleb # Translate selected text
 
     # Content blocking
-    ublock-origin-lite: ddkjiahejlhfcafbddmgiahcphecmpfh
+    ublock-origin-lite: ddkjiahejlhfcafbddmgiahcphecmpfh # Block ads and trackers
 
     # Capture, recording, and archiving
-    gofullpage: fdpohaocaechififmbbbbbknoalclacl
-    screenity: kbbdabhdfibnancpjfhlkhafgdilcnji
-    singlefile: mpiodijhokgodhhofbcjdecpffjipkle
+    gofullpage: fdpohaocaechififmbbbbbknoalclacl # Take full-page screenshots
+    screenity: kbbdabhdfibnancpjfhlkhafgdilcnji # Record and annotate the screen
+    singlefile: mpiodijhokgodhhofbcjdecpffjipkle # Archive a page as one HTML file
 
     # Web development, design, and accessibility
-    axe-devtools: lhdoppojpmngadmnindnejefpokejbdd
-    colorzilla: bhlhnicpbhignbdhedgjhgdocnmhomnp
-    octotree: bkhaagjahfmjljalopjnoealnfndnagc
-    redux-devtools: lmhkpmbekcpmknklioeibfkpmmfibljd
-    requestly: mdnleldcmiljblolnjhpnblkcekpdkpa
-    wappalyzer: gppongmhjkpfnbhagpmjfkannfbllamg
-    web-developer: bfbameneiokkgbdmiekhjnmfkcnldhhm
-    whatfont: jabopobgcpjmedljpbcaablpmlmfcogm
+    axe-devtools: lhdoppojpmngadmnindnejefpokejbdd # Check web accessibility
+    colorzilla: bhlhnicpbhignbdhedgjhgdocnmhomnp # Sample page colors
+    octotree: bkhaagjahfmjljalopjnoealnfndnagc # Browse GitHub repository trees
+    redux-devtools: lmhkpmbekcpmknklioeibfkpmmfibljd # Inspect Redux state changes
+    requestly: mdnleldcmiljblolnjhpnblkcekpdkpa # Modify requests and mock APIs
+    wappalyzer: gppongmhjkpfnbhagpmjfkannfbllamg # Identify site technologies
+    web-developer: bfbameneiokkgbdmiekhjnmfkcnldhhm # Toggle page features for testing
+    whatfont: jabopobgcpjmedljpbcaablpmlmfcogm # Identify page fonts
