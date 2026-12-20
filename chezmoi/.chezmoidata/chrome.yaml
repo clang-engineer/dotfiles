@@ -2,7 +2,31 @@
 # Add a name and its 32-character Web Store extension ID.
 chrome:
   extensions:
+    # Navigation, tabs, and bookmarks
+    bookmark-sidebar: jdbnofccmhefkmjbkkdkfiicjkgofkdh
     floccus: fnaicdffflnofjppbagibeoednhnbjhg
     onetab: chphlpgkkbolifaimnlloiipkdnihall
     vimium: dbepggeogbaibhgnhhndojpepiihcmeb
+
+    # Reading and productivity
+    dark-reader: eimadpbcbfnmbkopoojfekhnkhdbieeh
+    google-docs-offline: ghbmnnjooekpmoecnnnilnnbdlolhkhi
+    google-translate: aapbdbdomjkkjkaonfhkkikfgjllcleb
+
+    # Content blocking
+    ublock-origin-lite: ddkjiahejlhfcafbddmgiahcphecmpfh
+
+    # Capture, recording, and archiving
+    gofullpage: fdpohaocaechififmbbbbbknoalclacl
     screenity: kbbdabhdfibnancpjfhlkhafgdilcnji
+    singlefile: mpiodijhokgodhhofbcjdecpffjipkle
+
+    # Web development, design, and accessibility
+    axe-devtools: lhdoppojpmngadmnindnejefpokejbdd
+    colorzilla: bhlhnicpbhignbdhedgjhgdocnmhomnp
+    octotree: bkhaagjahfmjljalopjnoealnfndnagc
+    redux-devtools: lmhkpmbekcpmknklioeibfkpmmfibljd
+    requestly: mdnleldcmiljblolnjhpnblkcekpdkpa
+    wappalyzer: gppongmhjkpfnbhagpmjfkannfbllamg
+    web-developer: bfbameneiokkgbdmiekhjnmfkcnldhhm
+    whatfont: jabopobgcpjmedljpbcaablpmlmfcogm
