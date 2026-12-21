@@ -47,6 +47,12 @@ zoom = "prefix+z"
 reload_config = "prefix+r"
 resize_mode = "prefix+shift+r"
 
+[[keys.command]]
+key = "prefix+!"
+type = "shell"
+command = '"$HERDR_BIN_PATH" pane move "$HERDR_ACTIVE_PANE_ID" --new-tab --focus'
+description = "move the current pane to a new tab"
+
 # Spread the nearest unbalanced group of panes, like tmux select-layout -E.
 [[keys.command]]
 key = "prefix+shift+e"
