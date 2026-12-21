@@ -28,6 +28,7 @@ chrome:
     octotree: bkhaagjahfmjljalopjnoealnfndnagc # Browse GitHub repository trees
     redux-devtools: lmhkpmbekcpmknklioeibfkpmmfibljd # Inspect Redux state changes
     requestly: mdnleldcmiljblolnjhpnblkcekpdkpa # Modify requests and mock APIs
+    tampermonkey: dhdgffkkebhmkfjojejmpbldmpobfkfo # Run userscripts
     wappalyzer: gppongmhjkpfnbhagpmjfkannfbllamg # Identify site technologies
     web-developer: bfbameneiokkgbdmiekhjnmfkcnldhhm # Toggle page features for testing
     whatfont: jabopobgcpjmedljpbcaablpmlmfcogm # Identify page fonts
