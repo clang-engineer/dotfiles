@@ -543,6 +543,30 @@ Mosh scrolling limitation, see [Remote development](https://github.com/clang-eng
 Linux Tailscale enrollment and Windows remote access are not automated here.
 Obtain authorization before enabling remote access on organization-owned devices.
 
+### LocalSend CLI receiving on macOS
+
+Run `localsend-cli` without a subcommand. Once it prints `Ready to accept
+requests.`, leave it running, select the Mac in the sending device's LocalSend
+app, and press `Y` on the Mac to accept. Files go to `~/Downloads` by default.
+
+If the Mac appears in the app but sending fails with `connection reset by peer`
+before an acceptance prompt, check **System Settings → Network → Firewall →
+Options → Block all incoming connections**. Receiving worked after turning off
+that option while leaving the firewall enabled. Make sure `localsend-cli` is
+allowed to receive connections. This option is system-wide, not LocalSend-only;
+if you normally keep it on, turn it off only on a trusted network for the
+transfer, then restore it. Tailscale showing `Connected` does not prove that
+an inbound service such as SSH is reachable; test that service separately.
+
+If the other device is missing from the CLI's device list, keep its LocalSend
+app open and check that both devices are on the same LAN. To test sending from
+the Mac without automatic discovery, replace the example IP with the other
+device's LAN IP:
+
+```sh
+localsend-cli send --to 192.168.0.42 --text "test"
+```
+
 ### Optional portable remote shells (xxh)
 
 Use [xxh](https://github.com/xxh/xxh) to bring portable Fish, selected settings,
