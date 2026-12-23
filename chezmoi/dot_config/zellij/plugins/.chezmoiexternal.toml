@@ -1,0 +1,4 @@
+["zellij-autolock.wasm"]
+    type = "file"
+    url = "https://github.com/fresh2dev/zellij-autolock/releases/download/0.3.0/zellij-autolock.wasm"
+    checksum.sha256 = "217e071b785981efda480b279d1a98e86da21971cf0bc7edd45f8b7c6359ab02"

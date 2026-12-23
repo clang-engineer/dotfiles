@@ -1,5 +1,8 @@
 return {
   "christoomey/vim-tmux-navigator",
+  cond = function()
+    return not vim.env.ZELLIJ or vim.env.TMUX ~= nil
+  end,
   cmd = {
     "TmuxNavigateLeft",
     "TmuxNavigateDown",
