@@ -1,5 +1,6 @@
 localsend-icon.png is the official LocalSend macOS status bar icon.
 Source: https://github.com/localsend/localsend/blob/v1.19.1/app/macos/Runner/Assets.xcassets/StatusBarItemIcon.imageset/logo-32-black.png
+inactive.png is derived from localsend-icon.png with 50% alpha; LocalSend does not ship a separate inactive status bar icon.
 
                                  Apache License
                            Version 2.0, January 2004
