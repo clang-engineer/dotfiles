@@ -1,12 +1,15 @@
-local menu = hs.menubar.new(false)
+local menu = hs.menubar.new()
 if not menu then
   return
 end
 
-local title = "LocalSend CLI · 수신 대기 중"
 local icon = hs.image.imageFromPath(hs.configdir .. "/modules/localsend/localsend-icon.png")
+local inactiveIcon = hs.image.imageFromPath(hs.configdir .. "/modules/localsend/inactive.png")
 if icon then
   icon:size({ w = 16, h = 16 })
+end
+if inactiveIcon then
+  inactiveIcon:size({ w = 16, h = 16 })
 end
 
 local probe, visible
@@ -15,13 +18,11 @@ local function update(listening)
     return
   end
   visible = listening
-  if listening then
-    menu:returnToMenuBar():setTooltip(title):setMenu({ { title = title, disabled = true } })
-    if not (icon and menu:setIcon(icon, true)) then
-      menu:setTitle("LS")
-    end
-  else
-    menu:removeFromMenuBar()
+  local title = listening and "LocalSend CLI · 수신 대기 중" or "LocalSend CLI · 수신 대기 안 함"
+  menu:setTooltip(title):setMenu({ { title = title, disabled = true } })
+  local image = listening and icon or inactiveIcon
+  if not (image and menu:setIcon(image, true)) then
+    menu:setTitle("LS")
   end
 end
 
@@ -39,5 +40,6 @@ local function refresh()
   end
 end
 
+update(false)
 refresh()
 return hs.timer.doEvery(5, refresh)

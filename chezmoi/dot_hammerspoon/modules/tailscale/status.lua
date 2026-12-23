@@ -1,33 +1,32 @@
 local cli = hs.fs.attributes("/opt/homebrew/bin/tailscale") and "/opt/homebrew/bin/tailscale"
   or "/usr/local/bin/tailscale"
-if not hs.fs.attributes(cli) then
-  return
-end
-
-local menu = hs.menubar.new(false)
+local menu = hs.menubar.new()
 if not menu then
   return
 end
 
-local title = "Tailscale · 연결됨"
 local icon = hs.image.imageFromPath(hs.configdir .. "/modules/tailscale/connected.png")
-local visible, previousIP = false, nil
+local inactiveIcon = hs.image.imageFromPath(hs.configdir .. "/modules/tailscale/inactive.png")
+if icon then
+  icon:size({ w = 22, h = 22 })
+end
+if inactiveIcon then
+  inactiveIcon:size({ w = 22, h = 22 })
+end
+local visible, previousIP
 local function update(connected, ip)
   if visible == connected and previousIP == ip then
     return
   end
   visible, previousIP = connected, ip
-  if not connected then
-    menu:removeFromMenuBar()
-    return
-  end
-
+  local title = connected and "Tailscale · 연결됨" or "Tailscale · 연결 안 됨"
   local items = { { title = title, disabled = true } }
   if ip then
     items[#items + 1] = { title = "내 Tailscale IP: " .. ip, disabled = true }
   end
-  menu:returnToMenuBar():setTooltip(title):setMenu(items)
-  if not (icon and menu:setIcon(icon:size({ w = 22, h = 22 }), true)) then
+  menu:setTooltip(title):setMenu(items)
+  local image = connected and icon or inactiveIcon
+  if not (image and menu:setIcon(image, true)) then
     menu:setTitle("TS")
   end
 end
@@ -35,6 +34,10 @@ end
 local probe
 local function refresh()
   if probe then
+    return
+  end
+  if not hs.fs.attributes(cli) then
+    update(false)
     return
   end
   probe = hs.task.new(cli, function(code, stdout)
@@ -50,5 +53,6 @@ local function refresh()
     update(false)
   end
 end
+update(false)
 refresh()
 return hs.timer.doEvery(5, refresh)

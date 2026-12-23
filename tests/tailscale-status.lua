@@ -3,12 +3,10 @@ local root = debug.getinfo(1, "S").source:sub(2):match("^(.*)/tests/")
 local callback, items, currentIcon, currentTemplate, visible
 local menu = {}
 function menu:returnToMenuBar()
-  visible = true
-  return self
+  error("status item must not be reinserted")
 end
 function menu:removeFromMenuBar()
-  visible = false
-  return self
+  error("status item must remain visible")
 end
 function menu:setIcon(icon, template)
   currentIcon, currentTemplate = icon, template
@@ -32,8 +30,8 @@ local mock = setmetatable({
   },
   menubar = {
     new = function(inMenuBar)
-      assert(inMenuBar == false)
-      visible = inMenuBar
+      assert(inMenuBar == nil)
+      visible = true
       return menu
     end,
   },
@@ -63,13 +61,15 @@ local function check(code, response, expectedVisible)
   assert(visible == expectedVisible)
 end
 
-assert(not visible)
+assert(visible and items[1].title == "Tailscale · 연결 안 됨" and currentIcon and currentTemplate)
+local inactiveIcon = currentIcon
 local running = { BackendState = "Running", TailscaleIPs = { "100.64.0.1" } }
 check(0, running, true)
-assert(currentIcon and currentTemplate)
+assert(currentIcon and currentIcon ~= inactiveIcon and currentTemplate)
 assert(items[1].title == "Tailscale · 연결됨" and items[2].title == "내 Tailscale IP: 100.64.0.1")
-check(0, { BackendState = "Stopped", TailscaleIPs = running.TailscaleIPs }, false)
+check(0, { BackendState = "Stopped", TailscaleIPs = running.TailscaleIPs }, true)
+assert(items[1].title == "Tailscale · 연결 안 됨" and currentIcon == inactiveIcon)
 check(0, running, true)
-check(1, { BackendState = "NeedsLogin" }, false)
+check(1, { BackendState = "NeedsLogin" }, true)
 check(0, running, true)
-check(1, {}, false)
+check(1, {}, true)

@@ -1,16 +1,16 @@
 local wg = hs.fs.attributes("/opt/homebrew/bin/wg") and "/opt/homebrew/bin/wg" or "/usr/local/bin/wg"
-if not hs.fs.attributes(wg) then
-  return
-end
-
-local menu = hs.menubar.new(false)
+local menu = hs.menubar.new()
 if not menu then
   return
 end
 local moduleDir = hs.configdir .. "/modules/wireguard"
 local icon = hs.image.imageFromPath(moduleDir .. "/wireguard-icon.png")
+local inactiveIcon = hs.image.imageFromPath(moduleDir .. "/inactive.png")
 if icon then
   icon:size({ w = 22, h = 22 })
+end
+if inactiveIcon then
+  inactiveIcon:size({ w = 22, h = 22 })
 end
 local authorization = [[
 on run argv
@@ -24,6 +24,15 @@ end run
 ]]
 
 local task, pending, disconnectTask
+local function update(items)
+  local active = #items > 1
+  local title = active and "WireGuard 터널 활성" or "WireGuard 터널 없음"
+  menu:setTooltip(title):setMenu(active and items or { { title = title, disabled = true } })
+  local image = active and icon or inactiveIcon
+  if not (image and menu:setIcon(image, true)) then
+    menu:setTitle("WG")
+  end
+end
 local refresh
 local function disconnect(interface, identity)
   if disconnectTask then
@@ -57,6 +66,10 @@ refresh = function()
     pending = true
     return
   end
+  if not hs.fs.attributes(wg) then
+    update({})
+    return
+  end
   task = hs.task.new(wg, function(code, stdout)
     task = nil
     local items = { { title = "활성 WireGuard", disabled = true } }
@@ -77,14 +90,7 @@ refresh = function()
         end
       end
     end
-    if #items > 1 then
-      menu:returnToMenuBar():setTooltip("WireGuard 터널 활성"):setMenu(items)
-      if not (icon and menu:setIcon(icon, true)) then
-        menu:setTitle("WG")
-      end
-    else
-      menu:removeFromMenuBar()
-    end
+    update(items)
     if pending then
       pending = false
       refresh()
@@ -92,7 +98,7 @@ refresh = function()
   end, { "show", "interfaces" })
   if not (task and task:start()) then
     task = nil
-    menu:removeFromMenuBar()
+    update({})
   end
 end
 
@@ -108,5 +114,6 @@ local watcher = hs.pathwatcher
     end
   end)
   :start()
+update({})
 refresh()
 return watcher
