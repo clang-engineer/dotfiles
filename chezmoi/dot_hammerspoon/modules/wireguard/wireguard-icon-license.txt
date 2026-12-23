@@ -1,5 +1,7 @@
 wireguard-icon.png is WireGuard for Apple's macOS StatusBarIcon@2x.png.
 Source: https://github.com/WireGuard/wireguard-apple/tree/2fec12a6e1f6e3460b6ee483aa00ad29cddadab1/Sources/WireGuardApp/UI/macOS/Assets.xcassets/StatusBarIcon.imageset
+inactive.png is the matching StatusBarIconDimmed@2x.png from the same revision:
+https://github.com/WireGuard/wireguard-apple/tree/2fec12a6e1f6e3460b6ee483aa00ad29cddadab1/Sources/WireGuardApp/UI/macOS/Assets.xcassets/StatusBarIconDimmed.imageset
 
 Copyright © 2018-2023 WireGuard LLC. All Rights Reserved.
 

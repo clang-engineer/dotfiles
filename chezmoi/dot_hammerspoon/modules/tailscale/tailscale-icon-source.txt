@@ -2,6 +2,7 @@ Official Tailscale menu bar artwork, rasterized from the macOS app bundle
 (Tailscale 1.106.5, Contents/Resources/Assets.car) at 44×44 pixels.
 
 connected.png: StatusBarIcon
+inactive.png: StatusBarIconDimmed
 
 Artwork and Tailscale marks belong to Tailscale Inc. Do not assume the
 open-source CLI license applies to these app assets.
