@@ -18,7 +18,7 @@ pane_id=${HERDR_ACTIVE_PANE_ID:?no active Herdr pane}
 herdr_bin=${HERDR_BIN_PATH:?no Herdr binary path}
 
 umask 077
-log_dir="$HOME/herdr-logs"
+log_dir="$HOME/logs/herdr"
 mkdir -p "$log_dir"
 file=$(mktemp "$log_dir/$1-$(date +%Y%m%dT%H%M%S).XXXXXX")
 if ! "$herdr_bin" pane read "$pane_id" "${read_args[@]}" |
