@@ -1,7 +1,21 @@
-% linux, search, file
+# find matches globs and includes hidden/ignored entries; fd matches literal substrings.
+# xxh links ripgrep to rg; on other hosts use rg.
+% linux, search, find
 
-# Find files and directories by name under a directory
+# Find files and directories by name with find
+find '<path>' -iname '*<name>*'
+
+% linux, search, fd
+
+# Find files and directories by name with fd
 fd --fixed-strings -- '<name>' '<path>'
 
-# Find text in files under a directory (show line numbers)
+% linux, search, ripgrep
+
+# Find text in files with ripgrep, including line numbers (xxh)
+ripgrep --line-number --fixed-strings -- '<text>' '<path>'
+
+% linux, search, rg
+
+# Find text in files with rg, including line numbers
 rg --line-number --fixed-strings -- '<text>' '<path>'

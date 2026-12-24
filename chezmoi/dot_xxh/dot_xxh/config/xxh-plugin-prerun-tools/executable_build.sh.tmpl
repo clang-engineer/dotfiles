@@ -10,6 +10,7 @@ source_dir='{{ .chezmoi.sourceDir | dir | replace "'" "'\\''" }}'
 rm -rf -- "$root/build"
 mkdir -p -- "$root/build"
 cp -R -- "$root/bin" "$root/build/"
+ln -s -- rg "$root/build/bin/ripgrep"
 mkdir -p -- "$root/build/cheats"
 cp -R -- "$source_dir/chezmoi/dot_config/navi/exact_cheats/linux/." "$root/build/cheats/"
 # Copy only the managed profile, not chezmoi attributes, externals or local data.

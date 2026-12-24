@@ -751,7 +751,8 @@ completions must be selected separately and checked against the bundled Fish ver
 
 #### navi in xxh
 
-Prerun bundles the Linux x86_64 navi binary and only the managed cheats in
+Prerun bundles the Linux x86_64 navi binary, links `ripgrep` to its bundled
+`rg` executable, and packages only the managed cheats in
 `chezmoi/dot_config/navi/exact_cheats/linux/`. Local navi reads that subdirectory
 through its existing cheats path. On connection, Prerun links the packaged folder
 as `~/.local/share/navi/cheats/dotfiles-linux` under the remote xxh HOME. If that

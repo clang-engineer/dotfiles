@@ -9,9 +9,12 @@ stage="$fixture/plugin"
 remote="$fixture/remote"
 mkdir -p -- "$stage/bin" "$stage/autoload" "$remote/.local/share/navi/cheats"
 touch "$stage/autoload/plug.vim"
+cp -- "$(command -v rg)" "$stage/bin/rg"
 cp -- "$source_dir/prerun.sh" "$stage/prerun.sh"
 chezmoi --source "$repo/chezmoi" execute-template <"$source_dir/executable_build.sh.tmpl" >"$stage/build.sh"
 bash "$stage/build.sh"
+test "$(readlink "$stage/build/bin/ripgrep")" = rg
+"$stage/build/bin/ripgrep" --version | grep -q '^ripgrep '
 
 for cheat in "$repo"/chezmoi/dot_config/navi/exact_cheats/linux/*.cheat; do
   cmp -- "$cheat" "$stage/build/cheats/${cheat##*/}"
