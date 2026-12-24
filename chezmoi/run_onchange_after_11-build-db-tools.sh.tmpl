@@ -10,7 +10,7 @@ set -euo pipefail
 
 source_dir={{ .chezmoi.sourceDir | dir | quote }}
 project_dir="$source_dir/tools/db-tools"
-target="$HOME/.local/libexec"
+target="$HOME/.local/bin"
 if [ ! -d "$project_dir" ]; then
   printf 'db-tools source not found: %s\n' "$project_dir" >&2
   exit 1
@@ -26,8 +26,54 @@ else
   exit 1
 fi
 
+module=github.com/clang-engineer/dotfiles/tools/db-tools
+
+is_owned_binary() {
+  local path=$1 expected=$2
+  [[ -f "$path" && ! -L "$path" ]] &&
+    "${go_command[@]}" version -m "$path" 2>/dev/null | grep -Fx $'\tpath\t'"$expected" >/dev/null
+}
+
+is_previous_wrapper() {
+  local path=$1 name=$2
+  [[ -f "$path" && ! -L "$path" ]] &&
+    cmp -s "$path" <(
+      sed "s/@NAME@/$name/g" <<'WRAPPER'
+#!/bin/sh
+set -eu
+binary="$HOME/.local/libexec/@NAME@"
+if [ ! -x "$binary" ]; then
+  printf '%s\n' "@NAME@: run 'chezmoi apply' to build the binary" >&2
+  exit 1
+fi
+exec "$binary" "$@"
+WRAPPER
+    )
+}
+
+# Do not replace an independently installed command or a user symlink.
 for binary in db-catalog db-password; do
-  (cd "$project_dir" && "${go_command[@]}" build -o "$target/$binary" "./cmd/$binary")
+  path="$target/$binary"
+  if [[ -e "$path" || -L "$path" ]] &&
+    ! is_owned_binary "$path" "$module/cmd/$binary" &&
+    ! is_previous_wrapper "$path" "$binary"; then
+    printf 'db-tools: refusing to replace unmanaged %s\n' "$path" >&2
+    exit 1
+  fi
+done
+
+# Build both first to avoid replacing a working command on a build failure.
+stage=$(mktemp -d "$target/.db-tools.XXXXXX")
+trap 'rm -rf "$stage"' EXIT
+for binary in db-catalog db-password; do
+  (cd "$project_dir" && "${go_command[@]}" build -buildvcs=false -o "$stage/$binary" "./cmd/$binary")
+done
+for binary in db-catalog db-password; do
+  mv -f "$stage/$binary" "$target/$binary"
+  previous="$HOME/.local/libexec/$binary"
+  if is_owned_binary "$previous" "$module/cmd/$binary"; then
+    rm "$previous"
+  fi
 done
 
 # Retire only the exact previously managed wrapper and compiled binary.
