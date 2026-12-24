@@ -5,6 +5,7 @@ import (
 	"crypto/sha256"
 	"fmt"
 	"net"
+	"net/url"
 	"path/filepath"
 	"regexp"
 	"sort"
@@ -160,10 +161,10 @@ func Run(args []string) (int, error) {
 			Driver: group.Driver, Host: group.Host, Port: group.Port,
 			Database: database, Username: account.Username, Password: account.Password, Params: group.Params,
 		}
-		command := "harlequin"
+		command, forwardedURL := "harlequin", ""
 		if args[0] == "--render-ssh-command" {
 			var err error
-			command, err = sshCommand(&conn, args[1])
+			command, forwardedURL, err = sshCommand(&conn, args[1])
 			if err != nil {
 				return 1, err
 			}
@@ -177,7 +178,10 @@ func Run(args []string) (int, error) {
 		if adapter == "h2" {
 			fmt.Printf("%s --adapter h2 --user %s --password %s %s\n", command, shellQuote(account.Username), shellQuote(account.Password), shellQuote(database))
 		} else {
-			fmt.Printf("%s --adapter %s %s\n", command, adapter, shellQuote(catalog.URL(conn)))
+			if forwardedURL == "" {
+				forwardedURL = catalog.URL(conn)
+			}
+			fmt.Printf("%s --adapter %s %s\n", command, adapter, shellQuote(forwardedURL))
 		}
 		return 0, nil
 	}
@@ -194,35 +198,66 @@ func Run(args []string) (int, error) {
 
 var sshAlias = regexp.MustCompile(`^[A-Za-z0-9_][A-Za-z0-9_.-]*$`)
 
-func sshCommand(conn *connection, host string) (string, error) {
+func sshCommand(conn *connection, host string) (string, string, error) {
 	if conn.Driver == "h2" {
-		return "", configError("SSH forwarding is not supported for H2 JDBC URLs")
+		return "", "", configError("SSH forwarding is not supported for H2 JDBC URLs")
 	}
 	if !sshAlias.MatchString(host) {
-		return "", configError("invalid SSH host alias")
+		return "", "", configError("invalid SSH host alias")
 	}
-	if !sshAlias.MatchString(conn.Host) && net.ParseIP(conn.Host) == nil {
-		return "", configError("invalid SSH forwarding destination")
-	}
-	// shortcut: one local tunnel at a time; make the port selectable if concurrent tunnels are needed.
+	// shortcut: contiguous local ports allow one Harlequin tunnel at a time; allocate ports if concurrent tunnels are needed.
 	const loopback, localPort = "127.0.0.1", 15432
-	forward := net.JoinHostPort(loopback, strconv.Itoa(localPort)) + ":" + net.JoinHostPort(conn.Host, strconv.Itoa(conn.Port))
-	conn.Port = localPort
+	hosts := []string{conn.Host}
 	if conn.Driver == "postgres" {
+		hosts = strings.Split(conn.Host, ",")
 		for _, key := range []string{"host", "hostaddr", "port"} {
 			if _, ok := conn.Params[key]; ok {
-				return "", configError("PostgreSQL address overrides are not supported with SSH forwarding")
+				return "", "", configError("PostgreSQL address overrides are not supported with SSH forwarding")
 			}
 		}
+	}
+	if len(hosts) > 65536-localPort {
+		return "", "", configError("too many SSH forwarding destinations")
+	}
+	for _, destination := range hosts {
+		if !sshAlias.MatchString(destination) && net.ParseIP(destination) == nil {
+			return "", "", configError("invalid SSH forwarding destination")
+		}
+	}
+	command := "harlequin --ssh-host " + shellQuote(host)
+	localHosts := make([]string, 0, len(hosts))
+	localAddresses := make([]string, 0, len(hosts))
+	for i, destination := range hosts {
+		port := strconv.Itoa(localPort + i)
+		forward := net.JoinHostPort(loopback, port) + ":" + net.JoinHostPort(destination, strconv.Itoa(conn.Port))
+		command += " --ssh-forward " + shellQuote(forward)
+		localHosts = append(localHosts, net.JoinHostPort(destination, port))
+		localAddresses = append(localAddresses, loopback)
+	}
+	conn.Port = localPort
+	if conn.Driver == "postgres" {
 		if conn.Params == nil {
 			conn.Params = make(map[string]string)
 		}
 		// Connect to loopback without changing the hostname used for TLS verification.
-		conn.Params["hostaddr"] = loopback
+		conn.Params["hostaddr"] = strings.Join(localAddresses, ",")
+		if len(hosts) > 1 {
+			u := url.URL{Scheme: "postgresql", Host: strings.Join(localHosts, ","), Path: "/" + conn.Database}
+			u.User = url.User(conn.Username)
+			if conn.Password != "" {
+				u.User = url.UserPassword(conn.Username, conn.Password)
+			}
+			q := url.Values{}
+			for key, value := range conn.Params {
+				q.Set(key, value)
+			}
+			u.RawQuery = q.Encode()
+			return command, u.String(), nil
+		}
 	} else {
 		conn.Host = loopback
 	}
-	return "harlequin --ssh-host " + shellQuote(host) + " --ssh-forward " + shellQuote(forward), nil
+	return command, "", nil
 }
 
 // POSIX single quotes and backslash-escaped apostrophes work in Bash, Zsh, and Fish.
