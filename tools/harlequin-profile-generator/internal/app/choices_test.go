@@ -160,15 +160,18 @@ func TestRenderSSHCommand(t *testing.T) {
 		{"zeta-group", "warehouse", "127.0.0.1:15432:vertica.invalid:5433", "SERVER={127.0.0.1};PORT=15432;DATABASE={warehouse}"},
 		{"oracle-fixture", "service:EXAMPLE", "127.0.0.1:15432:oracle.invalid:1521", "(HOST=127.0.0.1)(PORT=15432))(CONNECT_DATA=(SERVICE_NAME=EXAMPLE))"},
 	} {
-		output, code, err := commandOutput(t, "--render-ssh-command", tc.group, "first-account", databaseToken(tc.database), "test-bastion")
+		output, code, err := commandOutput(t, "--render-ssh-command", "test-bastion", tc.group, "first-account", databaseToken(tc.database))
 		prefix := "harlequin --ssh-host 'test-bastion' --ssh-forward '" + tc.forward + "' --adapter "
 		if err != nil || code != 0 || !strings.HasPrefix(output, prefix) || !strings.Contains(output, tc.target) {
 			t.Fatalf("fixture %s: code=%d err=%v output=%q", tc.group, code, err, output)
 		}
 	}
 	for _, args := range [][]string{
-		{"--render-ssh-command", "alpha-group", "first-account", databaseToken("shared db"), "-oProxyCommand=unsafe"},
-		{"--render-ssh-command", "h2-group", "other-account", databaseToken("jdbc:h2:mem:other"), "test-bastion"},
+		{"--render-ssh-command", "-oProxyCommand=unsafe", "alpha-group", "first-account", databaseToken("shared db")},
+		{"--render-ssh-command", "test-bastion", "h2-group", "other-account", databaseToken("jdbc:h2:mem:other")},
+		{"--render-ssh-command", "test-bastion", "alpha-group", "first-account", databaseToken("unknown")},
+		{"--render-ssh-command", "test-bastion", "unknown-group", "first-account", databaseToken("shared db")},
+		{"--render-ssh-command", "test-bastion", "alpha-group", "unknown-account", databaseToken("shared db")},
 	} {
 		if output, code, err := commandOutput(t, args...); code != 1 || err == nil || output != "" {
 			t.Fatalf("invalid tunnel: code=%d err=%v output=%q", code, err, output)

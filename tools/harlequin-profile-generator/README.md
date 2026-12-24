@@ -90,7 +90,8 @@ after execution and process arguments. Use care when inserting or executing it;
 the former `harlequin -P` catalog IDs disappear after group migration.
 
 For PostgreSQL, Oracle, and Vertica, the separate navi entry **Insert a database
-connection command via SSH** takes the same choices plus an SSH config alias.
+connection command via SSH** first selects an SSH config alias, then the host group,
+connection, and database.
 Harlequin manages the tunnel using `--ssh-host` and `--ssh-forward`; the database
 host must be reachable from that SSH host. The entry uses `127.0.0.1:15432`,
 so close any other tunnel using that port first. PostgreSQL retains the original

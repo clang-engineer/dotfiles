@@ -28,7 +28,7 @@ func usage() {
 	fmt.Println("       harlequin-profile-generator --list-connections GROUP")
 	fmt.Println("       harlequin-profile-generator --list-databases GROUP CONNECTION")
 	fmt.Println("       harlequin-profile-generator --render-command GROUP CONNECTION TOKEN")
-	fmt.Println("       harlequin-profile-generator --render-ssh-command GROUP CONNECTION TOKEN SSH_HOST")
+	fmt.Println("       harlequin-profile-generator --render-ssh-command SSH_HOST GROUP CONNECTION TOKEN")
 	fmt.Println()
 	fmt.Println("Generate Harlequin profiles from the registered connection catalog.")
 }
@@ -120,7 +120,11 @@ func Run(args []string) (int, error) {
 			}
 			return 0, nil
 		}
-		group, ok := groups[args[1]]
+		offset := 0
+		if args[0] == "--render-ssh-command" {
+			offset = 1
+		}
+		group, ok := groups[args[1+offset]]
 		if !ok {
 			return 1, configError("unknown group")
 		}
@@ -130,7 +134,7 @@ func Run(args []string) (int, error) {
 			}
 			return 0, nil
 		}
-		account, ok := group.Connections[args[2]]
+		account, ok := group.Connections[args[2+offset]]
 		if !ok {
 			return 1, configError("unknown connection")
 		}
@@ -144,7 +148,7 @@ func Run(args []string) (int, error) {
 		}
 		var database string
 		for _, candidate := range account.Databases {
-			if fmt.Sprintf("%x", sha256.Sum256([]byte(candidate))) == args[3] {
+			if fmt.Sprintf("%x", sha256.Sum256([]byte(candidate))) == args[3+offset] {
 				database = candidate
 				break
 			}
@@ -159,7 +163,7 @@ func Run(args []string) (int, error) {
 		command := "harlequin"
 		if args[0] == "--render-ssh-command" {
 			var err error
-			command, err = sshCommand(&conn, args[4])
+			command, err = sshCommand(&conn, args[1])
 			if err != nil {
 				return 1, err
 			}
