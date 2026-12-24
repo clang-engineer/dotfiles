@@ -10,6 +10,10 @@ source_dir='{{ .chezmoi.sourceDir | dir | replace "'" "'\\''" }}'
 rm -rf -- "$root/build"
 mkdir -p -- "$root/build"
 cp -R -- "$root/bin" "$root/build/"
+mkdir -p -- "$root/build/cheats"
+for cheat in process-port systemd user-permissions; do
+  cp -- "$source_dir/chezmoi/dot_config/navi/exact_cheats/$cheat.cheat" "$root/build/cheats/"
+done
 # Copy only the managed profile, not chezmoi attributes, externals or local data.
 mkdir -p -- "$root/build/vim"
 cp -- "$source_dir/chezmoi/dot_vim/vimrc" "$root/build/vim/vimrc"

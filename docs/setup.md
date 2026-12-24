@@ -726,8 +726,8 @@ the hostname and Fish/xxh label. Non-interactive sessions do not print it.
 Local Fish uses its built-in greeting; Zsh and Bash use the local artwork.
 
 Before Fish starts, Prerun adds its deployed `build/bin/` and `$HOME/.local/bin`
-to PATH. Navi uses its default cheats path under the remote xxh HOME; no cheats
-are bundled. Fish config initializes fzf, navi (Ctrl+G), Atuin, zoxide, and
+to PATH. Navi searches bundled Linux cheats and the remote xxh HOME's personal
+cheats. Fish config initializes fzf, navi (Ctrl+G), Atuin, zoxide, and
 Starship when available.
 Ctrl+T shares the local fd-based search, hidden/ignored toggles, and bat preview;
 its options are rendered for **Linux**, without macOS clipboard bindings.
@@ -751,11 +751,15 @@ completions must be selected separately and checked against the bundled Fish ver
 
 #### navi in xxh
 
-Prerun bundles the Linux x86_64 navi binary but no cheats. Navi uses its
-default cheats path under the remote xxh HOME; local personal cheats are not
-synchronized. The local navi configuration is unaffected.
+Prerun bundles the Linux x86_64 navi binary and the managed Linux
+`process-port`, `systemd`, and `user-permissions` cheats. On connection, it links
+these into navi's default cheats path under the remote xxh HOME. Existing files
+with the same names are left alone, and server-specific cheats remain available.
+Other local personal cheats are not synchronized. The local navi configuration
+is unaffected. The links persist in the remote xxh HOME; remove them manually
+if these bundled cheats are no longer wanted.
 
-To refresh the Fish binding and bundled tools:
+To refresh the Fish binding, bundled tools, and Linux cheats:
 
 ```sh
 chezmoi apply --exclude=scripts ~/.xxh
