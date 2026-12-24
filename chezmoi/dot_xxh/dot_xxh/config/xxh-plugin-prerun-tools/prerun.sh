@@ -5,14 +5,9 @@
 _xxh_tools_dir="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)"
 export PATH="$_xxh_tools_dir/bin:$HOME/.local/bin:$PATH"
 mkdir -p -- "$HOME/.local/share/navi/cheats"
-for _xxh_cheat in "$_xxh_tools_dir"/cheats/*.cheat; do
-  [ -f "$_xxh_cheat" ] || continue
-  _xxh_cheat_target="$HOME/.local/share/navi/cheats/${_xxh_cheat##*/}"
-  if [ ! -e "$_xxh_cheat_target" ] && [ ! -L "$_xxh_cheat_target" ]; then
-    ln -s -- "$_xxh_cheat" "$_xxh_cheat_target"
-  fi
-done
-unset _xxh_cheat _xxh_cheat_target
+if [ ! -e "$HOME/.local/share/navi/cheats/dotfiles-linux" ] && [ ! -L "$HOME/.local/share/navi/cheats/dotfiles-linux" ]; then
+  ln -s -- "$_xxh_tools_dir/cheats" "$HOME/.local/share/navi/cheats/dotfiles-linux"
+fi
 export EDITOR=vim VISUAL=vim
 # Use the packaged Vim profile only in the isolated xxh HOME.
 if [ -n "${XXH_HOME:-}" ] && [ "$HOME" = "$XXH_HOME" ] && [ ! -L "$HOME/.vim" ]; then

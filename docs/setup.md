@@ -751,13 +751,13 @@ completions must be selected separately and checked against the bundled Fish ver
 
 #### navi in xxh
 
-Prerun bundles the Linux x86_64 navi binary and the managed Linux
-`process-port`, `systemd`, and `user-permissions` cheats. On connection, it links
-these into navi's default cheats path under the remote xxh HOME. Existing files
-with the same names are left alone, and server-specific cheats remain available.
-Other local personal cheats are not synchronized. The local navi configuration
-is unaffected. The links persist in the remote xxh HOME; remove them manually
-if these bundled cheats are no longer wanted.
+Prerun bundles the Linux x86_64 navi binary and only the managed cheats in
+`chezmoi/dot_config/navi/exact_cheats/linux/`. Local navi reads that subdirectory
+through its existing cheats path. On connection, Prerun links the packaged folder
+as `~/.local/share/navi/cheats/dotfiles-linux` under the remote xxh HOME. If that
+path already exists, it is left alone; other server-specific cheats remain
+available. The local navi configuration is unaffected. The link persists in
+the remote xxh HOME; remove it manually if these cheats are no longer wanted.
 
 To refresh the Fish binding, bundled tools, and Linux cheats:
 
