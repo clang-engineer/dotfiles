@@ -133,8 +133,12 @@ Oracle Instant Client ODBC for your OS and register its unixODBC driver under
 `Oracle` (`odbcinst -q -d`); this is not the JDBC driver. On macOS ARM64,
 `./install-oracle-odbc.sh` installs the pinned official Basic/ODBC packages
 locally and registers the driver. Without that native driver, the generated
-command cannot connect. As with other grouped connections, the command includes
-the password in shell/process arguments.
+command cannot connect. Oracle ODBC receives unbraced `UID`/`PWD` values:
+this driver's braced values caused ORA-01017 even with valid credentials.
+Oracle usernames/passwords containing `;`, braces, or surrounding whitespace
+are rejected during catalog validation rather than inserted incorrectly; use a
+compatible credential or a different client for those values. As with other
+grouped connections, the command includes the password in shell/process arguments.
 
 Vertica connections use the `harlequin-odbc-vertica` plug-in (`odbc-vertica`),
 which fixes Vertica catalog metadata that the generic `odbc` adapter cannot

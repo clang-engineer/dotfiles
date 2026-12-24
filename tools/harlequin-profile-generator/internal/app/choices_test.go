@@ -165,6 +165,9 @@ func TestRenderSSHCommand(t *testing.T) {
 		if err != nil || code != 0 || !strings.HasPrefix(output, prefix) || !strings.Contains(output, tc.target) {
 			t.Fatalf("fixture %s: code=%d err=%v output=%q", tc.group, code, err, output)
 		}
+		if tc.group == "oracle-fixture" && !strings.Contains(output, ";UID=example;PWD=example-password") {
+			t.Fatal("Oracle SSH command did not pass unbraced credentials")
+		}
 	}
 	for _, tc := range []struct{ group, port string }{{"alpha-group", "5432"}, {"zeta-group", "5433"}, {"oracle-fixture", "1521"}} {
 		if output, code, err := commandOutput(t, "--default-forward-port", tc.group); code != 0 || err != nil || output != tc.port+"\n" {
@@ -284,54 +287,54 @@ func TestRenderedCommandsPassLiteralArgumentsAcrossShells(t *testing.T) {
 		}
 		for _, shell := range []string{"bash", "zsh", "fish"} {
 			t.Run(shell+"/"+tc.group, func(t *testing.T) {
-			if err := os.Remove(argsPath); err != nil && !os.IsNotExist(err) {
-				t.Fatal(err)
-			}
-			shellArgs := []string{"-c", line}
-			if shell == "zsh" {
-				shellArgs[0] = "-fc" // Isolate from the user's interactive startup scripts.
-			}
-			cmd := exec.Command(shell, shellArgs...)
-			cmd.Env = append(os.Environ(), "PATH="+bin+":"+os.Getenv("PATH"), "ARGS_FILE="+argsPath, "INJECTED="+injected)
-			if output, err := cmd.CombinedOutput(); err != nil {
-				t.Fatalf("shell rejected command: %v %q", err, output)
-			}
-			data, err := os.ReadFile(argsPath)
-			if err != nil {
-				t.Fatal(err)
-			}
-			args := strings.Split(strings.TrimSuffix(string(data), "\x00"), "\x00")
-			if len(args) < 3 || args[0] != "--adapter" || args[1] != tc.adapter {
-				t.Fatalf("incorrect arguments: %q", args)
-			}
-			if tc.adapter == "h2" {
-				username, password := "sa';$(touch \"$INJECTED\")", ""
-				if tc.account == "other-account" {
-					username, password = "other", "secret"
+				if err := os.Remove(argsPath); err != nil && !os.IsNotExist(err) {
+					t.Fatal(err)
 				}
-				if len(args) != 7 || args[2] != "--user" || args[3] != username || args[4] != "--password" || args[5] != password || args[6] != tc.part {
-					t.Fatalf("H2 command lost selected values: %q", args)
+				shellArgs := []string{"-c", line}
+				if shell == "zsh" {
+					shellArgs[0] = "-fc" // Isolate from the user's interactive startup scripts.
 				}
-			} else if len(args) != 3 {
-				t.Fatalf("incorrect network arguments: %q", args)
-			}
-			if tc.adapter == "odbc-vertica" && args[2] != tc.part {
-				t.Fatalf("Vertica connection lost selected values: %q", args)
-			}
-			if tc.adapter == "postgres" {
-				parsed, err := url.Parse(args[2])
+				cmd := exec.Command(shell, shellArgs...)
+				cmd.Env = append(os.Environ(), "PATH="+bin+":"+os.Getenv("PATH"), "ARGS_FILE="+argsPath, "INJECTED="+injected)
+				if output, err := cmd.CombinedOutput(); err != nil {
+					t.Fatalf("shell rejected command: %v %q", err, output)
+				}
+				data, err := os.ReadFile(argsPath)
 				if err != nil {
 					t.Fatal(err)
 				}
-				password, exists := parsed.User.Password()
-				if parsed.Scheme != "postgresql" || parsed.Host != "example.invalid:5432" || parsed.User.Username() != "first user'" || !exists || password != "pw';$(touch \"$INJECTED\")" || parsed.Path != "/"+tc.part || parsed.Query().Get("sslmode") != "disable" {
-					t.Fatalf("PostgreSQL connection lost selected values: %q", args)
+				args := strings.Split(strings.TrimSuffix(string(data), "\x00"), "\x00")
+				if len(args) < 3 || args[0] != "--adapter" || args[1] != tc.adapter {
+					t.Fatalf("incorrect arguments: %q", args)
 				}
-			}
-			if _, err := os.Stat(injected); !os.IsNotExist(err) {
-				t.Fatal("injected shell syntax was executed")
-			}
-		})
-	}
+				if tc.adapter == "h2" {
+					username, password := "sa';$(touch \"$INJECTED\")", ""
+					if tc.account == "other-account" {
+						username, password = "other", "secret"
+					}
+					if len(args) != 7 || args[2] != "--user" || args[3] != username || args[4] != "--password" || args[5] != password || args[6] != tc.part {
+						t.Fatalf("H2 command lost selected values: %q", args)
+					}
+				} else if len(args) != 3 {
+					t.Fatalf("incorrect network arguments: %q", args)
+				}
+				if tc.adapter == "odbc-vertica" && args[2] != tc.part {
+					t.Fatalf("Vertica connection lost selected values: %q", args)
+				}
+				if tc.adapter == "postgres" {
+					parsed, err := url.Parse(args[2])
+					if err != nil {
+						t.Fatal(err)
+					}
+					password, exists := parsed.User.Password()
+					if parsed.Scheme != "postgresql" || parsed.Host != "example.invalid:5432" || parsed.User.Username() != "first user'" || !exists || password != "pw';$(touch \"$INJECTED\")" || parsed.Path != "/"+tc.part || parsed.Query().Get("sslmode") != "disable" {
+						t.Fatalf("PostgreSQL connection lost selected values: %q", args)
+					}
+				}
+				if _, err := os.Stat(injected); !os.IsNotExist(err) {
+					t.Fatal("injected shell syntax was executed")
+				}
+			})
+		}
 	}
 }

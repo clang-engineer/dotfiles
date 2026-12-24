@@ -261,6 +261,9 @@ func validateGroup(id string, g Group) error {
 		if hasControl(account.Username) || hasControl(account.Password) {
 			return invalid("control character")
 		}
+		if g.Driver == "oracle" && (!safeOracleCredential(account.Username) || !safeOracleCredential(account.Password)) {
+			return invalid("connection credentials")
+		}
 		seen := map[string]bool{}
 		for _, database := range account.Databases {
 			if database == "" || hasControl(database) || seen[database] || (g.Driver == "h2" && (!strings.HasPrefix(database, "jdbc:h2:") || len(database) == len("jdbc:h2:"))) || (g.Driver == "oracle" && !validOracleTarget(database)) {
@@ -270,6 +273,10 @@ func validateGroup(id string, g Group) error {
 		}
 	}
 	return nil
+}
+
+func safeOracleCredential(value string) bool {
+	return !strings.ContainsAny(value, ";{}") && strings.TrimSpace(value) == value
 }
 
 func validOracleTarget(target string) bool {
@@ -308,7 +315,7 @@ func validateConnection(id string, c Connection) error {
 	} else if c.Host == "" || c.Database == "" || c.Port < 1 || c.Port > 65535 {
 		return invalid("host/database/port")
 	}
-	if c.Driver == "oracle" && (!validOracleTarget(c.Database) || len(c.Params) != 0 || strings.ContainsAny(c.Host, "();{}=")) {
+	if c.Driver == "oracle" && (!validOracleTarget(c.Database) || len(c.Params) != 0 || strings.ContainsAny(c.Host, "();{}=") || !safeOracleCredential(c.Username) || !safeOracleCredential(c.Password)) {
 		return invalid("Oracle host/target/params")
 	}
 	return nil
@@ -324,7 +331,6 @@ func URL(c Connection) string {
 		return fmt.Sprintf("DRIVER={Vertica};SERVER=%s;PORT=%d;DATABASE=%s;UID=%s;PWD=%s", escape(c.Host), c.Port, escape(c.Database), escape(c.Username), escape(c.Password))
 	}
 	if c.Driver == "oracle" {
-		escape := func(s string) string { return "{" + strings.ReplaceAll(s, "}", "}}") + "}" }
 		target := strings.SplitN(c.Database, ":", 2)
 		kind := "SID"
 		if target[0] == "service" {
@@ -332,7 +338,7 @@ func URL(c Connection) string {
 		}
 		dbq := fmt.Sprintf("(DESCRIPTION=(ADDRESS=(PROTOCOL=TCP)(HOST=%s)(PORT=%d))(CONNECT_DATA=(%s=%s)))",
 			c.Host, c.Port, kind, target[1])
-		return fmt.Sprintf("DRIVER={Oracle};DBQ=%s;UID=%s;PWD=%s", dbq, escape(c.Username), escape(c.Password))
+		return fmt.Sprintf("DRIVER={Oracle};DBQ=%s;UID=%s;PWD=%s", dbq, c.Username, c.Password)
 	}
 	u := url.URL{Scheme: "postgresql", Host: net.JoinHostPort(c.Host, strconv.Itoa(c.Port)), Path: "/" + c.Database}
 	u.User = url.User(c.Username)

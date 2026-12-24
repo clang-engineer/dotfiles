@@ -59,15 +59,15 @@ func TestURL(t *testing.T) {
 }
 
 func TestOracleURL(t *testing.T) {
-	c := catalog.Connection{Driver: "oracle", Host: "db.example.invalid", Port: 1522, Database: "sid:MICS", Username: "a;b}", Password: "x;y}"}
+	c := catalog.Connection{Driver: "oracle", Host: "db.example.invalid", Port: 1522, Database: "sid:MICS", Username: "example_user", Password: "safe-password"}
 	for _, tc := range []struct{ target, connectData string }{
 		{"sid:MICS", "SID=MICS"},
 		{"service:mics", "SERVICE_NAME=mics"},
 	} {
 		c.Database = tc.target
-		want := "DRIVER={Oracle};DBQ=(DESCRIPTION=(ADDRESS=(PROTOCOL=TCP)(HOST=db.example.invalid)(PORT=1522))(CONNECT_DATA=(" + tc.connectData + ")));UID={a;b}}};PWD={x;y}}}"
+		want := "DRIVER={Oracle};DBQ=(DESCRIPTION=(ADDRESS=(PROTOCOL=TCP)(HOST=db.example.invalid)(PORT=1522))(CONNECT_DATA=(" + tc.connectData + ")));UID=example_user;PWD=safe-password"
 		if got := catalog.URL(c); got != want {
-			t.Fatal("incorrect Oracle descriptor or ODBC escaping")
+			t.Fatal("incorrect Oracle descriptor or credential formatting")
 		}
 	}
 }
@@ -94,6 +94,10 @@ func TestReadOracleGroups(t *testing.T) {
 		{"descriptor injection", strings.Replace(source, "sid:MICS", "sid:MICS)(ROLE=SYSDBA", 1), false},
 		{"host injection", strings.Replace(source, "db.example.invalid", "db.example.invalid)(ROLE=SYSDBA", 1), false},
 		{"unsupported params", strings.Replace(source, "  connections:", "  params: {sslmode: require}\n  connections:", 1), false},
+		{"unsafe username", strings.Replace(source, "username: reader", "username: 'secret-marker;unsafe'", 1), false},
+		{"unsafe password", strings.Replace(source, "password: private-marker", "password: 'secret-marker;unsafe'", 1), false},
+		{"unsafe braces", strings.Replace(source, "password: private-marker", "password: 'secret-marker{unsafe}'", 1), false},
+		{"unsafe whitespace", strings.Replace(source, "password: private-marker", "password: ' secret-marker'", 1), false},
 	} {
 		t.Run(tc.name, func(t *testing.T) {
 			dir := t.TempDir()
@@ -102,10 +106,25 @@ func TestReadOracleGroups(t *testing.T) {
 			if tc.valid && err != nil {
 				t.Fatal(err)
 			}
-			if !tc.valid && (err == nil || strings.Contains(err.Error(), "private-marker")) {
+			if !tc.valid && (err == nil || strings.Contains(err.Error(), "private-marker") || strings.Contains(err.Error(), "secret-marker")) {
 				t.Fatal("invalid Oracle entry accepted or leaked credentials")
 			}
 		})
+	}
+}
+
+func TestLegacyOracleRejectsUnsafeCredentials(t *testing.T) {
+	dir := t.TempDir()
+	encryptCatalog(t, dir, "oracle", `old-oracle:
+  driver: oracle
+  host: db.example.invalid
+  port: 1522
+  database: sid:MICS
+  username: example
+  password: 'secret-marker;unsafe'
+`, testRecipient(t))
+	if _, err := catalog.Read(dir); err == nil || strings.Contains(err.Error(), "secret-marker") {
+		t.Fatal("unsafe legacy Oracle credentials accepted or leaked")
 	}
 }
 
