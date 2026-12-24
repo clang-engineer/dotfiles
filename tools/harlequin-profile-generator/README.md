@@ -90,11 +90,11 @@ after execution and process arguments. Use care when inserting or executing it;
 the former `harlequin -P` catalog IDs disappear after group migration.
 
 For PostgreSQL, Oracle, and Vertica, the separate navi entry **Insert a database
-connection command via SSH** selects an SSH config alias, local forwarding port,
-host group, connection, and database in that order.
+connection command via SSH** selects an SSH config alias, host group, connection,
+and database, then offers that group's SOPS port as the local forwarding default.
+Enter accepts the suggested port; type a different free port and press Tab to use it.
 Harlequin manages the tunnel using `--ssh-host` and `--ssh-forward`; the database
-host must be reachable from that SSH host. navi offers the ports registered in the
-SOPS catalog as candidates; choose one or enter another free local port.
+host must be reachable from that SSH host.
 PostgreSQL retains the original hostname for TLS checks. For a PostgreSQL group
 with multiple hosts, it opens one forward per host on consecutive local ports
 starting at the selected port and keeps `target_session_attrs=primary` so a new

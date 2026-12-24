@@ -11,10 +11,10 @@ harlequin-profile-generator
 
 # shortcut: exclude known GitHub aliases only; add a DB gateway allowlist if other non-DB hosts cause confusion.
 $ ssh_host: ssh-config-hosts | grep -E '^[A-Za-z0-9_][A-Za-z0-9_.-]*$' | grep -Ev '^github\.com($|[-.])' --- --prevent-extra --fzf-overrides '--select-1'
-# Type a custom port and press Tab; Enter picks the highlighted catalog port.
-$ forward_port: harlequin-profile-generator --list-forward-ports --- --fzf-overrides '--no-select-1'
 $ server: harlequin-profile-generator --list-groups --- --prevent-extra --fzf-overrides '--select-1'
 $ connection: harlequin-profile-generator --list-connections <server> --- --prevent-extra --fzf-overrides '--select-1'
 $ database_token: harlequin-profile-generator --list-databases <server> <connection> --- --column 1 --delimiter '\t' --prevent-extra --fzf-overrides '--with-nth=2.. --select-1'
+# Type a custom port and press Tab; Enter uses the selected DB group's port.
+$ forward_port: harlequin-profile-generator --default-forward-port <server> --- --fzf-overrides '--no-select-1'
 $ harlequin_command: harlequin-profile-generator --render-command <server> <connection> <database_token> --- --fzf-overrides '--select-1'
-$ harlequin_ssh_command: harlequin-profile-generator --render-ssh-command-selected <ssh_host> <forward_port> <server> <connection> <database_token> --- --prevent-extra --fzf-overrides '--select-1'
+$ harlequin_ssh_command: harlequin-profile-generator --render-ssh-command <ssh_host> <server> <connection> <database_token> <forward_port> --- --prevent-extra --fzf-overrides '--select-1'

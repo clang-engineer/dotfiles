@@ -29,9 +29,8 @@ func usage() {
 	fmt.Println("       harlequin-profile-generator --list-connections GROUP")
 	fmt.Println("       harlequin-profile-generator --list-databases GROUP CONNECTION")
 	fmt.Println("       harlequin-profile-generator --render-command GROUP CONNECTION TOKEN")
-	fmt.Println("       harlequin-profile-generator --list-forward-ports")
+	fmt.Println("       harlequin-profile-generator --default-forward-port GROUP")
 	fmt.Println("       harlequin-profile-generator --render-ssh-command SSH_HOST GROUP CONNECTION TOKEN [LOCAL_PORT]")
-	fmt.Println("       harlequin-profile-generator --render-ssh-command-selected SSH_HOST LOCAL_PORT GROUP CONNECTION TOKEN")
 	fmt.Println()
 	fmt.Println("Generate Harlequin profiles from the registered connection catalog.")
 }
@@ -105,12 +104,11 @@ func Run(args []string) (int, error) {
 		return 0, nil
 	}
 	if len(args) != 0 && ((args[0] == "--list-groups" && len(args) == 1) ||
-		(args[0] == "--list-forward-ports" && len(args) == 1) ||
+		(args[0] == "--default-forward-port" && len(args) == 2) ||
 		(args[0] == "--list-connections" && len(args) == 2) ||
 		(args[0] == "--list-databases" && len(args) == 3) ||
 		(args[0] == "--render-command" && len(args) == 4) ||
-		(args[0] == "--render-ssh-command" && (len(args) == 5 || len(args) == 6)) ||
-		(args[0] == "--render-ssh-command-selected" && len(args) == 6)) {
+		(args[0] == "--render-ssh-command" && (len(args) == 5 || len(args) == 6))) {
 		path, err := sourcePath()
 		if err != nil {
 			return 1, err
@@ -125,34 +123,21 @@ func Run(args []string) (int, error) {
 			}
 			return 0, nil
 		}
-		if args[0] == "--list-forward-ports" {
-			ports := map[int]bool{}
-			for _, group := range groups {
-				if group.Driver != "h2" {
-					ports[group.Port] = true
-				}
-			}
-			ordered := make([]int, 0, len(ports))
-			for port := range ports {
-				ordered = append(ordered, port)
-			}
-			sort.Ints(ordered)
-			for _, port := range ordered {
-				fmt.Println(port)
-			}
-			return 0, nil
-		}
-		offset := 0
+
+		groupIndex := 1
 		if args[0] == "--render-ssh-command" {
-			offset = 1
-		}
-		groupIndex := 1 + offset
-		if args[0] == "--render-ssh-command-selected" {
-			groupIndex = 3
+			groupIndex = 2
 		}
 		group, ok := groups[args[groupIndex]]
 		if !ok {
 			return 1, configError("unknown group")
+		}
+		if args[0] == "--default-forward-port" {
+			if group.Driver == "h2" {
+				return 1, configError("SSH forwarding is not supported for H2 JDBC URLs")
+			}
+			fmt.Println(group.Port)
+			return 0, nil
 		}
 		if args[0] == "--list-connections" {
 			for _, alias := range sortedKeys(group.Connections) {
@@ -160,10 +145,7 @@ func Run(args []string) (int, error) {
 			}
 			return 0, nil
 		}
-		accountIndex := 2 + offset
-		if args[0] == "--render-ssh-command-selected" {
-			accountIndex = 4
-		}
+		accountIndex := groupIndex + 1
 		account, ok := group.Connections[args[accountIndex]]
 		if !ok {
 			return 1, configError("unknown connection")
@@ -177,10 +159,7 @@ func Run(args []string) (int, error) {
 			return 0, nil
 		}
 		var database string
-		tokenIndex := 3 + offset
-		if args[0] == "--render-ssh-command-selected" {
-			tokenIndex = 5
-		}
+		tokenIndex := accountIndex + 1
 		for _, candidate := range account.Databases {
 			if fmt.Sprintf("%x", sha256.Sum256([]byte(candidate))) == args[tokenIndex] {
 				database = candidate
@@ -195,16 +174,12 @@ func Run(args []string) (int, error) {
 			Database: database, Username: account.Username, Password: account.Password, Params: group.Params,
 		}
 		command, forwardedURL := "harlequin", ""
-		if args[0] == "--render-ssh-command" || args[0] == "--render-ssh-command-selected" {
+		if args[0] == "--render-ssh-command" {
 			var err error
 			localPort := group.Port
 			host := args[1]
 			if len(args) == 6 {
-				portIndex := 5
-				if args[0] == "--render-ssh-command-selected" {
-					portIndex = 2
-				}
-				localPort, err = strconv.Atoi(args[portIndex])
+				localPort, err = strconv.Atoi(args[5])
 				if err != nil {
 					return 1, configError("invalid local forwarding port")
 				}
