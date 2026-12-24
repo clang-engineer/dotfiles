@@ -9,6 +9,12 @@ sudo useradd -m <user>
 # Inspect a newly created user's account and groups
 getent passwd <user> && id <user>
 
+# Grant sudo via wheel (RHEL/Rocky/AlmaLinux); verify policy on this host, then log in again
+getent passwd <user> && getent group wheel && sudo usermod -aG wheel <user> && sudo -l -U <user>
+
+# Check a user's sudo policy on this host
+sudo -l -U <user>
+
 % linux, permissions
 
 # Inspect file permissions, owner, and group
