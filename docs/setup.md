@@ -1219,7 +1219,9 @@ unavailable after migrating catalog entries away from native profiles.
 SSH host pickers in navi use `ssh-config-hosts` to list literal `Host` aliases
 from `~/.ssh/config` and recursively included files. Wildcard and negated patterns
 are excluded; `known_hosts` and shell history are not candidate sources.
-The helper lists declarations without evaluating `Match` conditions.
+Navi filters out `github.com` and `github.com-*` aliases from these pickers;
+the helper itself still lists them. The helper lists declarations without
+evaluating `Match` conditions.
 Manual destinations such as `user@host` remain supported. The `ssh-copy-id` entry selects the
 host before the local public key. The xxh reinstall entry uses `+if`, which
 removes and reinstalls the remote xxh package; use the ordinary Fish-shell

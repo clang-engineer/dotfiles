@@ -14,4 +14,4 @@ xxh <host> +s fish
 # Reinstall the remote xxh package and open a Fish shell
 xxh <host> +s fish +if
 
-$ host: ssh-config-hosts
+$ host: ssh-config-hosts | grep -Ev '^github\.com($|[-.])'

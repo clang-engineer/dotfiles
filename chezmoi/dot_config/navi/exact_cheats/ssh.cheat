@@ -13,4 +13,4 @@ ssh-copy-id -i "<public_key>" <host>
 ssh -N -P db <host>
 
 $ public_key: : <host>; for file in "$HOME"/.ssh/*.pub; do [ -f "$file" ] && printf '%s\n' "$file"; done --- --prevent-extra
-$ host: ssh-config-hosts
+$ host: ssh-config-hosts | grep -Ev '^github\.com($|[-.])'
