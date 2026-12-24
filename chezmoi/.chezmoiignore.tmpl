@@ -25,8 +25,6 @@ Library
 07-chrome-extensions.sh
 10-install-shell-tools.sh
 11-build-db-tools.sh
-.local/bin/db-catalog
-.local/bin/db-password
 .local/bin/rg-fzf
 .local/bin/ghostty-font
 .local/bin/repos
@@ -58,6 +56,10 @@ Library
 {{ end }}
 # SSH host configs overlaid by the private secrets repo (both OS)
 .ssh/config.d/[1-9]*
+
+# Generated Go executables: installed by the build hook, never imported into source.
+.local/bin/db-catalog
+.local/bin/db-password
 
 # Local-only Neovim data: do not import generated themes or private connections.
 .config/nvim/colors/tinted-theming.vim

@@ -6,7 +6,10 @@ command. No per-connection TOML profiles or launch wrappers are generated.
 
 ## Setup
 
-`chezmoi apply` builds and installs `db-catalog` and `db-password` on macOS/Linux.
+`chezmoi apply` builds the two native Go executables directly into
+`~/.local/bin/db-catalog` and `~/.local/bin/db-password` on macOS/Linux. No shell
+wrappers or separate libexec copies are required. The build hook replaces only
+its previous wrappers or owned binaries and removes owned old libexec copies.
 Register the encrypted source directory once if not already configured:
 
 ```sh

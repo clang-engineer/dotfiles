@@ -72,7 +72,7 @@ of truth. This section lists only the scripts that run:
 | `run_onchange_after_06-install-yazi-plugins.sh` | restore locked Yazi plugins from `package.toml` (macOS/Linux) |
 | `run_after_07-chrome-extensions.sh.tmpl` | generate missing Chrome Web Store extension descriptors (macOS) |
 | `run_onchange_after_10-install-shell-tools.sh` | install mise runtimes (macOS/Linux) |
-| `run_onchange_after_11-build-db-tools.sh` | build db-catalog and db-password; retire the owned generator installation (macOS/Linux) |
+| `run_onchange_after_11-build-db-tools.sh` | build db-catalog and db-password directly into ~/.local/bin; retire owned legacy binaries/wrappers (macOS/Linux) |
 | `run_onchange_after_12-install-npm-global.sh` | install global npm CLIs (macOS/Linux) |
 | `run_onchange_after_13-install-agent-tools.sh` | install Graphify CLI and shared skills (macOS/Linux) |
 | `run_onchange_after_14-register-agent-integrations.sh.tmpl` | register Graphify, RTK, Context7, and Ponytail for Pi and OMP (macOS/Linux) |
