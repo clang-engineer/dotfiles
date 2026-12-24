@@ -18,6 +18,7 @@ sudo systemctl stop <service>
 $ service: systemctl list-unit-files --type=service --no-legend | awk '{print $1}' ---
 
 % linux, systemd, journal
+@ linux, systemd, service
 
 # Inspect recent logs for a service
 journalctl -u <service> -n <lines> --no-pager
@@ -31,6 +32,5 @@ journalctl -b -p err --no-pager
 # Follow logs for a service
 journalctl -u <service> -f
 
-$ service: systemctl list-unit-files --type=service --no-legend | awk '{print $1}' ---
 $ lines: printf '50\n100\n200\n' ---
 $ since: printf 'today\nyesterday\n1 hour ago\n' ---

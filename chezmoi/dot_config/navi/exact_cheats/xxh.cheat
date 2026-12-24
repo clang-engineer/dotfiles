@@ -7,11 +7,10 @@ xxh +RI xxh-plugin-fish-userconfig
 xxh +RI 'xxh-plugin-prerun-tools+path+~/.xxh/.xxh/config/xxh-plugin-prerun-tools'
 
 % xxh, ssh
+@ ssh, keys
 
 # Open a remote Fish shell
 xxh <host> +s fish
 
 # Reinstall the remote xxh package and open a Fish shell
 xxh <host> +s fish +if
-
-$ host: ssh-config-hosts | grep -Ev '^github\.com($|[-.])'
