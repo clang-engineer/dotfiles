@@ -38,7 +38,6 @@ func fixture(t *testing.T) {
   driver: postgres
   host: node1.invalid
   port: 5433
-  params: {target_session_attrs: primary}
   connections:
     reader:
       username: test
@@ -122,7 +121,7 @@ func TestCandidatesAndFragments(t *testing.T) {
 		}
 	}
 	got := cat(t, "ssh-args", "pg/reader", token("demo"), "15432")
-	for _, want := range []string{"127.0.0.1:15432:node1.invalid:5433", "node1.invalid:15432", "hostaddr=127.0.0.1", "target_session_attrs=primary"} {
+	for _, want := range []string{"127.0.0.1:15432:node1.invalid:5433", "node1.invalid:15432", "hostaddr=127.0.0.1"} {
 		if !strings.Contains(got, want) {
 			t.Fatalf("missing SSH field %s", want)
 		}

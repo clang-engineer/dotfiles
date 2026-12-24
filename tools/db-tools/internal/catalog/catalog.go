@@ -180,7 +180,7 @@ func validateGroup(id string, g Group) error {
 		if g.Host != "" || g.Port != 0 || len(g.Params) != 0 {
 			return invalid("H2 host/port/params")
 		}
-	} else if g.Host == "" || g.Port < 1 || g.Port > 65535 {
+	} else if g.Host == "" || strings.Contains(g.Host, ",") || g.Port < 1 || g.Port > 65535 {
 		return invalid("host/port")
 	}
 	if g.Driver == "oracle" && (len(g.Params) != 0 || strings.ContainsAny(g.Host, "();{}=")) {

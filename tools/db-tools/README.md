@@ -52,9 +52,9 @@ entries from both Atuin and shell history.
 Navi selects an SSH config alias, driver (excluding H2), group, connection, DB,
 and an editable local port (default: DB server port). One local forward is
 created. PostgreSQL keeps the original hostname for TLS checks and sets
-`hostaddr=127.0.0.1`. Multi-host SSH forwarding is deliberately retired:
-keep the host to use in the encrypted value and alternate hosts in a comment
-or encrypted description. This does not provide automatic primary failover.
+`hostaddr=127.0.0.1`. Multi-host connections are deliberately retired: keep one host in the
+encrypted value and alternate hosts in encrypted comments. No primary filter
+or automatic primary failover is assumed.
 
 ## Drivers
 
