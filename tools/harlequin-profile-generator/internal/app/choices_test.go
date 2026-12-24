@@ -156,9 +156,9 @@ func TestRenderSSHCommand(t *testing.T) {
 	for _, tc := range []struct {
 		group, database, forward, target string
 	}{
-		{"alpha-group", "shared db", "127.0.0.1:15432:example.invalid:5432", "@example.invalid:15432/shared%20db?hostaddr=127.0.0.1&sslmode=disable"},
-		{"zeta-group", "warehouse", "127.0.0.1:15432:vertica.invalid:5433", "SERVER={127.0.0.1};PORT=15432;DATABASE={warehouse}"},
-		{"oracle-fixture", "service:EXAMPLE", "127.0.0.1:15432:oracle.invalid:1521", "(HOST=127.0.0.1)(PORT=15432))(CONNECT_DATA=(SERVICE_NAME=EXAMPLE))"},
+		{"alpha-group", "shared db", "127.0.0.1:5432:example.invalid:5432", "@example.invalid:5432/shared%20db?hostaddr=127.0.0.1&sslmode=disable"},
+		{"zeta-group", "warehouse", "127.0.0.1:5433:vertica.invalid:5433", "SERVER={127.0.0.1};PORT=5433;DATABASE={warehouse}"},
+		{"oracle-fixture", "service:EXAMPLE", "127.0.0.1:1521:oracle.invalid:1521", "(HOST=127.0.0.1)(PORT=1521))(CONNECT_DATA=(SERVICE_NAME=EXAMPLE))"},
 	} {
 		output, code, err := commandOutput(t, "--render-ssh-command", "test-bastion", tc.group, "first-account", databaseToken(tc.database))
 		prefix := "harlequin --ssh-host 'test-bastion' --ssh-forward '" + tc.forward + "' --adapter "
@@ -166,8 +166,24 @@ func TestRenderSSHCommand(t *testing.T) {
 			t.Fatalf("fixture %s: code=%d err=%v output=%q", tc.group, code, err, output)
 		}
 	}
+	if output, code, err := commandOutput(t, "--list-forward-ports"); code != 0 || err != nil || output != "1521\n5432\n5433\n" {
+		t.Fatalf("forward port candidates: %d %v %q", code, err, output)
+	}
+	custom, code, err := commandOutput(t, "--render-ssh-command", "test-bastion", "zeta-group", "first-account", databaseToken("warehouse"), "15432")
+	if code != 0 || err != nil || !strings.Contains(custom, "--ssh-forward '127.0.0.1:15432:vertica.invalid:5433'") || !strings.Contains(custom, "SERVER={127.0.0.1};PORT=15432;DATABASE={warehouse}") {
+		t.Fatalf("custom port: %d %v %q", code, err, custom)
+	}
+	if selected, code, err := commandOutput(t, "--render-ssh-command-selected", "test-bastion", "15432", "zeta-group", "first-account", databaseToken("warehouse")); code != 0 || err != nil || selected != custom {
+		t.Fatalf("navi selection rendered differently: %d %v", code, err)
+	}
 	for _, args := range [][]string{
 		{"--render-ssh-command", "-oProxyCommand=unsafe", "alpha-group", "first-account", databaseToken("shared db")},
+		{"--render-ssh-command", "test-bastion", "zeta-group", "first-account", databaseToken("warehouse"), "0"},
+		{"--render-ssh-command", "test-bastion", "zeta-group", "first-account", databaseToken("warehouse"), "65536"},
+		{"--render-ssh-command", "test-bastion", "zeta-group", "first-account", databaseToken("warehouse"), "15432;echo unsafe"},
+		{"--render-ssh-command-selected", "-oProxyCommand=unsafe", "15432", "zeta-group", "first-account", databaseToken("warehouse")},
+		{"--render-ssh-command-selected", "test-bastion", "65536", "zeta-group", "first-account", databaseToken("warehouse")},
+		{"--render-ssh-command-selected", "test-bastion", "15432", "h2-group", "other-account", databaseToken("jdbc:h2:mem:other")},
 		{"--render-ssh-command", "test-bastion", "h2-group", "other-account", databaseToken("jdbc:h2:mem:other")},
 		{"--render-ssh-command", "test-bastion", "alpha-group", "first-account", databaseToken("unknown")},
 		{"--render-ssh-command", "test-bastion", "unknown-group", "first-account", databaseToken("shared db")},

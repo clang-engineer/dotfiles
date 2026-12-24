@@ -29,7 +29,9 @@ func usage() {
 	fmt.Println("       harlequin-profile-generator --list-connections GROUP")
 	fmt.Println("       harlequin-profile-generator --list-databases GROUP CONNECTION")
 	fmt.Println("       harlequin-profile-generator --render-command GROUP CONNECTION TOKEN")
-	fmt.Println("       harlequin-profile-generator --render-ssh-command SSH_HOST GROUP CONNECTION TOKEN")
+	fmt.Println("       harlequin-profile-generator --list-forward-ports")
+	fmt.Println("       harlequin-profile-generator --render-ssh-command SSH_HOST GROUP CONNECTION TOKEN [LOCAL_PORT]")
+	fmt.Println("       harlequin-profile-generator --render-ssh-command-selected SSH_HOST LOCAL_PORT GROUP CONNECTION TOKEN")
 	fmt.Println()
 	fmt.Println("Generate Harlequin profiles from the registered connection catalog.")
 }
@@ -103,10 +105,12 @@ func Run(args []string) (int, error) {
 		return 0, nil
 	}
 	if len(args) != 0 && ((args[0] == "--list-groups" && len(args) == 1) ||
+		(args[0] == "--list-forward-ports" && len(args) == 1) ||
 		(args[0] == "--list-connections" && len(args) == 2) ||
 		(args[0] == "--list-databases" && len(args) == 3) ||
 		(args[0] == "--render-command" && len(args) == 4) ||
-		(args[0] == "--render-ssh-command" && len(args) == 5)) {
+		(args[0] == "--render-ssh-command" && (len(args) == 5 || len(args) == 6)) ||
+		(args[0] == "--render-ssh-command-selected" && len(args) == 6)) {
 		path, err := sourcePath()
 		if err != nil {
 			return 1, err
@@ -121,11 +125,32 @@ func Run(args []string) (int, error) {
 			}
 			return 0, nil
 		}
+		if args[0] == "--list-forward-ports" {
+			ports := map[int]bool{}
+			for _, group := range groups {
+				if group.Driver != "h2" {
+					ports[group.Port] = true
+				}
+			}
+			ordered := make([]int, 0, len(ports))
+			for port := range ports {
+				ordered = append(ordered, port)
+			}
+			sort.Ints(ordered)
+			for _, port := range ordered {
+				fmt.Println(port)
+			}
+			return 0, nil
+		}
 		offset := 0
 		if args[0] == "--render-ssh-command" {
 			offset = 1
 		}
-		group, ok := groups[args[1+offset]]
+		groupIndex := 1 + offset
+		if args[0] == "--render-ssh-command-selected" {
+			groupIndex = 3
+		}
+		group, ok := groups[args[groupIndex]]
 		if !ok {
 			return 1, configError("unknown group")
 		}
@@ -135,7 +160,11 @@ func Run(args []string) (int, error) {
 			}
 			return 0, nil
 		}
-		account, ok := group.Connections[args[2+offset]]
+		accountIndex := 2 + offset
+		if args[0] == "--render-ssh-command-selected" {
+			accountIndex = 4
+		}
+		account, ok := group.Connections[args[accountIndex]]
 		if !ok {
 			return 1, configError("unknown connection")
 		}
@@ -148,8 +177,12 @@ func Run(args []string) (int, error) {
 			return 0, nil
 		}
 		var database string
+		tokenIndex := 3 + offset
+		if args[0] == "--render-ssh-command-selected" {
+			tokenIndex = 5
+		}
 		for _, candidate := range account.Databases {
-			if fmt.Sprintf("%x", sha256.Sum256([]byte(candidate))) == args[3+offset] {
+			if fmt.Sprintf("%x", sha256.Sum256([]byte(candidate))) == args[tokenIndex] {
 				database = candidate
 				break
 			}
@@ -162,9 +195,21 @@ func Run(args []string) (int, error) {
 			Database: database, Username: account.Username, Password: account.Password, Params: group.Params,
 		}
 		command, forwardedURL := "harlequin", ""
-		if args[0] == "--render-ssh-command" {
+		if args[0] == "--render-ssh-command" || args[0] == "--render-ssh-command-selected" {
 			var err error
-			command, forwardedURL, err = sshCommand(&conn, args[1])
+			localPort := group.Port
+			host := args[1]
+			if len(args) == 6 {
+				portIndex := 5
+				if args[0] == "--render-ssh-command-selected" {
+					portIndex = 2
+				}
+				localPort, err = strconv.Atoi(args[portIndex])
+				if err != nil {
+					return 1, configError("invalid local forwarding port")
+				}
+			}
+			command, forwardedURL, err = sshCommand(&conn, host, localPort)
 			if err != nil {
 				return 1, err
 			}
@@ -198,7 +243,7 @@ func Run(args []string) (int, error) {
 
 var sshAlias = regexp.MustCompile(`^[A-Za-z0-9_][A-Za-z0-9_.-]*$`)
 
-func sshCommand(conn *connection, host string) (string, string, error) {
+func sshCommand(conn *connection, host string, localPort int) (string, string, error) {
 	if conn.Driver == "h2" {
 		return "", "", configError("SSH forwarding is not supported for H2 JDBC URLs")
 	}
@@ -206,7 +251,7 @@ func sshCommand(conn *connection, host string) (string, string, error) {
 		return "", "", configError("invalid SSH host alias")
 	}
 	// shortcut: contiguous local ports allow one Harlequin tunnel at a time; allocate ports if concurrent tunnels are needed.
-	const loopback, localPort = "127.0.0.1", 15432
+	const loopback = "127.0.0.1"
 	hosts := []string{conn.Host}
 	if conn.Driver == "postgres" {
 		hosts = strings.Split(conn.Host, ",")
@@ -216,8 +261,8 @@ func sshCommand(conn *connection, host string) (string, string, error) {
 			}
 		}
 	}
-	if len(hosts) > 65536-localPort {
-		return "", "", configError("too many SSH forwarding destinations")
+	if localPort < 1 || localPort > 65535 || len(hosts) > 65536-localPort {
+		return "", "", configError("invalid local forwarding port or too many destinations")
 	}
 	for _, destination := range hosts {
 		if !sshAlias.MatchString(destination) && net.ParseIP(destination) == nil {

@@ -90,16 +90,17 @@ after execution and process arguments. Use care when inserting or executing it;
 the former `harlequin -P` catalog IDs disappear after group migration.
 
 For PostgreSQL, Oracle, and Vertica, the separate navi entry **Insert a database
-connection command via SSH** first selects an SSH config alias, then the host group,
-connection, and database.
+connection command via SSH** selects an SSH config alias, local forwarding port,
+host group, connection, and database in that order.
 Harlequin manages the tunnel using `--ssh-host` and `--ssh-forward`; the database
-host must be reachable from that SSH host. The entry uses `127.0.0.1:15432`,
-so close any other tunnel using that port first. PostgreSQL retains the original
-hostname for TLS checks. For a PostgreSQL group with multiple hosts, it opens one
-forward per host on consecutive local ports starting at `15432` and keeps
-`target_session_attrs=primary` so a new connection can select the current primary.
-These local ports must be free; an existing session does not move automatically
-when the primary changes. This entry also inserts the existing literal password.
+host must be reachable from that SSH host. navi offers the ports registered in the
+SOPS catalog as candidates; choose one or enter another free local port.
+PostgreSQL retains the original hostname for TLS checks. For a PostgreSQL group
+with multiple hosts, it opens one forward per host on consecutive local ports
+starting at the selected port and keeps `target_session_attrs=primary` so a new
+connection can select the current primary. These local ports must be free; an
+existing session does not move automatically when the primary changes. This entry
+also inserts the existing literal password.
 
 H2 groups use a full JDBC URL as each connection's database value and may use
 an empty password:
