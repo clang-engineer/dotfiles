@@ -1,0 +1,58 @@
+#!/usr/bin/env bash
+# Build db-tools; reruns when Go source or runtime configuration changes.
+# mise-config {{ output "git" "-C" (.chezmoi.sourceDir | dir) "hash-object" "chezmoi/dot_config/mise/config.toml.tmpl" | trim }}
+# db-tools-go-mod {{ output "git" "-C" (.chezmoi.sourceDir | dir) "hash-object" "tools/db-tools/go.mod" | trim }}
+# db-tools-go-sum {{ output "git" "-C" (.chezmoi.sourceDir | dir) "hash-object" "tools/db-tools/go.sum" | trim }}
+{{ range $file := (output "find" (joinPath (.chezmoi.sourceDir | dir) "tools/db-tools") "-type" "f" "-name" "*.go" | trim | splitList "\n" | sortAlpha) -}}
+# db-tools-source {{ $file }} {{ output "git" "hash-object" $file | trim }}
+{{ end -}}
+set -euo pipefail
+
+source_dir={{ .chezmoi.sourceDir | dir | quote }}
+project_dir="$source_dir/tools/db-tools"
+target="$HOME/.local/libexec"
+if [ ! -d "$project_dir" ]; then
+  printf 'db-tools source not found: %s\n' "$project_dir" >&2
+  exit 1
+fi
+mkdir -p "$target"
+
+if command -v mise >/dev/null 2>&1; then
+  go_command=(mise exec go -- go)
+elif command -v go >/dev/null 2>&1; then
+  go_command=(go)
+else
+  printf 'go is required to build db-tools; install Go and retry chezmoi apply\n' >&2
+  exit 1
+fi
+
+for binary in db-catalog db-password; do
+  (cd "$project_dir" && "${go_command[@]}" build -o "$target/$binary" "./cmd/$binary")
+done
+
+# Retire only the exact previously managed wrapper and compiled binary.
+legacy_wrapper="$HOME/.local/bin/harlequin-profile-generator"
+if [[ -f "$legacy_wrapper" && ! -L "$legacy_wrapper" ]] && cmp -s "$legacy_wrapper" <(
+  cat <<'LEGACY_WRAPPER'
+#!/bin/sh
+set -eu
+
+binary="$HOME/.local/libexec/harlequin-profile-generator"
+if [ ! -x "$binary" ]; then
+  printf '%s\n' "harlequin-profile-generator: compiled binary not found: $binary" >&2
+  printf '%s\n' "harlequin-profile-generator: run 'chezmoi apply' or build from <dotfiles>/tools/harlequin-profile-generator with: go build -o $binary ." >&2
+  exit 1
+fi
+
+exec "$binary" "$@"
+LEGACY_WRAPPER
+); then
+  rm "$legacy_wrapper"
+fi
+legacy_binary="$HOME/.local/libexec/harlequin-profile-generator"
+if [[ -f "$legacy_binary" && ! -L "$legacy_binary" ]]; then
+  metadata=$("${go_command[@]}" version -m "$legacy_binary" 2>/dev/null || true)
+  case "$metadata" in
+    *$'\n\tpath\tgithub.com/clang-engineer/dotfiles/tools/harlequin-profile-generator\n'*) rm "$legacy_binary" ;;
+  esac
+fi

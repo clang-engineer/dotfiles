@@ -1,3 +1,9 @@
+default_profile = "managed"
+
+[profiles.managed]
+keymap_name = ["vim-tmux"]
+theme = "textual-dark"
+
 # Vim-ish keymap
 #
 # 현재는 Data Catalog와 Results Viewer의 탐색만 Vim 스타일로 보강한다.

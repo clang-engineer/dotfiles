@@ -1,0 +1,8 @@
+#!/bin/sh
+set -eu
+binary="$HOME/.local/libexec/db-catalog"
+if [ ! -x "$binary" ]; then
+  printf '%s\n' "db-catalog: run 'chezmoi apply' to build the binary" >&2
+  exit 1
+fi
+exec "$binary" "$@"
