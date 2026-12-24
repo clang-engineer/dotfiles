@@ -23,9 +23,6 @@ else
   export EDITOR='nvim'
 fi
 
-if [ -f "${XDG_CONFIG_HOME:-$HOME/.config}/db/harlequin.toml" ]; then
-  export HARLEQUIN_CONFIG_PATH="${HARLEQUIN_CONFIG_PATH:-${XDG_CONFIG_HOME:-$HOME/.config}/db/harlequin.toml}"
-fi
 if [ -f "${XDG_CONFIG_HOME:-$HOME/.config}/db/vertica.ini" ]; then
   export VERTICAINI="${VERTICAINI:-${XDG_CONFIG_HOME:-$HOME/.config}/db/vertica.ini}"
 fi

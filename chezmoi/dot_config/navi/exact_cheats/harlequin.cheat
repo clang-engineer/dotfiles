@@ -1,21 +1,24 @@
 % harlequin, database
 
-# Insert a database connection command (server → connection → database; password visible)
-<harlequin_command>
+# Connect to a database (driver → server → connection → database)
+harlequin <connection_args>
 
-# Insert a database connection command via SSH (password visible)
-<harlequin_ssh_command>
+# Connect to a database via SSH (driver → server → connection → database)
+harlequin --ssh-host <ssh_host> <ssh_args>
 
-# Validate the registered SOPS catalog and clear obsolete profiles
-harlequin-profile-generator
+# Validate the registered SOPS catalog
+db-catalog validate
 
-# shortcut: exclude known GitHub aliases only; add a DB gateway allowlist if other non-DB hosts cause confusion.
+$ db_type: printf '%s\n' postgres oracle vertica h2 --- --prevent-extra --fzf-overrides '--select-1'
+$ server: db-catalog groups <db_type> --- --prevent-extra --fzf-overrides '--select-1'
+$ connection: db-catalog connections <server> --- --prevent-extra --fzf-overrides '--select-1'
+$ database_token: db-catalog databases <server>/<connection> --- --column 1 --delimiter '\t' --prevent-extra --fzf-overrides '--with-nth=2.. --select-1'
+$ connection_args: db-catalog args <server>/<connection> <database_token> --- --prevent-extra --fzf-overrides '--select-1'
+
 $ ssh_host: ssh-config-hosts | grep -E '^[A-Za-z0-9_][A-Za-z0-9_.-]*$' | grep -Ev '^github\.com($|[-.])' --- --prevent-extra --fzf-overrides '--select-1'
-$ server: harlequin-profile-generator --list-groups --- --prevent-extra --fzf-overrides '--select-1'
-$ connection: harlequin-profile-generator --list-connections <server> --- --prevent-extra --fzf-overrides '--select-1'
-$ database_token: harlequin-profile-generator --list-databases <server> <connection> --- --column 1 --delimiter '\t' --prevent-extra --fzf-overrides '--with-nth=2.. --select-1'
-# Type a custom port and press Tab; Enter uses the selected DB group's port.
-$ forward_port: harlequin-profile-generator --default-forward-port <server> --- --fzf-overrides '--no-select-1'
-# shortcut: MICS belongs to the known KAHP ODS groups; add schema metadata to the catalog if other Oracle groups need a different owner.
-$ harlequin_command: harlequin-profile-generator --render-command <server> <connection> <database_token> | awk -v group='<server>' '{if (group ~ /^kahp-ods-mics-/) sub(/ --adapter odbc /, " --adapter odbc-oracle --catalog-schema MICS "); else sub(/ --adapter odbc /, " --adapter odbc-oracle "); print}' --- --fzf-overrides '--select-1'
-$ harlequin_ssh_command: harlequin-profile-generator --render-ssh-command <ssh_host> <server> <connection> <database_token> <forward_port> | awk -v group='<server>' '{if (group ~ /^kahp-ods-mics-/) sub(/ --adapter odbc /, " --adapter odbc-oracle --catalog-schema MICS "); else sub(/ --adapter odbc /, " --adapter odbc-oracle "); print}' --- --prevent-extra --fzf-overrides '--select-1'
+$ ssh_db_type: printf '%s\n' postgres oracle vertica --- --prevent-extra --fzf-overrides '--select-1'
+$ ssh_server: db-catalog groups <ssh_db_type> --- --prevent-extra --fzf-overrides '--select-1'
+$ ssh_connection: db-catalog connections <ssh_server> --- --prevent-extra --fzf-overrides '--select-1'
+$ ssh_database: db-catalog databases <ssh_server>/<ssh_connection> --- --column 1 --delimiter '\t' --prevent-extra --fzf-overrides '--with-nth=2.. --select-1'
+$ forward_port: db-catalog port <ssh_server> --- --fzf-overrides '--no-select-1'
+$ ssh_args: db-catalog ssh-args <ssh_server>/<ssh_connection> <ssh_database> <forward_port> --- --prevent-extra --fzf-overrides '--select-1'

@@ -27,10 +27,6 @@ if ($env:SSH_CONNECTION) {
 }
 
 $configHome = if ($env:XDG_CONFIG_HOME) { $env:XDG_CONFIG_HOME } else { Join-Path $HOME '.config' }
-$configPath = Join-Path $configHome 'db/harlequin.toml'
-if (-not $env:HARLEQUIN_CONFIG_PATH -and (Test-Path -LiteralPath $configPath -PathType Leaf)) {
-    $env:HARLEQUIN_CONFIG_PATH = $configPath
-}
 $configPath = Join-Path $configHome 'db/vertica.ini'
 if (-not $env:VERTICAINI -and (Test-Path -LiteralPath $configPath -PathType Leaf)) {
     $env:VERTICAINI = $configPath

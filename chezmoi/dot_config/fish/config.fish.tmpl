@@ -54,13 +54,6 @@ set -l config_home "$HOME/.config"
 if test -n "$XDG_CONFIG_HOME"
     set config_home "$XDG_CONFIG_HOME"
 end
-if test -f "$config_home/db/harlequin.toml"
-    if test -z "$HARLEQUIN_CONFIG_PATH"
-        set --global --export HARLEQUIN_CONFIG_PATH "$config_home/db/harlequin.toml"
-    else
-        set --global --export HARLEQUIN_CONFIG_PATH "$HARLEQUIN_CONFIG_PATH"
-    end
-end
 if test -f "$config_home/db/vertica.ini"
     if test -z "$VERTICAINI"
         set --global --export VERTICAINI "$config_home/db/vertica.ini"

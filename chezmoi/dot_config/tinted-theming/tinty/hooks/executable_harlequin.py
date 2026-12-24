@@ -9,8 +9,7 @@ import tempfile
 
 
 def main():
-    config_home = Path(os.environ.get("XDG_CONFIG_HOME") or Path.home() / ".config")
-    path = Path(os.environ.get("HARLEQUIN_CONFIG_PATH") or config_home / "db/harlequin.toml").expanduser()
+    path = Path(os.environ.get("HARLEQUIN_CONFIG_PATH") or Path.home() / ".harlequin.toml").expanduser()
     launcher = shutil.which("harlequin")
     # Harlequin and its profiles are optional on a freshly installed machine.
     if not launcher or not path.exists():
