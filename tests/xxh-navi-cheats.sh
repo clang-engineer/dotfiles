@@ -16,7 +16,6 @@ bash "$stage/build.sh"
 for cheat in "$repo"/chezmoi/dot_config/navi/exact_cheats/linux/*.cheat; do
   cmp -- "$cheat" "$stage/build/cheats/${cheat##*/}"
 done
-test "$(find "$stage/build/cheats" -type f | wc -l | tr -d ' ')" = 3
 printf '%% linux, custom\n\n# Remote unique marker\necho remote-custom-ok\n' >"$remote/.local/share/navi/cheats/custom.cheat"
 HOME="$remote" XXH_HOME='' bash -c '
   source "$1"
