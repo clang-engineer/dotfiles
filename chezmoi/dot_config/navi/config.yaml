@@ -1,6 +1,6 @@
 cheats:
   paths:
     - ~/.config/navi/cheats
-finder:
-  overrides: "--with-nth='{4} → {6}' --no-select-1 --tiebreak=index"
-  overrides_var: "--no-select-1"
+# finder:
+#   overrides: "--with-nth='{4} → {6}' --no-select-1 --tiebreak=index"
+#   overrides_var: "--no-select-1"
