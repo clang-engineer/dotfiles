@@ -1,3 +1,11 @@
+% xxh, package
+
+# Rebuild the local Fish user-config plugin after updating its staged files
+xxh +RI xxh-plugin-fish-userconfig
+
+# Rebuild the local Prerun tools plugin after updating its staged files
+xxh +RI 'xxh-plugin-prerun-tools+path+~/.xxh/.xxh/config/xxh-plugin-prerun-tools'
+
 % xxh, ssh
 
 # Open a remote Fish shell
