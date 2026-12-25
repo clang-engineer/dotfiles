@@ -1,5 +1,5 @@
-// Package catalog loads and validates Harlequin database connection sources.
-package catalog
+// Package db loads and validates Harlequin database connection sources.
+package db
 
 import (
 	"bytes"
@@ -7,26 +7,11 @@ import (
 	"errors"
 	"fmt"
 	"io"
-	"net"
-	"net/url"
 	"os/exec"
 	"path/filepath"
 	"regexp"
-	"strconv"
 	"strings"
 )
-
-// Connection is a selected database target.
-type Connection struct {
-	Driver   string            `json:"driver"`
-	URL      string            `json:"url"`
-	Host     string            `json:"host"`
-	Port     int               `json:"port"`
-	Database string            `json:"database"`
-	Username string            `json:"username"`
-	Password string            `json:"password"`
-	Params   map[string]string `json:"params"`
-}
 
 // Account pairs credentials with the databases they may access.
 type Account struct {
@@ -46,8 +31,8 @@ type Group struct {
 
 var slug = regexp.MustCompile(`^[a-z0-9][a-z0-9-]*$`)
 
-// ReadGroups decrypts and validates grouped catalogs.
-func ReadGroups(dir string) (map[string]Group, error) {
+// readGroups decrypts and validates grouped catalogs.
+func readGroups(dir string) (map[string]Group, error) {
 	files, err := filepath.Glob(filepath.Join(dir, "*.sops.yaml"))
 	if err != nil {
 		return nil, err
@@ -236,34 +221,19 @@ func hasControl(s string) bool {
 	return strings.ContainsFunc(s, func(r rune) bool { return r < 32 || r == 127 })
 }
 
-// URL encodes a target using the database driver's connection-string syntax.
-func URL(c Connection) string {
-	if c.Driver == "h2" {
-		return c.URL
+// LookupAccount selects a connection by its group/connection reference.
+func LookupAccount(m map[string]Group, ref string) (Group, Account, error) {
+	gID, aID, ok := strings.Cut(ref, "/")
+	if !ok || strings.Contains(aID, "/") {
+		return Group{}, Account{}, errors.New("expected GROUP/CONNECTION")
 	}
-	if c.Driver == "vertica" {
-		escape := func(s string) string { return "{" + strings.ReplaceAll(s, "}", "}}") + "}" }
-		return fmt.Sprintf("DRIVER={Vertica};SERVER=%s;PORT=%d;DATABASE=%s;UID=%s;PWD=%s", escape(c.Host), c.Port, escape(c.Database), escape(c.Username), escape(c.Password))
+	g, ok := m[gID]
+	if !ok {
+		return g, Account{}, errors.New("unknown group")
 	}
-	if c.Driver == "oracle" {
-		target := strings.SplitN(c.Database, ":", 2)
-		kind := "SID"
-		if target[0] == "service" {
-			kind = "SERVICE_NAME"
-		}
-		dbq := fmt.Sprintf("(DESCRIPTION=(ADDRESS=(PROTOCOL=TCP)(HOST=%s)(PORT=%d))(CONNECT_DATA=(%s=%s)))",
-			c.Host, c.Port, kind, target[1])
-		return fmt.Sprintf("DRIVER={Oracle};DBQ=%s;UID=%s;PWD=%s", dbq, c.Username, c.Password)
+	a, ok := g.Connections[aID]
+	if !ok {
+		return g, a, errors.New("unknown connection")
 	}
-	u := url.URL{Scheme: "postgresql", Host: net.JoinHostPort(c.Host, strconv.Itoa(c.Port)), Path: "/" + c.Database}
-	u.User = url.User(c.Username)
-	if c.Password != "" {
-		u.User = url.UserPassword(c.Username, c.Password)
-	}
-	q := url.Values{}
-	for k, v := range c.Params {
-		q.Set(k, v)
-	}
-	u.RawQuery = q.Encode()
-	return u.String()
+	return g, a, nil
 }

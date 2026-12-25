@@ -1,4 +1,4 @@
-package storage_test
+package db
 
 import (
 	"os"
@@ -6,7 +6,6 @@ import (
 	"testing"
 
 	"github.com/BurntSushi/toml"
-	"github.com/clang-engineer/dotfiles/tools/db-tools/internal/storage"
 )
 
 func TestPrivateWriteDoesNotFollowFileSymlink(t *testing.T) {
@@ -19,7 +18,7 @@ func TestPrivateWriteDoesNotFollowFileSymlink(t *testing.T) {
 	if err := os.Symlink(source, link); err != nil {
 		t.Fatal(err)
 	}
-	if err := storage.WritePrivate(link, []byte("new")); err != nil {
+	if err := writePrivate(link, []byte("new")); err != nil {
 		t.Fatal(err)
 	}
 	data, _ := os.ReadFile(source)
@@ -37,7 +36,7 @@ func TestPrivateWriteDoesNotFollowFileSymlink(t *testing.T) {
 }
 
 func TestEncodeTOML(t *testing.T) {
-	data, err := storage.EncodeTOML(map[string]any{"nested": map[string]any{"value": "a\"b"}})
+	data, err := encodeTOML(map[string]any{"nested": map[string]any{"value": "a\"b"}})
 	if err != nil {
 		t.Fatal(err)
 	}

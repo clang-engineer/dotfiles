@@ -1,4 +1,4 @@
-package app
+package main
 
 import (
 	"bytes"
@@ -8,14 +8,12 @@ import (
 	"path/filepath"
 	"strings"
 	"testing"
-
-	"github.com/clang-engineer/dotfiles/tools/db-tools/internal/catalog"
 )
 
 func fixture(t *testing.T) {
 	t.Helper()
 	t.Setenv("XDG_CONFIG_HOME", t.TempDir())
-	dir := filepath.Join(configBase(), "db", "connections")
+	dir := filepath.Join(os.Getenv("XDG_CONFIG_HOME"), "db", "connections")
 	if err := os.MkdirAll(dir, 0700); err != nil {
 		t.Fatal(err)
 	}
@@ -86,10 +84,38 @@ h2:
 func cat(t *testing.T, args ...string) string {
 	t.Helper()
 	var b bytes.Buffer
-	if err := Catalog(args, &b); err != nil {
+	if err := run(args, &b); err != nil {
 		t.Fatal(err)
 	}
 	return b.String()
+}
+
+func TestRegisteredSource(t *testing.T) {
+	fixture(t)
+	configDir := filepath.Join(os.Getenv("XDG_CONFIG_HOME"), "db")
+	dir := filepath.Join(t.TempDir(), "registered")
+	if err := os.Rename(filepath.Join(configDir, "connections"), dir); err != nil {
+		t.Fatal(err)
+	}
+	if err := os.WriteFile(filepath.Join(configDir, "config.toml"), []byte("custom = true\n[tool]\nname = 'legacy'\n[connection]\nname = 'legacy'\n"), 0600); err != nil {
+		t.Fatal(err)
+	}
+	cat(t, "init", dir)
+	config, err := os.ReadFile(filepath.Join(configDir, "config.toml"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	if !strings.Contains(string(config), "custom = true") || strings.Contains(string(config), "legacy") {
+		t.Fatal("configuration migration changed")
+	}
+	if got := cat(t, "validate"); got != "Database catalog validated.\n" {
+		t.Fatal("registered catalog validation failed")
+	}
+	resolver := buildResolver(t)
+	out, err := exec.Command(resolver, "pg/reader", "--option").Output()
+	if err != nil || string(out) != "--password=fake-password ' @" {
+		t.Fatal("registered password resolution failed")
+	}
 }
 
 func TestCandidatesAndFragments(t *testing.T) {
@@ -128,13 +154,14 @@ func TestCandidatesAndFragments(t *testing.T) {
 	}
 	for _, args := range [][]string{{"args", "pg/other", token("demo")}, {"ssh-args", "h2/reader", token("jdbc:h2:mem:demo"), "1234"}, {"ssh-args", "pg/reader", token("demo"), "65536"}} {
 		var b bytes.Buffer
-		if err := Catalog(args, &b); err == nil || b.Len() != 0 {
+		if err := run(args, &b); err == nil || b.Len() != 0 {
 			t.Fatal("invalid candidate allowed")
 		}
 	}
 }
 func TestPassword(t *testing.T) {
 	fixture(t)
+	resolver := buildResolver(t)
 	for _, x := range []struct {
 		args []string
 		want string
@@ -146,31 +173,29 @@ func TestPassword(t *testing.T) {
 		{[]string{"ora/reader", "--odbc-prefix", "DRIVER={Oracle};PWD="}, "DRIVER={Oracle};PWD=oracle-fake"},
 	} {
 		var b bytes.Buffer
-		if err := Password(x.args, &b); err != nil || b.String() != x.want {
+		cmd := exec.Command(resolver, x.args...)
+		cmd.Stdout = &b
+		if err := cmd.Run(); err != nil || b.String() != x.want {
 			t.Fatal("password encoding failed")
 		}
 	}
 	var b bytes.Buffer
-	if err := Password([]string{"missing/reader", "--option"}, &b); err == nil || b.String() != "--db-password-resolution-failed" {
+	cmd := exec.Command(resolver, "missing/reader", "--option")
+	cmd.Stdout = &b
+	if err := cmd.Run(); err == nil || b.String() != "--db-password-resolution-failed" {
 		t.Fatal("failure must produce invalid option")
 	}
 }
 func TestShellFragment(t *testing.T) {
 	fixture(t)
+	resolver := buildResolver(t)
 	for _, shell := range []string{"bash", "zsh", "fish"} {
 		exe, err := exec.LookPath(shell)
 		if err != nil {
 			t.Logf("skip absent %s", shell)
 			continue
 		}
-		bin := t.TempDir()
-		resolver := filepath.Join(bin, "db-password")
-		// Build actual lookup binary; no real credentials are used.
-		cmd := exec.Command("go", "build", "-o", resolver, "../../cmd/db-password")
-		if out, e := cmd.CombinedOutput(); e != nil {
-			t.Fatalf("build resolver: %s", out)
-		}
-		t.Setenv("PATH", bin+string(os.PathListSeparator)+os.Getenv("PATH"))
+		t.Setenv("PATH", filepath.Dir(resolver)+string(os.PathListSeparator)+os.Getenv("PATH"))
 		for _, x := range []struct{ ref, db, want string }{{"pg/reader", "demo", "--password=fake-password ' @"}, {"h2/reader", "jdbc:h2:mem:demo", "--password="}, {"vert/reader", "demo", "PWD={fake}};password}"}} {
 			fragment := cat(t, "args", x.ref, token(x.db))
 			cmd := exec.Command(exe, "-c", fmt.Sprintf("printf '%%s\\n' %s", fragment))
@@ -183,8 +208,19 @@ func TestShellFragment(t *testing.T) {
 }
 
 func TestSingleHostSSH(t *testing.T) {
-	c := catalog.Connection{Driver: "postgres", Host: "a.invalid,b.invalid", Port: 5432}
+	c := connection{Driver: "postgres", Host: "a.invalid,b.invalid", Port: 5432}
 	if _, _, err := sshTarget(&c, 15432); err == nil {
 		t.Fatal("multi-host SSH must be rejected")
 	}
+}
+
+func buildResolver(t *testing.T) string {
+	t.Helper()
+	resolver := filepath.Join(t.TempDir(), "db-password")
+	// Exercise the real sibling command without using real credentials.
+	cmd := exec.Command("go", "build", "-buildvcs=false", "-o", resolver, "../db-password")
+	if out, err := cmd.CombinedOutput(); err != nil {
+		t.Fatalf("build resolver: %s", out)
+	}
+	return resolver
 }

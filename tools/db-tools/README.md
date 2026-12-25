@@ -131,6 +131,13 @@ user-owned files or manually authored profiles. Harlequin uses the native
 the native profile's theme. Existing custom keymap choices should be migrated
 to native Harlequin config. `db-tools` never writes connection credentials to TOML.
 
+## Source layout
+
+- `cmd/db-catalog/`: catalog CLI and driver-specific connection/SSH arguments.
+- `cmd/db-password/`: password lookup CLI and argument formatting.
+- `internal/db/`: shared catalog models, SOPS decryption, validation and configuration.
+- One Go module builds both independent executables.
+
 ## Tests
 
 ```sh
