@@ -1,14 +1,141 @@
 package main
 
 import (
+	"crypto/sha256"
+	"errors"
 	"fmt"
-	"github.com/clang-engineer/dotfiles/tools/db-tools/internal/app"
+	"github.com/clang-engineer/dotfiles/tools/db-tools/internal/db"
+	"io"
 	"os"
+	"sort"
+	"strconv"
 )
 
 func main() {
-	if err := app.Catalog(os.Args[1:], os.Stdout); err != nil {
+	if err := run(os.Args[1:], os.Stdout); err != nil {
 		fmt.Fprintln(os.Stderr, err)
 		os.Exit(1)
 	}
+}
+
+const catalogHelp = "usage: db-catalog init PATH | validate | groups [postgres|oracle|vertica|h2|ssh] | connections GROUP | databases GROUP/CONNECTION | port GROUP | args GROUP/CONNECTION TOKEN | ssh-args GROUP/CONNECTION TOKEN PORT"
+
+func keys[V any](m map[string]V) []string {
+	a := make([]string, 0, len(m))
+	for k := range m {
+		a = append(a, k)
+	}
+	sort.Strings(a)
+	return a
+}
+func token(s string) string { return fmt.Sprintf("%x", sha256.Sum256([]byte(s))) }
+
+// run lists nonsensitive candidates and produces only the driver-specific
+// argument fragments that Navi cannot safely express as static text.
+func run(args []string, w io.Writer) error {
+	if len(args) == 0 || args[0] == "--help" || args[0] == "-h" {
+		fmt.Fprintln(w, catalogHelp)
+		return nil
+	}
+	if args[0] == "init" && len(args) == 2 {
+		return db.InitializeSource(args[1])
+	}
+	m, err := db.LoadGroups()
+	if err != nil {
+		return err
+	}
+	switch args[0] {
+	case "validate":
+		if len(args) == 1 {
+			fmt.Fprintln(w, "Database catalog validated.")
+			return nil
+		}
+	case "groups":
+		if len(args) > 2 {
+			break
+		}
+		f := ""
+		if len(args) == 2 {
+			f = args[1]
+			switch f {
+			case "postgres", "oracle", "vertica", "h2", "ssh":
+			default:
+				return errors.New("unknown driver filter")
+			}
+		}
+		for _, id := range keys(m) {
+			g := m[id]
+			if f == "" || f == g.Driver || f == "ssh" && g.Driver != "h2" {
+				fmt.Fprintln(w, id)
+			}
+		}
+		return nil
+	case "connections", "port":
+		if len(args) != 2 {
+			break
+		}
+		g, ok := m[args[1]]
+		if !ok {
+			return errors.New("unknown group")
+		}
+		if args[0] == "port" {
+			if g.Driver == "h2" {
+				return errors.New("SSH forwarding is not supported for H2")
+			}
+			fmt.Fprintln(w, g.Port)
+		} else {
+			for _, id := range keys(g.Connections) {
+				fmt.Fprintln(w, id)
+			}
+		}
+		return nil
+	case "databases", "args", "ssh-args":
+		if args[0] == "databases" && len(args) != 2 || args[0] == "args" && len(args) != 3 || args[0] == "ssh-args" && len(args) != 4 {
+			break
+		}
+		g, a, err := db.LookupAccount(m, args[1])
+		if err != nil {
+			return err
+		}
+		if args[0] == "databases" {
+			dbs := append([]string(nil), a.Databases...)
+			sort.Strings(dbs)
+			for _, db := range dbs {
+				fmt.Fprintf(w, "%s\t%s\n", token(db), db)
+			}
+			return nil
+		}
+		db := ""
+		for _, d := range a.Databases {
+			if token(d) == args[2] {
+				db = d
+				break
+			}
+		}
+		if db == "" {
+			return errors.New("unknown database")
+		}
+		c := connection{Driver: g.Driver, Host: g.Host, Port: g.Port, Database: db, Username: a.Username, Params: g.Params}
+		if err := safeTarget(c); err != nil {
+			return err
+		}
+		prefix, target := "", ""
+		if args[0] == "ssh-args" {
+			p, err := strconv.Atoi(args[3])
+			if err != nil {
+				return errors.New("invalid local forwarding port")
+			}
+			prefix, target, err = sshTarget(&c, p)
+			if err != nil {
+				return err
+			}
+		}
+		fragment, err := connectionArgs(c, args[1], target, true)
+		if err != nil {
+			return err
+		}
+		fmt.Fprintln(w, prefix+fragment)
+		return nil
+	}
+	return errors.New(catalogHelp)
 }

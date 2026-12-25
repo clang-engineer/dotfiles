@@ -1,14 +1,13 @@
-package app
+package main
 
 import (
 	"errors"
+	"fmt"
 	"net"
 	"net/url"
 	"regexp"
 	"strconv"
 	"strings"
-
-	"github.com/clang-engineer/dotfiles/tools/db-tools/internal/catalog"
 )
 
 var sshAlias = regexp.MustCompile(`^[A-Za-z0-9_][A-Za-z0-9_.-]*$`)
@@ -16,7 +15,7 @@ var sshAlias = regexp.MustCompile(`^[A-Za-z0-9_][A-Za-z0-9_.-]*$`)
 func shellQuote(s string) string { return "'" + strings.ReplaceAll(s, "'", "'\\''") + "'" }
 
 // Do not insert extra password-bearing parameters into an editable command.
-func safeTarget(c catalog.Connection) error {
+func safeTarget(c connection) error {
 	for k := range c.Params {
 		lower := strings.ToLower(k)
 		if strings.Contains(lower, "password") || strings.Contains(lower, "secret") || strings.Contains(lower, "token") {
@@ -31,7 +30,7 @@ func safeTarget(c catalog.Connection) error {
 
 // The password is deliberately not part of c. Resolve only at shell execution.
 // Quoting the complete substitution preserves spaces, quotes, and empty values.
-func connectionArgs(c catalog.Connection, ref, target string, includeAdapter bool) (string, error) {
+func connectionArgs(c connection, ref, target string, includeAdapter bool) (string, error) {
 	adapter := c.Driver
 	if c.Driver == "oracle" {
 		adapter = "odbc-oracle"
@@ -52,12 +51,12 @@ func connectionArgs(c catalog.Connection, ref, target string, includeAdapter boo
 		return prefix + "--user " + shellQuote(c.Username) + " " + shellQuote(c.Database) + " \"$(" + lookup + " --option)\"", nil
 	case "postgres":
 		if target == "" {
-			target = catalog.URL(c)
+			target = connectionURL(c)
 		}
 		return prefix + shellQuote(target) + " \"$(" + lookup + " --option)\"", nil
 	case "oracle", "vertica":
 		if target == "" {
-			target = catalog.URL(c)
+			target = connectionURL(c)
 		}
 		target = strings.TrimSuffix(target, "{}")
 		if !strings.HasSuffix(target, ";PWD=") {
@@ -70,7 +69,7 @@ func connectionArgs(c catalog.Connection, ref, target string, includeAdapter boo
 
 // Generate forwarding arguments and a credential-free target; Navi owns the
 // harlequin command and SSH alias option.
-func sshTarget(c *catalog.Connection, localPort int) (string, string, error) {
+func sshTarget(c *connection, localPort int) (string, string, error) {
 	if c.Driver == "h2" {
 		return "", "", errors.New("SSH forwarding is not supported for H2")
 	}
@@ -109,4 +108,48 @@ func sshTarget(c *catalog.Connection, localPort int) (string, string, error) {
 	}
 	c.Host = "127.0.0.1"
 	return prefix, "", nil
+}
+
+// connection is a selected database target.
+type connection struct {
+	Driver   string            `json:"driver"`
+	URL      string            `json:"url"`
+	Host     string            `json:"host"`
+	Port     int               `json:"port"`
+	Database string            `json:"database"`
+	Username string            `json:"username"`
+	Password string            `json:"password"`
+	Params   map[string]string `json:"params"`
+}
+
+// connectionURL encodes a target using the database driver's connection-string syntax.
+func connectionURL(c connection) string {
+	if c.Driver == "h2" {
+		return c.URL
+	}
+	if c.Driver == "vertica" {
+		escape := func(s string) string { return "{" + strings.ReplaceAll(s, "}", "}}") + "}" }
+		return fmt.Sprintf("DRIVER={Vertica};SERVER=%s;PORT=%d;DATABASE=%s;UID=%s;PWD=%s", escape(c.Host), c.Port, escape(c.Database), escape(c.Username), escape(c.Password))
+	}
+	if c.Driver == "oracle" {
+		target := strings.SplitN(c.Database, ":", 2)
+		kind := "SID"
+		if target[0] == "service" {
+			kind = "SERVICE_NAME"
+		}
+		dbq := fmt.Sprintf("(DESCRIPTION=(ADDRESS=(PROTOCOL=TCP)(HOST=%s)(PORT=%d))(CONNECT_DATA=(%s=%s)))",
+			c.Host, c.Port, kind, target[1])
+		return fmt.Sprintf("DRIVER={Oracle};DBQ=%s;UID=%s;PWD=%s", dbq, c.Username, c.Password)
+	}
+	u := url.URL{Scheme: "postgresql", Host: net.JoinHostPort(c.Host, strconv.Itoa(c.Port)), Path: "/" + c.Database}
+	u.User = url.User(c.Username)
+	if c.Password != "" {
+		u.User = url.UserPassword(c.Username, c.Password)
+	}
+	q := url.Values{}
+	for k, v := range c.Params {
+		q.Set(k, v)
+	}
+	u.RawQuery = q.Encode()
+	return u.String()
 }

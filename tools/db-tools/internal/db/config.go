@@ -1,6 +1,7 @@
-package app
+package db
 
 import (
+	"bytes"
 	"errors"
 	"fmt"
 	"os"
@@ -8,8 +9,6 @@ import (
 	"strings"
 
 	"github.com/BurntSushi/toml"
-	"github.com/clang-engineer/dotfiles/tools/db-tools/internal/catalog"
-	"github.com/clang-engineer/dotfiles/tools/db-tools/internal/storage"
 )
 
 type dbConfig struct {
@@ -49,10 +48,10 @@ func loadDBConfig() (dbConfig, map[string]any, error) {
 		return cfg, raw, err
 	}
 	if _, err := toml.Decode(string(data), &cfg); err != nil {
-		return cfg, raw, configError(fmt.Sprintf("invalid database config: %v", err))
+		return cfg, raw, fmt.Errorf("invalid database config: %v", err)
 	}
 	if _, err := toml.Decode(string(data), &raw); err != nil {
-		return cfg, raw, configError(fmt.Sprintf("invalid database config: %v", err))
+		return cfg, raw, fmt.Errorf("invalid database config: %v", err)
 	}
 	return cfg, raw, nil
 }
@@ -68,12 +67,13 @@ func sourcePath() (string, error) {
 	return filepath.Join(configBase(), "db", "connections"), nil
 }
 
-func initializeSource(path string) error {
+// InitializeSource validates and registers an encrypted catalog directory.
+func InitializeSource(path string) error {
 	absolute, err := filepath.Abs(expandHome(path))
 	if err != nil {
 		return err
 	}
-	if _, err := catalog.ReadGroups(absolute); err != nil {
+	if _, err := readGroups(absolute); err != nil {
 		return err
 	}
 	_, raw, err := loadDBConfig()
@@ -83,9 +83,45 @@ func initializeSource(path string) error {
 	raw["connections_dir"] = absolute
 	delete(raw, "tool")
 	delete(raw, "connection")
-	data, err := storage.EncodeTOML(raw)
+	data, err := encodeTOML(raw)
 	if err != nil {
 		return err
 	}
-	return storage.WritePrivate(defaultConfigPath(), data)
+	return writePrivate(defaultConfigPath(), data)
+}
+
+// LoadGroups reads the configured encrypted catalog.
+func LoadGroups() (map[string]Group, error) {
+	path, err := sourcePath()
+	if err != nil {
+		return nil, err
+	}
+	return readGroups(path)
+}
+
+// encodeTOML serializes a value without writing it to disk.
+func encodeTOML(v any) ([]byte, error) {
+	var b bytes.Buffer
+	err := toml.NewEncoder(&b).Encode(v)
+	return b.Bytes(), err
+}
+
+// writePrivate atomically replaces a file with mode 0600, without following a file symlink.
+func writePrivate(path string, data []byte) error {
+	if err := os.MkdirAll(filepath.Dir(path), 0o700); err != nil {
+		return err
+	}
+	f, err := os.CreateTemp(filepath.Dir(path), ".db-*")
+	if err != nil {
+		return err
+	}
+	defer os.Remove(f.Name())
+	if _, err := f.Write(data); err != nil {
+		f.Close()
+		return err
+	}
+	if err := f.Close(); err != nil {
+		return err
+	}
+	return os.Rename(f.Name(), path)
 }
