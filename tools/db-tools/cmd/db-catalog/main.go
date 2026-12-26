@@ -4,11 +4,12 @@ import (
 	"crypto/sha256"
 	"errors"
 	"fmt"
-	"github.com/clang-engineer/dotfiles/tools/db-tools/internal/db"
 	"io"
 	"os"
 	"sort"
 	"strconv"
+
+	"github.com/clang-engineer/dotfiles/tools/db-tools/internal/db"
 )
 
 func main() {
@@ -18,7 +19,7 @@ func main() {
 	}
 }
 
-const catalogHelp = "usage: db-catalog init PATH | validate | groups [postgres|oracle|vertica|h2|ssh] | connections GROUP | databases GROUP/CONNECTION | port GROUP | args GROUP/CONNECTION TOKEN | ssh-args GROUP/CONNECTION TOKEN PORT"
+const catalogHelp = "usage: db-catalog init PATH | validate | groups [postgres|oracle|vertica|h2|ssh] | connections GROUP | databases GROUP/CONNECTION | port GROUP | args GROUP/CONNECTION TOKEN | ssh-args GROUP/CONNECTION TOKEN PORT | usql GROUP/CONNECTION TOKEN"
 
 func keys[V any](m map[string]V) []string {
 	a := make([]string, 0, len(m))
@@ -31,7 +32,8 @@ func keys[V any](m map[string]V) []string {
 func token(s string) string { return fmt.Sprintf("%x", sha256.Sum256([]byte(s))) }
 
 // run lists nonsensitive candidates and produces only the driver-specific
-// argument fragments that Navi cannot safely express as static text.
+// argument fragments that Navi cannot safely express as static text. The usql
+// command launches the native client without placing credentials in argv.
 func run(args []string, w io.Writer) error {
 	if len(args) == 0 || args[0] == "--help" || args[0] == "-h" {
 		fmt.Fprintln(w, catalogHelp)
@@ -89,8 +91,8 @@ func run(args []string, w io.Writer) error {
 			}
 		}
 		return nil
-	case "databases", "args", "ssh-args":
-		if args[0] == "databases" && len(args) != 2 || args[0] == "args" && len(args) != 3 || args[0] == "ssh-args" && len(args) != 4 {
+	case "databases", "args", "ssh-args", "usql":
+		if args[0] == "databases" && len(args) != 2 || (args[0] == "args" || args[0] == "usql") && len(args) != 3 || args[0] == "ssh-args" && len(args) != 4 {
 			break
 		}
 		g, a, err := db.LookupAccount(m, args[1])
@@ -118,6 +120,10 @@ func run(args []string, w io.Writer) error {
 		c := connection{Driver: g.Driver, Host: g.Host, Port: g.Port, Database: db, Username: a.Username, Params: g.Params}
 		if err := safeTarget(c); err != nil {
 			return err
+		}
+		if args[0] == "usql" {
+			c.Password = a.Password
+			return launchUsql(c, w)
 		}
 		prefix, target := "", ""
 		if args[0] == "ssh-args" {

@@ -2,7 +2,8 @@
 
 Two Go binaries share one SOPS + age database catalog. Navi chooses the driver,
 group, connection, and database, then inserts an editable native Harlequin
-command. No per-connection TOML profiles or launch wrappers are generated.
+command, or opens a native usql session. No per-connection TOML profiles or
+launch wrappers are generated.
 
 ## Setup
 
@@ -49,6 +50,23 @@ line, shell history, or Navi candidates. Runtime process arguments can still
 contain credentials. Do not enable shell tracing or print resolved secrets.
 Before migration, rotate passwords exposed in prior history and remove those
 entries from both Atuin and shell history.
+
+## usql
+
+`brew bundle --file packages/Brewfile` installs [usql](https://github.com/xo/usql)
+from its upstream tap. Select **Open a SQL shell with usql** in Navi; it reuses
+the same driver, group, connection and database selection. PostgreSQL, Oracle
+(SID and service name) and Vertica are supported by this direct connection path.
+H2 and SSH forwarding remain Harlequin-only for now. Harlequin is unchanged.
+
+`db-catalog usql GROUP/CONNECTION TOKEN` resolves the selected account at launch
+and hands the URL to native usql via `USQL_DSN` (requires usql 0.22.1 or newer).
+No password is printed, written to disk or placed in process arguments; the
+child process environment briefly holds the DSN. Do not enable shell or driver
+tracing. Oracle uses the native usql driver rather than ODBC, so Harlequin-specific
+catalog schema behavior is not applied. Vertica parameters must use the native
+Go driver names; check TLS and driver options before connecting to production.
+Use `usql -c '\drivers'` (or `\drivers` in the shell) to inspect installed drivers.
 
 ## SSH
 

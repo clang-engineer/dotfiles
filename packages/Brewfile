@@ -3,6 +3,7 @@ tap "FelixKratz/formulae", trusted: { formula: "borders" } if OS.mac?
 tap "tinted-theming/tinted", trusted: { formula: "tinty" }
 tap "raine/workmux", trusted: { formula: "workmux" }
 tap "can1357/tap", trusted: { formula: "omp" }
+tap "xo/xo", trusted: { formula: "usql" }
 
 # Core tools
 brew "git"
@@ -98,6 +99,7 @@ brew "jdtls"             # Eclipse JDT language server (nvim LSP; not a runtime)
 brew "zoxide"            # z: smart directory jump (autojump replacement)
 brew "git-lfs"           # Not needed if you have no projects with large files
 brew "libpq"             # Includes the psql CLI. Not needed if you don't use PostgreSQL
+brew "xo/xo/usql"        # Universal SQL CLI; shares the SOPS database catalog via Navi
 brew "uv"                # Fast Python package/venv manager — owns Python (mise handles node/ruby/java)
 brew "wget"              # File downloader. curl is built in by default
 
