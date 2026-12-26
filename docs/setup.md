@@ -1216,6 +1216,8 @@ plugins. Shell histories are separate; Atuin retains its own shared history.
 Navi's Harlequin entry selects a server group, account, and database and inserts
 the resulting shell-quoted command. The former SSH-plus-profile recipe is
 unavailable after migrating catalog entries away from native profiles.
+The usql entry uses the same catalog for direct PostgreSQL, Oracle and Vertica
+sessions; see [DB tools](../tools/db-tools/README.md#usql).
 
 SSH host pickers in navi use `ssh-config-hosts` to list literal `Host` aliases
 from `~/.ssh/config` and recursively included files. Wildcard and negated patterns

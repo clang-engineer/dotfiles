@@ -34,3 +34,8 @@ navi --path "$cheats" --print --best-match --query 'Connect to a database via SS
 grep -F -- '--ssh-host jump --ssh-forward' "$tmp/ssh"
 grep -F '127.0.0.1:15432:db.invalid:5432' "$tmp/ssh"
 ! grep -F 'fixture-pass' "$tmp/ssh"
+
+export usql_driver=postgres usql_server=fixture usql_connection=reader usql_database="$token"
+navi --path "$cheats" --print --best-match --query 'Open a SQL shell with usql' >"$tmp/usql"
+grep -F "db-catalog usql fixture/reader $token" "$tmp/usql"
+! grep -F 'fixture-pass' "$tmp/usql"

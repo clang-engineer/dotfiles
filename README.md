@@ -23,7 +23,7 @@ flowchart LR
   terminal --> session["tmux + sesh<br/>Persistent sessions and project switching"]
   terminal --> trial["Herdr<br/>Separate multiplexer trial"]
   session --> shell["Fish + fzf + Atuin + zoxide + navi<br/>Find files, recall history, choose commands"]
-  shell --> apps["LazyVim · Yazi · lazygit · Harlequin<br/>Edit, browse, review, query"]
+  shell --> apps["LazyVim · Yazi · lazygit · Harlequin · usql<br/>Edit, browse, review, query"]
   session --> remote["SSH + xxh<br/>Opt-in isolated remote shell"]
   theme["Tinty<br/>Shared color schemes"] -.-> terminal
   theme -.-> apps
@@ -39,7 +39,7 @@ change the remote login setup. Other shells and Windows paths are documented in
 | Repeatable environment | chezmoi, Homebrew/Scoop, mise | Manage configuration, packages, and language runtimes separately; keep secrets outside Git. |
 | Sessions and remote work | tmux + Oh My Tmux, sesh, Herdr (trial), SSH + xxh | Keep local sessions, pick projects, trial alternative panes, or carry an isolated shell to a remote host. |
 | Finding and recalling | fzf, fd, ripgrep, zoxide, Atuin, navi | Search files/content, jump to directories, recall history, and insert reviewable command templates. |
-| Editing and inspection | LazyVim/Neovim, Yazi, lazygit, Harlequin | Work with code, files, Git, and databases in the terminal. |
+| Editing and inspection | LazyVim/Neovim, Yazi, lazygit, Harlequin, usql | Work with code, files, Git, and databases in the terminal. |
 | System monitoring | btop, fastfetch | Watch live system resources or see a quick system summary. |
 | Disk space and cleanup | duf, dust, Mole (macOS) | Find space usage, then preview and manually run macOS cleanup when needed. |
 | Consistent appearance | Tinty | Apply shared schemes to supported terminal and application configurations. |

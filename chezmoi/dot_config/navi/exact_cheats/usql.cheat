@@ -1,0 +1,9 @@
+% usql, database
+
+# Open a SQL shell with usql (driver → server → connection → database)
+db-catalog usql <usql_server>/<usql_connection> <usql_database>
+
+$ usql_driver: printf '%s\n' postgres oracle vertica --- --prevent-extra --fzf-overrides '--select-1'
+$ usql_server: db-catalog groups <usql_driver> --- --prevent-extra --fzf-overrides '--select-1'
+$ usql_connection: db-catalog connections <usql_server> --- --prevent-extra --fzf-overrides '--select-1'
+$ usql_database: db-catalog databases <usql_server>/<usql_connection> --- --column 1 --delimiter '\t' --prevent-extra --fzf-overrides '--with-nth=2.. --select-1'
