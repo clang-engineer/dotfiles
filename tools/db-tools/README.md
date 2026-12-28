@@ -71,14 +71,15 @@ Use `usql -c '\drivers'` (or `\drivers` in the shell) to inspect installed drive
 
 ## sqlit
 
-Install the native client separately, for example:
+On macOS/Linux, `chezmoi apply` installs the trial SQLit client through `uv tool`
+with PostgreSQL, Oracle, Vertica and SSH extras. The installation hook pins a
+reviewed commit of the Vertica provider fork; it does not generate connections
+or start a tunnel. The SSH extra alone does not make native forwarding safe.
+Harlequin remains available. Use a separate configuration directory for the trial.
 
-```sh
-uv tool install 'sqlit-tui[postgres,oracle,ssh]'
-sqlit-sync --dry-run
-sqlit-sync
-sqlit
-```
+For a manually installed upstream release without Vertica, use
+`uv tool install 'sqlit-tui[postgres,oracle,ssh]'` instead (this replaces the trial
+installation if it uses the same uv tool environment).
 
 Close sqlit before syncing. The command reads the same encrypted catalog and
 updates `connections.json` in `SQLIT_CONFIG_DIR` or `$XDG_CONFIG_HOME/sqlit`
@@ -128,11 +129,11 @@ TLS settings are not weakened for a tunnel; hostname-verifying modes can fail
 when sqlit connects to the local forwarding endpoint, and require testing.
 Harlequin and usql behavior is unchanged.
 
-For the development build, without SSH mappings, use an isolated config directory:
+For the installed development build, without SSH mappings, use an isolated config directory:
 
 ```sh
 env SQLIT_CONFIG_DIR="$HOME/.config/sqlit-dev" sqlit-sync --include-vertica
-env SQLIT_CONFIG_DIR="$HOME/.config/sqlit-dev" uvx --from 'sqlit-tui[postgres,oracle,vertica,ssh] @ git+https://github.com/clang-engineer/sqlit.git@feat/vertica-provider' sqlit
+env SQLIT_CONFIG_DIR="$HOME/.config/sqlit-dev" sqlit
 ```
 
 Once native tunnel binding has been fixed and verified, add `--include-ssh`
