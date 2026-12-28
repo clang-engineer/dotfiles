@@ -62,3 +62,7 @@ graphify-out/
 /chezmoi/dot_vim/undo/
 /chezmoi/dot_vim/colors/tinted-theming.vim
 /chezmoi/dot_vim/colors/.tinted-theming.*
+
+# SQLit connection indexes and runtime credentials are local only.
+/chezmoi/*dot_config/*sqlit/
+/chezmoi/*dot_sqlit/

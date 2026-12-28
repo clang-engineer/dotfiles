@@ -21,7 +21,7 @@ verify_binary() {
 fresh="$tmp/fresh"
 mkdir -p "$fresh"
 HOME="$fresh" bash "$tmp/install.sh"
-for binary in db-catalog db-password; do
+for binary in db-catalog db-password sqlit-sync; do
   verify_binary "$fresh" "$binary"
   test ! -e "$fresh/.local/libexec/$binary"
 done
@@ -45,7 +45,7 @@ WRAPPER
 done
 printf 'unrelated\n' >"$legacy/.local/libexec/custom"
 HOME="$legacy" bash "$tmp/install.sh"
-for binary in db-catalog db-password; do
+for binary in db-catalog db-password sqlit-sync; do
   verify_binary "$legacy" "$binary"
   test ! -e "$legacy/.local/libexec/$binary"
 done
@@ -54,6 +54,7 @@ grep -Fx unrelated "$legacy/.local/libexec/custom"
 # Reinstall over the now-owned native binaries without requiring wrappers.
 HOME="$legacy" bash "$tmp/install.sh"
 verify_binary "$legacy" db-password
+verify_binary "$legacy" sqlit-sync
 
 # Preserve user-owned files and links, even if the other name is free.
 collision="$tmp/collision"
@@ -73,5 +74,15 @@ if HOME="$collision" bash "$tmp/install.sh" >"$tmp/error" 2>&1; then
   exit 1
 fi
 test -L "$collision/.local/bin/db-password"
+
+rm "$collision/.local/bin/db-password"
+printf 'custom sqlit sync\n' >"$collision/.local/bin/sqlit-sync"
+if HOME="$collision" bash "$tmp/install.sh" >"$tmp/error" 2>&1; then
+  echo 'Expected sqlit-sync collision to fail' >&2
+  exit 1
+fi
+grep -F 'refusing to replace unmanaged' "$tmp/error"
+grep -Fx 'custom sqlit sync' "$collision/.local/bin/sqlit-sync"
+test ! -e "$collision/.local/bin/db-catalog"
 
 echo 'db-tools native installation and owned-wrapper migration passed'

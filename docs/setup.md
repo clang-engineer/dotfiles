@@ -72,7 +72,7 @@ of truth. This section lists only the scripts that run:
 | `run_onchange_after_06-install-yazi-plugins.sh` | restore locked Yazi plugins from `package.toml` (macOS/Linux) |
 | `run_after_07-chrome-extensions.sh.tmpl` | generate missing Chrome Web Store extension descriptors (macOS) |
 | `run_onchange_after_10-install-shell-tools.sh` | install mise runtimes (macOS/Linux) |
-| `run_onchange_after_11-build-db-tools.sh` | build db-catalog and db-password directly into ~/.local/bin; retire owned legacy binaries/wrappers (macOS/Linux) |
+| `run_onchange_after_11-build-db-tools.sh` | build db-catalog, db-password, and sqlit-sync directly into ~/.local/bin; retire owned legacy binaries/wrappers (macOS/Linux) |
 | `run_onchange_after_12-install-npm-global.sh` | install global npm CLIs (macOS/Linux) |
 | `run_onchange_after_13-install-agent-tools.sh` | install Graphify CLI and shared skills (macOS/Linux) |
 | `run_onchange_after_14-register-agent-integrations.sh.tmpl` | register Graphify, RTK, Context7, and Ponytail for Pi and OMP (macOS/Linux) |
@@ -1218,7 +1218,9 @@ Navi's Harlequin entry selects a server group, account, and database and inserts
 the resulting shell-quoted command. The former SSH-plus-profile recipe is
 unavailable after migrating catalog entries away from native profiles.
 The usql entry uses the same catalog for direct PostgreSQL, Oracle and Vertica
-sessions; see [DB tools](../tools/db-tools/README.md#usql).
+sessions; see [DB tools](../tools/db-tools/README.md#usql). Use
+[`sqlit-sync`](../tools/db-tools/README.md#sqlit) to populate the native sqlit
+connection manager from that same catalog.
 
 SSH host pickers in navi use `ssh-config-hosts` to list literal `Host` aliases
 from `~/.ssh/config` and recursively included files. Wildcard and negated patterns
