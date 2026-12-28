@@ -39,7 +39,7 @@ func groups() map[string]db.Group {
 }
 
 func TestGenerate(t *testing.T) {
-	got, skipped, err := generate(groups())
+	got, skipped, err := generate(groups(), false, false)
 	if err != nil || skipped != 2 || len(got) != 4 {
 		t.Fatalf("generate: count=%d skipped=%d err=%v", len(got), skipped, err)
 	}
@@ -62,7 +62,7 @@ func TestUnsafeParameters(t *testing.T) {
 	for _, key := range []string{"hostaddr", "DBNAME", "service", "passfile"} {
 		g := groups()
 		g["pg"].Params[key] = "override"
-		if _, _, err := generate(g); err == nil {
+		if _, _, err := generate(g, false, false); err == nil {
 			t.Fatalf("allowed unexpected parameter %s", key)
 		}
 	}
@@ -71,13 +71,13 @@ func TestUnsafeParameters(t *testing.T) {
 	a := pg.Connections["reader"]
 	a.Password = " synthetic "
 	pg.Connections["reader"] = a
-	if _, _, err := generate(g); err == nil {
+	if _, _, err := generate(g, false, false); err == nil {
 		t.Fatal("allowed password that sqlit would trim")
 	}
 }
 
 func TestMergeOwnership(t *testing.T) {
-	desired, _, _ := generate(groups())
+	desired, _, _ := generate(groups(), false, false)
 	old := []byte(`{"version":2,"extension":{"kept":true},"connections":[
 		{"name":"mine","db_type":"sqlite","endpoint":{"kind":"file","path":"demo.db"},"future":7},
 		{"name":"cloud","source":"aws","db_type":"postgresql"},
@@ -109,7 +109,7 @@ func TestMergeOwnership(t *testing.T) {
 }
 
 func TestLegacyAndInvalidInputs(t *testing.T) {
-	desired, _, _ := generate(groups())
+	desired, _, _ := generate(groups(), false, false)
 	if v, manual, err := merge([]byte(`[{"name":"local"}]`), desired); err != nil || manual != 1 || !bytes.Contains(v, []byte(`"version": 2`)) {
 		t.Fatal("legacy index migration failed")
 	}
@@ -246,5 +246,68 @@ func TestRefuseSymlink(t *testing.T) {
 	}
 	if _, _, err := readIndex(path); err == nil {
 		t.Fatal("symlink accepted")
+	}
+}
+
+func TestGenerateVerticaOptInAndTunnel(t *testing.T) {
+	g := groups()
+	vert := g["vert"]
+	vert.SSHHost = "test-jump"
+	vert.Params = map[string]string{"tlsmode": "require"}
+	vert.Connections["reader"] = db.Account{Username: "reader", Password: "synthetic-secret", Databases: []string{"demo"}}
+	g["vert"] = vert
+	resolved := 0
+	resolve := func(alias string) (*tunnel, error) {
+		if alias != "test-jump" {
+			t.Fatal("incorrect SSH alias")
+		}
+		resolved++
+		return &tunnel{Enabled: true, Host: "jump.invalid", Port: "2222", Username: "ssh-user", AuthType: "key", KeyPath: "/test/key"}, nil
+	}
+	got, skipped, err := generateWithResolver(g, false, false, resolve)
+	if err != nil || len(got) != 4 || skipped != 2 || resolved != 0 {
+		t.Fatal("stable version must not generate or resolve Vertica")
+	}
+	if _, _, err := generateWithResolver(g, true, false, resolve); err == nil || resolved != 0 {
+		t.Fatal("SSH mapping must never fall back to direct access")
+	}
+	got, skipped, err = generateWithResolver(g, true, true, resolve)
+	if err != nil || len(got) != 5 || skipped != 1 || resolved != 1 {
+		t.Fatal("development version must generate Vertica and resolve SSH once")
+	}
+	c := got[4]
+	if c.DBType != "vertica" || c.Endpoint.Host != "vert.invalid" || c.Endpoint.Port != "5433" ||
+		c.Endpoint.Database != "demo" || c.Endpoint.PasswordCommand != "db-password vert/reader" ||
+		c.Tunnel == nil || c.Tunnel.Host != "jump.invalid" || c.Tunnel.Port != "2222" ||
+		c.Tunnel.Username != "ssh-user" || c.Tunnel.KeyPath != "/test/key" || c.Options["tls_mode"] != "require" {
+		t.Fatal("incorrect Vertica endpoint or native SSH mapping")
+	}
+	raw, err := json.Marshal(c)
+	if err != nil || bytes.Contains(raw, []byte("synthetic-secret")) {
+		t.Fatal("generated connection must not include a password")
+	}
+}
+
+func TestTunnelFailureStopsSync(t *testing.T) {
+	g := groups()
+	pg := g["pg"]
+	pg.SSHHost = "missing"
+	g["pg"] = pg
+	if got, _, err := generateWithResolver(g, false, true, func(string) (*tunnel, error) {
+		return nil, os.ErrNotExist
+	}); err == nil || got != nil {
+		t.Fatal("failed SSH resolution must not produce direct connections")
+	}
+}
+
+func TestVerticaUnexpectedParamsRejected(t *testing.T) {
+	for _, key := range []string{"host", "port", "user", "database", "ssl", "backup_server_node"} {
+		g := groups()
+		v := g["vert"]
+		v.Params = map[string]string{key: "override"}
+		g["vert"] = v
+		if _, _, err := generate(g, true, false); err == nil {
+			t.Fatalf("unexpected Vertica parameter accepted: %s", key)
+		}
 	}
 }

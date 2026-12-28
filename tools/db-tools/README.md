@@ -74,7 +74,7 @@ Use `usql -c '\drivers'` (or `\drivers` in the shell) to inspect installed drive
 Install the native client separately, for example:
 
 ```sh
-uv tool install 'sqlit-tui[postgres,oracle]'
+uv tool install 'sqlit-tui[postgres,oracle,ssh]'
 sqlit-sync --dry-run
 sqlit-sync
 sqlit
@@ -90,7 +90,55 @@ records in sqlit; change the catalog and rerun the command.
 
 PostgreSQL and Oracle (SID/service name) are supported. PostgreSQL parameters
 are passed to its native driver, except endpoint or credential-source
-overrides, which stop sync. Vertica and H2 are skipped. The connection index
+overrides, which stop sync. H2 is skipped. Vertica is opt-in until the native
+Vertica provider is upstream. Use `sqlit-sync --include-vertica` only with a
+Vertica-enabled build; keep its generated configuration isolated from a stable
+release. Vertica `tlsmode` or `sslmode` is mapped to sqlit's TLS mode; other
+Vertica parameters stop sync rather than being silently ignored.
+
+### Native SSH connections
+
+Define an optional `ssh_host` on a group in the existing encrypted catalog:
+
+```yaml
+example-group:
+  driver: vertica
+  host: db.example.invalid
+  port: 5433
+  ssh_host: example-bastion
+  connections:
+    reader:
+      username: reader
+      password: EXAMPLE_ONLY
+      databases: [demo]
+```
+
+The value is an OpenSSH config alias, not a duplicate host or credential.
+With `--include-ssh`, `ssh -G` resolves hostname, port, user and the first existing identity
+file. sqlit creates and closes the actual native tunnel at connection time.
+Do not enable this option with a sqlit build that leaves the local forwarding
+address unspecified: sshtunnel defaults to binding all interfaces. A
+loopback-bound build is required. Without `--include-ssh`, supported groups
+with an SSH mapping stop sync rather than generating a direct connection.
+Groups without `ssh_host` retain direct connections; each mapped group uses
+a tunnel instead of direct access. If SSH resolution fails, sync stops without
+writing. ProxyJump/ProxyCommand and keyless/password-only SSH configurations
+are not generated; use the existing Navi/Harlequin forwarding workflow instead.
+TLS settings are not weakened for a tunnel; hostname-verifying modes can fail
+when sqlit connects to the local forwarding endpoint, and require testing.
+Harlequin and usql behavior is unchanged.
+
+For the development build, without SSH mappings, use an isolated config directory:
+
+```sh
+env SQLIT_CONFIG_DIR="$HOME/.config/sqlit-dev" sqlit-sync --include-vertica
+env SQLIT_CONFIG_DIR="$HOME/.config/sqlit-dev" uvx --from 'sqlit-tui[postgres,oracle,vertica,ssh] @ git+https://github.com/clang-engineer/sqlit.git@feat/vertica-provider' sqlit
+```
+
+Once native tunnel binding has been fixed and verified, add `--include-ssh`
+for groups with an SSH mapping.
+
+The connection index
 contains no catalog passwords: sqlit invokes `db-password GROUP/CONNECTION`
 on connection. sqlit strips password-command stdout, so accounts with
 surrounding password whitespace are rejected instead of silently altered.

@@ -1,6 +1,7 @@
 package db
 
 import (
+	"encoding/json"
 	"os"
 	"os/exec"
 	"path/filepath"
@@ -122,5 +123,29 @@ func TestReadH2Groups(t *testing.T) {
 				t.Fatal("invalid H2 group accepted or URL exposed")
 			}
 		})
+	}
+}
+
+func TestOptionalSSHHost(t *testing.T) {
+	// Use a purely synthetic catalog, not a real private connection source.
+	raw := []byte(`{"driver":"vertica","host":"db.invalid","port":5433,"ssh_host":"test-jump","connections":{"reader":{"username":"reader","password":"synthetic","databases":["demo"]}}}`)
+	var fields map[string]json.RawMessage
+	if err := json.Unmarshal(raw, &fields); err != nil {
+		t.Fatal(err)
+	}
+	g, err := decodeGroup(fields)
+	if err != nil || g.SSHHost != "test-jump" || validateGroup("test-group", g) != nil {
+		t.Fatal("valid SSH host was not loaded")
+	}
+	for _, alias := range []string{"-option", "two hosts", "user@host", "jump;command"} {
+		g.SSHHost = alias
+		if validateGroup("test-group", g) == nil {
+			t.Fatal("invalid SSH alias allowed")
+		}
+	}
+	g.SSHHost = "test-jump"
+	g.Driver = "h2"
+	if validateGroup("test-group", g) == nil {
+		t.Fatal("H2 SSH mapping allowed")
 	}
 }

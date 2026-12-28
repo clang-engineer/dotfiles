@@ -25,11 +25,13 @@ type Group struct {
 	Driver      string             `json:"driver"`
 	Host        string             `json:"host"`
 	Port        int                `json:"port"`
+	SSHHost     string             `json:"ssh_host,omitempty"`
 	Params      map[string]string  `json:"params"`
 	Connections map[string]Account `json:"connections"`
 }
 
 var slug = regexp.MustCompile(`^[a-z0-9][a-z0-9-]*$`)
+var sshHostAlias = regexp.MustCompile(`^[A-Za-z0-9_][A-Za-z0-9_.-]*$`)
 
 // readGroups decrypts and validates grouped catalogs.
 func readGroups(dir string) (map[string]Group, error) {
@@ -136,6 +138,8 @@ func decodeGroup(fields map[string]json.RawMessage) (Group, error) {
 			target = &g.Host
 		case "port":
 			target = &g.Port
+		case "ssh_host":
+			target = &g.SSHHost
 		case "params":
 			target = &g.Params
 		case "connections":
@@ -160,6 +164,9 @@ func validateGroup(id string, g Group) error {
 	}
 	if g.Driver != "postgres" && g.Driver != "vertica" && g.Driver != "h2" && g.Driver != "oracle" {
 		return invalid("driver")
+	}
+	if g.SSHHost != "" && (!sshHostAlias.MatchString(g.SSHHost) || g.Driver == "h2") {
+		return invalid("SSH host alias")
 	}
 	if g.Driver == "h2" {
 		if g.Host != "" || g.Port != 0 || len(g.Params) != 0 {
