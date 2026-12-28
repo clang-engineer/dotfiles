@@ -9,6 +9,8 @@ if [ ! -e "$HOME/.local/share/navi/cheats/dotfiles-linux" ] && [ ! -L "$HOME/.lo
   ln -s -- "$_xxh_tools_dir/cheats" "$HOME/.local/share/navi/cheats/dotfiles-linux"
 fi
 export EDITOR=vim VISUAL=vim
+# Keep remote Atuin history local by default, even if a session is logged in.
+export ATUIN_AUTO_SYNC=false
 # Use the packaged Vim profile only in the isolated xxh HOME.
 if [ -n "${XXH_HOME:-}" ] && [ "$HOME" = "$XXH_HOME" ] && [ ! -L "$HOME/.vim" ]; then
   export XXH_VIMRC="$_xxh_tools_dir/vim/vimrc"

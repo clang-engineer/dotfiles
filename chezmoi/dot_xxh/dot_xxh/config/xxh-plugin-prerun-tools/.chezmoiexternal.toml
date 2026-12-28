@@ -13,12 +13,12 @@
     executable = true
     checksum.sha256 = "0d6640f83582d991cf429754baad64b07e3a4e439a6019670f4b91da1314141c"
 
-["bin/lazygit"]
+["bin/atuin"]
     type = "archive-file"
-    url = "https://github.com/jesseduffield/lazygit/releases/download/v0.66.0/lazygit_0.66.0_Linux_x86_64.tar.gz"
-    path = "lazygit"
+    url = "https://github.com/atuinsh/atuin/releases/download/v18.29.0/atuin-x86_64-unknown-linux-musl.tar.gz"
+    path = "atuin-x86_64-unknown-linux-musl/atuin"
     executable = true
-    checksum.sha256 = "5b45541155d20bd32bf2cc5ab5b7e3d91c2eebf0fb1242281350edc27d59d2b7"
+    checksum.sha256 = "69b19c4b4eed11dcea413d1b43364cb0b31b649b9fc82ebd16d55b1f7e03eb74"
 
 ["bin/rg"]
     type = "archive-file"

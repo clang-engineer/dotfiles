@@ -8,7 +8,7 @@ trap 'rm -rf -- "$fixture"' EXIT
 account="$fixture/account"
 isolated="$fixture/xxh"
 mkdir -p -- "$account/.vim/config" "$account/.vim/autoload" "$account/.vim/dashboard" "$isolated"
-printf '%s\n' 'Existing account configuration' > "$fixture/expected"
+printf '%s\n' 'Existing account configuration' >"$fixture/expected"
 for path in config/protected.vim autoload/protected.vim dashboard/protected.txt; do
   cp -- "$fixture/expected" "$account/.vim/$path"
 done
@@ -16,7 +16,7 @@ done
 assert_protected() {
   local label="$1" path
   shift
-  if ! "$@" > "$fixture/stdout" 2> "$fixture/stderr"; then
+  if ! "$@" >"$fixture/stdout" 2>"$fixture/stderr"; then
     printf 'Prerun unexpectedly failed for %s\n' "$label" >&2
     exit 1
   fi
@@ -47,6 +47,7 @@ env HOME="$isolated" XXH_HOME="$isolated" "$BASH" -eu -c '
   test "$XXH_VIMRC" = "$(dirname "$1")/vim/vimrc"
   test "${PATH%%:*}" = "$(dirname "$1")/bin"
   test "$EDITOR" = vim
+  test "$ATUIN_AUTO_SYNC" = false
   test -n "$VIMINIT"
   source "$1"
 ' prerun "$hook"

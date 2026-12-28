@@ -605,7 +605,7 @@ re-upload. Shell settings are separate; Prerun packages the common tools and Vim
 profile once for reuse with either shell. Vim uses the server's executable.
 
 chezmoi's native externals download **fzf, rg, fd, bat, jq, zoxide, Starship,
-Lazygit, navi, Yazi, Nushell, and Tailspin (`tspin`)** into the Prerun staging
+Atuin, navi, Yazi, Nushell, and Tailspin (`tspin`)** into the Prerun staging
 tree's `bin/`. Versions and SHA256 checksums live in
 [the Prerun staging root's `.chezmoiexternal.toml`](../chezmoi/dot_xxh/dot_xxh/config/xxh-plugin-prerun-tools/.chezmoiexternal.toml).
 The vim-plug manager uses the pinned external manifest
@@ -641,16 +641,14 @@ and `x86_64`:
 ssh my-server 'uname -s; uname -m'
 ```
 
-fzf and Lazygit are static Linux builds; rg, fd, bat, zoxide, Starship,
-navi, Yazi, Nushell, and Tailspin use upstream musl builds, and jq uses the
+fzf is a static Linux build; rg, fd, bat, zoxide, Starship,
+Atuin, navi, Yazi, Nushell, and Tailspin use upstream musl builds, and jq uses the
 upstream Linux amd64 binary. No server-side package installation is needed
 to run these bundled tools.
 Yazi runs with its defaults in the isolated xxh HOME; local Yazi themes and
 preview helpers are not packaged. Previews that need external programs may
-be unavailable unless those programs exist on the server. Atuin remains
-optional and is not bundled. Install it under the server account, or place
-a matching Linux binary in the real account's `~/.xxh/.local/bin`
-(`$HOME/.local/bin` in an xxh session).
+be unavailable unless those programs exist on the server. Lazygit is not
+bundled; install it separately on the server if needed.
 
 xxh defaults `HOME` to the remote account's `~/.xxh`. Tool history and
 configuration normally stay under that HOME, persist per remote server, and
@@ -660,14 +658,15 @@ credentials and Git identity are not copied. This is **not a security sandbox**:
 the account retains its normal filesystem permissions, and initial SSH startup
 may source existing remote startup files before xxh takes over.
 
-To ship Tailspin to an existing xxh destination, stage the new binary, rebuild
-and re-upload Prerun, then reconnect:
+To update bundled tools on an existing xxh destination, stage the binaries,
+rebuild and re-upload Prerun, then reconnect:
 
 ```sh
 chezmoi apply --exclude=scripts ~/.xxh
 xxh +RI 'xxh-plugin-prerun-tools+path+~/.xxh/.xxh/config/xxh-plugin-prerun-tools'
 xxh my-server +if
 tspin --version
+atuin --version
 ```
 
 #### Common Prerun plugin
@@ -741,8 +740,10 @@ The search bindings use the bundled fzf, fd, ripgrep, and bat from Prerun `build
 Bash remains a server prerequisite for `rg-fzf`. Zoxide and Starship initialize
 in interactive Fish sessions; Starship uses its default prompt unless the remote
 environment provides its own configuration. Zoxide's directory history stays
-under the remote xxh HOME, not on the client. Atuin initializes only when
-available on the server.
+under the remote xxh HOME, not on the client. Atuin uses the bundled binary
+for history search, and Prerun sets `ATUIN_AUTO_SYNC=false` to disable automatic
+sync. Keep history per server; no local Atuin configuration, history or session
+credentials are packaged. Do not log in or manually sync on restricted servers.
 
 This staging tree does not copy the full local Fish config, load secrets,
 attach tmux, or transfer history or universal variables. The Tinty Shift+Tab
@@ -1042,8 +1043,8 @@ files; `<Space>fR` limits them to the current directory and its subdirectories.
 status, `<Space>gb` blames the current file, and `<Space>gg` opens Lazygit
 in a floating Vim terminal via vim-floaterm. It requires Vim with `+terminal`
 and `+popupwin`; on older Vim the shortcut reports the missing features
-instead of opening a split. Lazygit must be installed locally; xxh bundles
-the Linux x86_64 binary. `<S-h>` / `<S-l>` switch buffers. fzf.vim operates
+instead of opening a split. Lazygit must be installed in the environment
+where Vim runs; xxh does not bundle it. `<S-h>` / `<S-l>` switch buffers. fzf.vim operates
 from Vim's current directory, not LazyVim's auto-detected project root.
 File, buffer, and text-search shortcuts invoked from NERDTree reuse the previous
 editing window, falling back to another normal window in the same tab. If none
