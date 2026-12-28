@@ -74,7 +74,8 @@ Use `usql -c '\drivers'` (or `\drivers` in the shell) to inspect installed drive
 On macOS/Linux, `chezmoi apply` installs the trial SQLit client through `uv tool`
 with PostgreSQL, Oracle, Vertica and SSH extras. The installation hook pins a
 reviewed commit of the Vertica provider fork; it does not generate connections
-or start a tunnel. The SSH extra alone does not make native forwarding safe.
+or start a tunnel. The pinned fork binds local forwards to loopback and requires a trusted server
+host key in `~/.ssh/known_hosts` or `/etc/ssh/ssh_known_hosts`.
 Harlequin remains available. Use a separate configuration directory for the trial.
 
 For a manually installed upstream release without Vertica, use
@@ -129,15 +130,21 @@ TLS settings are not weakened for a tunnel; hostname-verifying modes can fail
 when sqlit connects to the local forwarding endpoint, and require testing.
 Harlequin and usql behavior is unchanged.
 
-For the installed development build, without SSH mappings, use an isolated config directory:
+For the installed development build, regenerate the connection index with both
+supported options enabled. With mapped SSH groups, the fork opens tunnels only
+when a connection is selected. Use the same configuration directory when syncing
+and starting SQLit; the default is used in this example.
 
 ```sh
-env SQLIT_CONFIG_DIR="$HOME/.config/sqlit-dev" sqlit-sync --include-vertica
-env SQLIT_CONFIG_DIR="$HOME/.config/sqlit-dev" sqlit
+sqlit-sync --include-vertica --include-ssh --dry-run
+sqlit-sync --include-vertica --include-ssh
+sqlit
 ```
 
-Once native tunnel binding has been fixed and verified, add `--include-ssh`
-for groups with an SSH mapping.
+Before connecting, verify unknown SSH host fingerprints through OpenSSH using the
+usual trusted host verification procedure. Do not bypass host verification.
+The fork's loopback binding and trusted-key handling have mocked regression tests;
+actual SSH connections and database TLS behavior still require live verification.
 
 The connection index
 contains no catalog passwords: sqlit invokes `db-password GROUP/CONNECTION`
