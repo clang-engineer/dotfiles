@@ -33,6 +33,7 @@ type connection struct {
 	Source       string            `json:"source"`
 	FolderPath   string            `json:"folder_path"`
 	Endpoint     endpoint          `json:"endpoint"`
+	Tunnel       *tunnel           `json:"tunnel,omitempty"`
 	Options      map[string]string `json:"options,omitempty"`
 	ExtraOptions map[string]string `json:"extra_options,omitempty"`
 }
@@ -48,8 +49,10 @@ func run(args []string, out io.Writer) error {
 	flags := flag.NewFlagSet("sqlit-sync", flag.ContinueOnError)
 	flags.SetOutput(out)
 	dryRun := flags.Bool("dry-run", false, "show planned counts without writing")
+	includeVertica := flags.Bool("include-vertica", false, "include Vertica targets (requires a Vertica-enabled sqlit build)")
+	includeSSH := flags.Bool("include-ssh", false, "include native SSH targets (requires a loopback-bound tunnel implementation)")
 	flags.Usage = func() {
-		fmt.Fprintln(out, "usage: sqlit-sync [--dry-run]")
+		fmt.Fprintln(out, "usage: sqlit-sync [--dry-run] [--include-vertica] [--include-ssh]")
 		flags.PrintDefaults()
 	}
 	if err := flags.Parse(args); err != nil {
@@ -65,7 +68,7 @@ func run(args []string, out io.Writer) error {
 	if err != nil {
 		return err
 	}
-	desired, skipped, err := generate(groups)
+	desired, skipped, err := generate(groups, *includeVertica, *includeSSH)
 	if err != nil {
 		return err
 	}
@@ -104,15 +107,32 @@ func run(args []string, out io.Writer) error {
 	return nil
 }
 
-func generate(groups map[string]db.Group) ([]connection, int, error) {
+func generate(groups map[string]db.Group, includeVertica, includeSSH bool) ([]connection, int, error) {
+	return generateWithResolver(groups, includeVertica, includeSSH, resolveTunnel)
+}
+
+func generateWithResolver(groups map[string]db.Group, includeVertica, includeSSH bool, resolve func(string) (*tunnel, error)) ([]connection, int, error) {
 	var result []connection
 	skipped := 0
 	for groupID, g := range groups {
-		for accountID, acct := range g.Connections {
-			if g.Driver != "postgres" && g.Driver != "oracle" {
+		if g.Driver != "postgres" && g.Driver != "oracle" && !(includeVertica && g.Driver == "vertica") {
+			for _, acct := range g.Connections {
 				skipped += len(acct.Databases)
-				continue
 			}
+			continue
+		}
+		var ssh *tunnel
+		if g.SSHHost != "" {
+			if !includeSSH {
+				return nil, 0, fmt.Errorf("%s: native SSH requires --include-ssh and a loopback-bound sqlit build", groupID)
+			}
+			var err error
+			ssh, err = resolve(g.SSHHost)
+			if err != nil {
+				return nil, 0, fmt.Errorf("%s: %w", groupID, err)
+			}
+		}
+		for accountID, acct := range g.Connections {
 			ref := groupID + "/" + accountID
 			// sqlit strips stdout from password-command, so do not generate a
 			// connection that would silently change the catalog password.
@@ -124,6 +144,7 @@ func generate(groups map[string]db.Group) ([]connection, int, error) {
 					Name:       ref + "/" + target,
 					Source:     managedSource,
 					FolderPath: "SOPS/" + groupID,
+					Tunnel:     ssh,
 					Endpoint: endpoint{
 						Kind: "tcp", Host: g.Host, Port: strconv.Itoa(g.Port),
 						Database: target, Username: acct.Username,
@@ -141,6 +162,24 @@ func generate(groups map[string]db.Group) ([]connection, int, error) {
 						case "host", "hostaddr", "port", "database", "dbname", "user", "username", "dsn", "service", "servicefile", "passfile":
 							return nil, 0, fmt.Errorf("%s: PostgreSQL address or credential override is unsupported", ref)
 						}
+					}
+				case "vertica":
+					c.DBType = "vertica"
+					for key, value := range g.Params {
+						if key != "tlsmode" && key != "sslmode" {
+							return nil, 0, fmt.Errorf("%s: unsupported Vertica parameter", ref)
+						}
+						if c.Options != nil {
+							return nil, 0, fmt.Errorf("%s: duplicate Vertica TLS mode", ref)
+						}
+						switch value {
+						case "prefer", "default":
+							value = "default"
+						case "disable", "require", "verify-ca", "verify-full":
+						default:
+							return nil, 0, fmt.Errorf("%s: unsupported Vertica TLS mode", ref)
+						}
+						c.Options = map[string]string{"tls_mode": value}
 					}
 				case "oracle":
 					c.DBType = "oracle"
