@@ -36,7 +36,9 @@ is_owned_binary() {
 
 is_previous_wrapper() {
   local path=$1 name=$2
-  [[ -f "$path" && ! -L "$path" ]] &&
+  # sqlit-sync has never had a managed wrapper.
+  [[ "$name" != sqlit-sync ]] &&
+    [[ -f "$path" && ! -L "$path" ]] &&
     cmp -s "$path" <(
       sed "s/@NAME@/$name/g" <<'WRAPPER'
 #!/bin/sh
@@ -52,7 +54,7 @@ WRAPPER
 }
 
 # Do not replace an independently installed command or a user symlink.
-for binary in db-catalog db-password; do
+for binary in db-catalog db-password sqlit-sync; do
   path="$target/$binary"
   if [[ -e "$path" || -L "$path" ]] &&
     ! is_owned_binary "$path" "$module/cmd/$binary" &&
@@ -62,13 +64,13 @@ for binary in db-catalog db-password; do
   fi
 done
 
-# Build both first to avoid replacing a working command on a build failure.
+# Build all first to avoid replacing a working command on a build failure.
 stage=$(mktemp -d "$target/.db-tools.XXXXXX")
 trap 'rm -rf "$stage"' EXIT
-for binary in db-catalog db-password; do
+for binary in db-catalog db-password sqlit-sync; do
   (cd "$project_dir" && "${go_command[@]}" build -buildvcs=false -o "$stage/$binary" "./cmd/$binary")
 done
-for binary in db-catalog db-password; do
+for binary in db-catalog db-password sqlit-sync; do
   mv -f "$stage/$binary" "$target/$binary"
   previous="$HOME/.local/libexec/$binary"
   if is_owned_binary "$previous" "$module/cmd/$binary"; then

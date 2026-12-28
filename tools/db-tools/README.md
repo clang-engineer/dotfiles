@@ -1,14 +1,15 @@
 # DB tools
 
-Two Go binaries share one SOPS + age database catalog. Navi chooses the driver,
+Three Go binaries share one SOPS + age database catalog. Navi chooses the driver,
 group, connection, and database, then inserts an editable native Harlequin
 command, or opens a native usql session. No per-connection TOML profiles or
-launch wrappers are generated.
+launch wrappers are generated for Harlequin. The separate sqlit-sync command
+updates sqlit's native connection index on demand.
 
 ## Setup
 
-`chezmoi apply` builds the two native Go executables directly into
-`~/.local/bin/db-catalog` and `~/.local/bin/db-password` on macOS/Linux. No shell
+`chezmoi apply` builds three native Go executables directly into
+`~/.local/bin/` on macOS/Linux: db-catalog, db-password, and sqlit-sync. No shell
 wrappers or separate libexec copies are required. The build hook replaces only
 its previous wrappers or owned binaries and removes owned old libexec copies.
 Register the encrypted source directory once if not already configured:
@@ -67,6 +68,36 @@ tracing. Oracle uses the native usql driver rather than ODBC, so Harlequin-speci
 catalog schema behavior is not applied. Vertica parameters must use the native
 Go driver names; check TLS and driver options before connecting to production.
 Use `usql -c '\drivers'` (or `\drivers` in the shell) to inspect installed drivers.
+
+## sqlit
+
+Install the native client separately, for example:
+
+```sh
+uv tool install 'sqlit-tui[postgres,oracle]'
+sqlit-sync --dry-run
+sqlit-sync
+sqlit
+```
+
+Close sqlit before syncing. The command reads the same encrypted catalog and
+updates `connections.json` in `SQLIT_CONFIG_DIR` or `$XDG_CONFIG_HOME/sqlit`
+(default `~/.config/sqlit`). Each supported database has a connection named
+`GROUP/CONNECTION/DATABASE` under `SOPS/GROUP`. Only records marked with
+`source: dotfiles-sops` are replaced or removed; unmanaged records are preserved,
+and a name collision stops the sync without writing. Do not edit generated
+records in sqlit; change the catalog and rerun the command.
+
+PostgreSQL and Oracle (SID/service name) are supported. PostgreSQL parameters
+are passed to its native driver, except endpoint or credential-source
+overrides, which stop sync. Vertica and H2 are skipped. The connection index
+contains no catalog passwords: sqlit invokes `db-password GROUP/CONNECTION`
+on connection. sqlit strips password-command stdout, so accounts with
+surrounding password whitespace are rejected instead of silently altered.
+Sync does not modify the system keyring. Do not save generated passwords
+manually in sqlit's keyring; sqlit may prefer an existing stored password.
+No live DB is contacted during sync; driver installation, TLS, permissions
+and Oracle client requirements should be verified before using production DBs.
 
 ## SSH
 
@@ -141,7 +172,7 @@ reaches the Harlequin Data Catalog.
 
 ## Migration
 
-The generator is superseded. Legacy individual entries are no longer accepted;
+The former Harlequin profile generator is superseded. Legacy individual entries are no longer accepted;
 convert them to groups before applying. The previous generated
 `~/.config/db/harlequin.toml` is no longer automatically selected; do not delete
 user-owned files or manually authored profiles. Harlequin uses the native
@@ -153,8 +184,9 @@ to native Harlequin config. `db-tools` never writes connection credentials to TO
 
 - `cmd/db-catalog/`: catalog CLI and driver-specific connection/SSH arguments.
 - `cmd/db-password/`: password lookup CLI and argument formatting.
+- `cmd/sqlit-sync/`: sync the native sqlit connection index on demand.
 - `internal/db/`: shared catalog models, SOPS decryption, validation and configuration.
-- One Go module builds both independent executables.
+- One Go module builds all three independent executables.
 
 ## Tests
 
