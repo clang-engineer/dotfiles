@@ -1,7 +1,7 @@
 default_profile = "managed"
 
 [profiles.managed]
-keymap_name = ["vim-tmux"]
+keymap_name = ["vscode", "vim-tmux"]
 theme = "textual-dark"
 
 # Vim-ish keymap
