@@ -65,4 +65,7 @@ graphify-out/
 
 # SQLit connection indexes and runtime credentials are local only.
 /chezmoi/*dot_config/*sqlit/
+!/chezmoi/dot_config/private_sqlit/
+/chezmoi/dot_config/private_sqlit/*
+!/chezmoi/dot_config/private_sqlit/keymap.json
 /chezmoi/*dot_sqlit/

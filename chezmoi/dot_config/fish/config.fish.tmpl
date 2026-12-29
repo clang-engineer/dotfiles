@@ -42,7 +42,7 @@ end
 if test -x "$HOMEBREW_PREFIX/opt/libpq/bin/psql"; and not contains -- "$HOMEBREW_PREFIX/opt/libpq/bin" $PATH
     set --global --export PATH "$HOMEBREW_PREFIX/opt/libpq/bin" $PATH
 end
-set --global --export HERDR_NAV_PASSTHROUGH_RE '^harlequin$'
+set --global --export HERDR_NAV_PASSTHROUGH_RE '^(harlequin|sqlit)$'
 set --global --export OPENCODE_EXPERIMENTAL_BACKGROUND_SUBAGENTS 'true'
 if test -n "$SSH_CONNECTION"
     set --global --export EDITOR 'vim'

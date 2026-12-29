@@ -11,7 +11,7 @@ fi
 if [[ -d "$HOME/.local/bin" ]]; then
   path=("$HOME/.local/bin" $path)
 fi
-export HERDR_NAV_PASSTHROUGH_RE='^harlequin$'
+export HERDR_NAV_PASSTHROUGH_RE='^(harlequin|sqlit)$'
 export OPENCODE_EXPERIMENTAL_BACKGROUND_SUBAGENTS='true'
 if [[ -n $SSH_CONNECTION ]]; then
   export EDITOR='vim'

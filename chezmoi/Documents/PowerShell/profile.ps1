@@ -18,7 +18,7 @@ if (-not ($env:PATH -split ';' | Where-Object { $_ -eq $shim })) {
     $env:PATH = "$shim;$env:PATH"
 }
 
-$env:HERDR_NAV_PASSTHROUGH_RE = '^harlequin$'
+$env:HERDR_NAV_PASSTHROUGH_RE = '^(harlequin|sqlit)$'
 $env:OPENCODE_EXPERIMENTAL_BACKGROUND_SUBAGENTS = 'true'
 if ($env:SSH_CONNECTION) {
     $env:EDITOR = 'vim'

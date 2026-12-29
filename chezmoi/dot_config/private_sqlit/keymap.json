@@ -1,0 +1,20 @@
+{
+  "keymap": {
+    "action_keys": {
+      "navigation": {
+        "focus_explorer": ["e", "f6"],
+        "focus_query": ["q", "f2"],
+        "focus_results": ["r", "f5"]
+      },
+      "query_normal": {
+        "execute_query": ["enter", "ctrl+enter", "ctrl+j"]
+      },
+      "query_insert": {
+        "execute_query_insert": ["ctrl+enter", "ctrl+j"]
+      },
+      "autocomplete": {
+        "autocomplete_next": "down"
+      }
+    }
+  }
+}

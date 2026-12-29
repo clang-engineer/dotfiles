@@ -65,8 +65,10 @@ Library
 .local/bin/sqlit
 .local/bin/sqlit-tui
 
-# Generated database connections and local SQLit credentials/history.
-.config/sqlit
+# SQLit keymap is managed; generated connections, credentials, and history stay local.
+.config/sqlit/**
+!.config/sqlit
+!.config/sqlit/keymap.json
 .config/sqlit-dev
 .sqlit
 
