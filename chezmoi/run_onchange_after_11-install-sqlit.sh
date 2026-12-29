@@ -8,4 +8,4 @@ command -v uv >/dev/null 2>&1 || {
   exit 1
 }
 
-uv tool install --reinstall 'sqlit-tui[postgres,oracle,vertica,ssh] @ git+https://github.com/clang-engineer/sqlit.git@6d9369fc589edaf7d91c8ba3d71a350489de7087'
+uv tool install --reinstall 'sqlit-tui[postgres,oracle,vertica,ssh] @ git+https://github.com/clang-engineer/sqlit.git@e7614950333486941605aec5800fa876cf77e7f3'
