@@ -78,8 +78,8 @@ func TestReadOracleGroups(t *testing.T) {
 		t.Run(tc.name, func(t *testing.T) {
 			dir := t.TempDir()
 			encryptCatalog(t, dir, "oracle", tc.source, recipient)
-			_, err := readGroups(dir)
-			if tc.valid && err != nil {
+			groups, err := readGroups(dir)
+			if tc.valid && (err != nil || groups["ods"].Project != "oracle") {
 				t.Fatal(err)
 			}
 			if !tc.valid && (err == nil || strings.Contains(err.Error(), "private-marker") || strings.Contains(err.Error(), "secret-marker")) {

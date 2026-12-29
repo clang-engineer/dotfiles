@@ -22,6 +22,7 @@ type Account struct {
 
 // Group shares server settings across named connections.
 type Group struct {
+	Project     string             `json:"-"`
 	Driver      string             `json:"driver"`
 	Host        string             `json:"host"`
 	Port        int                `json:"port"`
@@ -78,6 +79,7 @@ func readGroups(dir string) (map[string]Group, error) {
 			if err := validateGroup(id, g); err != nil {
 				return nil, fmt.Errorf("%s: %w", name, err)
 			}
+			g.Project = project
 			groups[id] = g
 		}
 	}

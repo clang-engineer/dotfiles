@@ -85,10 +85,11 @@ installation if it uses the same uv tool environment).
 Close sqlit before syncing. The command reads the same encrypted catalog and
 updates `connections.json` in `SQLIT_CONFIG_DIR` or `$XDG_CONFIG_HOME/sqlit`
 (default `~/.config/sqlit`). Each supported database has a connection named
-`GROUP/CONNECTION/DATABASE` under `SOPS/GROUP`. Only records marked with
-`source: dotfiles-sops` are replaced or removed; unmanaged records are preserved,
-and a name collision stops the sync without writing. Do not edit generated
-records in sqlit; change the catalog and rerun the command.
+`GROUP/CONNECTION/DATABASE` under a folder named after its source file (without
+`.sops.yaml`). Only records marked with `source: dotfiles-sops` are replaced or
+removed; unmanaged records are preserved, and a name collision stops the sync
+without writing. Do not edit generated records in sqlit; change the catalog
+and rerun the command.
 
 PostgreSQL and Oracle (SID/service name) are supported. PostgreSQL parameters
 are passed to its native driver, except endpoint or credential-source

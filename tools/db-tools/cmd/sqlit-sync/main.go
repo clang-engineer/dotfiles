@@ -143,7 +143,7 @@ func generateWithResolver(groups map[string]db.Group, includeVertica, includeSSH
 				c := connection{
 					Name:       ref + "/" + target,
 					Source:     managedSource,
-					FolderPath: "SOPS/" + groupID,
+					FolderPath: g.Project,
 					Tunnel:     ssh,
 					Endpoint: endpoint{
 						Kind: "tcp", Host: g.Host, Port: strconv.Itoa(g.Port),

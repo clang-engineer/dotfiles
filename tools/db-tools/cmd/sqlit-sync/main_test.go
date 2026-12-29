@@ -15,14 +15,14 @@ import (
 func groups() map[string]db.Group {
 	return map[string]db.Group{
 		"pg": {
-			Driver: "postgres", Host: "pg.invalid", Port: 5433,
+			Project: "dev", Driver: "postgres", Host: "pg.invalid", Port: 5433,
 			Params: map[string]string{"sslmode": "verify-full", "sslrootcert": "/test/ca.crt"},
 			Connections: map[string]db.Account{
 				"reader": {Username: "reader", Password: "synthetic-password", Databases: []string{"z", "a"}},
 			},
 		},
 		"ora": {
-			Driver: "oracle", Host: "ora.invalid", Port: 1521,
+			Project: "dev", Driver: "oracle", Host: "ora.invalid", Port: 1521,
 			Connections: map[string]db.Account{
 				"reader": {Username: "reader", Password: "synthetic-oracle", Databases: []string{"sid:ORCL", "service:demo"}},
 			},
@@ -43,13 +43,13 @@ func TestGenerate(t *testing.T) {
 	if err != nil || skipped != 2 || len(got) != 4 {
 		t.Fatalf("generate: count=%d skipped=%d err=%v", len(got), skipped, err)
 	}
-	if c := got[0]; c.Name != "ora/reader/service:demo" || c.Endpoint.Database != "demo" || c.Options["oracle_connection_type"] != "service_name" {
+	if c := got[0]; c.Name != "ora/reader/service:demo" || c.FolderPath != "dev" || c.Endpoint.Database != "demo" || c.Options["oracle_connection_type"] != "service_name" {
 		t.Fatal("service mapping incorrect")
 	}
 	if c := got[1]; c.Name != "ora/reader/sid:ORCL" || c.Endpoint.Database != "ORCL" || c.Options["oracle_sid"] != "ORCL" {
 		t.Fatal("SID mapping incorrect")
 	}
-	if c := got[2]; c.Name != "pg/reader/a" || c.DBType != "postgresql" || c.Endpoint.Port != "5433" || c.Endpoint.PasswordCommand != "db-password pg/reader" || c.ExtraOptions["sslmode"] != "verify-full" || c.ExtraOptions["sslrootcert"] != "/test/ca.crt" {
+	if c := got[2]; c.Name != "pg/reader/a" || c.FolderPath != "dev" || c.DBType != "postgresql" || c.Endpoint.Port != "5433" || c.Endpoint.PasswordCommand != "db-password pg/reader" || c.ExtraOptions["sslmode"] != "verify-full" || c.ExtraOptions["sslrootcert"] != "/test/ca.crt" {
 		t.Fatal("PostgreSQL mapping incorrect")
 	}
 	raw, err := json.Marshal(got)
@@ -214,7 +214,7 @@ func TestSyncWithEncryptedFixture(t *testing.T) {
 		t.Fatal(err)
 	}
 	first, _, err := readIndex(path)
-	if err != nil || !bytes.Contains(first, []byte("db-password pg/reader")) || bytes.Contains(first, []byte("synthetic-secret")) {
+	if err != nil || !bytes.Contains(first, []byte("db-password pg/reader")) || !bytes.Contains(first, []byte(`"folder_path": "fixture"`)) || bytes.Contains(first, []byte("synthetic-secret")) {
 		t.Fatal("incorrect generated config")
 	}
 	info, err := os.Stat(path)
