@@ -19,7 +19,7 @@ func main() {
 	}
 }
 
-const catalogHelp = "usage: db-catalog init PATH | validate | groups [postgres|oracle|vertica|h2|ssh] | connections GROUP | databases GROUP/CONNECTION | port GROUP | args GROUP/CONNECTION TOKEN | ssh-args GROUP/CONNECTION TOKEN PORT | usql GROUP/CONNECTION TOKEN"
+const catalogHelp = "usage: db-catalog init PATH | validate | ssh-hosts | drivers SSH_HOST | groups [postgres|oracle|vertica|h2|ssh] [SSH_HOST] | connections GROUP | databases GROUP/CONNECTION | port GROUP | args GROUP/CONNECTION TOKEN | ssh-args GROUP/CONNECTION TOKEN PORT | usql GROUP/CONNECTION TOKEN"
 
 func keys[V any](m map[string]V) []string {
 	a := make([]string, 0, len(m))
@@ -52,12 +52,42 @@ func run(args []string, w io.Writer) error {
 			fmt.Fprintln(w, "Database catalog validated.")
 			return nil
 		}
+	case "ssh-hosts":
+		if len(args) != 1 {
+			break
+		}
+		hosts := make(map[string]struct{})
+		for _, g := range m {
+			if g.SSHHost != "" {
+				hosts[g.SSHHost] = struct{}{}
+			}
+		}
+		for _, host := range keys(hosts) {
+			fmt.Fprintln(w, host)
+		}
+		return nil
+	case "drivers":
+		if len(args) != 2 || args[1] == "" {
+			break
+		}
+		found := make(map[string]bool)
+		for _, g := range m {
+			if g.SSHHost == args[1] {
+				found[g.Driver] = true
+			}
+		}
+		for _, driver := range []string{"postgres", "oracle", "vertica"} {
+			if found[driver] {
+				fmt.Fprintln(w, driver)
+			}
+		}
+		return nil
 	case "groups":
-		if len(args) > 2 {
+		if len(args) > 3 {
 			break
 		}
 		f := ""
-		if len(args) == 2 {
+		if len(args) >= 2 {
 			f = args[1]
 			switch f {
 			case "postgres", "oracle", "vertica", "h2", "ssh":
@@ -65,9 +95,12 @@ func run(args []string, w io.Writer) error {
 				return errors.New("unknown driver filter")
 			}
 		}
+		if len(args) == 3 && args[2] == "" {
+			return errors.New("SSH host filter is empty")
+		}
 		for _, id := range keys(m) {
 			g := m[id]
-			if f == "" || f == g.Driver || f == "ssh" && g.Driver != "h2" {
+			if (f == "" || f == g.Driver || f == "ssh" && g.Driver != "h2") && (len(args) != 3 || g.SSHHost == args[2]) {
 				fmt.Fprintln(w, id)
 			}
 		}

@@ -36,6 +36,7 @@ func fixture(t *testing.T) {
   driver: postgres
   host: node1.invalid
   port: 5433
+  ssh_host: jump
   connections:
     reader:
       username: test
@@ -58,6 +59,7 @@ vert:
   driver: vertica
   host: vertica.invalid
   port: 5433
+  ssh_host: other-jump
   connections:
     reader:
       username: test
@@ -126,6 +128,29 @@ func TestCandidatesAndFragments(t *testing.T) {
 	if got := cat(t, "groups", "ssh"); got != "ora\npg\nvert\n" {
 		t.Fatal("wrong SSH filter")
 	}
+	if got := cat(t, "ssh-hosts"); got != "jump\nother-jump\n" {
+		t.Fatal("wrong mapped SSH hosts")
+	}
+	for _, x := range []struct{ host, want string }{
+		{"jump", "postgres\n"},
+		{"other-jump", "vertica\n"},
+		{"unmapped", ""},
+	} {
+		if got := cat(t, "drivers", x.host); got != x.want {
+			t.Fatalf("wrong SSH driver filter: %s: %q", x.host, got)
+		}
+	}
+	for _, x := range []struct{ driver, host, want string }{
+		{"postgres", "jump", "pg\n"},
+		{"vertica", "other-jump", "vert\n"},
+		{"ssh", "jump", "pg\n"},
+		{"oracle", "jump", ""},
+		{"postgres", "other-jump", ""},
+	} {
+		if got := cat(t, "groups", x.driver, x.host); got != x.want {
+			t.Fatalf("wrong SSH group filter: %s %s: %q", x.driver, x.host, got)
+		}
+	}
 	if got := cat(t, "connections", "pg"); got != "other\nreader\n" {
 		t.Fatal("wrong connections")
 	}
@@ -152,7 +177,7 @@ func TestCandidatesAndFragments(t *testing.T) {
 			t.Fatalf("missing SSH field %s", want)
 		}
 	}
-	for _, args := range [][]string{{"args", "pg/other", token("demo")}, {"ssh-args", "h2/reader", token("jdbc:h2:mem:demo"), "1234"}, {"ssh-args", "pg/reader", token("demo"), "65536"}} {
+	for _, args := range [][]string{{"args", "pg/other", token("demo")}, {"ssh-args", "h2/reader", token("jdbc:h2:mem:demo"), "1234"}, {"ssh-args", "pg/reader", token("demo"), "65536"}, {"groups", "postgres", ""}, {"ssh-hosts", "extra"}, {"drivers", ""}} {
 		var b bytes.Buffer
 		if err := run(args, &b); err == nil || b.Len() != 0 {
 			t.Fatal("invalid candidate allowed")
