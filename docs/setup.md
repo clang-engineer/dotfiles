@@ -1223,12 +1223,16 @@ sessions; see [DB tools](../tools/db-tools/README.md#usql). Use
 [`sqlit-sync`](../tools/db-tools/README.md#sqlit) to populate the native sqlit
 connection manager from that same catalog.
 
-SSH host pickers in navi use `ssh-config-hosts` to list literal `Host` aliases
-from `~/.ssh/config` and recursively included files. Wildcard and negated patterns
-are excluded; `known_hosts` and shell history are not candidate sources.
-Navi filters out `github.com` and `github.com-*` aliases from these pickers;
-the helper itself still lists them. The helper lists declarations without
-evaluating `Match` conditions.
+Harlequin's mapped SSH Navi recipe lists only `ssh_host` aliases in the catalog;
+selecting a host restricts driver and DB group candidates to exact matches. Its
+separate manual SSH recipe keeps all non-H2 groups and the existing OpenSSH host
+picker for connections without a mapping or alternate routes. Direct connections
+are unchanged. Manual and other SSH host pickers in navi use `ssh-config-hosts`
+to list literal `Host` aliases from `~/.ssh/config` and recursively included files.
+Wildcard and negated patterns are excluded; `known_hosts` and shell history are
+not candidate sources. Navi filters out `github.com` and `github.com-*` aliases
+from those pickers; the helper itself still lists them. The helper lists
+declarations without evaluating `Match` conditions.
 Manual destinations such as `user@host` remain supported. The `ssh-copy-id` entry selects the
 host before the local public key. The xxh reinstall entry uses `+if`, which
 removes and reinstalls the remote xxh package; use the ordinary Fish-shell

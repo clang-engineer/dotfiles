@@ -3,8 +3,11 @@
 # Connect to a database (driver → server → connection → database)
 harlequin <connection_args>
 
-# Connect to a database via SSH (driver → server → connection → database)
+# Connect to a mapped database via SSH (host → driver → server → connection → database)
 harlequin --ssh-host <ssh_host> <ssh_args>
+
+# Connect to a database via SSH with a manually chosen host
+harlequin --ssh-host <manual_ssh_host> <manual_ssh_args>
 
 # Validate the registered SOPS catalog
 db-catalog validate
@@ -15,10 +18,18 @@ $ connection: db-catalog connections <server> --- --prevent-extra --fzf-override
 $ database_token: db-catalog databases <server>/<connection> --- --column 1 --delimiter '\t' --prevent-extra --fzf-overrides '--with-nth=2.. --select-1'
 $ connection_args: db-catalog args <server>/<connection> <database_token> --- --prevent-extra --fzf-overrides '--select-1'
 
-$ ssh_host: ssh-config-hosts | grep -E '^[A-Za-z0-9_][A-Za-z0-9_.-]*$' | grep -Ev '^github\.com($|[-.])' --- --prevent-extra --fzf-overrides '--select-1'
-$ ssh_db_type: printf '%s\n' postgres oracle vertica --- --prevent-extra --fzf-overrides '--select-1'
-$ ssh_server: db-catalog groups <ssh_db_type> --- --prevent-extra --fzf-overrides '--select-1'
+$ ssh_host: db-catalog ssh-hosts --- --prevent-extra --fzf-overrides '--select-1'
+$ ssh_db_type: db-catalog drivers <ssh_host> --- --prevent-extra --fzf-overrides '--select-1'
+$ ssh_server: db-catalog groups <ssh_db_type> <ssh_host> --- --prevent-extra --fzf-overrides '--select-1'
 $ ssh_connection: db-catalog connections <ssh_server> --- --prevent-extra --fzf-overrides '--select-1'
 $ ssh_database: db-catalog databases <ssh_server>/<ssh_connection> --- --column 1 --delimiter '\t' --prevent-extra --fzf-overrides '--with-nth=2.. --select-1'
 $ forward_port: db-catalog port <ssh_server> --- --fzf-overrides '--no-select-1'
 $ ssh_args: db-catalog ssh-args <ssh_server>/<ssh_connection> <ssh_database> <forward_port> --- --prevent-extra --fzf-overrides '--select-1'
+
+$ manual_ssh_host: ssh-config-hosts | grep -E '^[A-Za-z0-9_][A-Za-z0-9_.-]*$' | grep -Ev '^github\.com($|[-.])' --- --prevent-extra --fzf-overrides '--select-1'
+$ manual_ssh_db_type: printf '%s\n' postgres oracle vertica --- --prevent-extra --fzf-overrides '--select-1'
+$ manual_ssh_server: db-catalog groups <manual_ssh_db_type> --- --prevent-extra --fzf-overrides '--select-1'
+$ manual_ssh_connection: db-catalog connections <manual_ssh_server> --- --prevent-extra --fzf-overrides '--select-1'
+$ manual_ssh_database: db-catalog databases <manual_ssh_server>/<manual_ssh_connection> --- --column 1 --delimiter '\t' --prevent-extra --fzf-overrides '--with-nth=2.. --select-1'
+$ manual_forward_port: db-catalog port <manual_ssh_server> --- --fzf-overrides '--no-select-1'
+$ manual_ssh_args: db-catalog ssh-args <manual_ssh_server>/<manual_ssh_connection> <manual_ssh_database> <manual_forward_port> --- --prevent-extra --fzf-overrides '--select-1'

@@ -25,12 +25,18 @@ Group IDs are globally unique; connection IDs are scoped to a group.
 
 ```sh
 db-catalog groups postgres
+db-catalog ssh-hosts
+db-catalog drivers example-bastion  # only drivers mapped to this SSH alias
+db-catalog groups postgres example-bastion  # only groups mapped to this SSH alias
 db-catalog connections example-group
 db-catalog databases example-group/reader
 db-catalog port example-group
 ```
 
-Navi obtains driver-specific groups via the first command. `args` and
+Navi obtains driver-specific groups via the first command. Harlequin's mapped
+SSH recipe offers only catalog `ssh_host` aliases, then narrows drivers and groups
+to exact matches. A separate manual SSH recipe retains all OpenSSH aliases and
+non-H2 groups, including unmapped ones. Direct connections are unchanged. `args` and
 `ssh-args` are narrow helpers for native connection arguments and driver-specific
 encoding; Navi owns the command and SSH alias option. Database tokens identify
 only a selected account's allowed database.
