@@ -1,5 +1,10 @@
 % network, profile
 
+# Open a Tailscale device or manually entered host in Screen Sharing (macOS)
+open 'vnc://<vnc_host>'
+
+$ vnc_host: tailscale status --json | jq -r '.Peer[]? | (.HostName // .DNSName // "unknown") as $name | .TailscaleIPs[]? | select(contains(":") | not) | [., $name] | @tsv' --- --column 1 --delimiter '\t'
+
 # Apply a private network profile
 net <profile> private
 
